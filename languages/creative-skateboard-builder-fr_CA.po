@@ -8641,8 +8641,8 @@ msgid "Choose a file or drop it here."
 msgstr "Choisissez un fichier ou déposez-le ici."
 
 #: templates/builder/graphic.php:69
-msgid "Sent"
-msgstr "Envoyé"
+msgid "Upload progress"
+msgstr "Progression du téléversement"
 
 #: templates/builder/graphic.php:72
 msgid "Upload"

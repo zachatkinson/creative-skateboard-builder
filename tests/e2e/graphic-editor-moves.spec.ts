@@ -478,6 +478,33 @@ test.describe( 'the graphic editor', () => {
 		);
 
 	/**
+	 * Press a control a number of times, each press's placement answered before the next: the route's answer to the
+	 * last. Presses made faster than the editor's pause would be sent when a slow runner happens to pause between two,
+	 * and an answer a later press overtakes is one the page never reads, whose body the test then waits on for good
+	 * (fr-ca, CI run 50925174554).
+	 *
+	 * @param page  The page.
+	 * @param times How many presses.
+	 * @param press One press.
+	 */
+	const pressedAnswered = async (
+		page: Page,
+		times: number,
+		press: () => Promise< void >
+	): Promise< Answered > => {
+		let answer: Response | undefined;
+		for ( let pressed = 0; pressed < times; pressed++ ) {
+			const kept = nextPlaced( page );
+			await press();
+			answer = await kept;
+		}
+		if ( undefined === answer ) {
+			throw new Error( 'No press made.' );
+		}
+		return ( await answer.json() ) as Answered;
+	};
+
+	/**
 	 * Drag the graphic by a real pointer's press, move and release, from the deck's middle, so its middle moves by the
 	 * micrometres asked: in strokes no longer than a third of the deck across, each released, so the pointer stays on
 	 * the screen. Gives the route's answer to the last.
@@ -623,11 +650,9 @@ test.describe( 'the graphic editor', () => {
 				name: /^(Turn right 90°|Tourner à droite de 90°)$/,
 			} );
 			await turn.focus();
-			const enlarged = nextPlaced( page );
-			for ( let press = 0; press < 14; press++ ) {
-				await page.keyboard.press( '+' );
-			}
-			const larger = ( await ( await enlarged ).json() ) as Answered;
+			const larger = await pressedAnswered( page, 14, () =>
+				page.keyboard.press( '+' )
+			);
 			expect( larger.place.width ).toBeGreaterThan(
 				fitted.place.width * 1.3
 			);
@@ -777,16 +802,22 @@ test.describe( 'the graphic editor', () => {
 			.locator( '.cbuild-graphic .cbuild-graphic__deck' )
 			.scrollIntoViewIfNeeded();
 		const corner = ( name: string ) => handleAt( page, name );
+		// Taken by its bottom right handle and drawn out by the graphic's own size, down and to the right: about twice as
+		// large. Not by the line from the top left handle's middle: on a graphic this small the 24 px handles, inside the
+		// corners, overlap, so the bottom right one's middle lies left of the top left one's, and that line shrinks it.
 		const from = await corner( 'se' );
-		const nw = await corner( 'nw' );
+		const frame = await page
+			.locator( '.cbuild-graphic .cbuild-graphic__handles' )
+			.boundingBox();
+		if ( null === frame ) {
+			throw new Error( 'No frame drawn.' );
+		}
 		const kept = nextPlaced( page );
 		await page.mouse.move( from.x, from.y );
 		await page.mouse.down();
-		await page.mouse.move(
-			from.x + ( from.x - nw.x ),
-			from.y + ( from.y - nw.y ),
-			{ steps: 6 }
-		);
+		await page.mouse.move( from.x + frame.width, from.y + frame.height, {
+			steps: 6,
+		} );
 		await page.mouse.up();
 		const larger = ( await ( await kept ).json() ) as Answered;
 		expect( small, 'made small by Smaller' ).toBeGreaterThan( 0 );
@@ -806,11 +837,7 @@ test.describe( 'the graphic editor', () => {
 		const smaller = page.getByRole( 'button', {
 			name: /^(Smaller|Plus petit)$/,
 		} );
-		const kept = nextPlaced( page );
-		for ( let press = 0; press < 12; press++ ) {
-			await smaller.click();
-		}
-		const small = ( await ( await kept ).json() ) as Answered;
+		const small = await pressedAnswered( page, 12, () => smaller.click() );
 		expect( small.place.width ).toBeLessThan( 120000 );
 		// Its top a fifth of its height short of the nose's tip, 400,050 µm from the deck's middle.
 		const y = -400050 + small.place.height * 0.7;

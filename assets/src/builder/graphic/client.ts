@@ -13,6 +13,11 @@ export type Graphic = NonNullable< State[ 'view' ][ 'graphic' ] >;
  * The header the editor's nonce goes in, which `Rest\GraphicAnswers::nonce()` reads (W6-22, D-3920).
  */
 const NONCE_HEADER = 'X-CBuild-Nonce';
+
+/**
+ * How long an upload may send nothing, and get no answer, before it is given up as a lost one (the 1.13.0 audit's F8).
+ */
+export const STALL = 30000;
 export type Art = Graphic[ 'art' ];
 
 /**
@@ -122,12 +127,21 @@ export function sent(
 		for ( const [ name, value ] of Object.entries( headers ) ) {
 			request.setRequestHeader( name, value );
 		}
+		// An upload that sends nothing for STALL ms is given up as a lost one: the editor says so and is free again
+		// (the 1.13.0 audit's F8). Each share sent waits again, so a large file on a slow line is not cut off.
+		let stalled: ReturnType< typeof setTimeout > | undefined;
+		const watch = () => {
+			clearTimeout( stalled );
+			stalled = setTimeout( () => request.abort(), STALL );
+		};
 		request.upload.onprogress = ( event ) => {
+			watch();
 			if ( event.lengthComputable ) {
 				gone( event.loaded / Math.max( 1, event.total ) );
 			}
 		};
 		request.onload = () => {
+			clearTimeout( stalled );
 			try {
 				resolve(
 					new Response( request.responseText, {
@@ -139,8 +153,13 @@ export function sent(
 				resolve( null );
 			}
 		};
-		request.onerror = () => resolve( null );
+		request.onerror = () => {
+			clearTimeout( stalled );
+			resolve( null );
+		};
 		request.onabort = request.onerror;
+		request.ontimeout = request.onerror;
+		watch();
 		request.send( body );
 	} );
 }
