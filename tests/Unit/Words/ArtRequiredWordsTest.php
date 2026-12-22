@@ -25,6 +25,7 @@ final class ArtRequiredWordsTest extends TestCase {
 		self::assertSame( 'Add your artwork', ArtRequiredWords::missing() );
 		self::assertSame( 'This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart.', ArtRequiredWords::complete() );
 		self::assertSame( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', ArtRequiredWords::bare() );
+		self::assertSame( 'Add your artwork to “Blank deck 8.25”', ArtRequiredWords::describe( 'Blank deck 8.25' ), 'the lists\' button, for a screen reader (F9, D-4017)' );
 	}
 
 	// The 1.13.0 whole read's W5-15: the refusal names the button by the button's own translation, so the two can't drift.

@@ -101,6 +101,8 @@ final class GraphicWiring {
 			Cart\DeckAloneHooks::class         => array( Scope::Everywhere ),
 			// And its page sells it only with artwork (#373).
 			Front\ArtworkStart::class          => array( Scope::Storefront ),
+			// And in the shop's lists, the Store API's products among them (the M23 audit's F9, D-4017).
+			Front\ArtworkLoop::class           => array( Scope::Storefront, Scope::Rest ),
 			// The editor's plain form is sent to the builder's page (A2).
 			Front\GraphicForm::class           => array( Scope::Storefront ),
 			// A deck's order line keeps its graphic, by the classic checkout and the Store API's (A3).

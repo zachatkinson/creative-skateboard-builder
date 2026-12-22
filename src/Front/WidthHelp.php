@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * "Help me pick a width" under the deck step's width question (#381, D-3885): a button of the step's GET form for each
- * shoe size of the kit's width guide, each height of the chart by height, and "I don't know their size". The one
+ * shoe size of the kit's width guide, each height of the chart by height, and "I don't know the size". The one
  * pressed is the link's `cbuild[_fit]`: `shoe-<row>`, `height-<row>` or `common`, or `open`, the guide open with nothing
  * asked, where its closed summary's link goes (D-4000). Only the request that sent it holds it; a link made from this
  * one does not.
@@ -37,7 +37,7 @@ final class WidthHelp {
 	public const string KEY = '_fit';
 
 	/**
-	 * "I don't know their size": the kit's most common adult width.
+	 * "I don't know the size": the kit's most common adult width.
 	 *
 	 * @since 1.13.0
 	 */

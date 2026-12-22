@@ -139,6 +139,16 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4002 · Past the start the page draws neither the guided start nor the ready builds, and the store loads the page for a view that shows one · 2026-12-21](D-4002.md)
 - [D-4003 · A lane is refused while one of OrbStack's Linux machines holds its ports · 2026-12-21](D-4003.md)
 - [D-4004 · A preset photo's media filter is its field's, not the template's · 2026-12-21](D-4004.md)
+- [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](D-4010.md)
+- [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](D-4011.md)
+- [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](D-4012.md)
+- [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](D-4013.md)
+- [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](D-4014.md)
+- [D-4015 · A simple deck sold only with artwork fires the action before WooCommerce's form as well as the one after · 2026-12-21](D-4015.md)
+- [D-4016 · A deck bought alone again takes the earlier line over only once its add has passed every check · 2026-12-21](D-4016.md)
+- [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](D-4017.md)
+- [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](D-4018.md)
+- [D-4020 · A test PHP would not load or run is refused with no site, by PHPStan at level 0 on the tests · 2026-12-21](D-4020.md)
 
 ## 1.12.0
 

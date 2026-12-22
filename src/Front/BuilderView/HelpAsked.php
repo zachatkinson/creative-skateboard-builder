@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * What the request asked of "Help me pick a width" (#381, D-3885), and the kit's most common adult width, which "I don't
- * know their size" names (D-3887), handed from the step to the width question together.
+ * know the size" names (D-3887), handed from the step to the width question together.
  *
  * @since 1.13.0
  */

@@ -1,0 +1,22 @@
+<?php
+// Gate 56: a private kitLine() over its case's protected one (wave 3, ab9d61556): PHP's fatal as the suite loads,
+// "Access level to ProbeTest::kitLine() must be protected (as in class ProbeCase) or weaker".
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+abstract class ProbeCase extends \WP_UnitTestCase {
+	protected function kitLine(): string {
+		return 'kit';
+	}
+}
+
+final class ProbeTest extends ProbeCase {
+	public function test_a_line(): void {
+		self::assertSame( 'cart', $this->kitLine() );
+	}
+
+	private function kitLine(): string {
+		return 'cart';
+	}
+}

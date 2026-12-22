@@ -196,7 +196,7 @@ final class ContainerTest extends TestCase {
 		// The loop above walks only what the lists hold, so a service dropped from one is caught here alone. The counts
 		// move with each service a change adds or drops, in that change's commit, and `git log -L` on this line tells
 		// each one's story: the message no longer keeps that history (the 1.13.0 audit's TST-11).
-		self::assertSame( array( 88, 68, 51 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'bindings, factories and hookable classes: a service added or dropped moves its list\'s count' );
+		self::assertSame( array( 88, 69, 52 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'bindings, factories and hookable classes: a service added or dropped moves its list\'s count' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -222,7 +222,7 @@ final class ContainerTest extends TestCase {
 		// D-2705: the graphics' name key's test likewise.
 		self::assertFalse( $container->has( \CreativeBranding\SkateboardBuilder\Health\NameKeyHealth::class ), 'no NameKeyHealth at boot' );
 		self::assertFalse( $container->has( \CreativeBranding\SkateboardBuilder\Health\NameKeyAction::class ), 'no NameKeyAction at boot' );
-		self::assertLessThanOrEqual( 60, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), eight in 1.9.0, the shoppers\' graphics\' hookables, the editor\'s placement route, plain form and cart hold, the graphics\' memory note in Site Health and the routes\' one no-store filter, and four in 1.10.0, the deck\'s order line, the review box\'s hooks, the print file\'s job and the emails\' hooks, and two in 1.13.0, artwork required\'s on the cart and on the deck\'s page, and the deck bought alone\'s, whose services wait for their first ask, and one more in 1.13.0, who the board is for on the build\'s lines, which holds nothing (D-2105, D-2150, D-2155, D-2156, D-2238, D-2287, D-2205 to D-2207, D-2510, D-3808, D-3810, D-3891)' );
+		self::assertLessThanOrEqual( 61, $built, 'what every scope\'s hookables build at boot: one more in 1.8.0, the Store API cart\'s check (D-2007), eight in 1.9.0, the shoppers\' graphics\' hookables, the editor\'s placement route, plain form and cart hold, the graphics\' memory note in Site Health and the routes\' one no-store filter, and four in 1.10.0, the deck\'s order line, the review box\'s hooks, the print file\'s job and the emails\' hooks, and two in 1.13.0, artwork required\'s on the cart and on the deck\'s page, and the deck bought alone\'s, whose services wait for their first ask, and one more in 1.13.0, who the board is for on the build\'s lines, which holds nothing, and one more, artwork required in the shop\'s lists, whose rule waits for its first ask (D-2105, D-2150, D-2155, D-2156, D-2238, D-2287, D-2205 to D-2207, D-2510, D-3808, D-3810, D-3891, D-4017)' );
 	}
 
 	public function test_set_replaces_a_service_and_has_reports_it(): void {
@@ -306,8 +306,8 @@ final class ContainerTest extends TestCase {
 			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
 			// COH-B4-9 (D-2283): the weekly Site Health check runs in cron, the memory's test with it.
 			'Cron'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
-			'Rest'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth', 'Rest\\StateRoute', 'Rest\\PrivateAnswers', 'Rest\\GraphicRoute', 'Rest\\PlacementRoute' ),
-			'Storefront' => array( 'Front\\StartButton', 'Front\\SeoHooks', 'Front\\ShareHooks', 'Front\\ArtworkStart', 'Front\\GraphicForm' ),
+			'Rest'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth', 'Rest\\StateRoute', 'Rest\\PrivateAnswers', 'Rest\\GraphicRoute', 'Rest\\PlacementRoute', 'Front\\ArtworkLoop' ),
+			'Storefront' => array( 'Front\\StartButton', 'Front\\SeoHooks', 'Front\\ShareHooks', 'Front\\ArtworkStart', 'Front\\ArtworkLoop', 'Front\\GraphicForm' ),
 		);
 		self::assertSame( array_column( Scope::cases(), 'name' ), array_keys( $scopes ), 'every scope' );
 		foreach ( Scope::cases() as $scope ) {

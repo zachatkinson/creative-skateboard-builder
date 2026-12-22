@@ -40,6 +40,19 @@ final class ArtRequiredWords {
 	}
 
 	/**
+	 * What the shop's lists' button does on a deck sold only with artwork, for a screen reader (the M23 audit's F9,
+	 * D-4017).
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param string $name The deck's name.
+	 */
+	public static function describe( string $name ): string {
+		/* translators: %s: a deck's name. */
+		return sprintf( __( 'Add your artwork to “%s”', 'creative-skateboard-builder' ), $name );
+	}
+
+	/**
 	 * Why the cart refuses a complete on a deck that takes the shopper's graphic, with none placed.
 	 *
 	 * @since 1.13.0

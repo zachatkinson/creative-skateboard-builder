@@ -94,7 +94,7 @@ final class WidthGuideCard {
 						$plugins ? '1' : '',
 						array( 'note' => __( 'The builder\'s rows go by US shoe size and are shown in the shopper\'s language. Ticked, the rows below are not saved: untick it to save your own. With no rows, the guide has the builder\'s.', 'creative-skateboard-builder' ) )
 					),
-					// From 1.13.0, the width "I don't know their size" names (#381, D-3887).
+					// From 1.13.0, the width "I don't know the size" names (#381, D-3887).
 					$this->fields->field(
 						Cards::at( self::COMMON ),
 						Cards::name( self::COMMON ),

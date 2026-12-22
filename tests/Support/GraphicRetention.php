@@ -25,9 +25,18 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 
 /**
- * For an IntegrationTestCase whose graphics are uploaded, kept and deleted; `uploadAs()` needs `GraphicKit` beside it.
+ * For an IntegrationTestCase whose graphics are uploaded, kept and deleted, with `GraphicKit` beside it for the kit
+ * `uploadAs()` uploads to: its `graphicKit()` is declared here, so a class without it fails as it loads (D-4020).
  */
 trait GraphicRetention {
+
+	/**
+	 * A kit that takes an upload, as `GraphicKit` makes it.
+	 *
+	 * @param bool   $on     Whether the switch is on.
+	 * @param string $status Its status.
+	 */
+	abstract protected static function graphicKit( bool $on = true, string $status = 'publish' ): int;
 
 	/**
 	 * The post a graphic is recorded as, by its token.
