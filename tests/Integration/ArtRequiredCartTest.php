@@ -327,6 +327,36 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'a complete with another graphic leaves the deck alone' );
 	}
 
+	// The M23 audit's F7 (D-4016): the line of a deck bought alone was taken out while the same graphic's add was still
+	// being judged, so a check after the plugin's that refused it left the cart with neither line. A refused add leaves
+	// the earlier line, by either route.
+	public function test_a_deck_alone_added_again_and_refused_by_a_later_check_leaves_the_earlier_line(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$alone = array(
+			'id'     => $this->parts['deck'],
+			'cbuild' => array(
+				'alone'  => $this->kit,
+				'proof'  => true,
+				'rights' => true,
+			),
+		);
+		self::assertSame( 201, $this->store( $alone )->get_status() );
+		$refused = static fn(): bool => false;
+		add_filter( 'woocommerce_add_to_cart_validation', $refused, 50 );
+		try {
+			$this->nextRequest();
+			self::assertSame( 400, $this->store( $alone )->get_status(), 'a later check refuses the add' );
+			self::assertSame( array( self::TOKEN ), self::printed(), 'the Store API: the earlier line kept' );
+			$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+			$this->nextRequest();
+			$this->deckForm( array( 'proof' => '1', 'rights' => '1' ) );
+			self::assertSame( array( self::TOKEN ), self::printed(), 'the form: the earlier line kept' );
+		} finally {
+			remove_filter( 'woocommerce_add_to_cart_validation', $refused, 50 );
+		}
+		self::assertSame( array( 1 ), array_values( array_column( WC()->cart->get_cart(), 'quantity' ) ), 'one deck' );
+	}
+
 	/**
 	 * The complete added by the Store API with its picks, the proof and the rights ticked, and taken.
 	 */

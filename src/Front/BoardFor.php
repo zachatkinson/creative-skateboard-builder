@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * "Who's this board for?" (#380, D-3803): an optional answer that changes what is open, never what exists. It travels
- * with the build's link as `cbuild[_for]`. Ask is Change's, from the bar: it asks the question again, with the picks
+ * with the visit's own links as `cbuild[_for]`, never with a shared one (D-4010). Ask is Change's, from the bar: it asks the question again, with the picks
  * kept.
  *
  * @since 1.13.0

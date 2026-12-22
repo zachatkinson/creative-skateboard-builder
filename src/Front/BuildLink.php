@@ -96,7 +96,7 @@ final readonly class BuildLink {
 	 * @param array<string, int>      $undo     The picks before a smart swap, which its Undo puts back, or none (from
 	 *                                          1.3.0, D-397). Only a swap's own link carries it: no link made from this one does.
 	 * @param string                  $boardFor Who the board is for, a `BoardFor` value, or empty where the link does
-	 *                                          not say (from 1.13.0, #380, D-3803). Every link made from this one carries it.
+	 *                                          not say (from 1.13.0, #380, D-3803). Each link made from this one but a shared one (D-4010).
 	 * @param int                     $choose   The picked deck that takes a graphic the deck step shows its cards in
 	 *                                          place of, or 0: Choose a different deck (from 1.13.0, #375, D-3804). No link made
 	 *                                          from this one carries it; the cards' form does.
@@ -437,12 +437,13 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * Shared: part IDs, the step, assembly (spec: Privacy), the slots left empty, who it is for (D-3803); no more.
+	 * Shared: part IDs, the step, assembly (spec: Privacy) and the slots left empty; no more. Who the board is for is
+	 * the shopper's, kept by the visit's own links and never by a shared one (the M23 audit's F1, D-4010).
 	 *
 	 * @since 0.6.0
 	 */
 	public function shared(): self {
 		// Nothing of the shelf: its width comes with the deck.
-		return new self( $this->picks, null, $this->step, $this->assembly, none: $this->none, boardFor: $this->boardFor );
+		return new self( $this->picks, null, $this->step, $this->assembly, none: $this->none );
 	}
 }

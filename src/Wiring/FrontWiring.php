@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Wiring;
 
 use CreativeBranding\SkateboardBuilder\Container;
+use CreativeBranding\SkateboardBuilder\Front\ArtworkLoop;
 use CreativeBranding\SkateboardBuilder\Front\ArtworkStart;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
@@ -71,6 +72,8 @@ final class FrontWiring {
 			StartButton::class     => static fn( Container $c ): object => new StartButton( $c->lazy( Kits::class ) ),
 			// 1.13.0: a deck that takes the shopper's graphic is sold from its page only with artwork (#373).
 			ArtworkStart::class    => static fn( Container $c ): object => new ArtworkStart( $c->lazy( ArtRequired::class ) ),
+			// And in the shop's lists, with no add from the list (the M23 audit's F9, D-4017).
+			ArtworkLoop::class     => static fn( Container $c ): object => new ArtworkLoop( $c->lazy( ArtRequired::class ) ),
 			SavedBuildHooks::class => static fn( Container $c ): object => new SavedBuildHooks( $c->lazy( SavedBuilds::class ), $c->lazy( MyBuildsView::class ), $c->get( Clock::class ), $c->lazy( ErasedBuilds::class ), $c->lazy( StartAddress::class ) ),
 			// The card's services are built on a page with a build in its address, when its head is printed.
 			ShareHooks::class      => static fn( Container $c ): object => new ShareHooks( $c->get( BuilderPlace::class ), $c->lazy( BuilderPage::class ), $c->lazy( ShareCard::class ) ),
