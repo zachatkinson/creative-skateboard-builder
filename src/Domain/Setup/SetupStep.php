@@ -56,13 +56,15 @@ enum SetupStep: string {
 	 * @param SetupFacts $facts What the shop's state says.
 	 */
 	public function done( SetupFacts $facts ): bool {
+		// The Check step is the default arm: an arm naming it would leave the match's unhandled branch, which no case
+		// reaches, under the domain's branch floor.
 		return $facts->kit && match ( $this ) {
 			self::Kit   => true,
 			self::Parts => $facts->checked && ! $facts->emptySlot,
 			self::Decks => $facts->decks || ! $facts->offered,
 			self::Lead  => $facts->lead || ! $facts->offered,
 			self::Page  => $facts->shown,
-			self::Check => $facts->checked && $facts->fresh,
+			default     => $facts->checked && $facts->fresh,
 		};
 	}
 

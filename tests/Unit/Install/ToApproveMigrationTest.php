@@ -41,6 +41,7 @@ final class ToApproveMigrationTest extends TestCase {
 		$graphics->records['a']   = self::graphic( 'a', 7, array( 7, 9 ) );
 		$graphics->records['bb']  = self::graphic( 'bb', 9, array( 9 ) );
 		$graphics->records['ccc'] = self::graphic( 'ccc', 0, array() );
+		$graphics->records['dddd'] = self::graphic( 'dddd', 5, array() );
 		$graphics->unread[3]      = new UnreadGraphic( 3, null, 11 );
 		$marked                   = new MarkedOrders();
 		$migration                = ( new ToApproveMigration( $graphics ) )->withApprove( $marked );
@@ -48,7 +49,7 @@ final class ToApproveMigrationTest extends TestCase {
 		$next = $migration->run( Cursor::start() );
 		self::assertTrue( $next->done, 'fewer than a page read: done' );
 		sort( $marked->marked );
-		self::assertSame( array( 7, 9 ), $marked->marked, 'an unread record names no order it can be trusted with' );
+		self::assertSame( array( 5, 7, 9 ), $marked->marked, 'a first order no longer going is read again; an unread record names no order it can be trusted with' );
 		self::assertSame( array( array( 0, 50 ) ), $graphics->pageAsks );
 	}
 

@@ -22,6 +22,15 @@
 			"Admin/SpecTablesScreen.php",
 			"Admin/ImportScreen.php",
 			"Admin/CheckScreen.php",
+			"Admin/OverviewScreen.php",
+			// The Overview's Site Health rows run WordPress's own tests (D-4074), and its task extends WooCommerce Home's Task,
+			// a class only WooCommerce loads (D-4066).
+			"Admin/Overview/HealthRows.php",
+			"Admin/Overview/SetupTask.php",
+			// The lists' filters and addresses (D-4070): HPOS's OrderUtil, the order statuses, the posts list's global type
+			// and WooCommerce Home's TaskLists; the tiles link through them. OverviewScreenTest proves both in wp-env.
+			"Admin/Overview/Links.php",
+			"Admin/Overview/Tiles.php",
 			// Each screen's form, acted on apart from its page since C-48 (D-1228): the request, the nonce and the capability.
 			"Admin/Check/CheckActions.php",
 			"Admin/Import/ImportActions.php",
@@ -149,6 +158,9 @@
 			// WordPress's image editor choice and memory limit for image work: GraphicLimitsTest under GD with the limit
 			// filtered, refused, and under Imagick and with more memory, taken; the arithmetic, GdMemory, is mutated (D-2238).
 			"Adapter/WpGdRoom.php",
+			"Adapter/WooGraphicsToApprove.php",
+			"Adapter/WooShopStanding.php",
+			"Adapter/WooWaitingMark.php",
 			"Adapter/ActionSchedulerQueue.php",
 			"Adapter/AttributeSpecSource.php",
 			"Adapter/DiskFiles.php",

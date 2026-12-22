@@ -86,16 +86,14 @@ final class ToApproveMigration implements Migration {
 			// The runner records the step failed and tries it again later, on a request this release's container serves.
 			throw new PluginException( 'The step was built without its writer; it runs on a later request.' );
 		}
-		$from  = is_int( $cursor->position ) ? $cursor->position : 0;
-		$page  = $this->graphics->page( $from, self::PAGE );
-		$marks = array();
+		$from = is_int( $cursor->position ) ? $cursor->position : 0;
+		$page = $this->graphics->page( $from, self::PAGE );
+		// The first order as well as those still going: the mark reads the order again, so a settled one is cleared.
+		$orders = array();
 		foreach ( $page->graphics as $graphic ) {
-			foreach ( array( $graphic->order, ...$graphic->orders ) as $order ) {
-				$marks[ $order ] = true;
-			}
+			array_push( $orders, $graphic->order, ...$graphic->orders );
 		}
-		unset( $marks[0] );
-		foreach ( array_keys( $marks ) as $order ) {
+		foreach ( array_diff( array_unique( $orders ), array( 0 ) ) as $order ) {
 			$this->approve->mark( $order );
 		}
 		return self::PAGE === $page->read() ? Cursor::at( $from + self::PAGE ) : Cursor::done();
