@@ -7,6 +7,12 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](D-4064.md)
 - [D-4065 · The admin gains an Overview tab and a collapsed card for kits' own features; no settings tabs, no wizard · 2026-12-22](D-4065.md)
 - [D-4066 · WooCommerce Home's "Things to do next" gains the builder's setup, amending D-4065 · 2026-12-22](D-4066.md)
+- [D-4070 · An order with a graphic waiting for staff carries `_cbuild_graphic_to_approve`, set from its lines' reviews · 2026-12-22](D-4070.md)
+- [D-4071 · The Overview's setup list: six steps ticked from the shop's state, read once by `SetupState` · 2026-12-22](D-4071.md)
+- [D-4072 · The setup list is hidden for the site, in the option `cbuild_setup_hidden` · 2026-12-22](D-4072.md)
+- [D-4073 · WooCommerce > Builder opens on the Overview; Spec tables moves to `tab=tables` · 2026-12-22](D-4073.md)
+- [D-4074 · The Overview lists the plugin's direct Site Health tests, run as Site Health runs them · 2026-12-22](D-4074.md)
+- [D-4075 · Kits that set their own features: a card shut until opened, listing only each kit's differences · 2026-12-22](D-4075.md)
 
 ## 1.13.0
 

@@ -196,7 +196,7 @@ final class ContainerTest extends TestCase {
 		// The loop above walks only what the lists hold, so a service dropped from one is caught here alone. The counts
 		// move with each service a change adds or drops, in that change's commit, and `git log -L` on this line tells
 		// each one's story: the message no longer keeps that history (the 1.13.0 audit's TST-11).
-		self::assertSame( array( 88, 69, 52 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'bindings, factories and hookable classes: a service added or dropped moves its list\'s count' );
+		self::assertSame( array( 90, 69, 52 ), array( count( $lists['bindings'] ), count( $lists['factories'] ), count( $lists['hookableClasses'] ) ), 'bindings, factories and hookable classes: a service added or dropped moves its list\'s count' );
 	}
 
 	// S12-8, D-1113: every request built the migration runner, its registry and the nine migrations to learn that the
@@ -248,7 +248,7 @@ final class ContainerTest extends TestCase {
 	public function test_the_registry_is_built_from_its_classes(): void {
 		$registry = ( new Container() )->get( MigrationRegistry::class );
 		$keys     = $registry->keys();
-		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1' ), $keys );
+		self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1', 'to_approve_1' ), $keys );
 	}
 
 	public function test_an_unknown_service_throws(): void {
@@ -306,7 +306,8 @@ final class ContainerTest extends TestCase {
 			'Cli'        => array( 'Hooks\\CliCommands', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
 			// COH-B4-9 (D-2283): the weekly Site Health check runs in cron, the memory's test with it.
 			'Cron'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth' ),
-			'Rest'       => array( 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth', 'Rest\\StateRoute', 'Rest\\PrivateAnswers', 'Rest\\GraphicRoute', 'Rest\\PlacementRoute', 'Front\\ArtworkLoop' ),
+			// From 1.14.0 BuilderHooks too: WooCommerce Home reads its task list over REST (D-4066).
+			'Rest'       => array( 'Admin\\BuilderHooks', 'Health\\SiteHealth', 'Health\\GraphicMemoryHealth', 'Rest\\StateRoute', 'Rest\\PrivateAnswers', 'Rest\\GraphicRoute', 'Rest\\PlacementRoute', 'Front\\ArtworkLoop' ),
 			'Storefront' => array( 'Front\\StartButton', 'Front\\SeoHooks', 'Front\\ShareHooks', 'Front\\ArtworkStart', 'Front\\ArtworkLoop', 'Front\\GraphicForm' ),
 		);
 		self::assertSame( array_column( Scope::cases(), 'name' ), array_keys( $scopes ), 'every scope' );

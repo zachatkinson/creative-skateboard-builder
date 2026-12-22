@@ -84,7 +84,7 @@ const SCREENS: Array< {
 		name: "Spec tables' Add chart",
 		region: '[role="dialog"]',
 		open: async ( page ) => {
-			await page.goto( '/wp-admin/admin.php?page=cbuild' );
+			await page.goto( '/wp-admin/admin.php?page=cbuild&tab=tables' );
 			await page
 				.locator( '.cbuild-header' )
 				.getByRole( 'button', { name: 'Add a chart', exact: true } )
@@ -95,7 +95,7 @@ const SCREENS: Array< {
 		name: "a maker's chart",
 		region: '#wpbody-content',
 		open: async ( page ) => {
-			await page.goto( '/wp-admin/admin.php?page=cbuild' );
+			await page.goto( '/wp-admin/admin.php?page=cbuild&tab=tables' );
 			await page
 				.locator( '#wpbody-content' )
 				.getByRole( 'link', { name: 'Independent', exact: true } )

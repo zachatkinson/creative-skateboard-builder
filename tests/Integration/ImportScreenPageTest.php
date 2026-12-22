@@ -37,11 +37,13 @@ final class ImportScreenPageTest extends IntegrationTestCase {
 
 		$this->signedInAs( 'shop_manager' );
 		$hooks = $this->service( BuilderHooks::class );
+		// From 1.14.0 the page's own address is the Overview's, and Spec tables has its tab (#391, D-4073).
+		$_GET['tab'] = 'tables';
 		ob_start();
 		$hooks->render();
 		$charts = (string) ob_get_clean();
 		self::assertStringContainsString( '<nav class="cbuild-tabs" aria-label="Builder">', $charts );
-		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=tables"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
 		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=import"\s*>Import and export</a>#', $charts );
 		self::assertStringContainsString( 'Add a chart', $charts );
 

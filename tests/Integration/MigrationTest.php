@@ -163,7 +163,7 @@ final class MigrationTest extends IntegrationTestCase {
 				$wpdb->query( 'DROP TABLE IF EXISTS ' . $parts ); // phpcs:ignore
 				$states = get_option( Options::MIGRATIONS );
 				self::assertIsArray( $states );
-				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1' ), array_keys( $states ) );
+				self::assertSame( array( 'schema_1', 'noop_1', 'spec_tables_1', 'schema_2', 'reserved_slot_keys_1', 'spec_tables_2', 'layer_renditions_1', 'schema_3', 'layer_renditions_2', 'schema_4', 'upkeep_1', 'schema_5', 'kit_switches_1', 'to_approve_1' ), array_keys( $states ) );
 				$later  = array(
 					'schema_2'             => true,
 					'reserved_slot_keys_1' => true,
@@ -480,8 +480,8 @@ final class MigrationTest extends IntegrationTestCase {
 
 		$states = get_option( Options::MIGRATIONS );
 		self::assertIsArray( $states );
-		self::assertSame( 'kit_switches_1', array_key_last( $states ), '1.10.0\'s one migration is the last' );
-		$earlier = array_diff_key( $states, array( 'kit_switches_1' => true ) );
+		self::assertSame( array( 'kit_switches_1', 'to_approve_1' ), array_slice( array_keys( $states ), -2 ), '1.10.0\'s one migration, then 1.14.0\'s' );
+		$earlier = array_diff_key( $states, array( 'kit_switches_1' => true, 'to_approve_1' => true ) );
 		self::assertCount( 12, $earlier, '1.9.0\'s twelve' );
 		update_option( Options::MIGRATIONS, $earlier, false );
 		update_option( Options::DB_VERSION, '11', true );
@@ -492,7 +492,7 @@ final class MigrationTest extends IntegrationTestCase {
 		self::assertSame( MigrationRegistry::VERSION, get_option( Options::DB_VERSION ) );
 		$after = get_option( Options::MIGRATIONS );
 		self::assertIsArray( $after );
-		self::assertSame( $earlier, array_diff_key( $after, array( 'kit_switches_1' => true ) ), 'the twelve it had run are as they were' );
+		self::assertSame( $earlier, array_diff_key( $after, array( 'kit_switches_1' => true, 'to_approve_1' => true ) ), 'the twelve it had run are as they were' );
 		self::assertSame( MigrationStatus::Done, MigrationState::fromArray( 'kit_switches_1', $after['kit_switches_1'] ?? null )->status );
 		self::assertFalse( $runner->needed() );
 

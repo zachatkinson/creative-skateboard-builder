@@ -1,0 +1,43 @@
+<?php
+/**
+ * "Kits that set their own features", from 1.14.0 a card shut like the others under WooCommerce > Settings > Builder
+ * (#391, D-4065, D-4075): each kit that differs from the shop's defaults, linked to its Build tab, and only how it
+ * differs. A `<details>`, so it opens with no script.
+ *
+ * @package CreativeBranding\SkateboardBuilder
+ *
+ * @var string                                                    $summary How many kits differ, in words.
+ * @var list<array{name: string, edit: string, differs: string}> $rows    Each kit: its name, its Build tab's address and how it differs, in words.
+ */
+
+declare( strict_types=1 );
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<details class="cbuild-kits-own card">
+	<summary>
+		<h2 id="cbuild-kits-own-title"><?php esc_html_e( 'Kits that set their own features', 'creative-skateboard-builder' ); ?></h2>
+		<span class="cbuild-kits-own__summary"><?php echo esc_html( $summary ); ?></span>
+	</summary>
+	<div class="cbuild-kits-own__body">
+		<?php require __DIR__ . '/settings-kits-own-note.php'; ?>
+		<table class="widefat striped">
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'Kit', 'creative-skateboard-builder' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Differs from the shop\'s defaults', 'creative-skateboard-builder' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $rows as $cbuild_kit ) : ?>
+					<tr>
+						<th scope="row"><a href="<?php echo esc_url( $cbuild_kit['edit'] ); ?>"><?php echo esc_html( $cbuild_kit['name'] ); ?></a></th>
+						<td><?php echo esc_html( $cbuild_kit['differs'] ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	</div>
+</details>

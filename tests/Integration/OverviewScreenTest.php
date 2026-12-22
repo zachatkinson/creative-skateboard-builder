@@ -1,0 +1,273 @@
+<?php
+/**
+ * WooCommerce > Builder > Overview, its links, and WooCommerce Home's task.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
+use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
+use CreativeBranding\SkateboardBuilder\Admin\BuilderRequest;
+use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
+use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\HealthRows;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\SetupTask;
+use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
+use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
+use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
+use CreativeBranding\SkateboardBuilder\Service\SetupState;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\SetupKeys;
+use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
+use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
+use DomainException;
+use WC_Product_Simple;
+
+/**
+ * #391 (D-4065, D-4066, D-4070, D-4072 to D-4075).
+ */
+final class OverviewScreenTest extends IntegrationTestCase {
+
+	use SendsSettings;
+
+	public function set_up(): void {
+		parent::set_up();
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+	}
+
+	public function tear_down(): void {
+		unset( $_GET['tab'], $_GET['table'], $_GET[ ToApproveKeys::PARAM ], $_GET[ Links::DECKS ], $_POST['cbuild_action'], $_POST['_wpnonce'], $_REQUEST['_wpnonce'] );
+		$GLOBALS['current_screen'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The screen a test set, put back.
+		parent::tear_down();
+	}
+
+	private function screen(): OverviewScreen {
+		return $this->service( OverviewScreen::class );
+	}
+
+	private static function drawn( OverviewScreen $screen ): string {
+		ob_start();
+		$screen->render();
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The screen the address asks for, as the page's hooks choose it.
+	 */
+	private function asked(): object {
+		$request = new BuilderRequest(
+			fn(): SpecTablesScreen => $this->service( SpecTablesScreen::class ),
+			fn(): ImportScreen => $this->service( ImportScreen::class ),
+			fn(): CheckScreen => $this->service( CheckScreen::class ),
+			fn(): OverviewScreen => $this->screen()
+		);
+		return $request->screen();
+	}
+
+	/**
+	 * Post the setup list's form, and answer where it leads.
+	 *
+	 * @param string $action `hide` or `show`.
+	 */
+	private function posted( string $action ): ?string {
+		$_POST['cbuild_action'] = $action;
+		$_POST['_wpnonce']      = wp_create_nonce( OverviewScreen::NONCE );
+		$_REQUEST['_wpnonce']   = $_POST['_wpnonce'];
+		return $this->screen()->handle();
+	}
+
+	public function test_the_page_opens_on_the_overview_and_an_address_kept_for_a_chart_still_opens_it(): void {
+		self::assertInstanceOf( OverviewScreen::class, $this->asked() );
+		$_GET['tab'] = 'tables';
+		self::assertInstanceOf( SpecTablesScreen::class, $this->asked() );
+		unset( $_GET['tab'] );
+		$_GET['table'] = '7';
+		self::assertInstanceOf( SpecTablesScreen::class, $this->asked(), 'admin.php?page=cbuild&table=7, as 1.13.0 wrote it' );
+		$_GET['tab'] = 'check';
+		self::assertInstanceOf( CheckScreen::class, $this->asked() );
+		$old = new BuilderRequest(
+			fn(): SpecTablesScreen => $this->service( SpecTablesScreen::class ),
+			fn(): ImportScreen => $this->service( ImportScreen::class ),
+			fn(): CheckScreen => $this->service( CheckScreen::class )
+		);
+		unset( $_GET['tab'], $_GET['table'] );
+		self::assertInstanceOf( SpecTablesScreen::class, $old->screen(), 'hooks 1.13.0\'s container built open on Spec tables' );
+	}
+
+	public function test_with_no_kit_the_setup_list_has_every_step_left_and_the_tiles_count_nothing(): void {
+		$page = self::drawn( $this->screen() );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild"\s+aria-current="page"\s*>Overview</a>#', $page );
+		self::assertStringContainsString( '<h2 id="cbuild-overview-setup">Set up the builder</h2>', $page );
+		self::assertStringContainsString( '0 of 6 steps done', $page );
+		self::assertSame( 6, substr_count( $page, '<span class="screen-reader-text">Not done yet</span>' ) );
+		self::assertStringContainsString( '<a href="' . esc_url( admin_url( 'post-new.php?post_type=product' ) ) . '">Add a product</a>', $page );
+		foreach ( array( 'graphics', 'check', 'kits', 'decks' ) as $tile ) {
+			self::assertMatchesRegularExpression( '#data-tile="' . $tile . '">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">0</span>#', $page, $tile );
+		}
+		self::assertStringContainsString( 'Not run yet', $page );
+		self::assertStringContainsString( 'No graphic is waiting.', $page );
+		self::assertStringContainsString( 'href="' . esc_url( Links::ordersUrl() ) . '"', $page );
+		self::assertStringContainsString( 'href="' . esc_url( Links::decksUrl() ) . '"', $page );
+		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'site-health.php' ) ) . '"', $page );
+		self::assertStringNotContainsString( '<script', $page, 'server markup alone' );
+		self::assertFalse( $this->service( SetupState::class )->done() );
+	}
+
+	public function test_each_step_is_ticked_from_the_shops_state(): void {
+		$kit  = KitFactory::kit( 'Ticked kit' );
+		$deck = new WC_Product_Simple();
+		$deck->set_name( 'Deck to print' );
+		$deck->set_status( 'draft' );
+		$deck->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
+		$deck->save();
+		$facts = ( new SetupState( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicDecks::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ), $this->service( ShopStanding::class ) ) )->facts();
+		self::assertTrue( $facts->kit, 'a kit, ' . $kit->get_id() );
+		self::assertTrue( $facts->decks, 'a deck that takes a graphic, in any status but the bin' );
+		self::assertFalse( $facts->lead, 'no settings saved' );
+		self::assertFalse( $facts->checked );
+		self::assertSame( 1, $this->service( ShopStanding::class )->decks() );
+		$deck->delete();
+		self::assertSame( 0, $this->service( ShopStanding::class )->decks(), 'binned' );
+		update_option( Options::SETTINGS, array( 'graphic_lead_days' => 10 ) );
+		self::assertTrue( $this->service( ShopStanding::class )->lead() );
+	}
+
+	public function test_the_shop_hides_the_list_for_the_site_and_shows_it_again(): void {
+		self::assertSame( OverviewScreen::url(), $this->posted( 'hide' ) );
+		self::assertSame( '1', get_option( SetupKeys::HIDDEN ) );
+		$page = self::drawn( $this->screen() );
+		self::assertStringNotContainsString( 'Set up the builder', $page );
+		self::assertStringContainsString( 'Show the setup list', $page );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		self::assertStringContainsString( 'Show the setup list', self::drawn( $this->screen() ), 'hidden for the site, not the user' );
+		self::assertSame( OverviewScreen::url(), $this->posted( 'show' ) );
+		self::assertFalse( get_option( SetupKeys::HIDDEN ) );
+		self::assertStringContainsString( 'Set up the builder', self::drawn( $this->screen() ) );
+		self::assertContains( SetupKeys::HIDDEN, Options::names(), 'uninstall deletes it' );
+	}
+
+	public function test_a_customer_or_a_stale_nonce_changes_nothing(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'customer' ) ) );
+		self::assertNull( $this->posted( 'hide' ) );
+		self::assertFalse( get_option( SetupKeys::HIDDEN ) );
+		self::assertSame( '', self::drawn( $this->screen() ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$_POST['cbuild_action'] = 'hide';
+		$_POST['_wpnonce']      = 'stale';
+		$_REQUEST['_wpnonce']   = 'stale';
+		add_filter( 'wp_die_handler', static fn(): callable => static function (): never {
+			throw new DomainException( 'refused' );
+		} );
+		try {
+			$this->screen()->handle();
+			self::fail( 'a stale nonce is refused' );
+		} catch ( DomainException $refused ) {
+			self::assertSame( 'refused', $refused->getMessage() );
+		}
+		self::assertFalse( get_option( SetupKeys::HIDDEN ) );
+	}
+
+	public function test_the_plugins_site_health_results_are_listed_the_ones_that_need_the_shop_first(): void {
+		$this->service( SiteHealth::class )->register();
+		$rows = HealthRows::of();
+		self::assertNotSame( array(), $rows );
+		$order = array_map( static fn( array $row ): int => array_search( $row['status'], array( 'critical', 'recommended', 'good' ), true ), $rows );
+		$sorted = $order;
+		sort( $sorted );
+		self::assertSame( $sorted, $order );
+		self::assertContainsOnly( 'string', array_column( $rows, 'label' ) );
+	}
+
+	public function test_the_products_list_keeps_to_the_decks_that_take_a_graphic_where_asked(): void {
+		global $typenow;
+		set_current_screen( 'edit-product' );
+		$typenow = 'product'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The list's own global, as WordPress sets it.
+		$links   = $this->service( Links::class );
+		$vars    = array( 'post_type' => 'product' );
+		self::assertSame( $vars, $links->request( $vars ), 'not asked' );
+		$_GET[ Links::DECKS ] = '1';
+		$vars['meta_query']   = array( array( 'key' => '_other' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- A test's own query.
+		$held                 = $links->request( $vars );
+		self::assertSame(
+			array(
+				array( 'key' => '_other' ),
+				array(
+					'key'   => GraphicKeys::DECK,
+					'value' => TakesGraphic::YES,
+				),
+			),
+			$held['meta_query'] ?? null,
+			'another plugin\'s kept beside it'
+		);
+		$typenow = 'page'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As above.
+		self::assertSame( $vars, $links->request( $vars ), 'another list is left alone' );
+		// The Orders list with HPOS off: held to the flag, and to the statuses the tile counts unless one was asked.
+		$typenow = 'shop_order'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As above.
+		self::assertSame( array( 'post_type' => 'shop_order' ), $links->request( array( 'post_type' => 'shop_order' ) ), 'not asked' );
+		$_GET[ ToApproveKeys::PARAM ] = '1';
+		$held                         = $links->request( array( 'post_status' => 'all' ) );
+		self::assertSame( array( array( 'key' => ToApproveKeys::META, 'value' => '1' ) ), $held['meta_query'] ?? null ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One pair.
+		self::assertNotContains( 'wc-pending', $held['post_status'] ?? array() );
+		self::assertContains( 'wc-processing', $held['post_status'] ?? array() );
+		self::assertSame( 'wc-on-hold', $links->request( array( 'post_status' => 'wc-on-hold' ) )['post_status'] ?? null, 'a status asked for is kept' );
+	}
+
+	public function test_woocommerce_homes_task_is_added_once_opens_the_overview_and_is_done_as_the_list_is(): void {
+		if ( null === TaskLists::get_list( 'extended' ) ) {
+			TaskLists::init();
+		}
+		$list = TaskLists::get_list( 'extended' );
+		self::assertInstanceOf( TaskList::class, $list, 'TaskLists.php:140 in WooCommerce 11.4.0' );
+		$links = $this->service( Links::class );
+		$links->task();
+		$links->task();
+		$task = TaskLists::get_task( SetupTask::ID );
+		self::assertInstanceOf( SetupTask::class, $task );
+		self::assertSame( 1, count( array_filter( $list->tasks, static fn( object $one ): bool => $one instanceof SetupTask ) ), 'once' );
+		self::assertSame( 'Set up the skateboard builder', $task->get_title() );
+		self::assertSame( OverviewScreen::url(), $task->get_action_url() );
+		self::assertFalse( $task->is_complete(), 'as the Overview\'s list' );
+		self::assertSame( $this->service( SetupState::class )->done(), $task->is_complete() );
+
+		// The list the shop hid: nothing is added, and nothing fails.
+		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
+		update_option( TaskList::HIDDEN_OPTION, array( 'extended' ) );
+		$links->task();
+		self::assertNull( TaskLists::get_task( SetupTask::ID ) );
+	}
+
+	public function test_the_settings_card_lists_only_how_each_kit_differs_from_the_shops_defaults(): void {
+		$document = ShopSwitches::owned( ShopSwitches::read( null )->fresh() );
+		$document = ShopSwitches::set( $document, 'guide', false );
+		$own      = KitFactory::kit( 'Kit & its own', array( Options::META_KIT_SETTINGS => $document ) );
+		KitFactory::kit( 'Same as the shop', array( Options::META_KIT_SETTINGS => ShopSwitches::owned( ShopSwitches::read( null )->fresh() ) ) );
+		$differs = $this->service( ShopStanding::class )->differing();
+		self::assertSame( array( $own->get_id() ), array_keys( $differs ), 'a kit that sets each feature at the shop\'s value differs in nothing' );
+		self::assertSame( array( 'guide' => false ), $differs[ $own->get_id() ]['differs'] );
+
+		$page = $this->service( SettingsPage::class );
+		self::assertInstanceOf( SettingsPage::class, $page );
+		ob_start();
+		$page->output();
+		$html = (string) ob_get_clean();
+		self::assertStringContainsString( '<details class="cbuild-kits-own card">', $html );
+		self::assertStringContainsString( '1 kit differs from the shop&#039;s defaults', $html );
+		$link = '<a href="' . esc_url( get_edit_post_link( $own->get_id(), 'raw' ) . '#cbuild-kit-settings-guide' ) . '">Kit &amp; its own</a>';
+		self::assertMatchesRegularExpression( '#' . preg_quote( $link, '#' ) . '</th>\s*<td>Help me choose: Off</td>#', $html );
+		self::assertInstanceOf( ShopDefaults::class, $this->service( ShopDefaults::class ) );
+	}
+}

@@ -60,7 +60,8 @@
         "cbuild_picture_failed",
         "cbuild_reindex_owed",
         "cbuild_reindex_state",
-        "cbuild_settings"
+        "cbuild_settings",
+        "cbuild_setup_hidden"
     ],
     "site_transients": [
         "cbuild_update_manifest"
@@ -267,7 +268,9 @@
         "cbuild_saved",
         "cbuild_compare",
         "cbuild_graphic_said",
-        "cbuild_graphic_sent"
+        "cbuild_graphic_sent",
+        "cbuild_to_approve",
+        "cbuild_takes_graphic"
     ],
     "account_endpoints": [
         "my-builds"
@@ -301,6 +304,7 @@
         "cbuild-builder",
         "cbuild-check",
         "cbuild-import",
+        "cbuild-overview",
         "cbuild-part-specs",
         "cbuild-spec-tables"
     ],

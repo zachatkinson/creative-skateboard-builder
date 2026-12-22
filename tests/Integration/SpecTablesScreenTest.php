@@ -90,7 +90,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 			[ $submenu, $_registered_pages ] = $menus;
 		}
 
-		self::assertSame( admin_url( 'admin.php?page=cbuild&table=7' ), SpecTablesScreen::url( array( 'table' => 7 ) ) );
+		self::assertSame( admin_url( 'admin.php?page=cbuild&tab=tables&table=7' ), SpecTablesScreen::url( array( 'table' => 7 ) ) );
 	}
 
 	public function test_the_list_names_each_chart_with_its_sizes_and_offers_to_add_one(): void {
@@ -109,7 +109,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<a class="button button-primary cbuild-header__action" href="#cbuild-add">Add a chart</a>', $list );
 		self::assertStringContainsString( '<div id="cbuild-add" class="cbuild-add" data-cbuild-cancel="Cancel">', $list );
 		self::assertStringContainsString( '<hr class="wp-header-end" />', $list );
-		self::assertStringContainsString( '<a href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $id ) ) . '">Thunder &amp; &quot;Co&quot;</a>', $list );
+		self::assertStringContainsString( '<a href="' . esc_url( admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $id ) ) . '">Thunder &amp; &quot;Co&quot;</a>', $list );
 		self::assertStringContainsString( '<td>1</td>', $list );
 		self::assertStringContainsString( '<div class="notice notice-success" role="status"><p>The chart was deleted.</p></div>', $list );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_action" value="add" />', $list );
@@ -139,7 +139,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		$tables     = $this->service( SpecTables::class )->all();
 		$id         = (int) array_key_first( $tables );
 		self::assertSame( 'Ace\'s "AF1"', $tables[ $id ]['name'], 'as typed, with no slash added' );
-		self::assertSame( admin_url( 'admin.php?page=cbuild&table=' . $id . '&notice=added' ), $next );
+		self::assertSame( admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $id . '&notice=added' ), $next );
 		self::assertSame( '', get_post_meta( $id, Options::META_TABLE_SEED, true ) );
 
 		[ $screen, $stay ] = $this->send(
@@ -164,12 +164,12 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		$page = self::drawn( $this->screen(), array( 'table' => $id, 'notice' => 'saved' ) );
 
 		// Breadcrumbs back to the list, and the maker as the page's one h1 (D-1020).
-		self::assertMatchesRegularExpression( '#<nav class="cbuild-header__crumbs" aria-label="Breadcrumbs">\s*<ol>\s*<li><a href="' . preg_quote( esc_url( admin_url( 'admin.php?page=cbuild' ) ), '#' ) . '">Spec tables</a><span aria-hidden="true">/</span></li>\s*</ol>\s*</nav>\s*<h1 class="cbuild-header__title">Independent</h1>#', $page );
+		self::assertMatchesRegularExpression( '#<nav class="cbuild-header__crumbs" aria-label="Breadcrumbs">\s*<ol>\s*<li><a href="' . preg_quote( esc_url( admin_url( 'admin.php?page=cbuild&tab=tables' ) ), '#' ) . '">Spec tables</a><span aria-hidden="true">/</span></li>\s*</ol>\s*</nav>\s*<h1 class="cbuild-header__title">Independent</h1>#', $page );
 		self::assertSame( 1, substr_count( $page, '<h1' ) );
 		self::assertStringNotContainsString( 'cbuild-tabs', $page );
 		self::assertStringNotContainsString( 'All spec tables', $page );
 		self::assertStringContainsString( 'The chart was saved. Every part is being read again, in the background.', $page );
-		self::assertStringContainsString( '<form method="post" action="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $id ) ) . '">', $page );
+		self::assertStringContainsString( '<form method="post" action="' . esc_url( admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $id ) ) . '">', $page );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_table" value="' . $id . '" />', $page );
 		self::assertSame( 4, substr_count( $page, '<fieldset class="cbuild-chart-row">' ), 'one size and three blank groups' );
 		self::assertSame( 4, substr_count( $page, '<legend>' ) );
@@ -191,7 +191,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertMatchesRegularExpression( '/name="cbuild_rows\[0\]\[source\]"\s+value="Independent, https:\/\/example.com\/chart"/', $page );
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_rows[0][specs][set_size]" value="2" />', $page, 'a figure the groups do not show rides along' );
 		self::assertStringNotContainsString( 'aria-invalid', $page );
-		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $id . '&delete=1' ) ) . '"', $page );
+		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $id . '&delete=1' ) ) . '"', $page );
 	}
 
 	public function test_a_shop_manager_saves_a_chart_as_the_index_writes_it_and_every_part_is_read_again(): void {
@@ -231,7 +231,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 				),
 			)
 		);
-		self::assertSame( admin_url( 'admin.php?page=cbuild&table=' . $id . '&notice=saved' ), $next );
+		self::assertSame( admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $id . '&notice=saved' ), $next );
 		self::assertSame( 'Indy\'s', get_post( $id )->post_title, 'as typed, with no slash added' );
 		self::assertSame(
 			array(
@@ -426,7 +426,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 				'cbuild_table'  => (string) $post,
 			)
 		);
-		self::assertSame( admin_url( 'admin.php?page=cbuild&notice=missing' ), $other );
+		self::assertSame( admin_url( 'admin.php?page=cbuild&tab=tables&notice=missing' ), $other );
 		self::assertNotNull( get_post( $post ), 'a post that is not a chart is left alone' );
 
 		[ , $next ] = $this->send(
@@ -435,7 +435,7 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 				'cbuild_table'  => (string) $id,
 			)
 		);
-		self::assertSame( admin_url( 'admin.php?page=cbuild&notice=deleted' ), $next );
+		self::assertSame( admin_url( 'admin.php?page=cbuild&tab=tables&notice=deleted' ), $next );
 		self::assertNull( get_post( $id ), 'not in the bin: gone' );
 	}
 

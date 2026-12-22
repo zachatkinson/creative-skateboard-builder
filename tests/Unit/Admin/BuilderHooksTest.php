@@ -82,8 +82,13 @@ final class BuilderHooksTest extends TestCase {
 		self::assertSame(
 			array(
 				array(
-					'label'   => 'Spec tables',
+					'label'   => 'Overview',
 					'url'     => 'https://shop.test/wp-admin/admin.php?page=cbuild',
+					'current' => false,
+				),
+				array(
+					'label'   => 'Spec tables',
+					'url'     => 'https://shop.test/wp-admin/admin.php?page=cbuild&tab=tables',
 					'current' => false,
 				),
 				array(
@@ -99,7 +104,9 @@ final class BuilderHooksTest extends TestCase {
 			),
 			BuilderHooks::tabs( BuilderHooks::TAB_IMPORT )
 		);
-		self::assertSame( array( true, false, false ), array_column( BuilderHooks::tabs( '' ), 'current' ) );
-		self::assertSame( array( false, false, true ), array_column( BuilderHooks::tabs( 'check' ), 'current' ) );
+		// From 1.14.0 the Overview first, at the page's own address (#391, D-4073).
+		self::assertSame( array( true, false, false, false ), array_column( BuilderHooks::tabs( '' ), 'current' ) );
+		self::assertSame( array( false, true, false, false ), array_column( BuilderHooks::tabs( 'tables' ), 'current' ) );
+		self::assertSame( array( false, false, false, true ), array_column( BuilderHooks::tabs( 'check' ), 'current' ) );
 	}
 }

@@ -14,6 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
+use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
@@ -63,7 +65,7 @@ final class AdminWiring {
 		return array(
 			// The settings tab extends a class WooCommerce loads on its settings screen alone, so it is built when asked for.
 			SettingsHooks::class       => static fn( Container $c ): object => new SettingsHooks( $c->lazy( SettingsPage::class ) ),
-			BuilderHooks::class        => static fn( Container $c ): object => new BuilderHooks( $c->lazy( SpecTablesScreen::class ), $c->lazy( ImportScreen::class ), $c->lazy( CheckScreen::class ) ),
+			BuilderHooks::class        => static fn( Container $c ): object => new BuilderHooks( $c->lazy( SpecTablesScreen::class ), $c->lazy( ImportScreen::class ), $c->lazy( CheckScreen::class ), $c->lazy( OverviewScreen::class ), $c->lazy( Links::class ) ),
 			// Nothing is built until a test runs or the Info tab is drawn.
 			SiteHealth::class          => static fn( Container $c ): object => new SiteHealth( $c->lazy( Health::class ), $c->lazy( ShopSettings::class ), $c->lazy( MigrationStore::class ), $c->lazy( CatalogueCheck::class ), $c->lazy( ComposedPictures::class ), $c->lazy( PartRenditions::class ) ),
 			// Nothing is built until Site Health runs its tests (D-2238).

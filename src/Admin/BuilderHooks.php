@@ -64,12 +64,16 @@ final class BuilderHooks implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param Closure(): SpecTablesScreen $tables Builds the Spec tables screen.
-	 * @param Closure(): ImportScreen     $import Builds the Import and export screen.
-	 * @param Closure(): CheckScreen      $check  Builds the Catalogue check's screen.
+	 * @param Closure(): SpecTablesScreen      $tables Builds the Spec tables screen.
+	 * @param Closure(): ImportScreen          $import Builds the Import and export screen.
+	 * @param Closure(): CheckScreen           $check  Builds the Catalogue check's screen.
+	 * @param (Closure(): OverviewScreen)|null $overview @since 1.14.0. Builds the Overview (#391, D-4073); null where
+	 *                                                  1.13.0's container built the hooks.
+	 * @param (Closure(): Overview\Links)|null $lists @since 1.14.0. The Orders and Products lists' filters the
+	 *                                                  Overview links to, and WooCommerce Home's task (D-4066, D-4070).
 	 */
-	public function __construct( Closure $tables, Closure $import, Closure $check ) {
-		$this->request = new BuilderRequest( $tables, $import, $check );
+	public function __construct( Closure $tables, Closure $import, Closure $check, ?Closure $overview = null, private ?Closure $lists = null ) {
+		$this->request = new BuilderRequest( $tables, $import, $check, $overview );
 	}
 
 	/**
@@ -77,14 +81,16 @@ final class BuilderHooks implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param string $current The tab being drawn: '' for Spec tables.
+	 * @param string $current The tab being drawn: one of `BuilderTabs`' or `TAB_*`.
 	 * @return list<array{label: string, url: string, current: bool}>
 	 */
 	public static function tabs( string $current ): array {
+		// From 1.14.0 the Overview first, at the page's own address, and Spec tables at `tab=tables` (#391, D-4073).
 		$tabs = array(
-			''               => __( 'Spec tables', 'creative-skateboard-builder' ),
-			self::TAB_IMPORT => __( 'Import and export', 'creative-skateboard-builder' ),
-			self::TAB_CHECK  => __( 'Catalogue check', 'creative-skateboard-builder' ),
+			BuilderTabs::OVERVIEW => __( 'Overview', 'creative-skateboard-builder' ),
+			BuilderTabs::TABLES   => __( 'Spec tables', 'creative-skateboard-builder' ),
+			self::TAB_IMPORT      => __( 'Import and export', 'creative-skateboard-builder' ),
+			self::TAB_CHECK       => __( 'Catalogue check', 'creative-skateboard-builder' ),
 		);
 		$list = array();
 		foreach ( $tabs as $tab => $label ) {
@@ -107,6 +113,74 @@ final class BuilderHooks implements Hookable {
 		add_action( 'admin_menu', array( $this, 'menu' ), 60, 0 );
 		// The Builder block's sidebar, in the block editor: the IDs its links lead to (COH-T-9, D-3105).
 		add_action( 'enqueue_block_editor_assets', array( BlockLinks::class, 'hand' ), 10, 0 );
+		if ( null !== $this->lists ) {
+			$this->lists();
+		}
+	}
+
+	/**
+	 * From 1.14.0: the Orders list's view of the orders with a graphic to approve and its query, with HPOS on and off;
+	 * the Products list's decks that take a graphic; and WooCommerce Home's task, which WooCommerce's REST API reads
+	 * too, so the hooks are on REST requests as well (#391, D-4066, D-4070).
+	 */
+	private function lists(): void {
+		foreach ( array( 'woocommerce_page_wc-orders', 'admin_page_wc-orders', 'edit-shop_order' ) as $screen ) {
+			// wp-admin/includes/class-wp-list-table.php:554 in WordPress 7.2.
+			add_filter( "views_{$screen}", array( $this, 'views' ), 20, 1 );
+		}
+		// src/Internal/Admin/Orders/ListTable.php:433 in WooCommerce 11.4.0, with HPOS on.
+		add_filter( 'woocommerce_shop_order_list_table_prepare_items_query_args', array( $this, 'orders' ), 20, 1 );
+		// wp-includes/class-wp.php:408, the posts lists, after WooCommerce's own at 10, which replaces `meta_query`.
+		add_filter( 'request', array( $this, 'request' ), 20, 1 );
+		// After WooCommerce's task lists are made, which its `Features` does as it loads (TaskLists.php:70).
+		add_action( 'init', array( $this, 'task' ), 20, 0 );
+	}
+
+	/**
+	 * The Orders list's views, with the orders with a graphic to approve.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param mixed $views The list's views.
+	 * @return mixed
+	 */
+	public function views( mixed $views ): mixed {
+		return null === $this->lists ? $views : ( $this->lists )()->views( $views );
+	}
+
+	/**
+	 * The HPOS Orders list's query.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param mixed $args The query's arguments.
+	 * @return mixed
+	 */
+	public function orders( mixed $args ): mixed {
+		return null === $this->lists ? $args : ( $this->lists )()->orders( $args );
+	}
+
+	/**
+	 * A posts list's query: the Orders list with HPOS off, and the Products list.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param mixed $vars The query's variables.
+	 * @return mixed
+	 */
+	public function request( mixed $vars ): mixed {
+		return null === $this->lists ? $vars : ( $this->lists )()->request( $vars );
+	}
+
+	/**
+	 * WooCommerce Home's task, "Set up the skateboard builder" (D-4066).
+	 *
+	 * @since 1.14.0
+	 */
+	public function task(): void {
+		if ( null !== $this->lists ) {
+			( $this->lists )()->task();
+		}
 	}
 
 	/**
@@ -137,7 +211,11 @@ final class BuilderHooks implements Hookable {
 		$screen = $this->request->screen();
 		self::styles();
 		$screen->styles();
-		$answer = $this->request->answer( $screen );
+		// The Overview sends no file, and `answer()` keeps the types 1.13.0's callers pass (D-1614).
+		$answer = $screen instanceof OverviewScreen ? array(
+			'file' => null,
+			'next' => $screen->handle(),
+		) : $this->request->answer( $screen );
 		if ( null !== $answer['file'] ) {
 			self::send( $answer['file'] );
 		}

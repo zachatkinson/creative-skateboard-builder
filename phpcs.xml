@@ -136,6 +136,7 @@
 		<exclude-pattern>src/Support/PhotoReadings.php$</exclude-pattern>
 		<exclude-pattern>src/Support/Requirements.php$</exclude-pattern>
 		<exclude-pattern>src/Support/ReviewLockKey.php$</exclude-pattern>
+		<exclude-pattern>src/Support/SetupKeys.php$</exclude-pattern>
 		<exclude-pattern>src/Support/StoredNames.php$</exclude-pattern>
 		<exclude-pattern>src/Support/Tables.php$</exclude-pattern>
 		<exclude-pattern>src/Support/ThemeClasses.php$</exclude-pattern>

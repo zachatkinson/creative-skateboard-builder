@@ -1,0 +1,106 @@
+/*
+ * WooCommerce > Builder > Overview (Admin\OverviewScreen, #391, D-4065): the setup list, the four tiles and the two
+ * lists under the header, server markup with no script. The tiles are a grid of four, then two, then one as the
+ * screen narrows, each a heading, a figure, a line and a link, read in that order. Core's design tokens where
+ * WordPress has its `wp-theme` stylesheet, with core's values where it has not, as admin-header.css. Logical
+ * properties, so a right-to-left page is mirrored. Printed inline under a handle with no file (D-450).
+ */
+/* stylelint-disable plugin-wpds/no-token-fallback-values -- WordPress 7.0 has no wp-theme stylesheet, so each token carries core's value (D-1020). */
+.cbuild-overview {
+	display: grid;
+	gap: 16px;
+	max-inline-size: 1200px;
+}
+
+.cbuild-overview__box {
+	padding: 16px 24px;
+	background: var(--wpds-color-background-surface-neutral-strong, #fff);
+	border: 1px solid var(--wpds-color-stroke-surface-neutral, #dcdcde);
+	border-radius: 8px;
+}
+
+.cbuild-overview h2 {
+	margin: 0 0 8px;
+	font-size: var(--wpds-typography-font-size-lg, 15px);
+	font-weight: 600;
+}
+
+.cbuild-overview__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px 16px;
+}
+
+.cbuild-overview__steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cbuild-overview__step {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 16px;
+	min-block-size: 44px;
+	border-block-start: 1px solid
+		var(--wpds-color-stroke-surface-neutral, #dcdcde);
+}
+
+.cbuild-overview__mark {
+	display: inline-block;
+	inline-size: 1.5em;
+	font-weight: 600;
+}
+
+.cbuild-overview__step--done .cbuild-overview__mark {
+	color: var(--wpds-color-foreground-content-success, #007017);
+}
+
+.cbuild-overview__tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cbuild-overview__figure {
+	display: block;
+	margin-block: 4px;
+	font-size: 2rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.cbuild-overview__line {
+	margin: 0 0 8px;
+	color: var(--wpds-color-foreground-content-neutral-weak, #707070);
+}
+
+.cbuild-overview__link {
+	display: inline-block;
+	padding-block: 12px;
+}
+
+.cbuild-overview__table {
+	overflow-x: auto;
+}
+
+.cbuild-overview__health {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cbuild-overview__health li {
+	padding-block: 4px;
+}
+
+.cbuild-overview__status {
+	font-weight: 600;
+}

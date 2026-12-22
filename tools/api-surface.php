@@ -373,6 +373,8 @@ cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\G
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\MyBuildsAddress' );
 // Options::names() lists the key graphics' stored names are made with, on GraphicNameKey from 1.10.0 (D-2700).
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\GraphicNameKey' );
+// Options::names() lists the Overview's hidden setup list, on SetupKeys from 1.14.0 (#391, D-4072).
+cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\SetupKeys' );
 $cbuild_options = cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Support\\Options' );
 // The upkeep jobs' group and names (D-1773): the ports it names are loaded first, as there is no autoloader here.
 cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Port\\ImportExpiry' );
@@ -465,7 +467,11 @@ $cbuild_surface = array(
 		cbuild_api_source_const( $cbuild_root . '/src/Front/MyBuildsView.php', 'PARAM' ),
 		cbuild_api_source_const( $cbuild_root . '/src/Front/CompareView.php', 'PARAM' ),
 		cbuild_api_source_const( $cbuild_root . '/src/Front/BuilderView/GraphicView.php', 'SAID' ),
-		cbuild_api_source_const( $cbuild_root . '/src/Front/OverflowedUpload.php', 'SENT' )
+		cbuild_api_source_const( $cbuild_root . '/src/Front/OverflowedUpload.php', 'SENT' ),
+		// From 1.14.0 the Orders list's graphics to approve and the Products list's decks that take a graphic, which
+		// the Overview links to (#391, D-4070).
+		cbuild_api_source_const( $cbuild_root . '/src/Support/ToApproveKeys.php', 'PARAM' ),
+		cbuild_api_source_const( $cbuild_root . '/src/Admin/Overview/Links.php', 'DECKS' )
 	),
 	'account_endpoints'       => cbuild_api_source_const( $cbuild_root . '/src/Front/SavedBuildHooks.php', 'ENDPOINT' ),
 	'admin_actions'           => cbuild_api_admin_actions( $cbuild_php ),

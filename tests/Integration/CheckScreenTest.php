@@ -32,14 +32,15 @@ final class CheckScreenTest extends IntegrationTestCase {
 
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\DrawsTheCheckScreen;
 
-	public function test_the_check_is_the_pages_third_tab_and_runs_only_when_asked(): void {
+	public function test_the_check_is_the_pages_last_tab_and_runs_only_when_asked(): void {
 		$this->signedInAs( 'shop_manager' );
 		$_GET['tab'] = 'check';
 		ob_start();
 		$this->service( BuilderHooks::class )->render();
 		$page = (string) ob_get_clean();
 		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*tab=check"\s+aria-current="page"\s*>Catalogue check</a>#', $page );
-		self::assertSame( 3, substr_count( $page, 'class="cbuild-tabs__tab"' ) );
+		// From 1.14.0 four: the Overview first (#391, D-4073); the check is still the last.
+		self::assertSame( 4, substr_count( $page, 'class="cbuild-tabs__tab"' ) );
 		// The header's own button runs the check (D-1020): a form of its own, the page's first, with the nonce.
 		self::assertStringNotContainsString( '<h2>Catalogue check</h2>', $page );
 		self::assertSame( 1, substr_count( $page, '<h1' ) );

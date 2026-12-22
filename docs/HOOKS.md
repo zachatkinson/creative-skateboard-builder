@@ -435,7 +435,7 @@ Until 1.7.0 the specs index kept both in its `source` and `source_ref` columns; 
 - A maker's size chart: the title is the maker's name, the rows are in `_cbuild_rows`.
 - Only a published one feeds the index.
 - Not public: it has no page, archive, search result, sitemap entry or REST route, and every capability on it is `manage_woocommerce`.
-- The shop edits it at WooCommerce > Builder (`admin.php?page=cbuild`); WordPress's own post screens are off for it.
+- The shop edits it at WooCommerce > Builder > Spec tables (`admin.php?page=cbuild`, and from 1.14.0 `admin.php?page=cbuild&tab=tables`, the page's own address being its Overview's; an address with `table` and no tab still opens the chart, D-4073); WordPress's own post screens are off for it.
 - Saving, binning, restoring or deleting one queues `cbuild_reindex`.
 - Independent, Thunder and Venture are made by the migration `spec_tables_1`.
 - From 0.7.0 Independent's rows carry each size's `baseplate`, and the migration `spec_tables_2` fills it on a chart made before, only where the chart holds none (D-189).
@@ -493,6 +493,7 @@ In the option `cbuild_settings`. [SETTINGS.md](SETTINGS.md) has each key's defau
 | `cbuild_picture_bytes` | 1.7.0 | How many bytes the composed pictures' folder holds, as the last prune counted it and each picture drawn since added to it. A job that draws a build's pictures prunes the folder first only when this is at the 200 MB cap, or not yet counted (S12-11, D-1777). Not autoloaded. Read it, never write it. |
 | `cbuild_check_fresh` | 1.5.0 | `1` while nothing a finding reads changed since the Catalogue check's last run, `0` after: the screen then says its findings may be out of date (D-790). Autoloaded. Read it, never write it. |
 | `cbuild_graphic_name_key` | 1.10.0 | The site's secret key shoppers' graphics' stored names are made with: 64 hexadecimal digits, made by the first file stored, and again by the first stored after it is lost. [Detail](#detail-of-cbuild_graphic_name_key) |
+| `cbuild_setup_hidden` | 1.14.0 | **@since 1.14.0.** `1` once the shop hid WooCommerce > Builder > Overview's "Set up the builder", for the whole site; deleted when it shows it again (#391, D-4072). Not autoloaded. Uninstall deletes it. Read it, never write it. |
 
 #### Detail of cbuild_import_state
 
@@ -2090,11 +2091,12 @@ Each admin screen loads its script and styles under handles of the plugin's own,
 | `cbuild-admin-spec-tables` | 1.5.0 | WooCommerce > Builder's Spec tables script, the makers' charts (D-641). |
 | `cbuild-admin-build-tab` | 1.5.0 | The Build tab's script, on a kit's product screen alone (D-609). It replaces 1.4.0's `cbuild-build-tab` script handle; the tab's style handle keeps that name. |
 | `cbuild-part-specs` (script and style) | 1.5.0 | The Part specs panel's script and style, on the product screens, a name it had before 1.5.0 and public from 1.5.0. The script loads the admin kit's form once the panel or a variation is opened (D-621), so a product screen that never opens it loads none of DataForm. |
-| `cbuild-builder` | 1.5.0 | WooCommerce > Builder's header and tabs, on its three tabs and a chart's page, printed inline with no file (D-450), after core's design tokens, `wp-theme`, where WordPress registers them (7.1 on), and alone where it does not (7.0, D-1020). |
+| `cbuild-builder` | 1.5.0 | WooCommerce > Builder's header and tabs, on each of its tabs and a chart's page, printed inline with no file (D-450), after core's design tokens, `wp-theme`, where WordPress registers them (7.1 on), and alone where it does not (7.0, D-1020). |
 | `cbuild-build-tab` (style) | 1.5.0 | The Build tab's style rules, printed inline with no file (D-450). |
 | `cbuild-check` | 1.5.0 | The Catalogue check's style rules, printed inline with no file (D-450). |
 | `cbuild-import` | 1.5.0 | Import and export's style rules, printed inline with no file (D-450). |
 | `cbuild-spec-tables` | 1.5.0 | Spec tables' style rules, printed inline with no file (D-450). |
+| `cbuild-overview` | 1.14.0 | **@since 1.14.0.** The Overview's style rules, printed inline with no file, enqueued after `cbuild-builder` (#391, D-4065). |
 
 ### Offer in the builder again
 
@@ -2130,6 +2132,7 @@ A graphic is private: only the visitor or account that uploaded it, and staff wi
 | `cbuild/v1/graphics/(?P<token>[0-9a-f]{32})` (`GET`, `DELETE`) | 1.9.0 | `GET` answers the image itself, streamed from its file as the answer goes, never held whole in memory (D-2235), with `Content-Length`, `Content-Disposition: inline`. [Detail](#detail-of-cbuildv1graphicsptoken0-9a-f32-get-delete) |
 | `cbuild/v1/graphics/(?P<token>[0-9a-f]{32})/placement` (`PUT`) | 1.9.0 | **@since 1.9.0.** The editor's placement (spec: The editor (A2)), with the nonce of `cbuild_graphic` in `X-CBuild-Nonce`. [Detail](#detail-of-cbuildv1graphicsptoken0-9a-f32placement-put) |
 | `cbuild/v1/graphics/placement` (`DELETE`) | 1.9.0 | **@since 1.9.0.** Takes the graphic off a kit's deck (`kit`), with the nonce, counted against the state route's rate limit as the editor's plain form's Remove is (D-2275). [Detail](#detail-of-cbuildv1graphicsplacement-delete) |
+| `cbuild_to_approve` and `cbuild_takes_graphic` (query parameters) | 1.14.0 | **@since 1.14.0.** `cbuild_to_approve=1` on the Orders list, with HPOS on or off, lists the orders with a shopper's graphic waiting for staff, as the view "Graphics to approve" and the Overview's tile do; `cbuild_takes_graphic=1` on the Products list lists the decks that take a shopper's graphic (#391, D-4070). |
 | `cbuild_graphic_said` and `cbuild_graphic_sent` (query parameters) | 1.9.0 | **@since 1.9.0.** The builder's address after the editor's plain form, which works without the script (D-2154, D-2222). [Detail](#detail-of-cbuild_graphic_said-and-cbuild_graphic_sent-query-parameters) |
 | `cbuild_graphic` (post type) | 1.9.0 | One graphic's record: private, with no screen, page, archive, search result, sitemap entry or REST route of WordPress's own, every capability `manage_woocommerce`. [Detail](#detail-of-cbuild_graphic-post-type) |
 | `_cbuild_graphic` (post meta) | 1.9.0 | On a `cbuild_graphic` post: `array{type: string, width: int, height: int, bytes: int, order: int}`, `order` the order that holds it, 0 where none does. [Detail](#detail-of-_cbuild_graphic-post-meta) |
