@@ -173,12 +173,16 @@ describe( 'the artwork state on the stage', () => {
 				vi.advanceTimersToNextFrame();
 				vi.advanceTimersToNextFrame();
 			}
-			expect( scrolled.mock.calls, entrance ).toContainEqual( [
-				{ block: 'start' },
-			] );
-			expect( focused.mock.calls, entrance ).toContainEqual( [
-				{ preventScroll: true },
-			] );
+			expect( { entrance, calls: scrolled.mock.calls } ).toEqual( {
+				entrance,
+				calls: expect.arrayContaining( [ [ { block: 'start' } ] ] ),
+			} );
+			expect( { entrance, calls: focused.mock.calls } ).toEqual( {
+				entrance,
+				calls: expect.arrayContaining( [
+					[ { preventScroll: true } ],
+				] ),
+			} );
 			expect(
 				scrolled.mock.invocationCallOrder[ 0 ],
 				`${ entrance }: the scroll before the focus`
