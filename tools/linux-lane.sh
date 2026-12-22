@@ -29,10 +29,16 @@ lane="$1"
 case "$lane" in 1 | 2 | 3) ;; *) usage ;; esac
 shift
 
-# The lane's ports and lock first: run again inside tools/lane.sh, which sets both.
+arch="${CBUILD_LINUX_ARCH:-amd64}"
+case "$arch" in amd64 | arm64) ;; *) echo "linux-lane: CBUILD_LINUX_ARCH is amd64 or arm64, not ${arch}." >&2; exit 2 ;; esac
+machine="${CBUILD_LINUX_MACHINE:-cbuild-ci}"
+[ "$arch" = amd64 ] || machine="${machine}-${arch}"
+
+# The lane's ports and lock first: run again inside tools/lane.sh, which sets both. Its own machine's sites on the
+# lane's ports are this run's, which lane.sh lets through by the machine's name (D-4003).
 case " ${CBUILD_LANES_HELD:-} " in
 	*" $lane "*) ;;
-	*) exec bash tools/lane.sh "$lane" bash tools/linux-lane.sh "$lane" "$@" ;;
+	*) CBUILD_LINUX_LANE_RUN="$machine" exec bash tools/lane.sh "$lane" bash tools/linux-lane.sh "$lane" "$@" ;;
 esac
 
 read -r -a orb <<< "${CBUILD_ORB:-orb}"
@@ -44,10 +50,6 @@ if [ -n "$(git status --porcelain)" ]; then
 	echo "linux-lane: the tree has changes; the Linux clone can only stand on a commit. Commit first." >&2
 	exit 1
 fi
-arch="${CBUILD_LINUX_ARCH:-amd64}"
-case "$arch" in amd64 | arm64) ;; *) echo "linux-lane: CBUILD_LINUX_ARCH is amd64 or arm64, not ${arch}." >&2; exit 2 ;; esac
-machine="${CBUILD_LINUX_MACHINE:-cbuild-ci}"
-[ "$arch" = amd64 ] || machine="${machine}-${arch}"
 source_dir="$PWD"
 commit="$(git rev-parse HEAD)"
 

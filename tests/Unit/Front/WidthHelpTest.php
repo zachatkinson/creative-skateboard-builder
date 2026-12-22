@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Front\WidthHelp;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ShelvedKit;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,9 +54,21 @@ final class WidthHelpTest extends TestCase {
 	}
 
 	public function test_offers_each_shoe_size_each_height_and_i_dont_know_closed_till_asked(): void {
-		$guide = $this->guide( array() );
-		self::assertSame( 'Not sure? Help me pick a width', $guide['summary'] );
-		self::assertFalse( $guide['open'], 'closed for one who skates, or who skips (#380)' );
+		$closed = $this->guide( array() );
+		self::assertSame( 'Not sure? Help me pick a width', $closed['summary'] );
+		self::assertFalse( $closed['open'], 'closed for one who skates, or who skips (#380)' );
+		// Closed, none of it is drawn: its summary is a link to it open (D-4000).
+		self::assertSame( WidthHelpView::none(), $closed['help'] );
+		self::assertTrue( $closed['ask']['shown'] );
+		$guide = $this->guide( array( '_fit' => 'open' ) );
+		self::assertTrue( $guide['open'], 'open by its link' );
+		self::assertSame(
+			array(
+				'shown' => false,
+				'url'   => '',
+			),
+			$guide['ask']
+		);
 		$help = $guide['help'];
 		self::assertSame( 'cbuild[_fit]', $help['name'] );
 		self::assertSame( array( 'shoe', 'height' ), array_column( $help['charts'], 'key' ), 'the shoe sizes, then the heights' );

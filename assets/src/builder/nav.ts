@@ -5,6 +5,7 @@ import { getConfig } from '@wordpress/interactivity';
 import { arAnswered, arPicked } from './ar-view';
 import { ready } from './board-image';
 import { unswap } from './board-swap';
+import { drawn } from './drawn';
 import { browser, fields } from './forms';
 import { NAME } from './name';
 import { Navigator } from './navigate';
@@ -131,6 +132,7 @@ export function nav( state: State ): Navigator {
 				}
 			},
 			settle: ( view ) => ready( state, view ),
+			drawn: ( view ) => drawn( view as Shown ),
 			limited: ( message ) => {
 				undoPress();
 				state.limited = message;

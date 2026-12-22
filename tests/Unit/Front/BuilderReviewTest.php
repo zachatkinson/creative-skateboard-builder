@@ -71,6 +71,11 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'guide'   => array(
 					'open'    => false,
 					'shown'   => false,
+					// From 1.13.0 its closed summary is a link to it open, gone with it (D-4000).
+					'ask'     => array(
+						'shown' => false,
+						'url'   => '',
+					),
 					'summary' => '',
 					'caption' => '',
 					'shoe'    => '',

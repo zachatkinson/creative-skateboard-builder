@@ -262,6 +262,39 @@ describe( 'Navigator', () => {
 		expect( h.fallbacks ).toEqual( [] );
 	} );
 
+	it( 'loads the page, by the move’s fallback, for a view whose markup the page was rendered without (D-4002)', async () => {
+		const h = harness();
+		const asked: View[] = [];
+		h.deps.drawn = ( v ) => {
+			asked.push( v );
+			return v.url.includes( 'start' );
+		};
+		const navigator = new Navigator( h.deps );
+		const back = view( 'https://shop.example/?page_id=25' );
+		navigator.go( {
+			fields: [],
+			fallback: () => h.fallbacks.push( 'reload' ),
+		} );
+		h.reply( answer( { view: back } ) );
+		await settle();
+		expect( asked ).toEqual( [ back ] );
+		expect( h.fallbacks ).toEqual( [ 'reload' ] );
+		expect( h.shown ).toEqual( [] );
+		expect( h.pending ).toEqual( [ false ] );
+
+		const start = view( 'https://shop.example/?page_id=25&start' );
+		navigator.go( {
+			fields: [],
+			fallback: () => h.fallbacks.push( 'reload' ),
+		} );
+		h.reply( answer( { view: start } ) );
+		await settle();
+		expect( h.shown, 'a view the page can show is shown' ).toEqual( [
+			start,
+		] );
+		expect( h.fallbacks ).toEqual( [ 'reload' ] );
+	} );
+
 	it( 'makes a new entry for a view the store says is a step of its own, though a pick brought it', async () => {
 		const h = harness();
 		h.turn = ( v ) => ( v.url.includes( 'changes' ) ? 'push' : 'replace' );
