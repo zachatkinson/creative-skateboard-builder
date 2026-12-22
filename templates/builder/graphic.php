@@ -35,46 +35,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	// graphic takes it off the deck: outside the editor, which is hidden then (D-2226).
 	?>
 	<p class="screen-reader-text" aria-live="polite" data-wp-text="state.graphicSaid"></p>
-	<?php // Before the upload, closed until asked for: the usual mistakes (#378, D-3824). Above the form, so the step ends on a line the shopper sees, which the bar's room clears (#382, D-3830). ?>
-	<details class="cbuild-graphic__tips" data-wp-bind--hidden="state.view.graphic.closed">
-		<summary class="cbuild-graphic__summary"><?php esc_html_e( 'Tips for a sharp print', 'creative-skateboard-builder' ); ?></summary>
-		<ul>
-			<li><?php esc_html_e( 'Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller.', 'creative-skateboard-builder' ); ?></li>
-			<li><?php esc_html_e( 'A phone photo across the deck\'s width prints sharp over about a third of its length.', 'creative-skateboard-builder' ); ?></li>
-			<li><?php esc_html_e( 'A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller.', 'creative-skateboard-builder' ); ?></li>
-		</ul>
-	</details>
-	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
-	<?php
-	// With the script the form is a drop zone around the file field, never in its place: a file dropped on it, or pasted
-	// while the editor shows, goes the way a chosen one does (#390, D-3826). Without the script, the plain form alone.
-	?>
-	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--hidden="state.view.graphic.closed" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload" data-wp-bind--aria-busy="state.graphicSending" data-wp-class--cbuild-graphic__zone="state.live" data-wp-class--cbuild-graphic__over="state.view.graphic.dragged" data-wp-on--dragenter="actions.graphicFiles" data-wp-on--dragover="actions.graphicFiles" data-wp-on--dragleave="actions.graphicFiles" data-wp-on--drop="actions.graphicFiles" data-wp-on-document--paste="actions.graphicFiles">
-		<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="upload">
-		<input type="hidden" name="<?php echo esc_attr( GraphicForm::BACK ); ?>" data-wp-bind--value="state.view.graphic.back">
-		<input type="hidden" name="<?php echo esc_attr( GraphicForm::KIT ); ?>" data-wp-bind--value="state.view.graphic.kit">
-		<input type="hidden" name="<?php echo esc_attr( GraphicForm::DECK ); ?>" data-wp-bind--value="state.view.graphic.deck">
-		<input type="hidden" name="<?php echo esc_attr( GraphicForm::NONCE ); ?>" data-wp-bind--value="state.view.graphic.nonce">
-		<?php // From the deck page's Add artwork to this board, the field takes the page's autofocus, so it is in view and focused on arrival (#373, D-3890). ?>
-		<?php // One label, its words the ones shown: a hidden span is no part of the field's name (#301). ?>
-		<label class="cbuild-graphic__label" for="cbuild-graphic-file"><span data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></span><span data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></span></label>
-		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227), after the lead's types and limits, which the picked deck's link moves focus past (D-2921). ?>
-		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
-		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-sharp cbuild-graphic-refused" data-wp-on--change="actions.graphicFiles" data-wp-bind--autofocus="state.view.alone.upload" required>
-		<p class="cbuild-graphic__drop" hidden data-wp-bind--hidden="!state.live"><?php esc_html_e( 'Choose a file or drop it here.', 'creative-skateboard-builder' ); ?></p>
-		<?php // As a file is sent: its name and thumbnail at once, and how much has gone; the percentage said politely above (#390, D-3826). ?>
-		<p class="cbuild-graphic__chosen" hidden data-wp-bind--hidden="!state.view.graphic.chosen">
-			<img class="cbuild-graphic__thumb" alt="" data-wp-bind--src="state.view.graphic.thumb">
-			<span data-wp-text="state.view.graphic.chosen"></span>
-			<progress max="100" aria-label="<?php esc_attr_e( 'Upload progress', 'creative-skateboard-builder' ); ?>" data-wp-bind--hidden="!state.graphicSending" data-wp-bind--value="state.view.graphic.progress"></progress>
-		</p>
-		<?php // With the script a file is sent as it is chosen, focus kept on the field, and Upload is the plain form's alone (D-2749). ?>
-		<button class="cbuild-chip cbuild-graphic__send" type="submit" data-wp-bind--hidden="state.live"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
-	</form>
-	<?php // Under the file field, before a file is chosen, with and without the script: the least size for a sharp print that fills this deck (#378, D-3824). ?>
-	<p class="cbuild-graphic__sharp" id="cbuild-graphic-sharp" data-wp-bind--hidden="!state.view.graphic.sharp" data-wp-text="state.view.graphic.sharp"></p>
-	<?php // Shown by the script while an upload is on its way, past a moment, and said in the polite region above (D-2254). ?>
-	<p class="cbuild-graphic__sending" hidden data-wp-bind--hidden="!state.view.graphic.sending" data-wp-text="state.view.graphic.sending"></p>
+	<?php // Once a graphic is placed, the deck being edited comes first, before Use another image, and the help for the first upload gives way (_graphic.scss), so the deck is on the screen (the M23 walkthrough, W3, D-4041). ?>
 	<div class="cbuild-graphic__editor" data-wp-bind--hidden="!state.view.graphic.art.shown">
 		<?php
 		// The deck, nose up, as boxes in percentages of its frame (D-2154): what lies past the bleed faint, the rest
@@ -152,4 +113,44 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 			<p class="cbuild-graphic__next" data-wp-bind--hidden="state.view.alone.on"><?php esc_html_e( 'You check the proof and confirm it at the review, before you add the build to your cart.', 'creative-skateboard-builder' ); ?></p>
 		</div>
 	</div>
+	<?php // Before the upload, closed until asked for: the usual mistakes (#378, D-3824). Above the form, so the step ends on a line the shopper sees, which the bar's room clears (#382, D-3830). ?>
+	<details class="cbuild-graphic__tips" data-wp-bind--hidden="state.view.graphic.closed">
+		<summary class="cbuild-graphic__summary"><?php esc_html_e( 'Tips for a sharp print', 'creative-skateboard-builder' ); ?></summary>
+		<ul>
+			<li><?php esc_html_e( 'Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller.', 'creative-skateboard-builder' ); ?></li>
+			<li><?php esc_html_e( 'A phone photo across the deck\'s width prints sharp over about a third of its length.', 'creative-skateboard-builder' ); ?></li>
+			<li><?php esc_html_e( 'A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller.', 'creative-skateboard-builder' ); ?></li>
+		</ul>
+	</details>
+	<?php // The plain form: a page with no script sends it, and the graphic comes back placed with Fit to deck. ?>
+	<?php
+	// With the script the form is a drop zone around the file field, never in its place: a file dropped on it, or pasted
+	// while the editor shows, goes the way a chosen one does (#390, D-3826). Without the script, the plain form alone.
+	?>
+	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--hidden="state.view.graphic.closed" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload" data-wp-bind--aria-busy="state.graphicSending" data-wp-class--cbuild-graphic__zone="state.live" data-wp-class--cbuild-graphic__over="state.view.graphic.dragged" data-wp-on--dragenter="actions.graphicFiles" data-wp-on--dragover="actions.graphicFiles" data-wp-on--dragleave="actions.graphicFiles" data-wp-on--drop="actions.graphicFiles" data-wp-on-document--paste="actions.graphicFiles">
+		<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="upload">
+		<input type="hidden" name="<?php echo esc_attr( GraphicForm::BACK ); ?>" data-wp-bind--value="state.view.graphic.back">
+		<input type="hidden" name="<?php echo esc_attr( GraphicForm::KIT ); ?>" data-wp-bind--value="state.view.graphic.kit">
+		<input type="hidden" name="<?php echo esc_attr( GraphicForm::DECK ); ?>" data-wp-bind--value="state.view.graphic.deck">
+		<input type="hidden" name="<?php echo esc_attr( GraphicForm::NONCE ); ?>" data-wp-bind--value="state.view.graphic.nonce">
+		<?php // From the deck page's Add artwork to this board, the field takes the page's autofocus, so it is in view and focused on arrival (#373, D-3890). ?>
+		<?php // One label, its words the ones shown: a hidden span is no part of the field's name (#301). ?>
+		<label class="cbuild-graphic__label" for="cbuild-graphic-file"><span data-wp-bind--hidden="state.view.graphic.art.shown"><?php esc_html_e( 'Your image', 'creative-skateboard-builder' ); ?></span><span data-wp-bind--hidden="!state.view.graphic.art.shown"><?php esc_html_e( 'Use another image', 'creative-skateboard-builder' ); ?></span></label>
+		<?php // Before the picker opens, beside the button, and read with the field (spec: Rights, before the picker opens; D-2227), after the lead's types and limits, which the picked deck's link moves focus past (D-2921). ?>
+		<p class="cbuild-graphic__rights" id="cbuild-graphic-rights"><?php esc_html_e( 'Upload only an image you own or have permission to print. The shop can refuse any graphic.', 'creative-skateboard-builder' ); ?></p>
+		<input class="cbuild-graphic__file" id="cbuild-graphic-file" type="file" name="<?php echo esc_attr( GraphicForm::FILE ); ?>" data-wp-bind--accept="state.view.graphic.accept" aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-sharp cbuild-graphic-refused" data-wp-on--change="actions.graphicFiles" data-wp-bind--autofocus="state.view.alone.upload" required>
+		<p class="cbuild-graphic__drop" hidden data-wp-bind--hidden="!state.live"><?php esc_html_e( 'Choose a file or drop it here.', 'creative-skateboard-builder' ); ?></p>
+		<?php // As a file is sent: its name and thumbnail at once, and how much has gone; the percentage said politely above (#390, D-3826). ?>
+		<p class="cbuild-graphic__chosen" hidden data-wp-bind--hidden="!state.view.graphic.chosen">
+			<img class="cbuild-graphic__thumb" alt="" data-wp-bind--src="state.view.graphic.thumb">
+			<span data-wp-text="state.view.graphic.chosen"></span>
+			<progress max="100" aria-label="<?php esc_attr_e( 'Upload progress', 'creative-skateboard-builder' ); ?>" data-wp-bind--hidden="!state.graphicSending" data-wp-bind--value="state.view.graphic.progress"></progress>
+		</p>
+		<?php // With the script a file is sent as it is chosen, focus kept on the field, and Upload is the plain form's alone (D-2749). ?>
+		<button class="cbuild-chip cbuild-graphic__send" type="submit" data-wp-bind--hidden="state.live"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
+	</form>
+	<?php // Under the file field, before a file is chosen, with and without the script: the least size for a sharp print that fills this deck (#378, D-3824). ?>
+	<p class="cbuild-graphic__sharp" id="cbuild-graphic-sharp" data-wp-bind--hidden="!state.view.graphic.sharp" data-wp-text="state.view.graphic.sharp"></p>
+	<?php // Shown by the script while an upload is on its way, past a moment, and said in the polite region above (D-2254). ?>
+	<p class="cbuild-graphic__sending" hidden data-wp-bind--hidden="!state.view.graphic.sending" data-wp-text="state.view.graphic.sending"></p>
 </section>
