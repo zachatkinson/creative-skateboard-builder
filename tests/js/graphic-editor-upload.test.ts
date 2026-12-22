@@ -2,7 +2,7 @@
  * The editor's chunk (spec: The editor (A2)): the upload is sent, placed with Fit to deck, and refused in the server's words.
  */
 import { describe, expect, it, vi } from 'vitest';
-import './support/nav-mock';
+import { navigator } from './support/nav-mock';
 import { BUSY } from '../../assets/src/builder/graphic/files';
 import {
 	BUSY_WORDS,
@@ -67,6 +67,10 @@ describe( 'the upload', () => {
 		} );
 		expect( editor( shop ).art.shown ).toBe( true );
 		expect( editor( shop ).said ).toBe( '' );
+		expect(
+			navigator.drop,
+			'no view asked by Remove graphic to drop'
+		).not.toHaveBeenCalled();
 	} );
 
 	it( 'empties the form once placed', async () => {

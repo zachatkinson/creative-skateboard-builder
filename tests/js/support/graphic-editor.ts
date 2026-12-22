@@ -335,6 +335,7 @@ export function resetEditor(): void {
 		pace.ms = 0;
 		navigator.forget.mockClear();
 		navigator.go.mockClear();
+		navigator.drop.mockClear();
 	} );
 
 	afterEach( () => {
