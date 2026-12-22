@@ -140,6 +140,25 @@ final class GraphicEditorTest extends CartTestCase {
 		self::assertSame( 1, $cards->length, 'the picked card alone' );
 	}
 
+	// CI run 50947182885 (D-4043): a shop has many decks. With 13 more on the step, 8.5 in as the picked one and some that
+	// take a graphic too, the picked card is still the summary alone: every other card gives way.
+	public function test_the_summary_is_the_picked_card_alone_among_many_decks(): void {
+		foreach ( range( 1, 13 ) as $at ) {
+			$other = $this->deck( 0 === $at % 2 ? '8.5000' : '8.2500' );
+			if ( 0 === $at % 3 ) {
+				$this->takes( $other );
+			}
+		}
+		[ , $path ] = $this->deckPage( true );
+		$all        = $path->query( '//ul[contains(@class, "cbuild-cards")][not(ancestor::template)]/li[not(@hidden)]' );
+		self::assertNotFalse( $all );
+		self::assertGreaterThan( 1, $all->length, 'the cards, asked for, are all there' );
+		[ , $path ] = $this->deckPage();
+		$cards      = $path->query( '//ul[contains(@class, "cbuild-cards")][not(ancestor::template)]/li[not(@hidden)]' );
+		self::assertNotFalse( $cards );
+		self::assertSame( 1, $cards->length, 'the picked card alone' );
+	}
+
 	// #375 (D-3880, Zach's comment of 20 Dec): the editor is drawn once, inside the stage, in the 3D view's or the board's
 	// place; the stage says the artwork state with no script, the editor takes focus as the state begins, and the
 	// line that keeps a graphic for a deck that takes one stays in the panel with the cards.
