@@ -1544,7 +1544,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3969 · The Catalogue check's notice is RunNotice's, and templates keep no key fallback the previous release's code fills · 2026-12-21](decisions/D-3969.md)
 - [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](decisions/D-3990.md)
 - [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
-- [D-4018 · The net's own cases assert its verdict on a context of their own; none is built to fail · 2026-12-21](decisions/D-4018.md)
+- [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](decisions/D-4018.md)
 
 ### Releases and the repository
 
