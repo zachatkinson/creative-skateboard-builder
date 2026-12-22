@@ -120,8 +120,8 @@ final class TicketPage {
 	 *
 	 * @since 0.8.0
 	 * @api Nothing of this release calls it: `print()` asks `TicketPages::of()` (the 1.13.0 audit's W4-16, D-3918).
-	 *      1.12.0's container lists it as a method of its `TicketPage` service (`services.json`, D-208). It goes in
-	 *      1.14.0 if 1.13.0's list no longer names it (D-3686).
+	 *      1.13.0's container lists it as a method of its `TicketPage` service (`services.json`, D-208). It goes in
+	 *      1.15.0 if 1.14.0's list no longer names it (D-3686).
 	 *
 	 * @param list<View> $orders The orders, as the workshop reads them.
 	 * @return list<array{id: string, order: View, build: Shown, which: string, problems: list<string>}>
