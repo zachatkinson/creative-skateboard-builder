@@ -147,7 +147,9 @@ describe( 'usersOf', () => {
 } );
 
 // D-3688: on the real tree, a settings class used by the form alone reaches the settings spec and not the builder's.
-describe( 'reach, on the real tree', () => {
+// It reads every PHP file under src/, about a second alone; beside the handback's composer check it ran past Vitest's
+// 5 s twice (21 Dec), so it takes the real-tree tests' 30 s, as lint-guards.test.ts does.
+describe( 'reach, on the real tree', { timeout: 30_000 }, () => {
 	it( "picks the settings spec for a settings class and none of the builder's", () => {
 		const found = reach(
 			[ 'src/Admin/Settings/ProblemWords.php' ],
@@ -158,7 +160,8 @@ describe( 'reach, on the real tree', () => {
 		for ( const spec of [ 'cart', '3d-page', 'builder-store-steps' ] ) {
 			expect( found.has( `tests/e2e/${ spec }.spec.ts` ) ).toBe( false );
 		}
-	} );
+		// It reads every PHP file of the real tree: about 4 s alone, past Vitest's 5 s under the whole suite's load.
+	}, 30_000 );
 } );
 
 // D-3516: the Mixed pack's tests moved out of part-specs.spec.ts are still picked for a change to the pack's save,

@@ -91,7 +91,17 @@ final class MigrationRunner {
 	 * @phpstan-impure A run in between changes the answer.
 	 */
 	public static function behind( MigrationStore $store ): bool {
-		return version_compare( $store->schemaVersion(), MigrationRegistry::VERSION, '<' );
+		return self::isBehind( $store->schemaVersion() );
+	}
+
+	/**
+	 * Whether a schema version is behind the code's: the one test `behind()` asks of the version this request loaded
+	 * and `run()` of the table's under the lock (the 1.13.0 whole read's W5-8).
+	 *
+	 * @param string $version The schema version recorded.
+	 */
+	private static function isBehind( string $version ): bool {
+		return version_compare( $version, MigrationRegistry::VERSION, '<' );
 	}
 
 	/**
@@ -175,7 +185,7 @@ final class MigrationRunner {
 			// What this request loaded may be stale: another process may have finished, moved a cursor on or recorded
 			// a failure before the lock was taken. Under the lock the version and the states come from the table, and
 			// only this run writes them (D-043).
-			if ( version_compare( $this->store->freshSchemaVersion(), MigrationRegistry::VERSION, '>=' ) ) {
+			if ( ! self::isBehind( $this->store->freshSchemaVersion() ) ) {
 				return RunResult::NotNeeded;
 			}
 			$states = $this->store->freshStates();

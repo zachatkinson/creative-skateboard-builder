@@ -29,6 +29,8 @@ use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
  */
 abstract class StateRouteCase extends IntegrationTestCase {
 
+	use StateSchema;
+
 	// The subclasses add parts of their own, so the trait's part() is theirs too (D-3466).
 	use StocksDecksAndTrucks {
 		part as protected;
@@ -54,13 +56,6 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	 * @var array<string, int>
 	 */
 	protected array $categories = array();
-
-	/**
-	 * The schema, with each reference written out.
-	 *
-	 * @var array<string, mixed>|null
-	 */
-	protected static ?array $schema = null;
 
 	/**
 	 * The locale switcher there before the test, put back after it (the 1.10.0 audit's ALL-P-6, D-3278).
@@ -125,7 +120,7 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	}
 
 	/**
-	 * A kit like set_up's whose Street is whole (#104): each of its picks one of its slot's parts, in stock and
+	 * A kit like set_up's whose Street is whole (#104), and the kit the route is asked about: each of its picks one of its slot's parts, in stock and
 	 * fitting, so its tile is shown. Set up's Street names the 8.0 deck in every other slot, which no other slot
 	 * offers, so it is left out for shoppers.
 	 *
@@ -192,10 +187,22 @@ abstract class StateRouteCase extends IntegrationTestCase {
 				Options::META_KIT_SETTINGS => $settings,
 			)
 		)->get_id();
+		// The route is asked about it from here on: every caller set it by hand (the 1.13.0 audit's T4-6).
+		$this->kit = $kit;
 		return array(
 			'kit'   => $kit,
 			'picks' => $picks,
 		);
+	}
+
+	/**
+	 * A whole kit's picks, at its review.
+	 *
+	 * @param array{kit: int, picks: array<string, int>} $whole What `whole()` made.
+	 * @return array<string, string>
+	 */
+	protected static function atReview( array $whole ): array {
+		return array_map( 'strval', $whole['picks'] ) + array( 'step' => 'review' );
 	}
 
 	/**
@@ -222,46 +229,6 @@ abstract class StateRouteCase extends IntegrationTestCase {
 		$body = json_decode( (string) wp_json_encode( rest_get_server()->response_to_data( $response, false ) ), true );
 		self::assertIsArray( $body );
 		return $body;
-	}
-
-	/**
-	 * `schema/state.json` with each `$ref` written out, which WordPress's validator needs, and made strict: the
-	 * published schema lets a field it does not describe through, since the answer gains fields, and here every
-	 * object takes its own properties alone, so a field the schema does not describe fails the test.
-	 *
-	 * @return array<string, mixed>
-	 */
-	protected static function schema(): array {
-		if ( null === self::$schema ) {
-			$schema = json_decode( (string) file_get_contents( CBUILD_PATH . 'schema/state.json' ), true );
-			self::assertIsArray( $schema );
-			$definitions = $schema['definitions'];
-			$resolve     = static function ( mixed $node ) use ( &$resolve, $definitions ): mixed {
-				if ( ! is_array( $node ) ) {
-					return $node;
-				}
-				if ( isset( $node['$ref'] ) ) {
-					$name = substr( $node['$ref'], strlen( '#/definitions/' ) );
-					self::assertArrayHasKey( $name, $definitions, 'A reference to a definition the schema lacks.' );
-					$rest = $node;
-					unset( $rest['$ref'] );
-					return $resolve( $rest + $definitions[ $name ] );
-				}
-				$node = array_map( $resolve, $node );
-				if ( isset( $node['properties'] ) && is_array( $node['properties'] ) && isset( $node['type'] ) ) {
-					self::assertNotFalse( $node['additionalProperties'] ?? null, 'The published schema closes no object.' );
-					// Closed here, so an answer with a field the schema does not describe fails; but for the view, which
-					// says it is open: what the store reads and the templates bind is described (S9, D-2350), and more may come.
-					if ( true !== ( $node['additionalProperties'] ?? null ) ) {
-						$node['additionalProperties'] = false;
-					}
-				}
-				return $node;
-			};
-			unset( $schema['definitions'] );
-			self::$schema = $resolve( $schema );
-		}
-		return self::$schema;
 	}
 
 	/**
@@ -297,15 +264,23 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	}
 
 	/**
+	 * fr_CA a language the site has, and a switcher to reach it, as a request that asks for it finds them; tear_down
+	 * puts both back. One home for what StateRouteWordsTest wrote by hand (the 1.13.0 audit's T4-7).
+	 */
+	protected static function frenchListed(): void {
+		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
+		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
+		$GLOBALS['wp_locale_switcher']->init();
+	}
+
+	/**
 	 * Let the site switch to Canadian French, and give a spy that notes each locale a string is translated in.
 	 *
 	 * @param array<string, true> $during The locales noted, by reference.
 	 * @return \Closure(string): string The spy, for a gettext filter.
 	 */
 	protected static function localeSpy( array &$during ): \Closure {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new \WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
+		self::frenchListed();
 		return static function ( string $translation ) use ( &$during ): string {
 			$during[ determine_locale() ] = true;
 			return $translation;

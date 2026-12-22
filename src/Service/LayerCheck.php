@@ -138,8 +138,8 @@ final class LayerCheck {
 	 * @param list<string> $slots The keys of the slots that take the part, in any kit.
 	 */
 	public static function cutOutIn( array $slots ): bool {
-		$drawn = array_values( array_intersect( Layout::DRAWN, $slots ) );
-		return array() === $drawn || Layout::cutOut( $drawn[0] );
+		$drawn = DrawnSize::slot( $slots );
+		return null === $drawn || Layout::cutOut( $drawn );
 	}
 
 	/**

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 use CreativeBranding\SkateboardBuilder\Service\OrderLine;
 use CreativeBranding\SkateboardBuilder\Service\OrderReading;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -83,6 +84,17 @@ final class OrderReadingTest extends TestCase {
 			static fn( Mismatch $mismatch ): array => array( $mismatch->code, $mismatch->build, $mismatch->slot, $mismatch->item, $mismatch->expected, $mismatch->found, $mismatch->name ),
 			$reading instanceof OrderReading ? $reading->mismatches : $reading
 		);
+	}
+
+	// The whole service read's W2-16: OrderReading writes the kit line's role as a literal, as Service may not read
+	// Support; the role the checkout stores (Options::ROLE_KIT, through ItemRole) is the one it reads as a build's kit.
+	public function test_the_kit_role_the_checkout_stores_is_the_one_read(): void {
+		$lines    = self::order();
+		$lines[0] = new OrderLine( 11, self::KIT, 1, 'Complete', 'a', Options::ROLE_KIT, '', true, self::snapshot() );
+		$reading  = OrderReading::of( $lines );
+		self::assertSame( array(), $reading->mismatches );
+		self::assertCount( 1, $reading->builds );
+		self::assertSame( 11, $reading->builds[0]->item );
 	}
 
 	public function test_an_order_as_the_checkout_wrote_it_reads_as_its_build_by_slot_and_matches(): void {

@@ -65,9 +65,14 @@ final class GraphicEditorTest extends CartTestCase {
 		// From 1.10.0 the refusal is read with it too, after it, as a file is uploaded once chosen (#315, D-2749).
 		// And the lead before both (the 1.10.0 audit's UX-15, D-2921): the picked deck's link moves focus to the field,
 		// past the one line that says the types and the limits.
-		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-refused"]' );
+		// From 1.13.0 the least size for a sharp print of the picked deck, drawn by the server for the plain form too
+		// (#378, D-3824).
+		$field = $path->query( '//input[@id="cbuild-graphic-file"][@aria-describedby="cbuild-graphic-lead cbuild-graphic-rights cbuild-graphic-sharp cbuild-graphic-refused"]' );
 		self::assertNotFalse( $field );
 		self::assertSame( 1, $field->length, 'read with the file field' );
+		$sharp = $path->query( '//p[@id="cbuild-graphic-sharp"]' );
+		self::assertNotFalse( $sharp );
+		self::assertMatchesRegularExpression( '/^For a sharp print that fills this deck, use an image of at least [\d,]+ by [\d,]+ pixels\.$/', trim( (string) $sharp->item( 0 )?->textContent ) );
 		$limits = $path->query( '//p[@id="cbuild-graphic-lead"][contains(@class, "cbuild-graphic__lead")]' );
 		self::assertNotFalse( $limits );
 		self::assertSame( 1, $limits->length, 'the lead is what the field names' );
@@ -90,15 +95,22 @@ final class GraphicEditorTest extends CartTestCase {
 	}
 
 	// #295 (D-2736): once a deck that takes a graphic is picked, its card links to the upload under the list, and the
-	// status says where it is; with no script too. No other card has the link.
+	// status says where it is; with no script too. No other card has the link. With the cards asked for (#375): the
+	// summary's own line is below.
 	public function test_the_picked_deck_that_takes_a_graphic_links_to_its_upload_and_the_status_says_where(): void {
-		[ , $path, $link ] = $this->deckPage();
-		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[contains(@class, "cbuild-card__upload")]' );
+		[ , $path, $link ] = $this->deckPage( true );
+		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[contains(@class, "cbuild-card__upload")][not(@hidden)]' );
 		self::assertNotFalse( $shown );
 		self::assertSame( 1, $shown->length, 'on the picked card alone' );
 		$upload = $shown->item( 0 );
 		self::assertInstanceOf( \DOMElement::class, $upload );
-		self::assertSame( array( 'Upload your graphic', '#cbuild-graphic' ), array( trim( $upload->textContent ), $upload->getAttribute( 'href' ) ) );
+		// With the cards asked for, the link goes to the deck step's artwork state, whose stage holds the editor (D-3880):
+		// every pick kept, the cards no longer asked for, at the editor.
+		$href = $upload->getAttribute( 'href' );
+		self::assertSame( 'Upload your graphic', trim( $upload->textContent ) );
+		self::assertStringEndsWith( '#cbuild-graphic', $href );
+		self::assertStringContainsString( 'cbuild%5Bstep%5D=deck', $href );
+		self::assertStringNotContainsString( '_choose', $href );
 		$card = $path->query( '//li[not(ancestor::template)][.//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)]]//input[@type="radio"][@checked]' );
 		self::assertNotFalse( $card );
 		self::assertSame( 1, $card->length, 'the picked card\'s' );
@@ -110,6 +122,74 @@ final class GraphicEditorTest extends CartTestCase {
 		$view = $this->service( Builder::class )->show( $this->kit, $link, (string) get_permalink( $this->kit ) );
 		self::assertNotNull( $view );
 		self::assertStringEndsWith( ' This deck takes your own graphic: upload it under the list of decks.', (string) $view['view']['status'], 'the status says where' );
+	}
+
+	// #375 (D-3804): with the cards not asked for, the picked card is the step's summary: its upload line holds Choose a
+	// different deck, a link to the cards with no script, and every other card gives way.
+	public function test_the_picked_deck_that_takes_a_graphic_is_the_summary_with_choose_a_different_deck_in_its_line(): void {
+		[ , $path ] = $this->deckPage();
+		$shown = $path->query( '//p[contains(@class, "cbuild-card__upload-line")][not(@hidden)][not(ancestor::template)]/a[not(@hidden)]' );
+		self::assertNotFalse( $shown );
+		self::assertSame( 1, $shown->length, 'one link, on the picked card' );
+		$choose = $shown->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $choose );
+		self::assertSame( 'Choose a different deck', trim( $choose->textContent ) );
+		self::assertStringContainsString( 'cbuild%5B_choose%5D=' . $this->parts['deck'], $choose->getAttribute( 'href' ) );
+		$cards = $path->query( '//ul[contains(@class, "cbuild-cards")][not(ancestor::template)]/li[not(@hidden)]' );
+		self::assertNotFalse( $cards );
+		self::assertSame( 1, $cards->length, 'the picked card alone' );
+	}
+
+	// CI run 50947182885 (D-4043): a shop has many decks. With 13 more on the step, 8.5 in as the picked one and some that
+	// take a graphic too, the picked card is still the summary alone: every other card gives way.
+	public function test_the_summary_is_the_picked_card_alone_among_many_decks(): void {
+		foreach ( range( 1, 13 ) as $at ) {
+			$other = $this->deck( 0 === $at % 2 ? '8.5000' : '8.2500' );
+			if ( 0 === $at % 3 ) {
+				$this->takes( $other );
+			}
+		}
+		[ , $path ] = $this->deckPage( true );
+		$all        = $path->query( '//ul[contains(@class, "cbuild-cards")][not(ancestor::template)]/li[not(@hidden)]' );
+		self::assertNotFalse( $all );
+		self::assertGreaterThan( 1, $all->length, 'the cards, asked for, are all there' );
+		[ , $path ] = $this->deckPage();
+		$cards      = $path->query( '//ul[contains(@class, "cbuild-cards")][not(ancestor::template)]/li[not(@hidden)]' );
+		self::assertNotFalse( $cards );
+		self::assertSame( 1, $cards->length, 'the picked card alone' );
+	}
+
+	// #375 (D-3880, Zach's comment of 20 Dec): the editor is drawn once, inside the stage, in the 3D view's or the board's
+	// place; the stage says the artwork state with no script, the editor takes focus as the state begins, and the
+	// line that keeps a graphic for a deck that takes one stays in the panel with the cards.
+	public function test_the_editor_is_drawn_once_in_the_stage_which_holds_it_in_the_artwork_state(): void {
+		[ , $path ] = $this->deckPage();
+		$stage = $path->query( '//section[contains(concat(" ", normalize-space(@class), " "), " cbuild__stage ")]' );
+		self::assertNotFalse( $stage );
+		self::assertSame( 1, $stage->length );
+		$shown = $stage->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $shown );
+		self::assertSame( 'state.view.step.artwork', $shown->getAttribute( 'data-wp-class--cbuild__stage--artwork' ) );
+		self::assertSame( 'state.graphicPreview', $shown->getAttribute( 'data-wp-class--cbuild__stage--preview' ) );
+		self::assertStringContainsString( 'cbuild__stage--artwork', $shown->getAttribute( 'class' ), 'the artwork state, drawn by the server' );
+		$editors = $path->query( '//section[@id="cbuild-graphic"]' );
+		self::assertNotFalse( $editors );
+		self::assertSame( 1, $editors->length, 'drawn once' );
+		$inside = $path->query( '//section[contains(@class, "cbuild__stage")]/section[@id="cbuild-graphic"]' );
+		self::assertNotFalse( $inside );
+		self::assertSame( 1, $inside->length, 'in the stage, beside the picture' );
+		$focused = $path->query( '//section[@id="cbuild-graphic"][@tabindex="-1"][@aria-labelledby="cbuild-graphic-heading"]/h3[@id="cbuild-graphic-heading"][@role="none"]' );
+		self::assertNotFalse( $focused );
+		self::assertSame( 1, $focused->length, 'a region named by its title, which is no heading before the h1 (D-1290), the region takes focus' );
+		$kept = $path->query( '//div[contains(@class, "cbuild__panel")]//p[contains(@class, "cbuild-graphic-kept")]' );
+		self::assertNotFalse( $kept );
+		self::assertSame( 1, $kept->length, 'the kept line with the cards' );
+		[ , $cards ] = $this->deckPage( true );
+		$stage = $cards->query( '//section[contains(@class, "cbuild__stage")]' );
+		self::assertNotFalse( $stage );
+		$shown = $stage->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $shown );
+		self::assertStringNotContainsString( 'cbuild__stage--artwork', $shown->getAttribute( 'class' ), 'the cards asked for: the picture holds the stage' );
 	}
 
 	// #304: the editor's markup is in the page only for a kit whose Your own graphic switch is on, on any step, with no
@@ -151,7 +231,7 @@ final class GraphicEditorTest extends CartTestCase {
 	// D-2511: the legend names the shop's bleed, as the guides draw it and the print file is made with it.
 	public function test_the_legend_names_the_shops_bleed(): void {
 		self::assertStringContainsString( 'the bleed, ⅛″ past the cut line', $this->editor( $this->parts['deck'] )['bleed'] );
-		update_option( 'cbuild_settings', array( 'graphic_print_bleed' => '0.25' ) + (array) get_option( 'cbuild_settings', array() ) );
+		self::storeSettings( array( 'graphic_print_bleed' => '0.25' ) );
 		self::assertStringContainsString( 'the bleed, ¼″ past the cut line', $this->editor( $this->parts['deck'] )['bleed'] );
 	}
 
@@ -254,15 +334,13 @@ final class GraphicEditorTest extends CartTestCase {
 	/**
 	 * The builder's page at the deck step with the kit's deck picked, and its markup to query.
 	 *
+	 * @param bool $cards Whether the page asks for the cards, Choose a different deck (#375): else the deck, which takes a
+	 *                    graphic, is the step's summary.
 	 * @return array{string, \DOMXPath, BuildLink} The markup, its query and the build's link.
 	 */
-	private function deckPage(): array {
-		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) );
-		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
-		$dom  = new \DOMDocument();
-		libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
-		libxml_clear_errors();
-		return array( $html, new \DOMXPath( $dom ), $link );
+	private function deckPage( bool $cards = false ): array {
+		$link = BuildLink::read( array( 'deck' => (string) $this->parts['deck'], 'step' => 'deck' ) + ( $cards ? array( '_choose' => (string) $this->parts['deck'] ) : array() ) );
+		[ $html, $xpath ] = $this->drawn( $link );
+		return array( $html, $xpath, $link );
 	}
 }

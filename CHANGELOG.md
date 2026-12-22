@@ -2,6 +2,127 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.13.0] - 2026-12-22
+
+### Added
+
+- Who the board is for goes with the build to the cart and the order. The add sends `cbuild[for]`, kept on the kit's cart line as `cbuild_for` and on its order line as `_cbuild_line_for`: `skate`, `first` or `gift`, none for Skip. Staff read it on the order screen as "Who it's for"; the shopper's pages and emails leave it out. A checkout plugin can read it to offer a gift's options (#380).
+- "Not sure? Help me pick a width" on the deck step's width question: a shoe size, a height, or "I don't know the size" suggests a width with one line saying why, from the size guide the builder cites. Where no deck of that width is in stock, the step says so and offers the nearest widths that have decks, with their counts. It opens for a first board or a gift, and works without the script (#381, D-3885 to D-3889).
+- The kit setting `common_width`, the shop's most common adult width, which "I don't know the size" suggests: 8.25 in unless the shop sets another in the Build tab's Width guide card (#381, D-3887).
+- `cbuild_start_button` takes `alone`, which opens the builder in deck-alone mode (#374).
+- A custom deck can be bought alone. "Add artwork to this board" on a deck's page opens the deck step on its own. Once your graphic is placed, a panel under the editor shows its proof, the deck's name and price and the two confirmations, then "Add this deck to cart" or "Build a complete with it", which goes on to the trucks with your art kept and says what the other parts cost at least. With and without the script (#374).
+- A deck that takes your own graphic can go to the cart on its own with your artwork: one deck, with the proof checked and the rights confirmed as for a complete, sent with `cbuild[alone]` naming the kit, on the plain form or the Store API. A complete added later with the same artwork takes that deck's place in the cart, so it is never printed twice (#374).
+- `cbuild_start_button` takes `step`, a slot of the kit's for the button to open the builder on (#373).
+- The deck step asks "Who's this board for?" at its top: a skater, a first board, a gift, or Skip. A first board or a gift opens the width guide; the bar says the answer with Change, which asks again and keeps every pick. A width or a deck pressed first passes it by (#380).
+- The upload is a drop zone around Choose file: drop an image on it, or paste one with Ctrl or Cmd+V while the editor shows, and it goes the way a chosen file does. A file of another type is refused as it is dropped. As the file is sent, its name, a thumbnail and its progress show, and each quarter sent is said politely. Without the script the plain form is unchanged (#390, D-3826).
+- A pre-push hook, turned on by `composer hooks`, runs the build and the asset budgets when the commits pushed change the builder's assets or hold a merge, and stops a push that goes over (D-3863).
+- Gate 56 reads the tests with PHPStan at level 0, with no site, and refuses a test that would not load or run: a method that overrides its parent's or a trait's against PHP's rules, an unknown class and a variable never set. The pre-commit hook runs it when a test's PHP is staged (D-4020).
+- Tools > Export Personal Data lists who each board ordered was for, "Who ordered boards are for", with its own exporter, `creative-skateboard-builder-board-for`: each kit line of the orders billed to the address that keeps `_cbuild_line_for`, with the order's number, the board's name and the answer in words. The answer is kept and erased with its order (D-3958).
+
+### Changed
+
+- CI's check that a release pull request names its milestone's open issues runs on a pull request from a milestone's branch alone, so Dependabot's pull requests into main pass it (D-3789).
+- "Add artwork to this board" on a deck's page opens the deck step with the upload in view and focused, with and without the script (#373).
+- Once a deck that takes your own graphic is picked, the artwork editor takes the board's place on the page, the largest space there, with focus on its heading. Preview in 3D shows the board with your graphic, and Next, Choose a different deck or another step gives the board back, drawn with your last placement. On a phone the editor is the page's first block at the screen's full height. Without the script the editor's plain form is there too (#375).
+- The width guide's link reads "Not sure? Help me pick a width" (#381).
+- The admin's limits (the wheelbase, the width guide and the wheels' ranges, a header's and an attribute's longest name, the failures a reindex or an import stops after, the largest face photo) are written from the plugin's own constants through the shop's units, so the copy follows a limit that changes (D-3895).
+- The Build tab quotes the builder's width question, its help link and its "I don't know" from the builder's own strings, so a rename reaches both (D-3897).
+- One writer of the notice that leads to a refused field, and one builder of the Builder page's address (D-3896, D-3898).
+- The import's progress asks again only once the last answer is in, so the bar never moves back, and the media field watches only WooCommerce's variations box (D-3939).
+- The builder's script is 883 B smaller: See it at real size's opening, its QR code and the link it shares load with the 3D view, in its chunk, not with the page, and Quick Look and WebXR still open inside the tap (D-3940).
+- The phone bar is fitted to a changed screen once a frame, and the page's sizes are not written again as the builder starts (the 1.13.0 whole read's F3-2, F3-6).
+- For developers: `cbuildBlockLinks`, which the server hands the Builder block's editor script, carries the kit's edit address (`%d` for its ID) and the shop's defaults' address, so the script writes neither (F3-7).
+- Site Health, the REST routes, the abilities, the WP-CLI commands and the update check each write a shared rule once: the address a request is counted by, the exported sheet's byte-order mark, the count of an import's refused rows, the action links, the commands' flags and the abilities' category (D-3920 to D-3922). Nothing a shop sees changes.
+- A spec chart over its 100 sizes is refused with its own code, `chart_rows_too_many`, apart from a specs file over its rows, `rows_too_many`, which is unchanged (W2-6, D-3929).
+- The builder's buttons have a stylesheet of their own, and the corner handles of the graphic editor take their places from the stylesheet, not inline styles (F2-11, F2-19).
+- The integration tests read one moment each from the plugin's Clock, and the rate-limit tests count by a clock held mid-minute instead of sleeping up to fifteen seconds for the next one (D-3902).
+- CI reruns a job that failed because its runner said it was too slow, the browser shards and parts now as well as the benchmarks, up to twice a run; where another job failed for its own reason beside it, the slow job is rerun alone and that red stays as it is (D-3866).
+- CI runs each of the integration suite's variants in a job of its own, side by side, where two jobs ran three and four of them one after another; each half's check keeps its name and passes once its variants' jobs have (D-3864).
+- CI makes the generated translation files itself on a lane's branch, as the landing does, and checks them, committing nothing, so Plugin Check, the zip and the update run on a lane's branch too; main, tags and pull requests into main keep the strict check of the committed files (D-3865).
+- A deck that takes your own graphic is sold only with your artwork: its page offers "Add artwork to this board" in place of Add to cart and the quantity, which opens the deck step with the deck picked; at the review a build on it with no graphic names "Add your artwork", linked to the deck step, and Add to cart waits; and the cart refuses the complete with none, or the deck added on its own, from the plain form or the Store API (#373).
+- The brands come with a width's decks in their place, with no move as they are laid out (#381).
+- A deck that takes your own graphic, once picked, stays as the step's summary with "Choose a different deck", the other decks and filters give way at once, and the artwork panel sits under it; the cards come back with the pick kept (#375).
+- The deck step asks the width alone first: each width with how many decks are in stock, a width with none not offered, and All widths to see every deck. The search and the brand filter come with the decks, and "Search decks" leads past the width for a shopper who knows the deck (#381).
+- The artwork editor is handled directly: drag the graphic, drag a corner to scale it with its shape kept, hold Option or Alt on a corner to turn it (Shift for 15° steps), or pinch and twist on a phone; a turn comes to rest on a right angle within 3°. Two icon buttons turn it 90°, and Adjust, closed until asked for, holds Size, Position, Fit to deck and Fill to edges (#377, D-3821, D-3822).
+- A graphic need not cover the deck: it may be as small as a tenth of the deck's width and placed anywhere so long as that much of it stays on the deck, never held by its middle, so a large or turned picture's title can be dragged onto the deck. A bare deck is said as information (#377, D-3820).
+- Before the upload, the editor names the least size for a sharp print that fills the picked deck, at 200 DPI, and keeps three tips for the best print in a closed "Getting the best print", with and without the script (#378, D-3824).
+- The 3D board is not drawn again while the shopper places their graphic, so a drag sends nothing to the graphics card: Preview in 3D draws it once with the graphic as kept, the last change winning, and Back to your artwork returns to the editor (#376, D-3825).
+- The builder's styles are held to 10,432 B and its script to 15,584 B, for the graphic editor's handles, preview and drop zone and the bar's room (D-3827, D-3829).
+- A failed browser shard in CI writes its failed tests, by project, file and line, title and the error's first line, to the job's summary page, so a red is readable when the job's log is lost (D-3861).
+- A lane's focused browser run takes a change to a builder module that handles pointer, keys, selection or the clipboard, listed in `tools/engine-input.txt`, to Firefox and WebKit too, as it does a stylesheet (D-3860).
+- CI reruns a failed run's failed jobs once by itself where every one of them failed because its runner said it was too slow, as the integration benchmarks do, and says on the run's summary why it did or did not (D-3862).
+- /verify runs every quick check (lint, analysis, architecture, the gates, the API check, the types and each part of `npm run check`) side by side before any long step, lets each run when another fails, and prints every failure before it stops, so one run shows every quick fault (D-3870).
+- Help me choose is a button before the deck step for a first board or a gift, and a text link in the step's header for a skater (#380, D-3965).
+- With a deck picked, the width's Change says that a new width clears the deck and checks the other parts again for fit (#381, D-3966).
+- The QR dialog's styles load with the 3D view on a desktop, no longer in the builder's blocking stylesheet, which is 92 B smaller (F2-4, D-3979).
+- The kit's block template prints the shop's notices before the builder, as WooCommerce's product template does (F7-10).
+- The filter buttons a page begun on the previous release draws say what their number counts, as "8″, 1 part", as the chips do (F5-19).
+- Deck-alone mode's "Parts from" is priced by the domain, `Domain\Pricing\LeastRest` (F5-6, D-3967).
+- Under the deck step's width question, "Not sure? Help me pick a width" is a link while it is closed, which opens the guide in place, or as a new page without JavaScript. The page no longer sends the guide's table and its help until the guide is opened, or opens for a first board or a gift, so the builder shows sooner on a phone (D-4000, D-4001).
+- A builder page opened past the start no longer sends Help me choose or the ready builds, which show only at the start; going back to the start from such a page loads it (D-4002).
+- The Build tab's Choose a photo button for a preset takes its media types from the field, as a layer image's does (D-4004).
+- `tools/lane.sh` refuses a lane while one of OrbStack's Linux machines holds its ports, naming the containers and their stop (D-4003).
+- The builder's picture shows as soon as its own markup has arrived, rather than once the whole builder has, so the board, a page's largest paint, shows sooner on a slow line; nothing in it moves as the rest arrives (D-4050).
+
+### Deprecated
+
+- `Admin\Form\Field`'s thirteen list methods, `Admin\Capability::held()` and `Admin\PartSpecs\Refusals` are no longer called by this release, and go in 1.14.0 (D-3899).
+
+### Removed
+
+- `Builder::bearingsIncluded()`, `HttpManifestSource::flush()` and `BuildGraphic::printing()`, which no code of this release or of 1.12.0 calls (D-3790).
+
+### Fixed
+
+- The cart now says when a part in a build no longer fits as soon as the shop changes the part's specs. A background job, or another shopper's request, that read the part just before the change could keep its old specs for up to an hour after it, and the cart judged the build on them (#392, D-3875).
+- A slot dragged on the Build tab now counts as a change, so leaving the page warns (D-3935).
+- The Mixed pack's Move up and Move down buttons are named by one translated pattern with the wheel's name (D-3936).
+- A link in a form's summary to a field in a card that was shut opens the card and moves to the field, on Settings, Import and Spec tables too (D-3938).
+- The current tab's line in the admin's header shows in WordPress's Classic colour scheme (D-3939).
+- A second late answer, or the same rate limit twice, and a 3D view that fails again once its lost context is restored, are said again in the status region, not left silent (F3-3, F3-5).
+- Add to cart from the review's script works where the Store API's address carries a query, as a language plugin's `?lang=fr` (F3-12).
+- "Help me pick a width" and the guided start name the same width for one row: a deck on backorder with none left is counted sold out by both, and the width question's counts agree with the deck cards (D-3876).
+- A refusal reason that is not valid UTF-8 is refused in the print settings, as other text the plugin counts is (D-3877).
+- The check-build ability's schema lists each fit severity the plugin has, read from the plugin's own list, so a new severity can't make WordPress refuse the ability's answer (D-3920).
+- A search on a step that finds nothing to list counts the parts that don't fit by their size too, as the shelf matches them, so "2 parts match, but they don't fit your build" is said for a size's name (W2-12, D-3929).
+- A guided start's tile and a preset's tile read a part's picture by one rule: a part with no picture is no longer marked drawn in a preset's tile (W1-2, D-3925).
+- The graphic editor says how much of an upload has gone in a language WordPress names with a variant, as German (formal) or Portuguese (AO90), where it had said nothing (F2-1).
+- The graphic editor refuses an answer without the cut line's width or the words it says, rather than failing on a drag (F2-2).
+- After a refused upload, the graphic editor no longer says a share sent once the refusal is read out (F2-17, D-3946).
+- In 3D, where the browser can't lay your own graphic where you placed it on the deck, the deck stays its maple and says the graphic isn't drawn, where it used to show the whole image stretched across the underside (D-3931).
+- In AR on Android, placing the board again says so again to a screen reader (D-3932), and the ring that shows where the floor is has a dark edge, so it shows on a pale floor too (D-3933).
+- The end of the step, as the ready builds' cards, the graphic's upload and the review's last lines, now has room above the total bar, and above what the bar says over itself, on a desktop, where the panel scrolls on its own beside the board. At the panel's end the scroll carries on to the page (#382, D-3793, D-3792).
+- With large text on a phone, the total bar's buttons and the review's Change keep their words whole on a theme that breaks words anywhere. A bar taller than a third of the screen now scrolls with the page, so the cards keep the screen (#387, D-3840, D-3841).
+- Edit build in the cart now opens a build with its own graphic, placed as it was in the cart, and Save changes keeps each build's graphic. A build added with no graphic opens with none, and one whose graphic the shop no longer keeps says so (#384, D-3842).
+- WooCommerce > Settings > Emails now opens the settings of Graphic approved, Graphic refused and Graphic waiting for approval. Their screens were empty. The plugin adds the three emails to WooCommerce's list under their IDs, not their class names (#385, D-3843).
+- Refusing a shopper's graphic on an order not yet paid now takes the deck and its tax off the order's total and notes the new total. Before, the shopper read that the deck comes off what they pay while the total still held it. A paid order is refunded as before (#386, D-3844).
+- Two builds of one kit that can't be bought as they are are now told apart: the notice names each "(1 of 2)", and its line in the cart says the same. Before, the notice said the same sentences twice (#388, D-3845).
+- The shop's email for an order's graphics to approve now counts them in its subject and heading, "2 graphics to approve on order #…", as its first sentence does. One graphic reads as before (#389, D-3846).
+- The domain's mutation run is at 100 % again on Infection 0.35.16: the ready builds' deck width is ranked with no equivalent mutant, and an upload refusal's message is tested (D-3867).
+- The stage is named by the editor's title while the editor holds it, and the order screen's parts region is named apart from its build's section, so no two regions share a name (F7-11, D-3970).
+- The graphic editor's controls are a group named "Place your graphic", with the hint as its description, not as its name (F7-7).
+- The bar's Change is named "Change who the board is for" (F7-13).
+- A variation's link from a deck's page names the step the filter asks in the same form as the simple deck's (F6-5).
+- Buying a deck alone, once your graphic is placed, the "Your deck" heading that takes focus is on the screen, clear of the bar and the picture, on a phone and on a desktop.
+- A graphic removed and another chosen at once is placed: the view Remove graphic asked for no longer comes in while the upload is on its way and hides the new graphic, or sends its placement for none.
+- An upload that sends nothing for 30 seconds is given up, and the editor says it failed, where it stayed busy.
+- The upload's progress bar is named "Upload progress", where it was named "Sent".
+- A new width clears the picked deck where its look is not made in that width, as Change on the width says, and the status says so. Before, the deck stayed picked and priced.
+- In deck-alone mode the bar's total is the deck's own price, as the deck is added, without the kit's assembly.
+- After Choose a different deck, focus is on the picked deck's card, not the page's body.
+- For a gift, the width question asks "What width do they ride?".
+- Who the board is for sits on a row of its own at the top of the bar, so Next stays on one line beside the total.
+- Once your graphic is placed, the deck you are editing is on the screen: it comes first in the editor, the help for the first upload gives way, and the page brings it into view, where it was below the screen at 1280 by 900 pixels and on a phone.
+- On a phone, at the end of the review, the bar no longer covers the picture's Underside and Top buttons.
+- When every deck of an order is refused, the last refusal email no longer says the rest of the order goes ahead.
+- Following a deck's Upload your graphic link brings the editor to the top of the screen as it takes focus. On a phone, the editor could end up focused but above the screen (D-4058).
+- On a phone, a deck bought alone from its page shows the whole artwork editor. It was cut off at a third of the screen, the upload sometimes under its edge, with no way to scroll to the rest (D-4063).
+
+### Security
+
+- Staff who manage the shop can still see any shopper's graphic, but can place, cart and order only their own, so a customer's upload never goes on staff's order or loses its Delete (D-3900).
+- Dashboard > Updates > Check again empties the plugin's cached release manifest only for someone who may update plugins, as WordPress's own check asks (D-3901).
+
 ## [1.12.0] - 2026-12-20
 
 ### Changed
@@ -2282,6 +2403,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.13.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.9.0...v1.10.0

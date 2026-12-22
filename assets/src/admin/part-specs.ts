@@ -1,6 +1,6 @@
 /**
  * Starts the part's product screen: its links opened where the address names them (part-link.ts), its spec groups
- * enabled as they open (spec-groups.ts), the admin kit loaded once the panel opens (part-kit.ts), a preset's photo
+ * enabled as they open (spec-groups.ts), the admin kit loaded once the panel opens (part-kit.ts), the Layer image
  * chosen from the media library (media.ts), and the Mixed pack's search named by its label (build-searches.ts, UX-1)
  * and its wheels ordered by keyboard (pack-order.ts, UX-2).
  */

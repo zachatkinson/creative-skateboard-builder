@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
-use WC_Product;
 use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -139,17 +138,10 @@ final class WpLayerImages implements LayerImages {
 		$parts  = array_values( array_filter( $parts, static fn( int $part ): bool => ! isset( $kept[ $part ] ) ) );
 		$images = array_filter( $kept, static fn( int $image ): bool => $image > 0 ) + array_map(
 			static fn( array $found ): int => $found[0],
-			OwnOrParent::of(
+			PartMetaOwners::of(
 				$parts,
-				static function ( int $part ): ?array {
-					$product = wc_get_product( $part );
-					return $product instanceof WC_Product ? array( PartMeta::layer( $product ), $product->is_type( 'variation' ) ? $product->get_parent_id() : 0 ) : null;
-				},
-				fn( array $parents ) => ColdParts::prime( $this->meta, $parents ),
-				static function ( int $owner ): int {
-					$product = wc_get_product( $owner );
-					return $product instanceof WC_Product ? PartMeta::layer( $product ) : 0;
-				}
+				PartMeta::layer( ... ),
+				fn( array $parents ) => ColdParts::prime( $this->meta, $parents )
 			)
 		);
 		if ( count( array_unique( $images ) ) > 1 ) {

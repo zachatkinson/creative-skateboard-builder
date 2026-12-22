@@ -49,6 +49,10 @@ test.describe( 'See it at real size (milestone 16)', () => {
 			await arAnswered( page );
 			await expect( button( page ) ).toBeHidden();
 			expect( asked ).toEqual( [] );
+			// No dialog, so none of its styles (F2-4, D-3979).
+			await expect( page.locator( 'link[data-cbuild-qr]' ) ).toHaveCount(
+				0
+			);
 			return;
 		}
 		await expect( button( page ) ).toBeVisible();
@@ -70,6 +74,14 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				name: "A QR code for this build's link",
 			} )
 		).toHaveAttribute( 'src', /^data:image\/svg\+xml;base64,/ );
+		// Its styles are a stylesheet of their own, out of the builder's blocking one, linked once by the 3D view's chunk
+		// (F2-4, D-3979): the code is drawn square-edged, as only they say.
+		await expect( page.locator( 'link[data-cbuild-qr]' ) ).toHaveCount( 1 );
+		await expect(
+			dialog.getByRole( 'img', {
+				name: "A QR code for this build's link",
+			} )
+		).toHaveCSS( 'image-rendering', 'pixelated' );
 		await expect(
 			dialog.getByRole( 'textbox', { name: 'Link to this build' } )
 		).toHaveValue( /cbuild/ );

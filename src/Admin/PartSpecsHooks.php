@@ -57,8 +57,7 @@ final class PartSpecsHooks implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function styles(): void {
-		$screen = get_current_screen();
-		if ( null !== $screen && 'product' === $screen->id ) {
+		if ( ProductScreen::is() ) {
 			( $this->panel )()->styles();
 		}
 	}

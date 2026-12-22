@@ -315,7 +315,7 @@ final class ImportScreenPageTest extends IntegrationTestCase {
 		$state = new ImportState( ImportState::FAILED, 't', 'id', '.', 1, array( 'id' => 0 ), array(), 300, 100, 90, 10 );
 		$this->service( ImportStore::class )->save( $state->toArray() );
 		$page = self::drawn( $this->screen() );
-		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The import stopped: a batch failed four times.', $page );
+		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The import stopped: a batch failed 4 times.', $page );
 		self::assertStringContainsString( '90 parts were changed.', $page );
 		self::assertStringContainsString( '10 rows were the same as the shop had.', $page );
 		self::assertStringContainsString( 'type="file"', $page );

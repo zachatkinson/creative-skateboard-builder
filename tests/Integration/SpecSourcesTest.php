@@ -55,36 +55,13 @@ final class SpecSourcesTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * The Width attribute as a taxonomy, with these terms.
-	 *
-	 * @param string ...$names The terms' names.
-	 */
-	private static function widthTaxonomy( string ...$names ): void {
-		// The attribute's row is rolled back after each test; the taxonomy registered in this process is not.
-		// WooCommerce refuses a slug whose taxonomy is registered, so it goes first.
-		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_width' ) ) {
-			unregister_taxonomy( 'pa_width' );
-			$created = wc_create_attribute( array( 'name' => 'Width', 'slug' => 'width' ) );
-			self::assertIsInt( $created );
-		}
-		if ( ! taxonomy_exists( 'pa_width' ) ) {
-			register_taxonomy( 'pa_width', array( 'product' ) );
-		}
-		foreach ( $names as $name ) {
-			if ( ! term_exists( $name, 'pa_width' ) ) {
-				wp_insert_term( $name, 'pa_width' );
-			}
-		}
-	}
-
-	/**
 	 * A variable deck whose variations are these widths of the Width taxonomy.
 	 *
 	 * @param string ...$names The terms' names, a variation each.
 	 * @return array{0: \WC_Product_Variable, 1: list<\WC_Product_Variation>}
 	 */
-	private static function variableDeck( string ...$names ): array {
-		self::widthTaxonomy( ...$names );
+	private function variableDeck( string ...$names ): array {
+		$this->globalAttribute( 'width', ...$names );
 		$slugs = array();
 		foreach ( $names as $name ) {
 			$slugs[] = get_term_by( 'name', $name, 'pa_width' )->slug;
@@ -155,7 +132,7 @@ final class SpecSourcesTest extends IntegrationTestCase {
 	}
 
 	public function test_a_variation_left_blank_takes_its_parents_value_and_says_so(): void {
-		[ $parent, $variations ] = self::variableDeck( '8.25', '8.5' );
+		[ $parent, $variations ] = $this->variableDeck( '8.25', '8.5' );
 		$parent->update_meta_data( Options::META_SPECS, array( 'deck_length' => '32.0000', 'hole_pattern' => 'new_school', 'wheelbase' => '14.2500' ) );
 		$parent->save();
 		$variations[0]->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.2500', 'deck_length' => '31.7500', 'wheelbase' => '' ) );
@@ -175,11 +152,10 @@ final class SpecSourcesTest extends IntegrationTestCase {
 		);
 		self::assertSame( array( 'parent', 'parent', 'parent' ), array_column( $rows( $read[ $variations[1]->get_id() ] ), 'ref' ) );
 		self::assertSame( array( '', '', '' ), array_column( $rows( $read[ $parent->get_id() ] ), 'ref' ), 'the parent\'s own are its own' );
-		self::assertSame( 'parent', FieldSpecSource::PARENT );
 	}
 
 	public function test_a_mapped_attribute_feeds_a_variation_from_its_own_value(): void {
-		[ $parent, $variations ] = self::variableDeck( '8.25', '8 1/2"' );
+		[ $parent, $variations ] = $this->variableDeck( '8.25', '8 1/2"' );
 		self::map();
 		$read = $this->service( AttributeSpecSource::class )->read( $variations[0]->get_id(), $variations[1]->get_id(), $parent->get_id() );
 		self::assertEquals( array( Reading::from( SpecKey::DeckWidth, '8.25', Origin::Attribute, 'pa_width' ) ), $read[ $variations[0]->get_id() ] );
@@ -196,26 +172,8 @@ final class SpecSourcesTest extends IntegrationTestCase {
 	 *
 	 * @param string ...$names The terms' names.
 	 */
-	private static function lengthAttribute( string ...$names ): \WC_Product_Attribute {
-		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_length' ) ) {
-			unregister_taxonomy( 'pa_length' );
-			self::assertIsInt( wc_create_attribute( array( 'name' => 'Length', 'slug' => 'length' ) ) );
-		}
-		if ( ! taxonomy_exists( 'pa_length' ) ) {
-			register_taxonomy( 'pa_length', array( 'product' ) );
-		}
-		$terms = array();
-		foreach ( $names as $name ) {
-			$term    = term_exists( $name, 'pa_length' ) ?: wp_insert_term( $name, 'pa_length' );
-			$terms[] = (int) $term['term_id'];
-		}
-		$attribute = new \WC_Product_Attribute();
-		$attribute->set_id( wc_attribute_taxonomy_id_by_name( 'pa_length' ) );
-		$attribute->set_name( 'pa_length' );
-		$attribute->set_options( $terms );
-		$attribute->set_visible( true );
-		$attribute->set_variation( false );
-		return $attribute;
+	private function lengthAttribute( string ...$names ): \WC_Product_Attribute {
+		return self::heldAttribute( 'pa_length', $this->globalAttribute( 'length', ...$names ), false );
 	}
 
 	/**
@@ -253,8 +211,8 @@ final class SpecSourcesTest extends IntegrationTestCase {
 	// parent, as attributes the deck does not vary by, and WooCommerce answers a variation from its own alone
 	// (11.2.2, includes/class-wc-product-variation.php:140).
 	public function test_a_variation_takes_a_mapped_attribute_from_its_parent_when_the_parent_does_not_vary_by_it(): void {
-		[ $parent, $variations ] = self::variableDeck( '8.25', '8.5' );
-		$parent->set_attributes( array_merge( array_values( $parent->get_attributes() ), array( self::lengthAttribute( '32' ), self::ownAttribute( 'Wheel base', '14.25' ) ) ) );
+		[ $parent, $variations ] = $this->variableDeck( '8.25', '8.5' );
+		$parent->set_attributes( array_merge( array_values( $parent->get_attributes() ), array( $this->lengthAttribute( '32' ), self::ownAttribute( 'Wheel base', '14.25' ) ) ) );
 		$parent->save();
 		self::mapAll(
 			array(
@@ -326,7 +284,7 @@ final class SpecSourcesTest extends IntegrationTestCase {
 	}
 
 	public function test_a_variation_left_at_any_takes_nothing_from_the_attribute_its_parent_varies_by(): void {
-		[ $parent, $variations ] = self::variableDeck( '8.25' );
+		[ $parent, $variations ] = $this->variableDeck( '8.25' );
 		$variations[0]->set_attributes( array( 'pa_width' => '' ) );
 		$variations[0]->save();
 		self::map();
@@ -345,10 +303,10 @@ final class SpecSourcesTest extends IntegrationTestCase {
 		$bolts->save();
 		$deck = new \WC_Product_Simple();
 		$deck->set_name( 'Deck' );
-		$deck->set_attributes( array( self::lengthAttribute( '32' ) ) );
+		$deck->set_attributes( array( $this->lengthAttribute( '32' ) ) );
 		$deck->save();
-		[ $parent, $variations ] = self::variableDeck( '8.25' );
-		$parent->set_attributes( array_merge( array_values( $parent->get_attributes() ), array( self::lengthAttribute( '32' ) ) ) );
+		[ $parent, $variations ] = $this->variableDeck( '8.25' );
+		$parent->set_attributes( array_merge( array_values( $parent->get_attributes() ), array( $this->lengthAttribute( '32' ) ) ) );
 		$parent->save();
 
 		self::mapAll( array( 'Length' => 'bolt_length' ) );
@@ -384,7 +342,7 @@ final class SpecSourcesTest extends IntegrationTestCase {
 	}
 
 	public function test_a_term_is_read_with_the_shops_separator_or_a_point(): void {
-		[ , $variations ] = self::variableDeck( '8,375', '8.625', 'wide' );
+		[ , $variations ] = $this->variableDeck( '8,375', '8.625', 'wide' );
 		self::map();
 		update_option( 'woocommerce_price_decimal_sep', ',' );
 		$read = $this->service( AttributeSpecSource::class )->read( ...array_map( static fn( \WC_Product_Variation $v ): int => $v->get_id(), $variations ) );
@@ -434,7 +392,7 @@ final class SpecSourcesTest extends IntegrationTestCase {
 	}
 
 	public function test_the_indexer_writes_real_parts_to_the_table_and_flags_where_they_disagree(): void {
-		[ , $variations ] = self::variableDeck( '8.25', '8.5' );
+		[ , $variations ] = $this->variableDeck( '8.25', '8.5' );
 		$variations[0]->update_meta_data( Options::META_SPECS, array( 'deck_width' => '8.3750', 'deck_length' => '32.0000' ) );
 		$variations[0]->save();
 		self::map();

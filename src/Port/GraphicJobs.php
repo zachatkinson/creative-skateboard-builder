@@ -29,7 +29,9 @@ final class GraphicJobs {
 	public const PURGE = 'cbuild_purge_graphics';
 
 	/**
-	 * How often it runs, in seconds.
+	 * How often it runs, in seconds: a day. Not `Domain\Time\Day::SECONDS`: `uninstall.php` loads this file below the
+	 * PHP floor, where a typed constant does not parse (gate 39), and a job's interval is its own choice that happens to
+	 * be a day (D-3323, the 1.13.0 release audit's DOM-21).
 	 *
 	 * @since 1.9.0
 	 */

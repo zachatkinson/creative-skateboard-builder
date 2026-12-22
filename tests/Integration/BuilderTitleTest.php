@@ -19,13 +19,13 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class BuilderTitleTest extends IntegrationTestCase {
 
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\BuilderPages;
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\RendersTheBuilder;
 
 	public function test_a_page_with_a_build_says_its_step_first_in_its_title_and_the_clean_page_keeps_its_own(): void {
-		$page = self::factory()->post->create(
+		$page = $this->builderPage(
+			$this->kit,
 			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
 				'post_title'   => 'Build a complete',
 				'post_content' => '<!-- wp:group --><div><!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . '} /--></div><!-- /wp:group -->',
 			)
@@ -58,14 +58,7 @@ final class BuilderTitleTest extends IntegrationTestCase {
 		$_GET[ BuildLink::PARAM ] = array( 'deck' => (string) $this->parts['deck 8.5'] );
 		self::assertSame( 'About &#8211; Test Blog', wp_get_document_title() );
 
-		$hidden = self::factory()->post->create(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_title'   => 'Hidden kit',
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $this->kit . '} /-->',
-			)
-		);
+		$hidden = $this->builderPage( $this->kit, array( 'post_title' => 'Hidden kit' ) );
 		wp_update_post(
 			array(
 				'ID'          => $this->kit,

@@ -135,4 +135,22 @@ final class PresetTileTest extends TestCase {
 			$tile->of( 5, array(), null, false, self::cards() )
 		);
 	}
+
+	// The whole service read's W1-2: a guided tile and a preset tile read a card's picture by one rule (TileImage). A
+	// first part with no picture at all is not drawn, as a guided tile's deck with none is not.
+	public function test_a_first_part_with_no_picture_is_not_drawn(): void {
+		$cards = array(
+			12 => array(
+				'image' => null,
+				'photo' => false,
+			),
+		);
+		self::assertSame(
+			array(
+				'image' => null,
+				'drawn' => false,
+			),
+			( new PresetTile( new InMemoryPartCards(), null ) )->of( 5, array( 'wheels' => 12 ), null, false, $cards )
+		);
+	}
 }

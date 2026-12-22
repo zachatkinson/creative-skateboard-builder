@@ -157,7 +157,9 @@ final class Health {
 	 * The moment failed jobs count from, as `FailedWork::since()` says.
 	 *
 	 * @since 0.3.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
+	 * @api No code calls it since 1.6.0's `CatalogueCheck`; 1.12.0's container lists it among this service's members
+	 *      (`tests/Fixtures/previous-release/services.json`), which `PreviousContainerTest` holds (D-208). It goes in
+	 *      1.14.0, once the previous release is 1.13.0 (W2-14, D-3929).
 	 *
 	 * @param ReindexState|null $reindex The reindex's state.
 	 * @return int A UTC timestamp, 0 for the beginning.

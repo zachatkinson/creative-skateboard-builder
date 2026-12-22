@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\RefundingGateway;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use WC_Coupon;
 use WC_Order;
 use WC_Order_Item_Product;
 
@@ -332,12 +333,92 @@ final class GraphicReviewRefundTest extends IntegrationTestCase {
 		self::assertSame( array(), wc_get_order( $this->order->get_id() )?->get_refunds() );
 		self::assertSame( array( 'refused', false ), array( $this->review()['state'], $this->review()['refunded'] ) );
 		self::assertNotContains( self::BY_HAND, $this->notes( false ), 'nothing to pay back' );
-		self::assertContains( 'Nothing was refunded, as the order isn\'t paid. Take the deck off the order before it is paid.', $this->notes( false ) );
+		// From 1.13.0 the deck comes off the order, and the note says so with the new total (#386, D-3844).
+		self::assertCount( 1, array_filter( $this->notes( false ), static fn( string $note ): bool => str_starts_with( $note, 'The deck and its tax came off the order, and its total is now ' ) ) );
 		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
 		self::assertCount( 1, $ours );
 		self::assertStringContainsString( 'Nothing was taken for the deck, so there is nothing to refund.', html_entity_decode( $ours[0]['body'], ENT_QUOTES ) );
 		self::assertStringNotContainsString( 'has refunded', $ours[0]['body'] );
 		self::assertStringContainsString( 'Refused. Nothing was refunded, as the order isn\'t paid.', html_entity_decode( $this->box(), ENT_QUOTES ) );
+	}
+
+	// Cowork's 1.12.0 review, #386 (Zach's call, 20 December; D-3844): the shopper was told the deck comes off what they
+	// pay, and the order's total still held it. Refusing a deck on an order not paid takes the deck and its tax off the
+	// order and works its total out again, with a note; the shopper's email gives the new total. The line stays, at
+	// nothing, with its graphic's review, and nothing is refunded.
+	public function test_a_refusal_on_an_order_not_paid_takes_the_deck_and_its_tax_off_the_total(): void {
+		$rate = $this->taxed();
+		$this->ordered( 'cheque', true, false );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$order->update_status( 'on-hold' );
+		self::assertSame( '143.00', wc_format_decimal( $order->get_total(), 2 ), '80 and 40 and 10 shipping, each with 10 % tax' );
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '55.00', wc_format_decimal( $order->get_total(), 2 ), 'the wheels and shipping with their tax, and no deck' );
+		$line = $order->get_item( $this->item );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $line, 'the line stays' );
+		self::assertSame( array( '0.00', '0.00', 0.0 ), array( wc_format_decimal( $line->get_subtotal(), 2 ), wc_format_decimal( $line->get_total(), 2 ), (float) ( $line->get_taxes()['total'][ $rate ] ?? 0 ) ) );
+		self::assertSame( array(), $order->get_refunds(), 'nothing refunded' );
+		self::assertSame( 'refused', $this->review()['state'] );
+		$said = array_map( static fn( string $note ): string => html_entity_decode( wp_strip_all_tags( $note ), ENT_QUOTES ), $this->notes( false ) );
+		self::assertContains( 'The deck and its tax came off the order, and its total is now ' . html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ) . '.', $said );
+		// The refused note before it says nothing was taken: the staff are told that once (W5-3, D-3910).
+		self::assertSame( array(), array_values( array_filter( $said, static fn( string $note ): bool => str_contains( $note, 'Nothing was refunded' ) ) ) );
+		$ours = array_values( array_filter( $this->mails(), fn( array $mail ): bool => str_contains( $mail['subject'], 'can\'t print your graphic' ) ) );
+		self::assertCount( 1, $ours );
+		self::assertStringContainsString( html_entity_decode( wp_strip_all_tags( wc_price( 55 ) ), ENT_QUOTES ), html_entity_decode( wp_strip_all_tags( $ours[0]['body'] ), ENT_QUOTES ), 'the email gives the new total' );
+		// The old total as a price: its bare digits may be part of the order's number, as #11438 was (CI run 51071670521, #397).
+		self::assertStringNotContainsString( html_entity_decode( wp_strip_all_tags( wc_price( 143 ) ), ENT_QUOTES ), html_entity_decode( wp_strip_all_tags( $ours[0]['body'] ), ENT_QUOTES ), 'and not the old one' );
+	}
+
+	/**
+	 * Each coupon type, at 4 off the wheels: its code, its type and its amount, and the order's total before. A fixed
+	 * cart discount is shared out evenly a unit, not by price (`WC_Discounts::apply_coupon_fixed_cart()`,
+	 * includes/class-wc-discounts.php:493 in 11.4.0), so 8 is 4 off the deck and 4 off the wheels.
+	 *
+	 * @return array<string, array{string, string, string}>
+	 */
+	public static function coupons(): array {
+		return array(
+			'a percentage'          => array( 'percent', '10', '129.80' ),
+			'a fixed cart discount' => array( 'fixed_cart', '8', '134.20' ),
+			'a fixed product one'   => array( 'fixed_product', '4', '134.20' ),
+		);
+	}
+
+	/**
+	 * The 1.13.0 audit's TST-14 (D-3903): with a coupon on the order, the deck taken off leaves the wheels at what the
+	 * coupon made them, and the order's discount is theirs alone, worked out again from its lines. The coupon's own line
+	 * keeps what it gave at checkout, as WooCommerce's own Delete item leaves it.
+	 *
+	 * @dataProvider coupons
+	 *
+	 * @param string $type   The coupon's type.
+	 * @param string $amount Its amount.
+	 * @param string $before The order's total with it, before the refusal.
+	 */
+	public function test_a_refusal_on_an_order_not_paid_with_a_coupon_leaves_the_rest_as_the_coupon_made_it( string $type, string $amount, string $before ): void {
+		$this->taxed();
+		$this->ordered( 'cheque', true, false );
+		$coupon = new WC_Coupon();
+		$coupon->set_code( 'cbuild-' . $type );
+		$coupon->set_discount_type( $type );
+		$coupon->set_amount( $amount );
+		$coupon->save();
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertTrue( $order->apply_coupon( 'cbuild-' . $type ) );
+		$order->save();
+		$order->update_status( 'on-hold' );
+		self::assertSame( $before, wc_format_decimal( $order->get_total(), 2 ), 'the deck and the wheels as the coupon made them, shipping, and 10 % tax' );
+		$this->sent( 'refuse', 1 );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		self::assertSame( '50.60', wc_format_decimal( $order->get_total(), 2 ), 'the wheels at 36 and shipping at 10, with their tax' );
+		self::assertSame( '4.00', wc_format_decimal( $order->get_discount_total(), 2 ), 'the order\'s discount is the wheels\' alone' );
+		self::assertSame( array(), $order->get_refunds(), 'nothing refunded' );
 	}
 
 	// Cowork's 1.10.0 review, F2 (#345): nothing prints before approval, so a refused deck is still a blank on the shelf,

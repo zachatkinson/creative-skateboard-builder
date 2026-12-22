@@ -1,0 +1,72 @@
+{"id":156842459467,"name":"What this change runs, and the secrets scan (gitleaks)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842459990,"name":"TypeScript, JavaScript and CSS standards; generated types; the asset budgets","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842460089,"name":"Lint, analyse, architecture, gates, unit tests, API snapshot, audits, benchmarks, PHP 7.4 parse","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800453,"name":"Integration (newest, shard 3 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800472,"name":"Browser (updates)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800501,"name":"Integration (newest, shard 1 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800505,"name":"Plugin Check, the zip and the update (newest)","conclusion":"failure","run_attempt":1,"steps":[{"name":"Set up job","conclusion":"success"},{"name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","conclusion":"success"},{"name":"Run shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962","conclusion":"success"},{"name":"Run ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda","conclusion":"success"},{"name":"Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce","conclusion":"success"},{"name":"Run npm ci","conclusion":"success"},{"name":"Run npm run build","conclusion":"success"},{"name":"The browser site","conclusion":"success"},{"name":"The i18n check (the POT current, the translations complete)","conclusion":"failure"},{"name":"Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9","conclusion":"success"},{"name":"WordPress's debug log","conclusion":"success"},{"name":"Post Run ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda","conclusion":"success"},{"name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","conclusion":"success"},{"name":"Complete job","conclusion":"success"}]}
+{"id":156842800554,"name":"Mutation testing (Infection and StrykerJS), and the release dry run","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800563,"name":"The benchmarks at 2,000 parts (newest)","conclusion":"failure","run_attempt":1,"steps":[{"name":"Set up job","conclusion":"success"},{"name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","conclusion":"success"},{"name":"Run shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962","conclusion":"success"},{"name":"Run ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda","conclusion":"success"},{"name":"Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce","conclusion":"success"},{"name":"Run npm ci","conclusion":"success"},{"name":"Run npm run build","conclusion":"success"},{"name":"The integration site","conclusion":"success"},{"name":"The benchmarks at 2,000 parts (Xdebug off)","conclusion":"failure"},{"name":"Runner too slow, marked for one rerun","conclusion":"success"},{"name":"Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9","conclusion":"success"},{"name":"WordPress's debug log","conclusion":"success"},{"name":"Post Run ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda","conclusion":"success"},{"name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","conclusion":"success"},{"name":"Complete job","conclusion":"success"}]}
+{"id":156842800566,"name":"Integration (newest, shard 2 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800569,"name":"Plugin Check, the zip and the update (oldest)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800628,"name":"Lighthouse CI (newest)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800650,"name":"Integration (variants: HPOS off)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800652,"name":"Integration (oldest)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800685,"name":"The benchmarks at 2,000 parts (newest, with Redis)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800717,"name":"Integration (variants: HPOS syncing, Yoast)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800795,"name":"Integration (variants: MariaDB 10.11)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800823,"name":"Browser (visual)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842800838,"name":"Integration (variants: multisite)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801027,"name":"Integration (variants: object cache)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801197,"name":"Integration (variants: MySQL 8.4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801429,"name":"Browser shard (oldest, webkit-phone, 3 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801451,"name":"Browser shard (oldest, chromium-desktop, 1 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801476,"name":"Browser shard (oldest, webkit-phone, 2 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801484,"name":"Browser shard (newest, chromium-phone, 1 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801486,"name":"Browser shard (oldest, webkit-phone, 1 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801493,"name":"Browser shard (newest, chromium-desktop, 2 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801497,"name":"Browser shard (newest, chromium-desktop, 1 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801504,"name":"Browser shard (newest, chromium-desktop, 3 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801530,"name":"Browser shard (oldest, chromium-desktop, 3 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801543,"name":"Browser shard (newest, webkit-desktop, 1 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801545,"name":"Browser shard (newest, webkit-desktop, 3 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801559,"name":"Browser shard (newest, webkit-tablet, 1 of 1)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801594,"name":"Browser shard (newest, webkit-desktop, 2 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801611,"name":"Browser shard (oldest, chromium-desktop, 2 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801632,"name":"Browser shard (newest, chromium-phone, 3 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801663,"name":"Browser shard (newest, firefox-desktop, 2 of 2)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801668,"name":"Browser shard (newest, rtl, 1 of 2)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801687,"name":"Browser shard (newest, firefox-phone, 3 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801718,"name":"Browser shard (newest, webkit-phone, 1 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801728,"name":"Browser shard (newest, chromium-tablet, 1 of 1)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801734,"name":"Browser shard (newest, fr-ca, 1 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801761,"name":"Browser shard (newest, rtl, 2 of 2)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801774,"name":"Browser shard (newest, webkit-phone, 3 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801799,"name":"Browser shard (newest, chromium-phone, 2 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801812,"name":"Browser shard (newest, no-js, 1 of 1)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801881,"name":"Browser shard (newest, webkit-phone, 4 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801891,"name":"Browser shard (newest, firefox-tablet, 1 of 1)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801902,"name":"Browser shard (newest, webkit-phone, 2 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801908,"name":"Browser shard (newest, fr-ca, 3 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801945,"name":"Browser shard (newest, fr-ca, 2 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801958,"name":"Browser shard (newest, firefox-desktop, 1 of 2)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842801985,"name":"Browser shard (newest, firefox-phone, 1 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842802067,"name":"Browser shard (newest, firefox-phone, 2 of 3)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842802205,"name":"Browser shard (newest, webkit-desktop, 4 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156842802833,"name":"Browser shard (oldest, webkit-phone, 4 of 4)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156853535610,"name":"Integration (newest)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156855049545,"name":"Integration (variants: HPOS syncing, object cache, Yoast, multisite)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156855049601,"name":"Integration (variants: MySQL 8.4, MariaDB 10.11, HPOS off)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561060,"name":"Browser (webkit, phone)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561102,"name":"Browser (rtl)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561132,"name":"Browser (newest, chromium phone)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561160,"name":"Browser (firefox, phone)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561167,"name":"Plugin Check, the zip, browser (oldest)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561188,"name":"Browser (webkit, desktop)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561203,"name":"Browser (firefox, desktop and tablet)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561294,"name":"Browser (webkit, tablet)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561308,"name":"Plugin Check, the zip, browser (newest)","conclusion":"failure","run_attempt":1,"steps":[{"name":"Set up job","conclusion":"success"},{"name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","conclusion":"success"},{"name":"Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333","conclusion":"success"},{"name":"Plugin Check, the zip and the update passed","conclusion":"failure"},{"name":"Every shard passed, and the shards ran each project's whole list once","conclusion":"success"},{"name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","conclusion":"success"},{"name":"Complete job","conclusion":"success"}]}
+{"id":156862561313,"name":"Browser (chromium tablet)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561324,"name":"Browser (oldest, webkit phone)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156862561432,"name":"Browser (no-js, fr-ca)","conclusion":"success","run_attempt":1,"steps":[]}
+{"id":156863147372,"name":"The jobs' minutes","conclusion":"success","run_attempt":1,"steps":[]}

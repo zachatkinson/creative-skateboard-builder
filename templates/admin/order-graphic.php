@@ -31,9 +31,8 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 		$cbuild_item = (int) $cbuild_line['item'];
 		$cbuild_art  = is_array( $cbuild_line['art'] ) ? $cbuild_line['art'] : null;
 		$cbuild_id   = 'cbuild-review-graphic-' . $cbuild_item;
-		// The decisions the line offers, the forms order-graphic-forms.php prints (the 1.11.0 audit's ALL-D-3, D-3410);
-		// from the line's state where the previous release's view, which a request begun on it still runs, gives none.
-		$cbuild_forms = $cbuild_line['forms'] ?? \CreativeBranding\SkateboardBuilder\Order\ReviewForms::of( (bool) $cbuild_line['decided'], (bool) $cbuild_line['printable'], ! empty( $cbuild_line['owed'] ) );
+		// The decisions the line offers, the forms order-graphic-forms.php prints (the 1.11.0 audit's ALL-D-3, D-3410).
+		$cbuild_forms = (array) $cbuild_line['forms'];
 		?>
 		<section class="cbuild-review-graphic" aria-labelledby="<?php echo esc_attr( $cbuild_id ); ?>">
 			<?php if ( null !== $cbuild_art ) : ?>
@@ -63,10 +62,8 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 						<?php
 						// What it prints at once approved, what it would print at while it waits, and none once refused,
 						// as nothing prints (Cowork's 1.10.0 review, #348, D-3256), and in the soft band that the shopper
-						// confirmed it (D-3293), as the view words it (ALL-D-7, D-3409; the 1.11.0 release audit's A-6). Where the
-						// previous release's view gives no words (D-1611), worded here with the line's band, which that view
-						// does not give either, as it ordered no soft graphic (the after-fixes review's N-5, D-3624).
-						echo esc_html( (string) ( $cbuild_line['prints'] ?? \CreativeBranding\SkateboardBuilder\Words\PrintsAtWords::of( (bool) $cbuild_line['approved'], (bool) $cbuild_line['decided'], (int) $cbuild_line['dpi'], (bool) ( $cbuild_line['soft'] ?? false ) ) ) );
+						// confirmed it (D-3293), as the view words it (ALL-D-7, D-3409; the 1.11.0 release audit's A-6).
+						echo esc_html( (string) $cbuild_line['prints'] );
 						?>
 						<?php // Named with its deck, as the buttons are, and said to open a new tab (the 1.10.0 audit's UX-6, D-2922). ?>
 						<a id="<?php echo esc_attr( $cbuild_id . '-original' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-original ' . $cbuild_id ); ?>" href="<?php echo esc_url( (string) $cbuild_line['original'] ); ?>" target="_blank" rel="noopener">
@@ -76,11 +73,11 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 					</p>
 				<?php endif; ?>
 				<?php if ( in_array( ReviewForms::APPROVE, $cbuild_forms, true ) ) : ?>
-					<?php if ( '' !== ( $cbuild_line['unpaid'] ?? '' ) ) : ?>
+					<?php if ( '' !== $cbuild_line['unpaid'] ) : ?>
 						<?php // Before the button: an order not paid is warned of, and the button says so too (#349, D-3255). ?>
 						<div class="notice notice-warning inline"><p><?php echo esc_html( (string) $cbuild_line['unpaid'] ); ?></p></div>
 					<?php endif; ?>
-					<p><button class="button button-primary" type="submit" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE ); ?>" id="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE . '-button ' . $cbuild_id ); ?>" name="decision" value="<?php echo esc_attr( ReviewForms::APPROVE ); ?>"><?php echo esc_html( (string) ( $cbuild_line[ ReviewForms::APPROVE ] ?? __( 'Approve for print', 'creative-skateboard-builder' ) ) ); ?></button></p>
+					<p><button class="button button-primary" type="submit" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE ); ?>" id="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE . '-button ' . $cbuild_id ); ?>" name="decision" value="<?php echo esc_attr( ReviewForms::APPROVE ); ?>"><?php echo esc_html( (string) $cbuild_line[ ReviewForms::APPROVE ] ); ?></button></p>
 					<p>
 						<?php // Named with its deck, as the buttons are, where an order has two (the 1.11.0 release audit's U-3, D-3558). ?>
 						<label id="<?php echo esc_attr( $cbuild_id . '-reason-label' ); ?>" for="<?php echo esc_attr( $cbuild_id . '-reason' ); ?>"><?php esc_html_e( 'Reason to refuse', 'creative-skateboard-builder' ); ?></label><br>

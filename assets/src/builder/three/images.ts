@@ -178,11 +178,23 @@ export function images(
 		const texture = new Texture();
 		texture.colorSpace = SRGBColorSpace;
 		texture.anisotropy = 4;
+		const refuse = (): void => {
+			// Never drawn: AR's export waits for it no longer, and is told so (F2, D-1852).
+			texture.userData.refused = true;
+			refused?.();
+		};
 		load(
 			from.url,
 			( image ) => {
 				const drawn = sheet();
 				const pen = drawn?.getContext( '2d' ) ?? null;
+				if ( laid && ! ( drawn && pen ) ) {
+					// A graphic laid needs a sheet and a pen to lie where the shopper placed it: put whole across the
+					// underside it would be a print they didn't place, so it is refused and the deck stays its maple
+					// (F1-16, D-3931).
+					refuse();
+					return;
+				}
 				if ( drawn && pen ) {
 					[ drawn.width, drawn.height ] = laid
 						? sheetFor( laid )
@@ -202,11 +214,7 @@ export function images(
 				texture.needsUpdate = true;
 				arrived();
 			},
-			() => {
-				// Never drawn: AR's export waits for it no longer, and is told so (F2, D-1852).
-				texture.userData.refused = true;
-				refused?.();
-			}
+			refuse
 		);
 		return texture;
 	};

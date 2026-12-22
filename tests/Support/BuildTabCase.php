@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTabHooks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -25,6 +27,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
  * classes that use a changed class, and this one's tests are the tab's.
  */
 abstract class BuildTabCase extends IntegrationTestCase {
+
+	use BuilderPages;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -188,28 +192,38 @@ abstract class BuildTabCase extends IntegrationTestCase {
 	}
 
 	/**
+	 * Save the kit through WooCommerce's own product save, as the product screen posts it, with this nonce or none
+	 * (the 1.13.0 audit's T1-11).
+	 *
+	 * @param \WC_Product           $kit   The kit.
+	 * @param array<string, mixed>  $sent  The tab's fields.
+	 * @param string|null           $nonce The product screen's nonce, or null for none.
+	 * @param array<string, string> $more  The screen's other fields.
+	 */
+	protected static function savedByWooCommerce( \WC_Product $kit, array $sent, ?string $nonce, array $more = array() ): void {
+		( new \ReflectionProperty( \WC_Admin_Meta_Boxes::class, 'saved_meta_boxes' ) )->setValue( null, false );
+		$_POST = $more + array(
+			'post_ID'       => (string) $kit->get_id(),
+			BuildTab::FIELD => wp_slash( $sent + array( BuildTab::END => '1' ) ),
+		) + ( null === $nonce ? array() : array( 'woocommerce_meta_nonce' => $nonce ) );
+		( new \WC_Admin_Meta_Boxes() )->save_meta_boxes( $kit->get_id(), get_post( $kit->get_id() ) );
+	}
+
+	/**
+	 * The kit as the plugin reads it, or null where it reads none (the 1.13.0 audit's T1-10: written out nineteen times).
+	 *
+	 * @param int $kit The kit's ID.
+	 */
+	protected function read( int $kit ): ?Kit {
+		return $this->service( Kits::class )->kit( $kit );
+	}
+
+	/**
 	 * The notices WooCommerce will print after the save.
 	 *
 	 * @return list<string>
 	 */
 	protected static function notices(): array {
 		return array_values( \WC_Admin_Meta_Boxes::$meta_box_errors );
-	}
-
-	/**
-	 * A page holding a kit's Builder block.
-	 *
-	 * @param int                  $kit  The kit.
-	 * @param array<string, mixed> $more The page's other fields.
-	 */
-	protected function builderPage( int $kit, array $more = array() ): int {
-		return self::factory()->post->create(
-			$more + array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_title'   => 'Build a board ' . $kit,
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $kit . '} /-->',
-			)
-		);
 	}
 }

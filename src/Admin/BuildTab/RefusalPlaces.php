@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
+use CreativeBranding\SkateboardBuilder\Admin\FieldNotice;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
-use WC_Admin_Meta_Boxes;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -137,7 +137,6 @@ final class RefusalPlaces {
 	 * @param string $text  The sentence.
 	 */
 	public static function notice( string $field, string $text ): void {
-		// WooCommerce prints its notices through wp_kses_post(), and what was typed is in these.
-		WC_Admin_Meta_Boxes::add_error( sprintf( '<a href="#%s">%s</a>', esc_attr( $field ), esc_html( $text ) ) );
+		FieldNotice::add( $field, $text );
 	}
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The self-test of `php tools/gate-decisions.php --fix` (#314, D-2789): docs/DECISIONS.md put back in step by moving
 # entries and index lines and writing the missing index lines, nothing else changed. Every file it works on is a copy in
-# a temporary folder: gate 44's snippets, and the decisions as HEAD holds them (or $CBUILD_DECISIONS_REF's).
+# a temporary folder: gate 44's snippets, and the decisions as HEAD holds them (or $CBUILD_DECISIONS_REF's: a commit
+# or a tree; the pre-commit hook passes the staged tree, D-3950).
 set -euo pipefail
 # The scaffold: $root, $work, check() (tools/lib/selftest.sh).
 # shellcheck source=tools/lib/selftest.sh
@@ -55,8 +56,8 @@ check "a file in step is left as it is" "fix '$work/clean.md' && cmp -s '$fixtur
 # docs/DECISIONS.md, which is fixed as before. The folder is copied through an index of the test's own, as git archive
 # leaves out what .gitattributes export-ignores, docs/ with it.
 ref="${CBUILD_DECISIONS_REF:-HEAD}"
-if ! git rev-parse --verify --quiet "${ref}^{commit}" > /dev/null; then
-	echo "FAILED: ${ref} is not a commit."
+if ! git rev-parse --verify --quiet "${ref}^{tree}" > /dev/null; then
+	echo "FAILED: ${ref} is neither a commit nor a tree."
 	exit 1
 fi
 if git cat-file -e "${ref}:docs/decisions" 2> /dev/null; then

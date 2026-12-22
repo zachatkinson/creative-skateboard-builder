@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use Automattic\WooCommerce\Blocks\Domain\Services\Hydration;
 use Automattic\WooCommerce\Blocks\Package;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use WC_Product_Simple;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -25,22 +24,6 @@ use WP_REST_Response;
  * cart can split, change or orphan a build.
  */
 final class CartLinesTest extends CartTestCase {
-
-	/**
-	 * Add the usual build through the Store API and give its kit's line's key.
-	 *
-	 * @param int $quantity How many.
-	 */
-	private function added( int $quantity = 1 ): string {
-		$before = array_keys( WC()->cart->get_cart() );
-		$this->addBuild( array(), $quantity );
-		foreach ( WC()->cart->get_cart() as $key => $item ) {
-			if ( isset( $item[ Options::CART_BUILD ] ) && ! in_array( $key, $before, true ) ) {
-				return $key;
-			}
-		}
-		self::fail( 'no kit line was added' );
-	}
 
 	/**
 	 * Ask a route of the Store API's cart.
@@ -60,12 +43,7 @@ final class CartLinesTest extends CartTestCase {
 	 * A loose product, in the cart beside the build.
 	 */
 	private function loose(): string {
-		$product = new WC_Product_Simple();
-		$product->set_name( 'Sticker' );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( '2' );
-		$product->save();
-		return (string) WC()->cart->add_to_cart( $product->get_id(), 3 );
+		return (string) WC()->cart->add_to_cart( self::looseProduct( 'Sticker', '2' ), 3 );
 	}
 
 	/**
@@ -92,7 +70,7 @@ final class CartLinesTest extends CartTestCase {
 
 	public function test_the_kits_quantity_sets_its_parts_by_every_route_and_the_totals_follow(): void {
 		$loose    = $this->loose();
-		$key      = $this->added();
+		$key      = $this->kitLine();
 		$children = WC()->cart->get_cart()[ $key ][ Options::CART_CHILDREN ];
 		$one      = array_intersect_key( self::quantities(), array_flip( $children ) );
 
@@ -119,7 +97,7 @@ final class CartLinesTest extends CartTestCase {
 	}
 
 	public function test_a_parts_quantity_is_locked_in_the_store_api_and_refused_by_both_carts(): void {
-		$key      = $this->added( 2 );
+		$key      = $this->kitLine( array(), 2 );
 		$children = WC()->cart->get_cart()[ $key ][ Options::CART_CHILDREN ];
 		$before   = self::quantities();
 
@@ -153,7 +131,7 @@ final class CartLinesTest extends CartTestCase {
 	public function test_a_kits_line_is_held_to_what_the_scarcest_part_allows(): void {
 		$this->stock( 'deck', 5 );
 		$this->stock( 'trucks', 7 );
-		$key = $this->added( 2 );
+		$key = $this->kitLine( array(), 2 );
 
 		$items = array_column( $this->cart( 'GET', '' )->get_data()['items'], null, 'key' );
 		self::assertSame( 3, $items[ $key ]['quantity_limits']->maximum, 'seven trucks, two a build' );
@@ -199,7 +177,7 @@ final class CartLinesTest extends CartTestCase {
 				'cbuild'   => array( 'picks' => $this->picks() ),
 			)
 		);
-		$key  = $this->added();
+		$key  = $this->kitLine();
 		$item = WC()->cart->get_cart()[ $key ];
 		$line = apply_filters( 'woocommerce_store_api_cart_item_quantity_validation', true, 6, $item['data'], $item );
 		self::assertInstanceOf( WP_Error::class, $line );
@@ -213,9 +191,9 @@ final class CartLinesTest extends CartTestCase {
 
 	public function test_removing_any_line_of_a_build_removes_all_of_it_by_every_route(): void {
 		$loose  = $this->loose();
-		$first  = $this->added();
-		$second = $this->added();
-		$third  = $this->added();
+		$first  = $this->kitLine();
+		$second = $this->kitLine();
+		$third  = $this->kitLine();
 		self::assertCount( 22, WC()->cart->get_cart() );
 
 		$child = WC()->cart->get_cart()[ $first ][ Options::CART_CHILDREN ][3];
@@ -232,7 +210,7 @@ final class CartLinesTest extends CartTestCase {
 	}
 
 	public function test_the_classic_carts_undo_brings_the_whole_build_back(): void {
-		$key      = $this->added( 2 );
+		$key      = $this->kitLine( array(), 2 );
 		$children = WC()->cart->get_cart()[ $key ][ Options::CART_CHILDREN ];
 		$before   = self::quantities();
 
@@ -254,7 +232,7 @@ final class CartLinesTest extends CartTestCase {
 		$this->cart( 'GET', '' );
 		self::assertSame( array(), $this->cart( 'GET', '' )->get_data()['errors'], 'a cart with no build in it' );
 
-		$key      = $this->added();
+		$key      = $this->kitLine();
 		$children = WC()->cart->get_cart()[ $key ][ Options::CART_CHILDREN ];
 		self::assertSame( array(), $this->cart( 'GET', '' )->get_data()['errors'] );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its cart page does it.
@@ -270,7 +248,7 @@ final class CartLinesTest extends CartTestCase {
 		self::assertSame( array(), $this->cart( 'GET', '' )->get_data()['errors'], 'said once' );
 
 		// And a kit's line lost, on the classic cart's page.
-		$key = $this->added();
+		$key = $this->kitLine();
 		unset( WC()->cart->cart_contents[ $key ] );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
 		do_action( 'woocommerce_check_cart_items' );
@@ -278,8 +256,41 @@ final class CartLinesTest extends CartTestCase {
 		self::assertSame( array( $loose ), array_keys( WC()->cart->get_cart() ) );
 	}
 
+	// Cowork's 1.12.0 review, #388 (D-3845): two builds of one kit held for the same sold-out part said the same
+	// sentences twice, with nothing to tell them apart, and the cart's lines carried no mark. Each is named with its place
+	// among the kit's builds in the cart, and its line says the same place.
+	public function test_two_held_builds_of_one_kit_are_told_apart_in_the_notice_and_on_their_lines(): void {
+		$first  = $this->kitLine();
+		$second = $this->kitLine();
+		$this->stock( 'grip', 0 );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		$errors = self::errors();
+		self::assertContains( 'Complete (1 of 2) cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors, implode( ' | ', $errors ) );
+		self::assertContains( 'Complete (2 of 2) cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', $errors, implode( ' | ', $errors ) );
+		wc_clear_notices();
+		$said = array_column( $this->cart( 'GET', '' )->get_data()['errors'], 'message' );
+		self::assertCount( 1, $said, implode( ' | ', $said ) );
+		self::assertStringStartsWith( 'Complete (1 of 2) cannot be bought as it is now.', $said[0] );
+		self::assertStringContainsString( ' Complete (2 of 2) cannot be bought as it is now.', $said[0] );
+		foreach ( array( $first => '1 of 2', $second => '2 of 2' ) as $key => $place ) {
+			$data = apply_filters( 'woocommerce_get_item_data', array(), WC()->cart->get_cart()[ $key ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			self::assertContains( array( 'Build', $place ), array_map( static fn( array $entry ): array => array( $entry['key'] ?? '', $entry['value'] ?? '' ), $data ), $place );
+		}
+	}
+
+	public function test_one_build_of_a_kit_carries_no_place(): void {
+		$key = $this->kitLine();
+		$this->stock( 'grip', 0 );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_check_cart_items' );
+		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', self::errors()[0] );
+		$data = apply_filters( 'woocommerce_get_item_data', array(), WC()->cart->get_cart()[ $key ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+		self::assertNotContains( 'cbuild_build_place', array_column( $data, 'raw_key' ) );
+	}
+
 	public function test_a_build_the_shop_would_no_longer_sell_stops_the_order_and_stays(): void {
-		$key = $this->added();
+		$key = $this->kitLine();
 
 		// The deck's spec changes after the build is in the cart: it is now too wide for the trucks.
 		$this->deckTooWide();
@@ -315,7 +326,7 @@ final class CartLinesTest extends CartTestCase {
 	// Issue #116, the auditor's M12 should-fix 4: a part the shop keeps out of the builder after a build with it was
 	// carted is drift as a spec changed is: the build stays for the shopper to change, and the order stops, naming it.
 	public function test_a_part_kept_out_after_the_build_was_carted_stops_the_order_and_is_named(): void {
-		$key  = $this->added();
+		$key  = $this->kitLine();
 		$deck = wc_get_product( $this->parts['deck'] );
 		$deck->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
 		$deck->save();
@@ -338,7 +349,7 @@ final class CartLinesTest extends CartTestCase {
 	 * and build it again, beside Edit build, and named the slot alone (SPEC.md: "told which part changed").
 	 */
 	public function test_a_part_sold_out_after_the_build_was_carted_is_named_and_edit_build_is_the_way_on(): void {
-		$this->added();
+		$this->kitLine();
 		$this->stock( 'wheels', 0 );
 
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
@@ -389,7 +400,7 @@ final class CartLinesTest extends CartTestCase {
 	 * kit, Edit build or remove it, and the part.
 	 */
 	public function test_the_store_apis_cart_says_a_sold_out_parts_build_in_the_builders_words(): void {
-		$this->added();
+		$this->kitLine();
 		$this->stock( 'wheels', 0 );
 		self::fresh();
 		self::assertSame(
@@ -409,8 +420,8 @@ final class CartLinesTest extends CartTestCase {
 	 * build's place.
 	 */
 	public function test_the_page_that_edits_a_build_draws_the_cart_without_that_builds_refusal_alone(): void {
-		$edited = $this->added();
-		$this->added( 2 );
+		$edited = $this->kitLine();
+		$this->kitLine( array(), 2 );
 		$this->stock( 'wheels', 0 );
 		self::fresh();
 		// Each drawn as a page request of its own: the look over the cart a REST request kept is forgotten first, as a
@@ -440,15 +451,17 @@ final class CartLinesTest extends CartTestCase {
 	 * notice by its code, showed the last alone. One error, of the plugin's code, says it all; two builds in one.
 	 */
 	public function test_the_store_apis_cart_says_a_build_that_no_longer_fits_in_one_error(): void {
-		$this->added();
-		$this->added( 2 );
+		$this->kitLine();
+		$this->kitLine( array(), 2 );
 		$deck = wc_get_product( $this->parts['deck'] );
 		$deck->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
 		$deck->save();
 		self::fresh();
 		$errors = $this->storeErrors();
 		self::assertSame( array( 'cbuild_build_refused' ), array_column( $errors, 0 ), 'one notice for the block' );
-		self::assertStringStartsWith( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Deck: Deck is no longer offered here.', $errors[0][1] ?? '' );
+		// Two builds of the kit, each named with its place among them (#388, D-3845).
+		self::assertStringStartsWith( 'Complete (1 of 2) cannot be bought as it is now. Use Edit build to change it, or remove it to check out. Deck: Deck is no longer offered here.', $errors[0][1] ?? '' );
+		self::assertStringContainsString( ' Complete (2 of 2) cannot be bought as it is now.', $errors[0][1] ?? '' );
 		self::assertSame( self::classic(), $errors[0][1] ?? '', 'what the classic cart says, each build in the cart\'s order' );
 	}
 
@@ -457,7 +470,7 @@ final class CartLinesTest extends CartTestCase {
 	 * both carts, where a sold-out one is named. Each part that no longer fits is named, by both carts.
 	 */
 	public function test_a_part_that_no_longer_fits_after_the_build_was_carted_is_named_by_both_carts(): void {
-		$this->added();
+		$this->kitLine();
 		$this->deckTooWide();
 		$named = array(
 			'Deck: Deck does not fit the rest of the build. Choose another part, or change the parts it does not fit.',
@@ -496,10 +509,10 @@ final class CartLinesTest extends CartTestCase {
 			self::assertSame( 200, $status );
 			return $checked;
 		};
-		$this->added();
+		$this->kitLine();
 		$one = $asked();
-		$this->added();
-		$this->added();
+		$this->kitLine();
+		$this->kitLine();
 		self::assertGreaterThan( 0, $one, 'one build, re-checked' );
 		self::assertSame( 3 * $one, $asked(), 'three builds, each re-checked as often as one alone' );
 	}

@@ -15,7 +15,7 @@ import {
 } from 'three';
 import { ends, mm, smooth } from './shapes';
 import type { Scene } from './scene';
-import { TRUCK } from './truck';
+import { TRUCK } from './hardware';
 import { upright } from './world';
 
 /**

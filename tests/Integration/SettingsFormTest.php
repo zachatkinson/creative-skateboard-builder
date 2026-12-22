@@ -13,11 +13,10 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
-use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
-use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
 
 /**
  * M15's Settings screen (#156, D-608; docs/research/admin-ux-2026.md, "1. Settings"): the tab's server form, drawn as
@@ -28,10 +27,11 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
  */
 final class SettingsFormTest extends IntegrationTestCase {
 
+	use SendsSettings;
+
 	public function set_up(): void {
 		parent::set_up();
-		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-settings.php';
-		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-page.php';
+		self::settingsClasses();
 	}
 
 	public function tear_down(): void {
@@ -39,42 +39,6 @@ final class SettingsFormTest extends IntegrationTestCase {
 		delete_option( Options::SETTINGS );
 		delete_option( Options::REINDEX );
 		parent::tear_down();
-	}
-
-	private function page(): SettingsPage {
-		return new SettingsPage( $this->service( ShopSettings::class ), $this->service( SettingsEditor::class ) );
-	}
-
-	/**
-	 * Send the form as a shop manager, slashed as WordPress's superglobals are.
-	 *
-	 * @param array<mixed> $lines The mapping's lines.
-	 * @param array<mixed> $order The order, as either form posts it.
-	 */
-	private function send( array $lines, array $order ): SettingsPage {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$_POST['cbuild_mapping'] = wp_slash( $lines );
-		$_POST['cbuild_order']   = wp_slash( $order );
-		$_REQUEST['_wpnonce']    = wp_create_nonce( 'woocommerce-settings' );
-		$page                    = $this->page();
-		$page->save();
-		return $page;
-	}
-
-	/**
-	 * A field of the form, as the script reads it.
-	 *
-	 * @param SettingsPage $page The tab.
-	 * @param string       $id   The field's id.
-	 * @return array<string, mixed>
-	 */
-	private static function field( SettingsPage $page, string $id ): array {
-		foreach ( $page->form()->toArray()['fields'] as $field ) {
-			if ( $id === $field['id'] ) {
-				return $field;
-			}
-		}
-		self::fail( "No field {$id}." );
 	}
 
 	public function test_the_tab_is_described_in_seven_cards_most_used_first_the_rare_ones_shut(): void {
@@ -110,7 +74,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 		self::assertSame( '11 of 11 features are on', self::field( $this->page(), 'switches_said' )['value'], 'the kits\' features\' card, from 1.10.0 (D-2544)' );
 
 		$_POST['cbuild_terms'] = wp_slash( array( 'default_on' => '1', 'fee' => '15', 'rate' => '60' ) + array_fill_keys( array( 'discount', 'coupons', 'recommended', 'lead_time', 'returns_notice', 'header' ), '' ) );
-		$page                  = $this->send( array(), array( 'chart', 'field', 'attribute' ) );
+		$page                  = $this->send( 'shop_manager', array(), array( 'chart', 'field', 'attribute' ) );
 		self::assertSame( 'Chosen at the start, $15.00 fee', self::field( $page, 'kits_said' )['value'] );
 	}
 
@@ -123,6 +87,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 
 	public function test_the_mapping_is_a_list_whose_unit_shows_for_a_length_and_whose_lines_are_kept_apart(): void {
 		$this->send(
+			'shop_manager',
 			array(
 				array( 'attribute' => 'pa_width', 'spec' => 'deck_width', 'unit' => 'mm' ),
 				array( 'attribute' => 'pa_holes', 'spec' => 'hole_pattern', 'unit' => '' ),
@@ -153,7 +118,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 	}
 
 	public function test_which_source_wins_is_a_fixed_set_of_the_three_sources_in_the_order_saved(): void {
-		$this->send( array(), array( 'field', 'attribute', 'table' ) );
+		$this->send( 'shop_manager', array(), array( 'field', 'attribute', 'table' ) );
 		$order = self::field( $this->page(), 'order' );
 
 		self::assertSame( 'cbuild_order', $order['name'] );
@@ -164,7 +129,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 	}
 
 	public function test_the_kits_rows_for_the_order_save_as_the_no_script_selects_do(): void {
-		$this->send( array(), array( array( 'source' => 'attribute' ), array( 'source' => 'table' ), array( 'source' => 'field' ) ) );
+		$this->send( 'shop_manager', array(), array( array( 'source' => 'attribute' ), array( 'source' => 'table' ), array( 'source' => 'field' ) ) );
 		self::assertSame( array( 'attribute', 'table', 'field' ), $this->service( ShopSettings::class )->sourceOrder()->names() );
 	}
 
@@ -187,7 +152,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 	 * @param array<mixed> $order The order sent.
 	 */
 	public function test_an_order_a_hostile_form_sends_saves_nothing_and_is_named_on_its_list( array $order ): void {
-		$page = $this->send( array( array( 'attribute' => 'pa_width', 'spec' => 'deck_width', 'unit' => '' ) ), $order );
+		$page = $this->send( 'shop_manager', array( array( 'attribute' => 'pa_width', 'spec' => 'deck_width', 'unit' => '' ) ), $order );
 
 		self::assertFalse( get_option( Options::SETTINGS ), 'all or nothing: the mapping is not saved either' );
 		self::assertSame( 'Put each source in one place: first, second and third.', $page->form()->toArray()['errors']['order'] ?? null );
@@ -220,6 +185,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 
 		$_POST['cbuild_terms'] = wp_slash( array( 'discount' => '0', 'coupons' => 'kit', 'rate' => '5', 'fee' => 'lots' ) + array_fill_keys( array( 'recommended', 'header', 'default_on', 'lead_time', 'returns_notice' ), '' ) );
 		$page                  = $this->send(
+			'shop_manager',
 			array(
 				array( 'attribute' => 'pa_width', 'spec' => 'deck_width', 'unit' => '' ),
 				array( 'attribute' => 'pa_holes', 'spec' => 'hole_pattern', 'unit' => 'mm' ),
@@ -255,6 +221,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 			)
 		);
 		$page = $this->send(
+			'shop_manager',
 			array(
 				array( 'attribute' => 'pa_width', 'spec' => 'deck_width', 'unit' => '' ),
 				array( 'attribute' => 'pa_holes', 'spec' => 'hole_pattern', 'unit' => 'mm' ),
@@ -301,7 +268,7 @@ final class SettingsFormTest extends IntegrationTestCase {
 
 	public function test_the_tab_draws_its_server_form_inside_the_kit_with_a_summary_that_links_to_each_control(): void {
 		$_POST['cbuild_terms'] = wp_slash( array( 'discount' => '150', 'coupons' => 'kit', 'rate' => '60', 'header' => '', 'default_on' => '', 'fee' => '0', 'lead_time' => '', 'returns_notice' => '' ) );
-		$page = $this->send( array(), array( 'table', 'field', 'attribute' ) );
+		$page = $this->send( 'shop_manager', array(), array( 'table', 'field', 'attribute' ) );
 		ob_start();
 		$page->output();
 		$html = (string) ob_get_clean();

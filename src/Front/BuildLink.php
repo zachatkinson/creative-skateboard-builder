@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
 
@@ -30,7 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * pressed in it stays on it and no other step takes them (D-150); `_replace`, the build in the cart an add takes the
  * place of. From 1.0.0 the step's shelf too (D-264): `_width`, the deck width asked, which every step keeps for the
  * visit (D-242); `_chips`, group to the values chosen; `_q`, the search; and `_sort`. From 1.3.0 `_undo`, the picks
- * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397).
+ * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397). From 1.13.0 `_cart`, set by the
+ * cart's Edit build alone, so that the graphic of the build replaced goes back on the deck as it opens (#384, D-3842).
  *
  * Nothing sent is trusted. A link is read into IDs, keys and flags, and what is not one of those is left out. Which
  * parts a slot may hold, and whether an ID is a part at all, is the state's to say.
@@ -88,13 +90,22 @@ final readonly class BuildLink {
 	 *                                          step's form, whose Next may name a step the form's own pick undid
 	 *                                          (from 1.0.0). Only a request read says so; a link made here does not.
 	 * @param string                  $saved    The UUID of the saved build My builds opened, so it is checked against
-	 *                                          the shop once, or empty (from 1.0.0, D-254). No link made from this one
-	 *                                          carries it.
+	 *                                          the shop once, or empty (from 1.0.0, D-254). No link made from this one carries it.
 	 * @param GuideAnswers            $guide    The guided start's answers (from 1.3.0, #134). Only the guided start's
 	 *                                          own address keeps them; a link made from this one does not.
 	 * @param array<string, int>      $undo     The picks before a smart swap, which its Undo puts back, or none (from
-	 *                                          1.3.0, D-397). Only a swap's own link carries it: no link made from
-	 *                                          this one does.
+	 *                                          1.3.0, D-397). Only a swap's own link carries it: no link made from this one does.
+	 * @param string                  $boardFor Who the board is for, a `BoardFor` value, or empty where the link does
+	 *                                          not say (from 1.13.0, #380, D-3803). Each link made from this one but a shared one (D-4010).
+	 * @param int                     $choose   The picked deck that takes a graphic the deck step shows its cards in
+	 *                                          place of, or 0: Choose a different deck (from 1.13.0, #375, D-3804). No link made
+	 *                                          from this one carries it; the cards' form does.
+	 * @param bool                    $cart     Whether the cart's Edit build sent the link, so that the graphic of the
+	 *                                          build it replaces goes back on the deck (from 1.13.0, #384, D-3842). Only that link carries it.
+	 * @param bool                    $alone    Deck-alone mode, `_alone`, from a deck's page (from 1.13.0, #374,
+	 *                                          D-3812). Every link made from this one carries it but the shared link.
+	 * @param string                  $fit      What "Help me pick a width" was asked, a `WidthHelp` value, `_fit`, or
+	 *                                          empty (from 1.13.0, #381, D-3885). No link made from this one carries it.
 	 */
 	public function __construct(
 		public array $picks = array(),
@@ -111,7 +122,12 @@ final readonly class BuildLink {
 		public bool $asked = false,
 		public string $saved = '',
 		public GuideAnswers $guide = new GuideAnswers(),
-		public array $undo = array()
+		public array $undo = array(),
+		public string $boardFor = '',
+		public int $choose = 0,
+		public bool $cart = false,
+		public bool $alone = false,
+		public string $fit = ''
 	) {}
 
 	/**
@@ -130,7 +146,7 @@ final readonly class BuildLink {
 	 *
 	 * @since 0.6.0
 	 * @api Nothing of this release calls it, but 1.9.0's container lists it (`tests/Fixtures/previous-release/services.json`),
-	 *      and a request that began on 1.9.0 still runs its classes (D-208, D-1445). It goes in 1.13.0 if 1.11.0's list
+	 *      and a request that began on 1.9.0 still runs its classes (D-208, D-1445). It goes in 1.14.0 if 1.13.0's list
 	 *      no longer names it (C-85, D-2110, D-3686).
 	 */
 	public function isClean(): bool {
@@ -142,9 +158,8 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * The link as query parameters under `cbuild`, in one order whatever order it was sent in: the kit's slots in
-	 * step order, then the step, assembly and the preset, then the builder's own. A slot the kit does not have is
-	 * left out, as is a step that is neither one of its slots nor the review.
+	 * The link as query parameters under `cbuild`, in one order whatever order it was sent in: the kit's slots in step
+	 * order, then the step, assembly and the preset, then the builder's own; a slot or step the kit lacks left out.
 	 *
 	 * @since 0.6.0
 	 *
@@ -185,9 +200,8 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * The step, assembly and the preset as parameters, each left out where the link does not say. A step that is
-	 * neither one of the kit's slots nor the review is left out. Written as `$query[...]`, as tools/api-surface.php
-	 * reads the link's parameters.
+	 * The step, assembly and the preset as parameters, each left out where the link does not say, and a step neither
+	 * a slot nor the review. Written as `$query[...]`, as tools/api-surface.php reads the link's parameters.
 	 *
 	 * @param Slots $slots The kit's slots.
 	 * @return array<string, string>
@@ -225,7 +239,8 @@ final readonly class BuildLink {
 
 	/**
 	 * The builder's own parameters past the picks and `_was`, in the link's order: the step's filters, Show more, the
-	 * build replaced or saved, the shelf and the guided start's answers. Each is left out when it says nothing.
+	 * build replaced or saved, the shelf, the guided start's answers, the cart's mark and deck-alone mode. Each is left
+	 * out when it says nothing.
 	 *
 	 * @return array<string, string|array<string, string>|array<string, list<string>>>
 	 */
@@ -241,6 +256,11 @@ final readonly class BuildLink {
 			LinkKeys::SORT    => ShelfSort::Recommended->value === $this->shelf->sort ? '' : $this->shelf->sort,
 			LinkKeys::CHIPS   => $this->shelf->chips,
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
+			BoardFor::KEY     => $this->boardFor,
+			ArtworkState::KEY => 0 === $this->choose ? '' : (string) $this->choose,
+			FromCart::KEY     => $this->cart ? '1' : '',
+			AloneMode::KEY    => $this->alone ? '1' : '',
+			WidthHelp::KEY    => $this->fit,
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}
@@ -397,13 +417,14 @@ final readonly class BuildLink {
 			$changes['none'] ?? $this->none,
 			$changes['shelf'] ?? $this->shelf,
 			guide: $changes['guide'] ?? new GuideAnswers(),
-			undo: $changes['undo'] ?? array()
+			undo: $changes['undo'] ?? array(),
+			boardFor: $this->boardFor,
+			alone: $this->alone
 		);
 	}
 
 	/**
-	 * The link's address on a page: the page's own address with the link's query, or the page's alone for a link
-	 * that says nothing.
+	 * The link's address on a page: the page's own with the link's query, or the page's alone for an empty link.
 	 *
 	 * @since 0.7.0
 	 *
@@ -416,8 +437,8 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * The link as it is shared: part IDs, the step and assembly on or off (spec: Privacy), and nothing of the visit
-	 * it was made in.
+	 * Shared: part IDs, the step, assembly (spec: Privacy) and the slots left empty; no more. Who the board is for is
+	 * the shopper's, kept by the visit's own links and never by a shared one (the M23 audit's F1, D-4010).
 	 *
 	 * @since 0.6.0
 	 */

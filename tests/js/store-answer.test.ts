@@ -26,6 +26,7 @@ import { reset } from '../../assets/src/builder/reset';
 import { WAIT } from '../../assets/src/builder/navigate';
 import { reserve, roomGone } from '../../assets/src/builder/held-room';
 import { rooted } from '../../assets/src/builder/root';
+import { browser } from '../../assets/src/builder/forms';
 
 describe( 'the store', () => {
 	/**
@@ -46,6 +47,24 @@ describe( 'the store', () => {
 		 ).callbacks.init();
 		setElement( document.querySelector( 'a' ) );
 		return div;
+	}
+
+	/**
+	 * A route that never answers, so each move is given up past the store's limit, and the page's words for it.
+	 *
+	 * @param late The page's words for a late answer.
+	 */
+	function hanging( late: string ): void {
+		setConfig( NAME, { endpoint: ENDPOINT, late } );
+		vi.stubGlobal(
+			'fetch',
+			( _input: string, init?: RequestInit ) =>
+				new Promise< Response >( ( _done, fail ) =>
+					init?.signal?.addEventListener( 'abort', () =>
+						fail( new DOMException( 'Aborted', 'AbortError' ) )
+					)
+				)
+		);
 	}
 
 	async function move(): Promise< void > {
@@ -522,6 +541,76 @@ describe( 'the store', () => {
 		}
 	);
 
+	// D-4000: the closed width guide is a link to it open, which the answer hides as it opens the guide, so focus goes to
+	// the open guide's summary; a link elsewhere on the step keeps it, as above.
+	it.each( [
+		[ 'its link, pressed', true, true ],
+		[ 'its link, not the control used', true, false ],
+		[ 'no link', false, false ],
+	] )(
+		'puts focus on the width guide’s summary once its link opens it, and only then: %s',
+		async ( _case, linked, pressed ) => {
+			const div = builder();
+			div.insertAdjacentHTML(
+				'beforeend',
+				( linked
+					? '<p class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">Not sure?</a></p>'
+					: '' ) +
+					'<details class="cbuild-width__guide" open><summary>Not sure?</summary></details>'
+			);
+			const next =
+				div.querySelector< HTMLElement >( 'a[href*="trucks"]' )!;
+			const ask = div.querySelector< HTMLElement >(
+				'.cbuild-width__ask a'
+			);
+			setElement( ask ?? next );
+			( pressed ? ask! : next ).focus();
+			state.view = { ...START, step: { slot: 'deck', options: [] } };
+			route.reply = () =>
+				answer( {
+					...START,
+					url: window.location.origin + '/?open',
+					step: { slot: 'deck', options: [], more: { added: '' } },
+					status: 'A deck. Total: $70.00.',
+				} );
+			await move();
+			vi.advanceTimersToNextFrame();
+			const summary = div.querySelector(
+				'.cbuild-width__guide > summary'
+			);
+			expect( div.ownerDocument.activeElement === summary ).toBe(
+				pressed
+			);
+		}
+	);
+
+	it( 'loads the page for a view that shows a piece the page was rendered without (D-4002)', async () => {
+		const div = builder();
+		div.insertAdjacentHTML(
+			'beforeend',
+			'<template data-cbuild-left="guide"></template><a class="cbuild-start" href="/?cbuild%5Bstep%5D=deck">Start</a>'
+		);
+		const start = div.querySelector< HTMLElement >( '.cbuild-start' )!;
+		setElement( start );
+		const assigned = vi
+			.spyOn( browser, 'assign' )
+			.mockImplementation( () => undefined );
+		state.view = { ...START, status: 'Before.' };
+		route.reply = () =>
+			answer( {
+				...START,
+				url: window.location.origin + '/?start',
+				guide: { shown: true },
+				status: 'At the start.',
+			} );
+		await move();
+		expect( assigned ).toHaveBeenCalledWith(
+			( start as HTMLAnchorElement ).href
+		);
+		expect( state.view.status, 'the view not drawn' ).toBe( 'Before.' );
+		assigned.mockRestore();
+	} );
+
 	it( 'still puts focus on the first new card after Show more where the server gives no count, and says nothing', async () => {
 		const div = builder();
 		cards( div, 3 );
@@ -628,19 +717,7 @@ describe( 'the store', () => {
 
 	// D-364: past the store's limit the request is given up, and the step says so in the page's words, as past the rate limit.
 	it( "says the page's words when the route has not answered in time, and keeps the view", async () => {
-		setConfig( NAME, {
-			endpoint: ENDPOINT,
-			late: 'The shop did not answer in time. Try again in a moment.',
-		} );
-		vi.stubGlobal(
-			'fetch',
-			( _input: string, init?: RequestInit ) =>
-				new Promise< Response >( ( _done, fail ) =>
-					init?.signal?.addEventListener( 'abort', () =>
-						fail( new DOMException( 'Aborted', 'AbortError' ) )
-					)
-				)
-		);
+		hanging( 'The shop did not answer in time. Try again in a moment.' );
 		actions.back();
 		await vi.advanceTimersByTimeAsync( 10000 );
 		await settle();
@@ -659,6 +736,25 @@ describe( 'the store', () => {
 		await vi.advanceTimersByTimeAsync( 10000 );
 		await settle();
 		expect( state.limited ).toBe( '' );
+	} );
+
+	// The 1.13.0 whole read's F3-3: a second late answer sets the same words, which a live region does not say again, so
+	// the region is emptied and given them again on the next frame (sayAgain).
+	it( 'says the late line again when a second move is late too', async () => {
+		const late = 'The shop did not answer in time. Try again in a moment.';
+		hanging( late );
+		actions.back();
+		await vi.advanceTimersByTimeAsync( 10000 );
+		await settle();
+		expect( state.status ).toBe( late );
+
+		actions.back();
+		await vi.advanceTimersByTimeAsync( 10000 );
+		await settle();
+		expect( state.limited ).toBe( late );
+		expect( state.status ).toBe( '' );
+		vi.advanceTimersToNextFrame();
+		expect( state.status ).toBe( late );
 	} );
 
 	it( "sends a signed-in shopper's REST nonce with each move, so the route reads them as themselves (D-2158)", async () => {

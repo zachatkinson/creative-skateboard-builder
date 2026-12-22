@@ -27,7 +27,7 @@ use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackSave;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelLookups;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Refusals;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PartRefusals;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\SpecsForm;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\SpecsSave;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -270,7 +270,7 @@ final class PartSpecsPanel {
 		$graphic = GraphicBox::field( $product, $slots, $inputs );
 		// What the last save refused, read once (it is said once), for the admin kit's form and the fields with no script
 		// alike (ALL-B-4, D-2398).
-		$refused  = Refusals::taken( $product );
+		$refused  = PartRefusals::taken( $product->get_id() );
 		$problems = $refused->toArray();
 		$kit      = array(
 			PanelFields::SPECS => $this->form->of( $product, 'cbuild-part-specs' . $inputs->suffix, $groups, $refused, $layer ),

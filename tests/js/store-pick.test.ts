@@ -58,6 +58,35 @@ describe( 'the store', () => {
 		expect( step.leave.checked, 'No risers picked' ).toBe( true );
 	} );
 
+	// #380 (D-3803): a deck's pick passes who the board is for by, as its answer will; gone at the press, the question
+	// leaves a late answer nothing to move.
+	it( 'passes who the board is for by at a deck’s pick, and leaves a step with no question as it is', () => {
+		const { radio } = form();
+		state.view = {
+			...START,
+			step: {
+				slot: 'deck',
+				options: [ { value: '11', checked: false } ],
+				for: { shown: true },
+			},
+		};
+		radio.value = '11';
+		actions.pick( { target: radio } as unknown as Event );
+		expect(
+			( state.view.step as { for: { shown: boolean } } ).for.shown
+		).toBe( false );
+		state.view = {
+			...START,
+			step: {
+				slot: 'trucks',
+				options: [ { value: '11', checked: false } ],
+			},
+		};
+		expect( () =>
+			actions.pick( { target: radio } as unknown as Event )
+		).not.toThrow();
+	} );
+
 	// D-2617: No risers' press takes the risers off the stage at once; a part's press leaves the stage to its answer.
 	it( 'takes the risers off the stage at No risers’ press, and not at a part’s', () => {
 		const { radio } = form();

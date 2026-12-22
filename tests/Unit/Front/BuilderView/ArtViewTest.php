@@ -70,9 +70,9 @@ final class ArtViewTest extends TestCase {
 				// pre-audit walkthrough's defect 9, D-3298).
 				'safe'       => '',
 				// Turned a quarter, 8 in along the deck: short of the ends and, near them, of the rails (#343, D-3181).
-				'bare'       => 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.',
+				'bare'       => 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.',
 				// What the editor says aloud: the sentences not empty, put together by the server, not the script (U-1, D-3545).
-				'spoken'     => ArtWords::resolution( $placed->placed ) . ' Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.',
+				'spoken'     => ArtWords::resolution( $placed->placed ) . ' The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.',
 				'box'        => '-120650 -422275 241300 844550',
 				'image'      => array(
 					'x'         => -101600,
@@ -158,7 +158,7 @@ final class ArtViewTest extends TestCase {
 		$fitted = $view( \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fit( $deck, $art, 0 ) );
 		self::assertSame( 'It may print a little soft: 125 DPI at print size. Smaller makes it sharper, or you can order it as it is.', $fitted['resolution'] );
 		self::assertSame( '', $fitted['safe'] );
-		self::assertSame( 'Your graphic leaves the nose, the tail, the left rail and the right rail blank. Fill to edges covers the whole deck.', $fitted['bare'] );
+		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.', $fitted['bare'] );
 		self::assertSame( array( 'nose', 'tail', 'left', 'right' ), $fitted['edges'], 'the edges past the safe area, as before' );
 		$larger = $view( new Placement( 0, 0, 220000, 0 ) );
 		self::assertStringContainsString( 'Smaller or Fit to deck makes it sharper', $larger['resolution'] );

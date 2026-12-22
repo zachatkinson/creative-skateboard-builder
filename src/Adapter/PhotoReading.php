@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Day;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadingNames;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -98,7 +98,7 @@ final class PhotoReading {
 			return null;
 		}
 		$version = PhotoReaders::version( $kind );
-		$seen    = self::seen( self::seenKey( $kind, $attachment ), $version );
+		$seen    = self::seen( PhotoReadingNames::seen( $kind, $attachment ), $version );
 		if ( null !== $seen ) {
 			return $seen;
 		}
@@ -109,7 +109,7 @@ final class PhotoReading {
 				'answer' => $this->missing( $kind, $attachment, $version ),
 			);
 			set_transient(
-				self::seenKey( $kind, $attachment ),
+				PhotoReadingNames::seen( $kind, $attachment ),
 				array(
 					'file'   => null,
 					'reader' => $version,
@@ -119,7 +119,7 @@ final class PhotoReading {
 			return $read;
 		}
 		$at     = (int) filemtime( $file );
-		$key    = self::keptKey( $kind, $attachment );
+		$key    = PhotoReadingNames::kept( $kind, $attachment );
 		$kept   = get_transient( $key );
 		$answer = is_array( $kept ) && ( $kept['file'] ?? null ) === $file && ( $kept['at'] ?? null ) === $at && ( $kept['reader'] ?? 1 ) === $version && is_array( $kept['answer'] ?? null ) ? $kept['answer'] : null;
 		if ( null === $answer ) {
@@ -141,7 +141,7 @@ final class PhotoReading {
 			'answer' => $answer,
 		);
 		set_transient(
-			self::seenKey( $kind, $attachment ),
+			PhotoReadingNames::seen( $kind, $attachment ),
 			array(
 				'file'   => $file,
 				'at'     => $at,
@@ -172,7 +172,7 @@ final class PhotoReading {
 		}
 		if ( wp_using_ext_object_cache() ) {
 			$version = PhotoReaders::version( $kind );
-			$unseen  = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( self::seenKey( $kind, $attachment ), $version ) ) );
+			$unseen  = array_values( array_filter( $attachments, static fn( int $attachment ): bool => null === self::seen( PhotoReadingNames::seen( $kind, $attachment ), $version ) ) );
 			if ( array() !== $unseen ) {
 				Primed::posts( $unseen, false, true );
 			}
@@ -180,33 +180,11 @@ final class PhotoReading {
 		}
 		$names = array();
 		foreach ( $attachments as $attachment ) {
-			$name    = self::seenKey( $kind, $attachment );
+			$name    = PhotoReadingNames::seen( $kind, $attachment );
 			$names[] = '_transient_' . $name;
 			$names[] = '_transient_timeout_' . $name;
 		}
 		wp_prime_option_caches( $names );
-	}
-
-	/**
-	 * The name the answer is kept under for 30 days, with the file and its time: `cbuild_<kind><ID>` (the 1.9.0 release
-	 * audit's COH-B5-12, D-2338).
-	 *
-	 * @param string $kind       What is read.
-	 * @param int    $attachment The photo's attachment ID.
-	 */
-	private static function keptKey( string $kind, int $attachment ): string {
-		return Options::TRANSIENT_PREFIX . $kind . $attachment;
-	}
-
-	/**
-	 * The name the whole answer is kept under for the hour, with the photo's address: `cbuild_<kind>seen_<ID>`, which
-	 * `read()` writes and reads and `prime()` reads ahead; built in five places before (COH-B5-12, D-2338).
-	 *
-	 * @param string $kind       What is read.
-	 * @param int    $attachment The photo's attachment ID.
-	 */
-	private static function seenKey( string $kind, int $attachment ): string {
-		return Options::TRANSIENT_PREFIX . $kind . 'seen_' . $attachment;
 	}
 
 	/**
@@ -280,7 +258,7 @@ final class PhotoReading {
 	 * @return array{refused: string}
 	 */
 	private function missing( string $kind, int $attachment, int $version ): array {
-		$key  = self::keptKey( $kind, $attachment );
+		$key  = PhotoReadingNames::kept( $kind, $attachment );
 		$kept = get_transient( $key );
 		if ( is_array( $kept ) && array_key_exists( 'file', $kept ) && null === $kept['file'] ) {
 			return array( 'refused' => self::MISSING );

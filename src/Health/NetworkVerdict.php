@@ -20,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * On a network, the test of the must-use file that drops a deleted site's tables and a deleted account's saved builds
  * (#8, D-220). Split from `SiteHealth`, which registers it (the 1.10.0 audit's ALL-G-3).
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.11.0
  */
 final class NetworkVerdict {
@@ -30,7 +32,7 @@ final class NetworkVerdict {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public static function result(): array {
 		if ( NetworkFile::inPlace() ) {

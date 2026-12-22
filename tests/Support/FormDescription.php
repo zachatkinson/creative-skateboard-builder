@@ -50,6 +50,24 @@ final class FormDescription {
 	}
 
 	/**
+	 * A field of a description, by its id, as the admin kit's script finds it: one helper where three tests each wrote
+	 * their own (the whole-tests read's T3-8).
+	 *
+	 * @param array<string, mixed> $form The description, as `byId()` or `one()` gives it, or a form's `toArray()`.
+	 * @param string               $id   The field's id.
+	 * @return array<string, mixed>
+	 */
+	public static function field( array $form, string $id ): array {
+		Assert::assertIsArray( $form['fields'] ?? null, 'the description lists its fields' );
+		foreach ( $form['fields'] as $field ) {
+			if ( is_array( $field ) && $id === ( $field['id'] ?? null ) ) {
+				return $field;
+			}
+		}
+		Assert::fail( 'No field ' . $id . '.' );
+	}
+
+	/**
 	 * The page with its descriptions taken out, to read what the server drew alone.
 	 *
 	 * @param string $html The page.

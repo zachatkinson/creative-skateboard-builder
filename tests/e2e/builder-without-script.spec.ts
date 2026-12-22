@@ -96,9 +96,10 @@ test.describe( 'The builder without JavaScript', () => {
 		const decks = page.getByRole( 'radio', {
 			name: /^Choose Builder test deck/,
 		} );
-		// The width first (D-241): no deck is listed until one is pressed, a button of the step's GET form.
+		// The width first (D-241): no deck is listed until one is pressed, a button of the step's GET form, the three
+		// widths and All widths (#381).
 		await expect( page.locator( '.cbuild-width__option' ) ).toHaveCount(
-			3
+			4
 		);
 		await expect( decks ).toHaveCount( 0 );
 		await ride( page, '8″' );
@@ -231,11 +232,14 @@ test.describe( 'The builder without JavaScript', () => {
 	test( 'a wider deck opens the change panel as a step, with Use these and Undo as buttons', async ( {
 		page,
 	} ) => {
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both keeps it (D-301), where the builder's own
+		// width would clear it first (D-4032), and Undo would then go back to no deck.
 		await page.goto(
 			linkTo( {
 				deck: id( 'builder-test-deck-8-0' ),
 				trucks: id( 'builder-test-trucks-139' ),
 				step: 'deck',
+				_width: '8.5in',
 			} )
 		);
 		await pickDeck( page, '8.5' );
@@ -521,7 +525,7 @@ test.describe( 'The builder without JavaScript', () => {
 			'Step 1 of 7: Choose your deck'
 		);
 		await expect( page.locator( '.cbuild-width__option' ) ).toHaveCount(
-			3
+			4
 		);
 	} );
 } );

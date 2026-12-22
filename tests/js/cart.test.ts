@@ -111,6 +111,22 @@ describe( 'the build as the Store API takes it', () => {
 		} );
 	} );
 
+	it( 'carries who the board is for, as the review form sends it (#380)', () => {
+		expect(
+			body( [
+				[ 'add-to-cart', '7' ],
+				[ 'cbuild[for]', 'gift' ],
+			] )
+		).toEqual( {
+			id: 7,
+			quantity: 1,
+			cbuild: { picks: {}, for: 'gift' },
+		} );
+		expect( body( [ [ 'cbuild[_for]', 'gift' ] ] ).cbuild ).toEqual( {
+			picks: {},
+		} );
+	} );
+
 	it( "carries the own graphic's confirmations as ticked, and only as ticked", () => {
 		expect(
 			body( [
@@ -193,6 +209,19 @@ describe( 'adding', () => {
 		await add( { cart: plain, fetch }, FIELDS );
 		expect( asked[ 1 ]!.url ).toBe(
 			'https://shop.example/?rest_route=%2Fwc%2Fstore%2Fv1%2Fcart%2Fadd-item'
+		);
+	} );
+
+	// The 1.13.0 whole read's F3-12: a language plugin's query on rest_url() stays a query, the route's path on the path.
+	it( 'puts the route on the path of a cart address that carries a query, as a language plugin gives it', async () => {
+		const french = 'https://shop.example/wp-json/wc/store/v1/cart?lang=fr';
+		const { asked, fetch } = fetcher(
+			nonced( 'n' ),
+			new Response( '{}', { status: 201 } )
+		);
+		await add( { cart: french, fetch }, FIELDS );
+		expect( asked[ 1 ]!.url ).toBe(
+			'https://shop.example/wp-json/wc/store/v1/cart/add-item?lang=fr'
 		);
 	} );
 

@@ -126,6 +126,33 @@ final class PreviousReachesTest extends TestCase {
 		);
 	}
 
+	/**
+	 * D-1900's note, the 1.13.0 release audit's ADM-12 (D-3899): 1.12.0's `RowsField` called `listed()`, `carries()`
+	 * and `range()` on a local `Field::rows()` returned, which the reader did not follow, so the fixture missed them.
+	 * A local assigned from a static call that returns its class is typed with it in its function.
+	 */
+	public function test_a_call_on_a_local_a_static_call_returned_is_read_with_its_class(): void {
+		$calls = PreviousReaches::calls(
+			<<<'PHP'
+			<?php
+			namespace CreativeBranding\SkateboardBuilder\A;
+			use CreativeBranding\SkateboardBuilder\B\Field;
+			final class Maker {
+				public static function of(): Field {
+					$field = Field::rows( 'a' );
+					$field = $field->carries( 'b' );
+					$other = Field::label( 'c' );
+					$other->never();
+					return $field->listed( array() );
+				}
+			}
+			PHP,
+			array( 'creativebranding\\skateboardbuilder\\b\\field' => array( 'rows', 'carries', 'listed' ) )
+		);
+		$read  = array_map( static fn( array $call ): string => str_replace( 'creativebranding\\skateboardbuilder\\', '', $call['class'] . '->' . $call['method'] ), $calls );
+		self::assertSame( array( 'b\\field->carries', 'b\\field->listed' ), $read, 'the calls on the local; one a static call that returns no Field typed is no call to hold' );
+	}
+
 	public function test_a_member_gone_moved_or_made_private_is_unanswered(): void {
 		$missing = PreviousReaches::unanswered(
 			array(

@@ -90,15 +90,7 @@ final class BuilderHooks implements Hookable {
 		foreach ( $tabs as $tab => $label ) {
 			$list[] = array(
 				'label'   => $label,
-				'url'     => add_query_arg(
-					array_filter(
-						array(
-							'page' => self::PAGE,
-							'tab'  => $tab,
-						)
-					),
-					admin_url( 'admin.php' )
-				),
+				'url'     => BuilderPage::url( $tab ),
 				'current' => $tab === $current,
 			);
 		}

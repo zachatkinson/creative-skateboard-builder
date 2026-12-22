@@ -45,7 +45,7 @@ final class KeptByStamp {
 	/**
 	 * What is kept of a part.
 	 */
-	private const array KINDS = array( 'card', 'look' );
+	private const array KINDS = array( KeptKind::CARD, KeptKind::LOOK );
 
 	/**
 	 * Constructor.

@@ -62,9 +62,11 @@ final class GraphicPlacementBenchmarkTest extends CartTestCase {
 	private const COLD_RUNS = 5;
 
 	/**
-	 * The placements timed, as a drag of four and a half seconds sends.
+	 * The placements timed: a drag of fifteen seconds, one each 150 ms beat. At 30 the p95 was the second slowest, and
+	 * two hiccups on a shared runner carried it over a budget the median sat well inside (CI run 51047597755: p95
+	 * 15.7 ms, median 6.3 ms; #395, D-4060). At 100 it is the sixth slowest. The budget is the same.
 	 */
-	private const PLACEMENTS = 30;
+	private const PLACEMENTS = 100;
 
 	public function test_a_placement_is_answered_inside_the_editors_beat(): void {
 		$nonce = wp_create_nonce( GraphicAnswers::NONCE );

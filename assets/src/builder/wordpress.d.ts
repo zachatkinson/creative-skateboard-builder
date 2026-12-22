@@ -1,8 +1,9 @@
 /**
- * The few WordPress packages the block's editor and the builder's store use. WordPress loads each on the page; the
- * build names them as dependencies and bundles none (`@wordpress/dependency-extraction-webpack-plugin`), so no package
- * is installed for them and these declarations stand in for their types. In Vitest, `@wordpress/interactivity` is the
- * double in tests/js/support.
+ * The few WordPress packages the block's editor, the builder's store and the admin kit (`assets/src/admin`) use, one
+ * declaration of each for the plugin's TypeScript: the admin kit's members are marked where they are declared. WordPress
+ * loads each on the page; the build names them as dependencies and bundles none
+ * (`@wordpress/dependency-extraction-webpack-plugin`), so no package is installed for them and these declarations stand
+ * in for their types. In Vitest, `@wordpress/interactivity` is the double in tests/js/support (F3-14, D-3943).
  */
 declare module '@wordpress/interactivity' {
 	/**
@@ -145,5 +146,11 @@ declare module '*.scss';
  * the controls the sidebar's links lead to, and the kits' product types the chooser searches for (ALL-H-2, D-3348).
  */
 interface Window {
-	cbuildBlockLinks?: { kit: string; shop: string; types: string[] };
+	cbuildBlockLinks?: {
+		kit: string;
+		shop: string;
+		types: string[];
+		edit: string;
+		defaults: string;
+	};
 }

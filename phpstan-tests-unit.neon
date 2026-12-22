@@ -1,0 +1,19 @@
+# The tests' own analysis, the unit side (gate 56, D-4020): tests/Unit on PHPUnit 13, from the plugin's vendor tree,
+# with tests/bootstrap.php's constants. phpstan-tests.neon says what level 0 holds a test to, and reads tests/Support.
+includes:
+    - tools/phpstan/tests-base.neon
+
+parameters:
+    tmpDir: tmp/cache/phpstan-tests-unit
+    paths:
+        - tests/Unit
+    bootstrapFiles:
+        - tools/phpstan-bootstrap.php
+    scanDirectories:
+        - vendor/wp-phpunit/wp-phpunit/includes
+    ignoreErrors:
+        # A card's labels come from its own class where it has one, else from ControlLabels' method of the card's name:
+        # class_exists() picks the branch at run time, which PHPStan does not narrow a list's strings by.
+        -
+            message: '#^Call to an undefined static method CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\ControlLabels::CreativeBranding\\#'
+            path: tests/Unit/Admin/BuildTabLabelsTest.php

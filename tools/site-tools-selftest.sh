@@ -31,6 +31,8 @@ source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
+# And no OrbStack machine, whose containers lane.sh also reads (D-4003).
+export CBUILD_LANE_ORB=false
 
 # B4: a stand-in docker that answers as the lane's integration site would, and notes the rest.
 oc="$work/oc"
@@ -148,12 +150,24 @@ require $argv[1];
 eval( 'namespace CreativeBranding\SkateboardBuilder; final class Request' . (int) $argv[2] . ' {}' );
 cbuild_loaded_record( 'queue' );
 PHP
+pids=()
 for n in $(seq 1 40); do
-	php "$lp/request.php" "$root/tools/upgrade/loaded.php" "$n" &
+	php "$lp/request.php" "$root/tools/upgrade/loaded.php" "$n" > "$lp/request-$n.log" 2>&1 &
+	pids+=("$!")
 done
-wait
+# Each request's own exit, so a red F7 says whether a request failed to run or a record was lost (M23, a lane's one
+# red F7 that twenty runs since, four at once among them, did not repeat).
+failed_requests=""
+for n in $(seq 1 40); do
+	wait "${pids[$((n - 1))]}" || failed_requests="$failed_requests $n"
+done
+for n in $failed_requests; do
+	echo "F7: request $n exited non-zero:" >&2
+	cat "$lp/request-$n.log" >&2
+done
 # shellcheck disable=SC2034 # read by check's eval.
 recorded="$(php -r 'echo count( (array) json_decode( (string) file_get_contents( $argv[1] ), true ) );' "$lp/creative-skateboard-builder/tmp/upgrade/loaded-queue.json")"
+check "every one of forty requests ran (F7)" '[ -z "$failed_requests" ]'
 check "loaded.php keeps every one of forty requests' classes recorded at once (F7)" '[ "$recorded" = 40 ]'
 
 # F9: Plugin Check fails, and the copy still goes.
@@ -457,6 +471,17 @@ chmod +x "$iv/bin/docker"
 ( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS='cbuild-mysql84 cbuild-mariadb1011' CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh databases ) > /dev/null 2>&1 || true
 check "lane 2's database variants run on servers named for its port (ALL-H2-3)" "grep -qx 'integration cbuild-mysql84-8901' '$work/iv.log' && grep -qx 'integration cbuild-mariadb1011-8901' '$work/iv.log'"
 check "and remove only those, not another lane's (ALL-H2-3)" "grep -q '^docker rm' '$work/iv.log' && [ -z \"\$(grep '^docker rm' '$work/iv.log' | grep -v -- '-8901\$')\" ]"
+: > "$work/iv.log"
+# D-3864: CI runs each variant in a job of its own, so a variant's name runs it alone, and an unknown one stops the run.
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh hpos-off ) > "$work/iv.out" 2>&1
+check "one variant named runs that variant alone, and passes (D-3864)" "[ \"\$(grep -c '^integration' '$work/iv.log')\" = 1 ] && grep -q 'Variant hpos-off: passed' '$work/iv.out' && grep -q '(hpos-off): 1 ran, 1 passed' '$work/iv.out'"
+: > "$work/iv.log"
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" CBUILD_TESTS_PORT=8901 bash tools/integration-variants.sh mysql84,hpos-sync ) > "$work/iv.out" 2>&1
+check "variants joined by commas run those, and no other (D-3864)" "grep -qx 'integration cbuild-mysql84-8901' '$work/iv.log' && [ \"\$(grep -c '^integration' '$work/iv.log')\" = 2 ] && grep -q '2 ran, 2 passed' '$work/iv.out'"
+: > "$work/iv.log"
+iv_status=0
+( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" bash tools/integration-variants.sh hpos-of ) > "$work/iv.out" 2>&1 || iv_status=$?
+check "an unknown variant stops the run before any variant runs (D-3864)" "[ '$iv_status' = 2 ] && [ ! -s '$work/iv.log' ] && grep -q 'Unknown variant: hpos-of' '$work/iv.out'"
 : > "$work/iv.log"
 ( cd "$iv" && PATH="$iv/bin:$PATH" IV_LOG="$work/iv.log" IV_PS=cbuild-x-8901 IV_NET=other-net bash tools/matrix-db.sh mysql:8.4 cbuild-x-8901 ) > /dev/null 2>&1 || true
 check "matrix-db.sh starts its own server where the one running by that name is on another network (ALL-H2-3)" "grep -q '^docker run -d --name cbuild-x-8901 --network lane-net' '$work/iv.log'"

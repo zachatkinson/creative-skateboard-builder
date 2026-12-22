@@ -10,13 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
-use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
-use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\KitSwitchesMigration;
@@ -24,12 +22,15 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
 
 /**
  * D-2492: a switch the kit says follows the shop reads the shop's default wherever the kit is read, and is written with
  * it, so 1.9.0 after a rollback reads what the shop set; the update writes every kit's switches as its own.
  */
 final class ShopSwitchesTest extends IntegrationTestCase {
+
+	use SendsSettings;
 
 	public function tear_down(): void {
 		unset( $_POST['cbuild_terms'], $_POST['cbuild_order'], $_REQUEST['_wpnonce'] );
@@ -230,9 +231,7 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 		);
 		$before  = get_post_meta( $own->get_id(), Options::META_KIT_SETTINGS, true );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$_POST['cbuild_order']  = array( 'table', 'field', 'attribute' );
-		$_POST['cbuild_terms']  = wp_slash(
+		$_POST['cbuild_terms'] = wp_slash(
 			array(
 				'discount'          => '0',
 				'coupons'           => 'parts',
@@ -247,9 +246,7 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 				'switch_ratings'    => '0',
 			)
 		);
-		$_REQUEST['_wpnonce']   = wp_create_nonce( 'woocommerce-settings' );
-		$page                   = new SettingsPage( $this->service( ShopSettings::class ), $this->service( SettingsEditor::class ) );
-		$page->save();
+		$this->send( 'shop_manager', null );
 
 		$stored = get_option( Options::SETTINGS );
 		self::assertIsArray( $stored );
@@ -269,7 +266,7 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 		self::assertSame( array( 'guide', 'ar' ), $kits[ $own->get_id() ]['own'] );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
-		$page = ( new SettingsPage( $this->service( ShopSettings::class ), $this->service( SettingsEditor::class ) ) )->withSwitches( $port );
+		$page = $this->page()->withSwitches( $port );
 		ob_start();
 		$page->output();
 		$html = (string) ob_get_clean();

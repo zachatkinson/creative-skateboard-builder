@@ -26,20 +26,28 @@ final class BuilderRtlStylesTest extends IntegrationTestCase {
 		self::assertNotNull( $block, 'the builder block is registered' );
 		$handle = $block->style_handles[0] ?? '';
 		self::assertNotSame( '', $handle );
-		// As WordPress marks it in a right to left locale with SCRIPT_DEBUG off (the integration site runs it on).
-		wp_style_add_data( $handle, 'rtl', 'replace' );
-		wp_style_add_data( $handle, 'suffix', '.min' );
+		// As WordPress marks it in a right to left locale with SCRIPT_DEBUG off (the integration site runs it on). The
+		// handle is the process's, so what is marked here is taken back after (the 1.13.0 audit's T1-14).
+		$styles    = wp_styles();
+		$kept      = array_intersect_key( $styles->registered[ $handle ]->extra, array_flip( array( 'rtl', 'suffix' ) ) );
+		$direction = $styles->text_direction;
+		try {
+			wp_style_add_data( $handle, 'rtl', 'replace' );
+			wp_style_add_data( $handle, 'suffix', '.min' );
 
-		/** @var PageHooks $hooks */
-		$hooks = $this->service( PageHooks::class );
-		$hooks->rtlStyles();
+			/** @var PageHooks $hooks */
+			$hooks = $this->service( PageHooks::class );
+			$hooks->rtlStyles();
 
-		$direction                    = wp_styles()->text_direction;
-		wp_styles()->text_direction = 'rtl';
-		ob_start();
-		wp_styles()->do_item( $handle );
-		$printed                      = (string) ob_get_clean();
-		wp_styles()->text_direction = $direction;
+			$styles->text_direction = 'rtl';
+			ob_start();
+			$styles->do_item( $handle );
+			$printed = (string) ob_get_clean();
+		} finally {
+			$styles->text_direction = $direction;
+			unset( $styles->registered[ $handle ]->extra['rtl'], $styles->registered[ $handle ]->extra['suffix'] );
+			$styles->registered[ $handle ]->extra += $kept;
+		}
 		self::assertStringContainsString( 'build/builder/style-index-rtl.css', $printed );
 		self::assertStringNotContainsString( 'build/builder/style-index.css', $printed );
 	}

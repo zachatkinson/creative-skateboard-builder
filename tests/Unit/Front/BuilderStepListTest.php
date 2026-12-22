@@ -69,7 +69,7 @@ final class BuilderStepListTest extends BuilderTestCase {
 		self::assertSame(
 			array(
 				'value'   => '8in',
-				'text'    => '8″ (1)',
+				'text'    => '8″, 1 part',
 				'pressed' => 'false',
 			),
 			$sizes['options'][0]

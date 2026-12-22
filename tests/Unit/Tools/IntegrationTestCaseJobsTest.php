@@ -30,7 +30,7 @@ final class IntegrationTestCaseJobsTest extends TestCase {
 	private const TRAITS = array(
 		'AsksTheSite'  => array( 'dispatched', 'restRoutes', 'signedInAs', 'summary' ),
 		'OnTheNetwork' => array( 'dropLeftoverSites', 'networkTakes' ),
-		'RunsTheQueue' => array( 'clearQueues', 'pendingJobs', 'queueGroup', 'waiting', 'work', 'workAll' ),
+		'RunsTheQueue' => array( 'clearQueues', 'drained', 'pendingJobs', 'queueGroup', 'waiting', 'work', 'workAll' ),
 		'RunsWpCli'    => array( 'dropSite', 'finishWp', 'hasWpCli', 'onFreshSite', 'readySecondSite', 'startWp', 'wp', 'wpEval' ),
 	);
 

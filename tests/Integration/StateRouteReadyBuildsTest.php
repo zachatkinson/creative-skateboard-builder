@@ -45,7 +45,6 @@ final class StateRouteReadyBuildsTest extends StateRouteCase {
 
 		// A whole Street on a kit saved before 1.1.0, with no show_presets: its tile, at its place among the kit's.
 		$whole     = $this->whole( array( 'schema_version' => 1, 'stage_side' => 'right' ) );
-		$this->kit = $whole['kit'];
 		$shown     = $this->answer( array( 'cbuild' => $start ) );
 		self::assertSame( array( 'Street' ), array_column( $shown['presets'], 'name' ) );
 		self::assertSame( array( true ), array_column( $shown['presets'], 'shown' ) );
@@ -65,7 +64,6 @@ final class StateRouteReadyBuildsTest extends StateRouteCase {
 
 		// Show ready builds off: none, and the ready build kept, which its link opens with nothing missing.
 		$off       = $this->whole( array( 'schema_version' => 1, 'show_presets' => false ) );
-		$this->kit = $off['kit'];
 		$hidden    = $this->answer( array( 'cbuild' => $start ) );
 		self::assertSame( array( false ), array_column( $hidden['presets'], 'shown' ) );
 		self::assertTrue( $hidden['presets'][0]['ready'] );
@@ -109,7 +107,6 @@ final class StateRouteReadyBuildsTest extends StateRouteCase {
 				),
 			)
 		);
-		$this->kit = $whole['kit'];
 		$shown     = $this->answer( array( 'cbuild' => array( 'step' => 'deck' ) ) );
 		self::assertCount( 3, $shown['presets'], 'each of the kit\'s ready builds' );
 		self::assertSame( array( 'Street', 'Broken', 'Park' ), array_column( $shown['presets'], 'name' ) );
@@ -138,7 +135,6 @@ final class StateRouteReadyBuildsTest extends StateRouteCase {
 				),
 			)
 		);
-		$this->kit = $whole['kit'];
 		$build     = array(
 			'deck' => (string) $whole['picks']['deck'],
 			'step' => 'trucks',
@@ -151,7 +147,6 @@ final class StateRouteReadyBuildsTest extends StateRouteCase {
 		self::assertSame( array( 'Picked for Street and Ledge', true ), array( $card['pickedFor'], $card['hasPickedFor'] ) );
 
 		$off       = $this->whole( array( 'schema_version' => 1, 'show_presets' => false ) );
-		$this->kit = $off['kit'];
 		$hidden    = $this->answer(
 			array(
 				'cbuild' => array(

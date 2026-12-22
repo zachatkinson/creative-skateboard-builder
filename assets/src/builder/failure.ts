@@ -3,6 +3,7 @@
  * why in the console.
  */
 import { root } from './root';
+import { sayAgain } from './say-again';
 import type { State } from './shape';
 
 /**
@@ -25,7 +26,8 @@ export function words( selector: string ): string {
 }
 
 /**
- * Say a failure: the status region says the server's words for it, once, and the console says why.
+ * Say a failure: the status region says the server's words for it, once, again where it holds them already, and the
+ * console says why.
  *
  * @param state   The store's state.
  * @param said    The selector of the element whose words say it.
@@ -38,7 +40,9 @@ function failed(
 	warning: string,
 	why: unknown
 ): void {
-	state.status = words( said );
+	// The same words twice, as a view restored after a lost context fails again with no view between, are said again
+	// (F3-5).
+	sayAgain( state, 'status', words( said ) );
 	// eslint-disable-next-line no-console
 	console.warn( warning, why );
 }

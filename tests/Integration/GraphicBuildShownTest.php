@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use DateTimeImmutable;
@@ -43,6 +44,7 @@ use WC_Order_Item_Product;
  */
 final class GraphicBuildShownTest extends CartTestCase {
 
+	use ChequeCheckout;
 	use PlacesGraphics;
 
 	/** The visitor's session token. */
@@ -72,13 +74,8 @@ final class GraphicBuildShownTest extends CartTestCase {
 		foreach ( array( CustomerOrderHooks::class, GraphicOrderHooks::class, WorkshopHooks::class ) as $hooks ) {
 			$this->service( $hooks )->register();
 		}
-		$mailer = WC()->mailer();
-		if ( false === has_action( 'woocommerce_email_order_details', array( $mailer, 'order_details' ) ) ) {
-			$mailer->__construct();
-		}
-		update_option( 'woocommerce_ship_to_countries', 'disabled' );
-		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-		WC()->payment_gateways()->init();
+		self::freshMailer();
+		$this->chequesOn();
 	}
 
 	public function tear_down(): void {
@@ -88,9 +85,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 		WC()->session->set( GraphicKeys::SESSION, null );
 		WC()->session->set( GraphicKeys::PLACED, null );
 		WC()->session->set( 'order_awaiting_payment', null );
-		delete_option( 'woocommerce_ship_to_countries' );
-		delete_option( 'woocommerce_cheque_settings' );
-		WC()->payment_gateways()->init();
+		$this->stopCheques();
 		$file = $this->service( GraphicFiles::class )->path( self::TOKEN . '-view.png' );
 		if ( null !== $file && file_exists( $file ) ) {
 			wp_delete_file( $file );
@@ -303,8 +298,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 	 */
 	public function test_the_orders_deck_line_says_the_days_kept_at_checkout_after_the_setting_changes(): void {
 		$order  = $this->ordered();
-		$stored = get_option( Options::SETTINGS );
-		update_option( Options::SETTINGS, array( 'graphic_lead_days' => 5 ) + ( is_array( $stored ) ? $stored : array() ) );
+		self::storeSettings( array( 'graphic_lead_days' => 5 ) );
 		$said = static fn( WC_Order_Item_Product $deck ): string => self::words( wc_display_item_meta( $deck, array( 'echo' => false ) ) );
 		$deck = self::orderLine( $order, 'deck' );
 		self::assertSame( '21', $deck->get_meta( DeckLineKeys::LEAD_DAYS, true ), 'kept at checkout' );
@@ -464,18 +458,8 @@ final class GraphicBuildShownTest extends CartTestCase {
 	 */
 	private function ordered( ?array $picks = null ): WC_Order {
 		$this->carted( $picks );
-		$id = WC()->checkout()->create_order(
-			array(
-				'billing_first_name' => 'Sam',
-				'billing_last_name'  => 'Shopper',
-				'billing_email'      => 'shopper+1@example.com',
-				'payment_method'     => 'cheque',
-			)
-		);
-		self::assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
+		$order = $this->classic();
 		WC()->cart->empty_cart();
-		$order = wc_get_order( $id );
-		self::assertInstanceOf( WC_Order::class, $order );
 		$order->set_status( 'on-hold' );
 		$order->save();
 		return $order;

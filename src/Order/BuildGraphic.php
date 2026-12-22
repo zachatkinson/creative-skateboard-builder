@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
 use WC_Order;
@@ -64,7 +63,7 @@ final class BuildGraphic {
 	 * @param mixed $item The order's line.
 	 */
 	public static function review( mixed $item ): ?Review {
-		if ( ! $item instanceof WC_Order_Item_Product || null === GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) ) ) {
+		if ( ! $item instanceof WC_Order_Item_Product || null === ItemGraphic::of( $item ) ) {
 			return null;
 		}
 		return Review::read( ReviewMeta::of( $item ) );

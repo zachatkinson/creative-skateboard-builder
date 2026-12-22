@@ -5,8 +5,10 @@
  * opening the card or the group it is in, and moves focus to it (D-620).
  */
 import type { Description, FieldDescription } from './describe';
+import { CONTROLS } from './controls';
+import { untilFrames } from './frames';
+import { control } from './labelled';
 import { describe } from './printed';
-import { control } from './summary';
 
 /**
  * A card's toggle that is shut, by the card's label.
@@ -73,9 +75,7 @@ function inPart(
 		[
 			server as HTMLElement,
 			...Array.from(
-				element.querySelectorAll< HTMLElement >(
-					'input:not([type="hidden"]), select, textarea, button'
-				)
+				element.querySelectorAll< HTMLElement >( CONTROLS )
 			),
 		].find( ( one ) => null === one.closest( '[hidden]' ) ) ?? null
 	);
@@ -127,7 +127,7 @@ export function reach(
 		one.fields.includes( field.id )
 	);
 	return new Promise( ( done ) => {
-		const look = ( left: number ) => {
+		untilFrames( ( last ) => {
 			const at =
 				undefined === drawn
 					? control( app, field.label )
@@ -135,17 +135,15 @@ export function reach(
 			if ( at ) {
 				land( at );
 				done( at );
-				return;
+				return true;
 			}
 			if ( card ) {
 				shut( app, card.label )?.click();
 			}
-			if ( left <= 0 ) {
+			if ( last ) {
 				done( null );
-				return;
 			}
-			requestAnimationFrame( () => look( left - 1 ) );
-		};
-		look( frames );
+			return false;
+		}, frames );
 	} );
 }

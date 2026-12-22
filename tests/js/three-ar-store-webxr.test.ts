@@ -106,6 +106,15 @@ describe( 'See it at real size', () => {
 			actions.arExit();
 			expect( session.turn.mock.calls ).toEqual( [ [ 1 ], [ -1 ] ] );
 			expect( session.exit ).toHaveBeenCalledTimes( 1 );
+			// Closed, the view gives its session back, and AR's opening, still loaded, holds none to turn or end.
+			await actions.three();
+			expect( state.three.open ).toBe( false );
+			expect( () => {
+				actions.arTurnLeft();
+				actions.arExit();
+			} ).not.toThrow();
+			expect( session.turn ).toHaveBeenCalledTimes( 2 );
+			expect( session.exit ).toHaveBeenCalledTimes( 1 );
 		} );
 
 		it( 'says what the live region says, and nothing once the session ends', async () => {

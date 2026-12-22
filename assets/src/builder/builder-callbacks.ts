@@ -4,7 +4,8 @@
  */
 import { fit } from './bar';
 import { getElement } from '@wordpress/interactivity';
-import { measure, reveal } from './clearance';
+import { covered, reveal } from './clearance';
+import { measure } from './bar-room';
 import { press, release } from './held-control';
 import { measureEstimate, roomGone } from './held-room';
 import { settled } from './card-actions';
@@ -82,7 +83,7 @@ export const builderCallbacks = {
 			heard = new AbortController();
 			const listening = { signal: heard.signal };
 			fit( root );
-			measure( root );
+			measure( root, covered );
 			root.addEventListener( 'focusin', reveal, listening );
 			root.addEventListener( 'pointerdown', press, listening );
 			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):

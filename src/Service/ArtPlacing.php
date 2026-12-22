@@ -33,8 +33,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The editor's one service (spec: The editor (A2), The server decides). A placement is taken only for a graphic the
- * shopper may see, on a deck of the kit's deck step that takes one, in a kit whose switch is on; it is kept on the
+ * The editor's one service (spec: The editor (A2), The server decides). A placement is taken only for the shopper's own
+ * graphic (staff, who may see any, place only theirs: D-3900), on a deck of the kit's deck step that takes one, in a kit whose switch is on; it is kept on the
  * deck, measured there and kept with the visit. Each read checks it all again, on the deck picked then, so a new width
  * keeps the graphic's middle and scale and checks its resolution and safe area again.
  *
@@ -61,12 +61,13 @@ final class ArtPlacing {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param BuildState   $states Works out a kit's build, which says whether the deck is one of its deck step's.
-	 * @param OwnGraphics  $own    The shopper's graphics, for whoever may see them.
-	 * @param GraphicDecks $decks  Whether the kit offers a graphic and the deck takes one.
-	 * @param PlacedArts   $placed Where each is placed, with the visit.
+	 * @param BuildState       $states Works out a kit's build, which says whether the deck is one of its deck step's.
+	 * @param PlaceableGraphic $mine The shopper's own graphic alone, all they may place: staff read any graphic, but
+	 *                               place none but their own (from 1.13.0, SEC-3, D-3900).
+	 * @param GraphicDecks     $decks  Whether the kit offers a graphic and the deck takes one.
+	 * @param PlacedArts       $placed Where each is placed, with the visit.
 	 */
-	public function __construct( private BuildState $states, private OwnGraphics $own, private GraphicDecks $decks, private PlacedArts $placed ) {}
+	public function __construct( private BuildState $states, private PlaceableGraphic $mine, private GraphicDecks $decks, private PlacedArts $placed ) {}
 
 	/**
 	 * The same, measuring each deck with the shop's bleed, whose guides the editor and the proof draw and whose edge
@@ -96,7 +97,7 @@ final class ArtPlacing {
 	 * @param Placement|Frame $how   Where, or how to frame it.
 	 */
 	public function place( int $kit, int $deck, string $token, Placement|Frame $how ): ?PlacedGraphic {
-		$graphic = $this->own->find( $token );
+		$graphic = $this->mine->of( $token );
 		$size    = null === $graphic ? null : $this->deckOf( $kit, $deck );
 		if ( null === $graphic || null === $size ) {
 			return null;
@@ -138,7 +139,7 @@ final class ArtPlacing {
 	 */
 	public function deckOn( State $state ): ?int {
 		$part = $state->counted()[ SlotKey::DECK ] ?? null;
-		return null !== $part && $this->decks->offered( $state->id ) && $this->decks->takes( $part->id ) ? $part->id : null;
+		return null !== $part && $this->takes( $state->id, $part->id ) ? $part->id : null;
 	}
 
 	/**
@@ -167,7 +168,7 @@ final class ArtPlacing {
 	public function waiting( State $state ): bool {
 		$kept = $this->placed->of( $state->id );
 		$part = $state->counted()[ SlotKey::DECK ] ?? null;
-		return null !== $kept && null !== $part && $this->decks->offered( $state->id ) && ! $this->decks->takes( $part->id ) && null !== $this->own->find( $kept['token'] );
+		return null !== $kept && null !== $part && $this->decks->offered( $state->id ) && ! $this->decks->takes( $part->id ) && null !== $this->mine->of( $kept['token'] );
 	}
 
 	/**
@@ -186,7 +187,7 @@ final class ArtPlacing {
 		if ( null === $kept || null === $deck || null === $part ) {
 			return null;
 		}
-		$graphic = $this->own->find( $kept['token'] );
+		$graphic = $this->mine->of( $kept['token'] );
 		$size    = null === $graphic ? null : $this->sizeOf( $part, $state->kit->picture );
 		if ( null === $graphic || null === $size ) {
 			return null;
@@ -205,7 +206,7 @@ final class ArtPlacing {
 	 * @since 1.9.0
 	 * @api Nothing of this release calls it: `GraphicCheckout::placed()` works the build out once and answers what is
 	 *      placed, where this answered only whether (PERF-5, D-3054). 1.9.0's `Cart\GraphicCartHooks` calls it, and a
-	 *      request that began on 1.9.0 still runs that (D-208). It goes in 1.13.0 if 1.11.0's list no longer names it (D-3686).
+	 *      request that began on 1.9.0 still runs that (D-208). It goes in 1.14.0 if 1.13.0's list no longer names it (D-3686).
 	 *
 	 * @param int          $kit   The kit product's ID.
 	 * @param array<mixed> $picks The build's picks: slot key to part ID.
@@ -248,7 +249,7 @@ final class ArtPlacing {
 	 * @param SavedArt|null $art The graphic the build was saved with, or none.
 	 */
 	public function reopen( int $kit, ?SavedArt $art ): bool {
-		$gone = null !== $art && null === $this->own->find( $art->token );
+		$gone = null !== $art && null === $this->mine->of( $art->token );
 		if ( null === $art || $gone ) {
 			$this->placed->forget( $kit );
 			return $gone;
@@ -310,6 +311,17 @@ final class ArtPlacing {
 	}
 
 	/**
+	 * Whether the kit offers the shopper's graphic and the deck takes one: the rule `deckOn()` and `deckOf()` ask, and
+	 * `ArtRequired::asked()` asks of the same port for its own question (the whole service read's W1-1).
+	 *
+	 * @param int $kit  The kit product's ID.
+	 * @param int $deck The deck's part ID.
+	 */
+	private function takes( int $kit, int $deck ): bool {
+		return $this->decks->offered( $kit ) && $this->decks->takes( $deck );
+	}
+
+	/**
 	 * The deck's sizes, where the kit offers a graphic and the part is one its deck step takes that takes one; null
 	 * otherwise, and where the build cannot be priced. The one deck is read where the container gave `OfferedDeck`.
 	 *
@@ -317,7 +329,7 @@ final class ArtPlacing {
 	 * @param int $deck The deck's part ID.
 	 */
 	private function deckOf( int $kit, int $deck ): ?DeckSize {
-		if ( ! $this->decks->offered( $kit ) || ! $this->decks->takes( $deck ) ) {
+		if ( ! $this->takes( $kit, $deck ) ) {
 			return null;
 		}
 		if ( null !== $this->offered ) {

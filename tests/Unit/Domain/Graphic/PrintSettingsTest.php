@@ -275,4 +275,17 @@ final class PrintSettingsTest extends TestCase {
 		$sent = PrintSettings::sent( array( 'graphic_refusals' => " \n " ), PrintSettings::read( array( 'graphic_refusals' => 'Old' ) ) );
 		self::assertSame( '', $sent['settings']?->values['graphic_refusals'] );
 	}
+
+	/**
+	 * The 1.13.0 release audit's DOM-10 (D-3877): a reason is counted as the domain counts text, by a pattern
+	 * (`Spec\TextLength`), so text that is not UTF-8 is never short enough, as a kit's or a chart's is not. mbstring
+	 * counted each stray byte as a character and took it.
+	 */
+	public function test_a_reason_that_is_not_utf_8_is_refused_sent_or_stored(): void {
+		$broken = "Too dark \xff\xfe to print";
+		self::assertSame( array( 'graphic_refusals' => 'graphic_refusals_invalid' ), PrintSettings::sent( array( 'graphic_refusals' => $broken ), PrintSettings::read( null ) )['wrong'] );
+		self::assertSame( array(), PrintSettings::read( array( 'graphic_refusals' => $broken ) )->reasons(), 'stored, it reads as the plugin\'s own' );
+		self::assertSame( array(), PrintSettings::sent( array( 'graphic_refusals' => str_repeat( 'é', PrintSettings::REASON_LONGEST ) ), PrintSettings::read( null ) )['wrong'], 'the longest in characters, not bytes' );
+		self::assertSame( array( 'graphic_refusals' => 'graphic_refusals_invalid' ), PrintSettings::sent( array( 'graphic_refusals' => str_repeat( 'é', PrintSettings::REASON_LONGEST + 1 ) ), PrintSettings::read( null ) )['wrong'], 'one more is too long' );
+	}
 }

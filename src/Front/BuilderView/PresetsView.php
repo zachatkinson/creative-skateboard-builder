@@ -116,8 +116,9 @@ final class PresetsView {
 	 */
 	public static function tile( State $state, BuildLink $start, mixed $image, string $name, string $description, string $total, array $notes, bool $drawn ): array {
 		$photo = $drawn ? array( ThemeClasses::CLASS_PRESET_PHOTO, ThemeClasses::CLASS_PRESET_DRAWN ) : array( ThemeClasses::CLASS_PRESET_PHOTO );
+		$added = array();
 		foreach ( $start->picks as $slot => $part ) {
-			$photo = array_merge( $photo, explode( ' ', PartClasses::flagged( array(), $state->id, $slot, $part ) ) );
+			$added = array_merge( $added, PartClasses::added( $state->id, $slot, $part ) );
 		}
 		return AnswerImage::image( $image ) + array(
 			'name'           => $name,
@@ -127,7 +128,7 @@ final class PresetsView {
 			'hasTotal'       => '' !== $total,
 			'notes'          => $notes,
 			'fields'         => FormFields::flat( $start->query( $state->kit->slots ) ),
-			'photoClasses'   => implode( ' ', array_unique( array_filter( $photo, static fn( string $name ): bool => '' !== $name ) ) ),
+			'photoClasses'   => PartClasses::joined( $photo, $added ),
 			/* translators: %s: a preset's name, such as Street. */
 			'button'         => sprintf( __( 'Start from %s', 'creative-skateboard-builder' ), $name ),
 		);

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Rows;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowsField;
 use CreativeBranding\SkateboardBuilder\Admin\Form\RowsTable;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -123,5 +124,18 @@ final class RowsFieldTest extends TestCase {
 		$was  = $bare->toArray();
 		self::assertNotSame( $was, $bare->words( 'Add', 'Edit', 'None yet.', 'Full.' )->toArray(), 'the copy says its words' );
 		self::assertSame( $was, $bare->toArray(), 'the field it was called on does not' );
+	}
+
+	/**
+	 * The 1.13.0 release audit's ADM-12 (D-3899): this release's `RowsField` hands `Field::rows()` the list whole and
+	 * calls none of 1.6.0's thirteen list methods, so 1.14.0, whose previous release is this one, can remove them.
+	 * The cases above hold that the field it makes is the one those calls made.
+	 */
+	public function test_this_releases_rows_field_calls_none_of_the_list_methods(): void {
+		$code = SourceCode::code( 'src/Admin/Form/RowsField.php' );
+		foreach ( array( 'listed', 'words', 'ordered', 'distinct', 'fixed', 'carries', 'range', 'narrow', 'titled', 'headed', 'figures', 'linking', 'compact' ) as $method ) {
+			self::assertStringNotContainsString( '$field->' . $method . '(', $code, $method );
+		}
+		self::assertStringContainsString( 'Field::rows( $rows->id, $name, $label, $rows->fields(), $rows->max(), $rows )', $code );
 	}
 }

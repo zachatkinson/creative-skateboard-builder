@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Scope;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HookedCallbacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -54,12 +55,8 @@ final class PrivateAnswersTest extends IntegrationTestCase {
 			$hookable->register();
 		}
 		$ours = 0;
-		foreach ( $wp_filter['rest_post_dispatch']->callbacks ?? array() as $callbacks ) {
-			foreach ( $callbacks as $callback ) {
-				$function = $callback['function'];
-				$owner    = is_array( $function ) ? ( is_object( $function[0] ) ? $function[0]::class : (string) $function[0] ) : ( is_string( $function ) ? $function : '' );
-				$ours    += str_starts_with( $owner, 'CreativeBranding\\SkateboardBuilder\\' ) ? 1 : 0;
-			}
+		foreach ( HookedCallbacks::each( 'rest_post_dispatch' ) as $callback ) {
+			$ours += HookedCallbacks::ours( $callback['function'] ) ? 1 : 0;
 		}
 		self::assertSame( 1, $ours, 'one filter, hooked once' );
 

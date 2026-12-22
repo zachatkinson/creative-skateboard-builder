@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Admin\FieldNotice;
 use CreativeBranding\SkateboardBuilder\Admin\PartlySaved;
-use WC_Admin_Meta_Boxes;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -44,7 +44,6 @@ final class RefusalNotice {
 			$field = PanelPlaces::variation( $product->get_id() );
 		}
 		PartlySaved::mark();
-		// WooCommerce prints its notices through wp_kses_post(), and what was typed is in this one.
-		WC_Admin_Meta_Boxes::add_error( sprintf( '<a href="#%s">%s</a>', esc_attr( $field ), esc_html( $words ) ) );
+		FieldNotice::add( $field, $words );
 	}
 }

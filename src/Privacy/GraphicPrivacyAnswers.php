@@ -37,8 +37,9 @@ final class GraphicPrivacyAnswers {
 	 * @return array{data: list<array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}>, done: bool}
 	 */
 	public static function exported( Closure $graphics, ?int $user, int $page ): array {
+		$asked = PrivacyPage::first( $user, $page );
 		return array(
-			'data' => null === $user || $page > 1 ? array() : self::items( $graphics(), $user ),
+			'data' => null === $asked ? array() : self::items( $graphics(), $asked ),
 			'done' => true,
 		);
 	}
@@ -54,15 +55,11 @@ final class GraphicPrivacyAnswers {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public static function erased( Closure $graphics, ?int $user, int $page ): array {
-		if ( null === $user || $page > 1 ) {
-			return array(
-				'items_removed'  => false,
-				'items_retained' => false,
-				'messages'       => array(),
-				'done'           => true,
-			);
+		$asked = PrivacyPage::first( $user, $page );
+		if ( null === $asked ) {
+			return PrivacyPage::erased( false, false );
 		}
-		$count    = $graphics()->erase( $user );
+		$count    = $graphics()->erase( $asked );
 		$messages = array();
 		if ( $count['kept'] > 0 ) {
 			$messages[] = __( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.', 'creative-skateboard-builder' );
@@ -70,12 +67,7 @@ final class GraphicPrivacyAnswers {
 		if ( $count['failed'] > 0 ) {
 			$messages[] = __( 'A graphic\'s file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
 		}
-		return array(
-			'items_removed'  => $count['removed'] > 0,
-			'items_retained' => $count['kept'] + $count['failed'] > 0,
-			'messages'       => $messages,
-			'done'           => true,
-		);
+		return PrivacyPage::erased( $count['removed'] > 0, $count['kept'] + $count['failed'] > 0, $messages );
 	}
 
 	/**

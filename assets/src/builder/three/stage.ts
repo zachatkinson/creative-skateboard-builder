@@ -31,7 +31,8 @@ import { lighting } from './lighting';
 import { fingers, keyed } from './input';
 import { world as made } from './world';
 import { Director } from './director';
-import { MOVES, windowOf, type Drawing, type Needs } from './needs';
+import { windowOf } from './dom';
+import { MOVES, type Drawing, type Needs } from './needs';
 import { Player } from './player';
 
 /** What a test reads of a stage: the frames drawn, the renderer's memory and each slot's group. */
@@ -106,19 +107,21 @@ class Stage {
 		this.canvas = this.renderer.domElement;
 		const { canvas } = this;
 		this.view = windowOf( canvas );
+		// The kit's switches and the shop's maple, each resolved once here for every module that reads them (F1-6).
+		const moves = needs.moves ?? MOVES;
 		( {
 			world: this.world,
 			camera: this.camera,
 			board: this.board,
 			controls: this.controls,
-		} = made( canvas, needs.moves ?? MOVES ) );
+		} = made( canvas, moves ) );
 		this.maple = needs.maple ?? COLOURS.maple;
 		this.floor = floor( this.world );
 		this.frames = new Frames( this.view, {
 			renderer: this.renderer,
 			memory: needs.memory,
 			draw: ( now ) => this.draw( now ),
-			hidden: () => this.player.hidden(),
+			lostSight: () => this.player.lostSight(),
 			resized: ( aspect, shown ) => this.director.shape( aspect, shown ),
 		} );
 		const { invalidate } = this.frames;
@@ -150,7 +153,7 @@ class Stage {
 			canvas,
 			this.view,
 			( which ) => this.nudge( which ),
-			needs.moves ?? MOVES
+			moves
 		);
 		canvas.addEventListener( 'webglcontextlost', this.lost );
 		this.controls.addEventListener( 'start', this.director.yields );

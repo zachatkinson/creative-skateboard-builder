@@ -10,10 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,12 +41,6 @@ final class CartGraphic {
 		if ( null !== $own || null === LineRoles::build( $line ) ) {
 			return $own?->token;
 		}
-		foreach ( Cast::strings( $line[ Options::CART_CHILDREN ] ?? null ) as $child ) {
-			$part = GraphicLine::read( ShopCart::item( $child )[ GraphicLineKeys::CART ] ?? null );
-			if ( null !== $part ) {
-				return $part->token;
-			}
-		}
-		return null;
+		return DeckLineGraphic::of( $line )?->token;
 	}
 }

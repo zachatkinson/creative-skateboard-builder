@@ -44,7 +44,7 @@ import type {
 	ListEdit,
 	Row,
 } from './describe';
-import { emptyOf } from './holds';
+import { afterFrames } from './frames';
 import { KEY, rowActions, type Acts, type Item } from './list-actions';
 import { columnsOf, shapedOf, type Column } from './list-columns';
 import { checked, listModal, type Editing } from './list-modal';
@@ -52,6 +52,7 @@ import { laidOut, listView } from './list-layout';
 import {
 	added,
 	cell,
+	emptyOf,
 	moved,
 	placed,
 	removed,
@@ -284,10 +285,7 @@ function useList(
 		setUndo,
 		add,
 		// Two frames on, once the row's menu has closed and handed focus back to its button, which a removal takes away.
-		toAdd: () =>
-			requestAnimationFrame( () =>
-				requestAnimationFrame( () => add.current?.focus() )
-			),
+		toAdd: () => afterFrames( 2, () => add.current?.focus() ),
 		change: ( next: Row[], nextKeys: string[] ) => {
 			setKeys( nextKeys );
 			setUndo( null );

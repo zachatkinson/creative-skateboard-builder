@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Before a push: the build and the asset budgets (`npm run build`, `npm run budget`) where the commits being pushed can
+# move what the budget measures (D-3863). /verify reads the budget before each commit, but nothing read it between a
+# merge and its push: lane B's merge of origin/m23-ux went over two lines and only CI said so, on 20 Dec.
+# Turned on with `composer hooks` (git config core.hooksPath .githooks); `git push --no-verify` skips it.
+#
+# Each ref's commits are its remote's sha to the local one; a new branch's, from its merge base with origin/main. They
+# run the two when they change anything under assets/src/, a stylesheet, package.json or its lock, a webpack config or
+# a tsconfig, or hold a merge commit, and the hook says why; otherwise it says it ran nothing, and exits at once. It
+# fails the push when the budget says OVER or fails. No tests: the gates and CI run those.
+# CBUILD_PRE_PUSH_NPM names the npm to run, for tools/pre-push-selftest.sh.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+npm="${CBUILD_PRE_PUSH_NPM:-npm}"
+assets='^(assets/src/|package(-lock)?\.json$|webpack\.config\.[cm]?[jt]s$|tsconfig[^/]*\.json$)|\.(s?css)$'
+
+# A sha of zeros: a ref the remote doesn't have yet, or one being deleted.
+none() { case "$1" in *[!0]*) return 1 ;; *) return 0 ;; esac }
+
+reasons=()
+while read -r local_ref local_sha _remote_ref remote_sha; do
+	[ -n "${local_sha:-}" ] || continue
+	! none "$local_sha" || continue
+	if none "$remote_sha"; then
+		base="$(git merge-base origin/main "$local_sha" 2> /dev/null || true)"
+		if [ -z "$base" ]; then
+			reasons+=("$local_ref is new and has no merge base with origin/main to read its commits from")
+			continue
+		fi
+	elif ! git cat-file -e "${remote_sha}^{commit}" 2> /dev/null; then
+		reasons+=("$local_ref's remote holds a commit this checkout doesn't have, so its commits can't be read")
+		continue
+	else
+		base="$remote_sha"
+	fi
+	merges="$(git rev-list --merges "$base..$local_sha")"
+	if [ -n "$merges" ]; then
+		reasons+=("$local_ref holds a merge commit, ${merges%%$'\n'*}")
+	fi
+	changed="$(git diff --name-only --no-renames "$base" "$local_sha" --)"
+	hits="$(grep -E "$assets" <<< "$changed" || true)"
+	if [ -n "$hits" ]; then
+		reasons+=("$local_ref changes ${hits%%$'\n'*}, which the budget measures")
+	fi
+done
+
+if [ "${#reasons[@]}" -eq 0 ]; then
+	echo "pre-push: no commit pushed changes the builder's assets or holds a merge; the build and budget are not run (D-3863)."
+	exit 0
+fi
+for reason in "${reasons[@]}"; do echo "pre-push: $reason."; done
+echo "pre-push: npm run build, then npm run budget (D-3863)."
+out="$(mktemp)"
+trap 'rm -f "$out"' EXIT
+if ! "$npm" run build > "$out" 2>&1; then
+	tail -n 20 "$out"
+	echo "pre-push: the build failed; the push is stopped."
+	exit 1
+fi
+code=0
+"$npm" run budget > "$out" 2>&1 || code=$?
+over=0
+grep -q '^OVER' "$out" && over=1
+if [ "$code" -ne 0 ] || [ "$over" -eq 1 ]; then
+	grep '^OVER' "$out" || tail -n 20 "$out"
+	echo "pre-push: the budget is over or failed; the push is stopped. Fix it before pushing, as CI's budget would fail."
+	exit 1
+fi
+echo "pre-push: the budget holds."

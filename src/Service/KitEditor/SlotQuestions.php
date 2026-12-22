@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -36,9 +38,9 @@ final class SlotQuestions {
 	public static function into( array $built, ?array $stored, array $questions ): array {
 		$had    = $stored ?? array( 'schema_version' => 1 );
 		$asking = $built[ Codes::SETTINGS ] ?? $had;
-		unset( $asking['slot_questions'] );
+		unset( $asking[ SettingsDocumentKeys::SLOT_QUESTIONS ] );
 		if ( array() !== $questions ) {
-			$asking['slot_questions'] = $questions;
+			$asking[ SettingsDocumentKeys::SLOT_QUESTIONS ] = $questions;
 		}
 		if ( isset( $built[ Codes::SETTINGS ] ) || $had !== $asking ) {
 			$built[ Codes::SETTINGS ] = $asking;
@@ -58,6 +60,6 @@ final class SlotQuestions {
 	 * @return array<string, mixed>|null
 	 */
 	public static function whenSlotsRefused( array $saving, ?array $stored, bool $sent ): ?array {
-		return $sent ? SettingsAcceptance::kept( $saving, $stored, 'slot_questions' ) : null;
+		return $sent ? SettingsAcceptance::kept( $saving, $stored, SettingsDocumentKeys::SLOT_QUESTIONS ) : null;
 	}
 }

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
@@ -110,8 +111,7 @@ final class WooKitOffers implements KitOffers {
 	 * @return list<Part>
 	 */
 	public function candidates( int $kit, string $slot ): array {
-		$product = $this->products->load( $kit )[ $kit ] ?? null;
-		$sources = null === $product ? null : WooKitReading::of( $product, $this->schemas )?->slots->get( $slot )?->sources;
+		$sources = $this->reading( $kit )?->slots->get( $slot )?->sources;
 		return null === $sources ? array() : $this->parts( $sources );
 	}
 
@@ -187,28 +187,41 @@ final class WooKitOffers implements KitOffers {
 	 * @return array<string, array{SlotSources, list<Part>}>
 	 */
 	private function kitNow( int $kit ): array {
-		$product = $this->products->load( $kit )[ $kit ] ?? null;
-		$slots   = null === $product ? null : WooKitReading::of( $product, $this->schemas )?->slots->all();
-		$now     = $this->clock->now()->getTimestamp();
-		return null === $slots ? array() : ( new KitSlotOffers( $this->kept, $this->clock, $this->prices, fn( array $missing ): array => $this->says( $now, ...$missing ) ) )->of( $slots );
+		$slots = $this->reading( $kit )?->slots->all();
+		return null === $slots ? array() : $this->read( $slots );
 	}
 
 	/**
-	 * A slot's parts, read now: what offered() gives outside work done together.
+	 * A slot's parts, read now: what offered() gives outside work done together. Read as a kit's slots are, one slot
+	 * among them (the whole read's W3-2, D-3905).
 	 *
 	 * @param Slot $slot One of a kit's slots.
 	 * @return list<Part>
 	 */
 	private function offeredNow( Slot $slot ): array {
-		$sources = $slot->sources;
-		$found   = WooSourceFinds::found( $sources );
-		$ids     = array_unique( array( ...$found, ...$sources->products ) );
-		if ( array() === $ids ) {
-			return array();
-		}
-		$now  = $this->clock->now()->getTimestamp();
-		$kept = $this->kept->fresh( $this->prices->key(), $now, $ids, fn( array $missing ): array => $this->says( $now, ...$missing ) );
-		return WooSlotParts::of( $sources, $found, $kept );
+		return $this->read( array( $slot ) )[ $slot->key ][1] ?? array();
+	}
+
+	/**
+	 * Slots' sources and parts, read now through `KitSlotOffers`: the kept rows judged at the moment what the shop says
+	 * is stamped with, read once (the whole read's W3-12, D-3905).
+	 *
+	 * @param list<Slot> $slots Slots.
+	 * @return array<string, array{SlotSources, list<Part>}>
+	 */
+	private function read( array $slots ): array {
+		$now = $this->clock->now()->getTimestamp();
+		return ( new KitSlotOffers( $this->kept, $this->clock, $this->prices, fn( array $missing ): array => $this->says( $now, ...$missing ) ) )->of( $slots, $now );
+	}
+
+	/**
+	 * A kit as its product holds it, or null where there is no such kit (the whole read's W3-11).
+	 *
+	 * @param int $kit The kit product's ID.
+	 */
+	private function reading( int $kit ): ?Kit {
+		$product = $this->products->load( $kit )[ $kit ] ?? null;
+		return null === $product ? null : WooKitReading::of( $product, $this->schemas );
 	}
 
 	/**

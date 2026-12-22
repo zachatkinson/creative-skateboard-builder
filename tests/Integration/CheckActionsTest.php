@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\Check\Offer;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -79,14 +79,23 @@ final class CheckActionsTest extends IntegrationTestCase {
 		} catch ( \WPDieException $stopped ) {
 			self::assertStringContainsString( 'expired', $stopped->getMessage() );
 		}
-		// Another action sent to the tab runs nothing.
+		// Another action sent to the tab runs nothing: no check is kept, no reindex asked for, and a part kept out and
+		// sent as Offer's is still kept out (the 1.13.0 audit's T1-18: the class makes no kit, so empty kits said nothing).
+		$kept                   = self::keptPart( 'Kept deck' );
+		$reindex                = get_option( Options::REINDEX );
 		$_POST['cbuild_action'] = 'export';
+		$_POST['cbuild_parts']  = array( (string) $kept->get_id() );
 		$_REQUEST['_wpnonce']   = wp_create_nonce( CheckScreen::NONCE );
 		$screen                 = $this->screen();
-		self::assertNull( $screen->handle() );
+		try {
+			self::assertNull( $screen->handle() );
+		} finally {
+			unset( $_POST['cbuild_parts'] );
+		}
 		self::assertStringNotContainsString( 'role="status"', self::drawn( $screen ) );
-		self::assertSame( array(), $this->service( Kits::class )->all() );
-		self::assertSame( array(), $this->service( Kits::class )->candidates( 1, 'deck' ) );
+		self::assertNull( $this->service( CheckRuns::class )->last(), 'no check run kept' );
+		self::assertSame( $reindex, get_option( Options::REINDEX ), 'no reindex asked for' );
+		self::assertSame( 'yes', get_post_meta( $kept->get_id(), Options::META_NOT_OFFERED, true ), 'nothing offered again' );
 	}
 
 	// "Offer in the builder again" (Zach, 26 November): a box each with no script, the kit's action with one.

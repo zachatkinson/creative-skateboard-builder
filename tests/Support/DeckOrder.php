@@ -61,13 +61,14 @@ final class DeckOrder {
 	 * @param WC_Order_Item_Product $item   The deck's line.
 	 * @param string                $token  The graphic's token.
 	 * @param int                   $deck   The deck's product ID.
-	 * @param array<string, mixed>  $more   Further fields of the line's graphic, as its bolt holes.
+	 * @param array<string, mixed>  $more   Further fields of the line's graphic, as its bolt holes, or one of these
+	 *                                      given otherwise, as its placement `at`.
 	 * @param bool                  $review Whether the line's review is written, waiting.
 	 */
 	public static function carries( WC_Order_Item_Product $item, string $token, int $deck, array $more = array(), bool $review = true ): void {
 		$item->update_meta_data(
 			GraphicLineKeys::LINE,
-			array(
+			$more + array(
 				'token'  => $token,
 				'kit'    => 1,
 				'deck'   => $deck,
@@ -75,7 +76,7 @@ final class DeckOrder {
 				'dpi'    => 300,
 				'width'  => 215900,
 				'length' => 812800,
-			) + $more
+			)
 		);
 		if ( $review ) {
 			$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );

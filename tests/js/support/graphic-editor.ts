@@ -1,9 +1,60 @@
 import { navigator } from './nav-mock';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { SAYING } from '../../../assets/src/builder/graphic/index';
-import { setConfig } from './interactivity';
+import { SAYING } from '../../../assets/src/builder/graphic/said';
 import { NAME } from '../../../assets/src/builder/name';
 import type { State } from '../../../assets/src/builder/shape';
+import type * as Chunk from '../../../assets/src/builder/graphic/index';
+import type * as ShownModule from '../../../assets/src/builder/graphic/shown';
+import type * as Said from '../../../assets/src/builder/graphic/said';
+import type * as Interactivity from './interactivity';
+
+/**
+ * The editor's modules, imported afresh before each test (F2-22): what one test leaves in them, a placement due, a
+ * pointer held or the last time something was said, never reaches the next. The stand-in of
+ * `@wordpress/interactivity` comes afresh with them, so a test gives the editor its config through `setConfig()` here.
+ */
+let fresh: {
+	chunk: typeof Chunk;
+	shown: typeof ShownModule;
+	said: typeof Said;
+	interactivity: typeof Interactivity;
+};
+
+/* The editor's functions a test calls, each the fresh module's. */
+export const upload: typeof Chunk.upload = ( ...args ) =>
+	fresh.chunk.upload( ...args );
+export const remove: typeof Chunk.remove = ( ...args ) =>
+	fresh.chunk.remove( ...args );
+export const frame: typeof Chunk.frame = ( ...args ) =>
+	fresh.chunk.frame( ...args );
+export const move: typeof Chunk.move = ( ...args ) =>
+	fresh.chunk.move( ...args );
+export const dropped: typeof Chunk.dropped = ( ...args ) =>
+	fresh.chunk.dropped( ...args );
+export const grab: typeof Chunk.grab = ( ...args ) =>
+	fresh.chunk.grab( ...args );
+export const drag: typeof Chunk.drag = ( ...args ) =>
+	fresh.chunk.drag( ...args );
+export const drop: typeof Chunk.drop = ( ...args ) =>
+	fresh.chunk.drop( ...args );
+export const back: typeof Chunk.back = ( ...args ) =>
+	fresh.chunk.back( ...args );
+export const done: typeof Chunk.done = ( ...args ) =>
+	fresh.chunk.done( ...args );
+export const preview: typeof Chunk.preview = ( ...args ) =>
+	fresh.chunk.preview( ...args );
+export const pictured: typeof ShownModule.pictured = ( ...args ) =>
+	fresh.shown.pictured( ...args );
+export const say: typeof Said.say = ( ...args ) => fresh.said.say( ...args );
+export const hush: typeof Said.hush = ( ...args ) => fresh.said.hush( ...args );
+
+/**
+ * Give the editor its config, as the page does.
+ *
+ * @param args The store's name and its config.
+ */
+export const setConfig: typeof Interactivity.setConfig = ( ...args ) =>
+	fresh.interactivity.setConfig( ...args );
 
 /** What the view says where an upload got no answer the script can read. */
 export const FAILED =
@@ -26,6 +77,11 @@ export const OVER =
 
 /** The shop's limit, in bytes. */
 export const MOST = 10 * 1024 * 1024;
+
+/** The refusal of a file of another type, and the pattern the share sent is said in (#390). */
+export const WRONG =
+	"This file isn't a JPEG or PNG image. Save it as one and upload it again.";
+export const PERCENT = 'Uploading your image: %s sent.';
 
 /** What Remove graphic says once (D-2226). */
 export const REMOVED =
@@ -110,6 +166,8 @@ export function state( shown = true ): State {
 	return {
 		graphicSaid: '',
 		graphicSending: false,
+		graphicPreview: false,
+		three: { open: false },
 		view: {
 			url: 'https://shop.example/build/?cbuild%5Bdeck%5D=9&cbuild%5Bstep%5D=deck',
 			picture: {
@@ -132,6 +190,12 @@ export function state( shown = true ): State {
 				busy: BUSY_WORDS,
 				most: MOST,
 				over: OVER,
+				wrong: WRONG,
+				percent: PERCENT,
+				chosen: '',
+				thumb: '',
+				progress: 0,
+				dragged: false,
 				lead: '',
 				accept: 'image/jpeg,image/png',
 				bleed: '',
@@ -180,18 +244,98 @@ export function answer( status: number, body: unknown ): Response {
 
 export let sent: ReturnType< typeof vi.fn >;
 
+/** The shares the stand-in request tells as it sends an upload, 0 to 1 (#390). */
+export const shares: number[] = [];
+
+/** How long the stand-in request waits before it tells each share, in milliseconds (#390). */
+export const pace = { ms: 0 };
+
+/**
+ * A stand-in for the upload's request (#390, D-3826): it hands what it is asked to `sent`, as `fetch` is, so a test
+ * reads an upload's address, method, headers and body as it reads any other ask, and tells the shares in `shares`
+ * before the answer comes.
+ */
+class Request {
+	upload: { onprogress: ( ( event: ProgressEvent ) => void ) | null } = {
+		onprogress: null,
+	};
+	onload: ( () => void ) | null = null;
+	onerror: ( () => void ) | null = null;
+	onabort: ( () => void ) | null = null;
+	status = 0;
+	responseText = '';
+	private method = '';
+	private url = '';
+	private headers: Record< string, string > = {};
+
+	open( method: string, url: string ): void {
+		this.method = method;
+		this.url = url;
+	}
+
+	setRequestHeader( name: string, value: string ): void {
+		this.headers[ name ] = value;
+	}
+
+	send( body: FormData ): void {
+		Promise.resolve(
+			( sent as unknown as typeof fetch )( this.url, {
+				method: this.method,
+				body,
+				headers: this.headers,
+			} )
+		).then(
+			async ( response: Response | null | undefined ) => {
+				if ( ! response ) {
+					this.onerror?.();
+					return;
+				}
+				// What was sent is told as the answer comes, so a test holds the answer to tell it past a moment.
+				for ( const share of shares ) {
+					if ( pace.ms > 0 ) {
+						await new Promise( ( told ) =>
+							setTimeout( told, pace.ms )
+						);
+					}
+					this.upload.onprogress?.( {
+						lengthComputable: share >= 0,
+						loaded: Math.max( 0, share ) * 100,
+						total: 100,
+					} as ProgressEvent );
+				}
+				this.status = response.status;
+				this.responseText = await response.text();
+				this.onload?.();
+			},
+			() => this.onerror?.()
+		);
+	}
+}
+
 /** Each test's clock starts well past the last thing an earlier test said. */
 export let clock = 1_000_000;
 
 export function resetEditor(): void {
-	beforeEach( () => {
+	beforeEach( async () => {
+		vi.resetModules();
+		const [ chunk, shown, said, interactivity ] = await Promise.all( [
+			import( '../../../assets/src/builder/graphic/index' ),
+			import( '../../../assets/src/builder/graphic/shown' ),
+			import( '../../../assets/src/builder/graphic/said' ),
+			import( './interactivity' ),
+		] );
+		fresh = { chunk, shown, said, interactivity };
 		vi.useFakeTimers();
 		clock += 10 * SAYING;
 		vi.setSystemTime( clock );
 		sent = vi.fn();
 		vi.stubGlobal( 'fetch', sent );
+		vi.stubGlobal( 'XMLHttpRequest', Request );
+		shares.length = 0;
+		pace.ms = 0;
 		navigator.forget.mockClear();
 		navigator.go.mockClear();
+		navigator.drop.mockClear();
 	} );
 
 	afterEach( () => {

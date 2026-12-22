@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
+use CreativeBranding\SkateboardBuilder\Admin\SlotKinds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
@@ -57,7 +58,7 @@ final class Fresh {
 	 * @return array{slots: list<array{key: string, label: string, required: bool, units: int}>}
 	 */
 	public static function slots(): array {
-		$labels = Cards::kinds();
+		$labels = SlotKinds::labels();
 		$slots  = array();
 		foreach ( array(
 			SlotKey::DECK     => array( true, 1 ),

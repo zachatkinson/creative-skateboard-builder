@@ -59,14 +59,15 @@ final class GraphicPrivacy {
 	 * @return array<string, string>
 	 */
 	public function files( int $user ): array {
-		$files = array();
-		foreach ( $this->of( $user ) as $graphic ) {
-			$path = $this->files->found( $graphic->fileName() );
-			if ( null !== $path ) {
-				$files[ $graphic->fileName() ] = $path;
-			}
-		}
-		return $files;
+		return ArchiveFiles::of(
+			array_map(
+				fn( Graphic $graphic ): array => array(
+					'graphic' => $graphic,
+					'path'    => $this->files->found( $graphic->fileName() ),
+				),
+				$this->of( $user )
+			)
+		);
 	}
 
 	/**

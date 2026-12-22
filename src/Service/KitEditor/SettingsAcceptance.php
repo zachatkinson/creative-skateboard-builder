@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -25,7 +28,7 @@ final class SettingsAcceptance {
 	/**
 	 * The settings' fields refused alone where wrong (D-385). The start button is a box, which is never wrong.
 	 */
-	private const array OWN_FIELDS = array( 'width_guide', 'wheel_guide', 'builder_page', 'lead_days', 'slot_questions' );
+	private const array OWN_FIELDS = array( SettingsDocumentKeys::WIDTH_GUIDE, SettingsDocumentKeys::WHEEL_GUIDE, SettingsDocumentKeys::BUILDER_PAGE, SettingsDocumentKeys::LEAD_DAYS, SettingsDocumentKeys::SLOT_QUESTIONS, CommonWidth::KEY );
 
 	/**
 	 * Constructor.
@@ -71,13 +74,13 @@ final class SettingsAcceptance {
 			$back[] = $field;
 			$saving = self::kept( $saving, $stored, $field );
 		}
-		$page = $saving['builder_page'] ?? null;
+		$page = $saving[ SettingsDocumentKeys::BUILDER_PAGE ] ?? null;
 		// The page the kit has is kept while the owner leaves it, though it may be one the tab offers no longer: it is
 		// checked again each time it is used.
-		$has = $stored['builder_page'] ?? null;
+		$has = $stored[ SettingsDocumentKeys::BUILDER_PAGE ] ?? null;
 		if ( null !== $pages && is_int( $page ) && $has !== $page && ! in_array( $page, $pages, true ) ) {
-			$problems[] = DocumentProblems::problem( Codes::SETTINGS, Codes::BUILDER_PAGE, 'builder_page' );
-			$saving     = self::kept( $saving, $stored, 'builder_page' );
+			$problems[] = DocumentProblems::problem( Codes::SETTINGS, Codes::BUILDER_PAGE, SettingsDocumentKeys::BUILDER_PAGE );
+			$saving     = self::kept( $saving, $stored, SettingsDocumentKeys::BUILDER_PAGE );
 		}
 		return array( $saving, $problems );
 	}

@@ -39,8 +39,9 @@ final class PrivacyAnswers {
 	 * @return array{data: list<array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}>, done: bool}
 	 */
 	public static function exported( Closure $saved, ?int $user, int $page, Closure $item ): array {
+		$asked = PrivacyPage::first( $user, $page );
 		return array(
-			'data' => null === $user || $page > 1 ? array() : array_map( $item, $saved()->of( $user ) ),
+			'data' => null === $asked ? array() : array_map( $item, $saved()->of( $asked ) ),
 			'done' => true,
 		);
 	}
@@ -57,16 +58,11 @@ final class PrivacyAnswers {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public static function erased( Closure $erased, ?int $user, int $page ): array {
-		$asked   = null !== $user && $page < 2;
-		$removed = $asked && $erased()->erase( $user ) > 0;
+		$asked   = PrivacyPage::first( $user, $page );
+		$removed = null !== $asked && $erased()->erase( $asked ) > 0;
 		// A build the customer deleted stays whole in their session until it is next read or the session ends. It can't
 		// be brought back past the erasure, but WordPress asks what is kept, so it is reported (SEC-11, D-1769).
-		$kept = $asked && $erased()->copyKept( $user );
-		return array(
-			'items_removed'  => $removed,
-			'items_retained' => $kept,
-			'messages'       => $kept ? array( __( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.', 'creative-skateboard-builder' ) ) : array(),
-			'done'           => true,
-		);
+		$kept = null !== $asked && $erased()->copyKept( $asked );
+		return PrivacyPage::erased( $removed, $kept, $kept ? array( __( 'A saved build this customer deleted recently stays in their shop session until the session ends. It can no longer be restored.', 'creative-skateboard-builder' ) ) : array() );
 	}
 }

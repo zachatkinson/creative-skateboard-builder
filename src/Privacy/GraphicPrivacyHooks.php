@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use WP_User;
 use WP_User_Request;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -99,17 +98,9 @@ final class GraphicPrivacyHooks implements Hookable {
 		unset( $url, $report );
 		$asked = wp_get_user_request( Cast::int( $request ) );
 		$email = $asked instanceof WP_User_Request && 'export_personal_data' === $asked->action_name ? $asked->email : '';
-		$user  = '' === $email ? false : get_user_by( 'email', $email );
-		$files = $user instanceof WP_User ? ( $this->graphics )()->files( $user->ID ) : array();
-		if ( '' !== $email && null !== $this->billed ) {
-			// Those on the orders billed to the address too, a guest's among them (SEC-6, D-2834).
-			$files += ( $this->billed )()->files( $email, $user instanceof WP_User ? $user->ID : 0 );
-		}
-		if ( array() !== $files && ! GraphicArchive::fill( Cast::str( $archive ), $files ) && null !== $this->log ) {
-			// WordPress sends the archive anyway, so the owner is told here, with the request's ID alone (the 1.9.0
-			// audit's ALL-D-1, D-2381).
-			( $this->log )()->log( 'warning', sprintf( 'The uploaded graphics could not all be put in the archive of personal data export request %d.', Cast::int( $request ) ) );
-		}
+		// The archive's files are chosen, and put in it, apart from the hook (W1-4, D-3926).
+		$files = ExportArchive::files( $this->graphics, $this->billed, $email, '' === $email ? null : PrivacyAccount::of( $email ) );
+		ExportArchive::fill( Cast::str( $archive ), $files, $this->log, Cast::int( $request ) );
 	}
 
 	/**
@@ -159,8 +150,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @return array{data: list<array<string, mixed>>, done: bool}
 	 */
 	public function export( string $email, int $page = 1 ): array {
-		$user   = get_user_by( 'email', $email );
-		$id     = $user instanceof WP_User ? $user->ID : null;
+		$id     = PrivacyAccount::of( $email );
 		$answer = GraphicPrivacyAnswers::exported( $this->graphics, $id, $page );
 		// From 1.10.0 those on the orders billed to the address too, a page of orders at a time (SEC-6, D-2834).
 		return null === $this->billed ? $answer : BilledGraphicAnswers::with( $answer, ( $this->billed )(), $email, $id ?? 0, $page );
@@ -176,8 +166,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
 	 */
 	public function erase( string $email, int $page = 1 ): array {
-		$user = get_user_by( 'email', $email );
-		return GraphicPrivacyAnswers::erased( $this->graphics, $user instanceof WP_User ? $user->ID : null, $page );
+		return GraphicPrivacyAnswers::erased( $this->graphics, PrivacyAccount::of( $email ), $page );
 	}
 
 	/**
@@ -188,7 +177,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @param mixed $user The user's ID.
 	 */
 	public function deleted( mixed $user ): void {
-		( $this->graphics )()->erase( is_numeric( $user ) ? (int) $user : 0 );
+		( $this->graphics )()->erase( Cast::int( $user ) );
 	}
 
 	/**
@@ -199,7 +188,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @param mixed $user The user's ID.
 	 */
 	public function deletedFromNetwork( mixed $user ): void {
-		$id       = is_numeric( $user ) ? (int) $user : 0;
+		$id       = Cast::int( $user );
 		$graphics = ( $this->graphics )();
 		RunningSites::each(
 			static function () use ( $id, $graphics ): void {

@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * search as the server drew it (`Field::drawn()`, D-609), as the Build tab's own product searches are, and the tick as
  * its toggle, from this one description (D-830).
  *
- * @phpstan-type Pack array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, order: array{label: string, up: string, down: string, moved: string}, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}
+ * @phpstan-type Pack array{id: string, name: string, marker: string, label: string, note: string, placeholder: string, own: int, open: bool, wheels: list<array{id: int, label: string}>, order: array{label: string, up: string, down: string, upNamed: string, downNamed: string, moved: string}, mixed: array{id: string, name: string, checked: bool, label: string, note: string}}
  *
  * @since 1.8.0
  */

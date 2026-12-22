@@ -10,6 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Cart\SentConfirmations;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -17,12 +21,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
@@ -159,6 +161,10 @@ final class GraphicCheckoutTest extends TestCase {
 		self::assertFalse( $this->checkout()->gone( array( 'token' => 'nope' ) ), 'nothing that reads as a graphic\'s line' );
 		$this->graphics->asking = GraphicOwner::signedIn( 2 );
 		self::assertTrue( $this->checkout()->gone( $line ), 'another shopper\'s' );
+		// The 1.13.0 release audit's SEC-3 (D-3900): staff read any graphic, but order only their own.
+		$this->graphics->staff = true;
+		self::assertTrue( $this->checkout()->gone( $line ), 'another shopper\'s, in staff\'s cart' );
+		$this->graphics->staff  = false;
 		$this->graphics->asking = GraphicOwner::signedIn( 1 );
 		$this->graphics->remove( self::TOKEN );
 		self::assertTrue( $this->checkout()->gone( $line ), 'deleted since' );
@@ -169,9 +175,33 @@ final class GraphicCheckoutTest extends TestCase {
 	 *
 	 * @param BuildState|null $states The kit's states, or null for the shop's.
 	 */
+	// The 1.13.0 release audit's SRV-1 (D-3872): a complete's add and a deck's added alone are judged by one rule, the
+	// confirmations read from what the add sent, each as its own tick.
+	public function test_the_adds_confirmations_are_judged_each_on_its_own_tick(): void {
+		$this->placed->kept[ self::KIT ]['at'] = '0,0,323851,0';
+		$judging                         = new SentConfirmations( $this->checkout() );
+		$placed                          = $this->checkout()->placed( self::KIT, array( SlotKey::DECK => self::DECK ) );
+		self::assertNotNull( $placed );
+		$all = array(
+			GraphicLineKeys::PROOF  => '1',
+			GraphicLineKeys::RIGHTS => '1',
+			GraphicSoftKey::SOFT    => '1',
+		);
+		$line = $judging->judged( $placed, self::DECK, $all );
+		self::assertInstanceOf( GraphicLine::class, $line );
+		self::assertSame( self::DECK, $line->deck );
+		foreach ( array_keys( $all ) as $missing ) {
+			$sent = $all;
+			unset( $sent[ $missing ] );
+			self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, $sent ), $missing . ' not ticked' );
+		}
+		self::assertSame( OrderRefusal::NotOnDeck, $judging->judged( $placed, 101, $all ), 'on the deck the add counts' );
+		self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, 'no add' ) );
+	}
+
 	private function checkout( ?BuildState $states = null ): GraphicCheckout {
 		$states ??= Answers::buildState( $this->kits );
-		$own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
+		$own      = new PlaceableGraphic( $this->graphics, $this->graphics );
 		return new GraphicCheckout( $states, new ArtPlacing( $states, $own, $this->graphics, $this->placed ), $own, $this->placed );
 	}
 }

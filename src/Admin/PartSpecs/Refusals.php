@@ -30,6 +30,8 @@ final class Refusals {
 	 * Keep what a save refused, or let go of what an earlier one did where this one refused nothing.
 	 *
 	 * @since 1.7.0
+	 * @api 1.12.0's part screen calls it (tests/Fixtures/previous-release/services.json). 1.13.0's asks `PartRefusals`
+	 *      by the product's ID, so 1.14.0 can remove this forwarder (the 1.13.0 release audit's ADM-13, D-3899).
 	 *
 	 * @param WC_Product            $product The product or variation saved.
 	 * @param array<string, string> $refused Each refusal, by the field it is on.
@@ -42,6 +44,8 @@ final class Refusals {
 	 * What the part's last save refused, by field, once.
 	 *
 	 * @since 1.7.0
+	 * @api 1.12.0's part screen calls it (tests/Fixtures/previous-release/services.json). 1.13.0's asks `PartRefusals`
+	 *      by the product's ID, so 1.14.0 can remove this forwarder (the 1.13.0 release audit's ADM-13, D-3899).
 	 *
 	 * @param WC_Product $product The product or variation.
 	 */

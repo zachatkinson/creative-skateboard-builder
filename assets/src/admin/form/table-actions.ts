@@ -87,13 +87,14 @@ function pickedAction( picked: Picked, kit: HTMLElement ): Action< Record_ > {
 
 /**
  * Posts the server's own form for one row: its id written into the form's field, then the form sent, with its nonce,
- * as the server's page does with no script (S6-1, D-1826).
+ * as the server's page does with no script (S6-1, D-1826). Named for the row's ask, apart from list-post.ts' `post()`,
+ * which posts a list's rows (the 1.13.0 release audit's ADM-22, D-3899).
  *
  * @param asks   What the action posts.
  * @param row    The row.
  * @param submit What sends the form: the browser's own, or a stand-in in the tests.
  */
-export function post(
+export function ask(
 	asks: Asks,
 	row: Record_,
 	submit: ( form: HTMLFormElement ) => void = ( form ) => form.submit()
@@ -136,7 +137,7 @@ function askAction( asks: Asks ): Action< Record_ > {
 					{
 						words: asks.words.confirm,
 						destructive: true,
-						onClick: () => post( asks, item! ),
+						onClick: () => ask( asks, item! ),
 					}
 				)
 			),

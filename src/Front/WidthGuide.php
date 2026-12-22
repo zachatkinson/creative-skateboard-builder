@@ -12,17 +12,17 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use CreativeBranding\SkateboardBuilder\Words\RangeWords;
+use CreativeBranding\SkateboardBuilder\Words\SpanWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * The rows of "Not sure of your width?" under the deck step's width question (spec: The deck's width first): a shoe
+ * The rows of "Not sure? Help me pick a width" under the deck step's width question (spec: The deck's width first): a shoe
  * size and the deck width it usually rides, after Skate Warehouse's deck buying guide, in the plugin's own words.
  * From 1.2.0 a kit's Build tab gives its own rows or hides the guide (#114); a plugin's answer to `cbuild_width_guide`
  * comes last.
@@ -54,12 +54,12 @@ final class WidthGuide {
 		$rows = array_map(
 			static fn( array $row ): array => array(
 				'shoe'  => $row['shoe'],
-				'width' => self::widths( $row['from'], $row['to'] ),
+				'width' => SpanWords::of( $row['from'], $row['to'] ),
 			),
 			self::structured( $kit, $guide )
 		);
 		/**
-		 * Filters the rows of the deck width guide by shoe size, "Not sure of your width?", under the deck step's width
+		 * Filters the rows of the deck width guide by shoe size, "Not sure? Help me pick a width", under the deck step's width
 		 * question. Each row is an array with `shoe` (the shoe size, as the shop writes it) and `width` (the deck width
 		 * it rides). Each is shown as plain text; a row without both is left out, and twelve rows are shown at most. An
 		 * empty list takes the guide away.
@@ -155,19 +155,5 @@ final class WidthGuide {
 				'to'   => null,
 			),
 		);
-	}
-
-	/**
-	 * The widths a row rides, in the shopper's units: from one to another, one alone, or one and wider.
-	 *
-	 * @param Measure      $from The narrowest.
-	 * @param Measure|null $to   The widest, or none for "and wider".
-	 */
-	private static function widths( Measure $from, ?Measure $to ): string {
-		if ( null === $to ) {
-			/* translators: %s: a deck width, such as 8.25″. */
-			return sprintf( __( '%s and wider', 'creative-skateboard-builder' ), MeasureWords::measure( $from ) );
-		}
-		return $from->equals( $to ) ? MeasureWords::measure( $from ) : RangeWords::of( MeasureWords::measure( $from ), MeasureWords::measure( $to ) );
 	}
 }

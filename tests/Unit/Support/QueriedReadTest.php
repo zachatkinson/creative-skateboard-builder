@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
+use CreativeBranding\SkateboardBuilder\Support\FieldValue;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * not carry, or carries as a list, is empty or 0.
  */
 #[CoversClass( Queried::class )]
+#[CoversClass( FieldValue::class )]
 final class QueriedReadTest extends TestCase {
 
 	protected function tearDown(): void {

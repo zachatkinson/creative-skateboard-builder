@@ -19,6 +19,29 @@ export const IMAGE = path.join(
 export const BLACK = path.join( path.dirname( IMAGE ), 'black.png' );
 
 /**
+ * A poster shaped as the owner's (#377): 249 by 354 px, its proportion 5,976 by 8,496's, grey with a red title band 6 %
+ * to 25 % down and a blue band 90 % to 94 % down. Generated, never the owner's art.
+ */
+export const POSTER = path.join( path.dirname( IMAGE ), 'poster.png' );
+
+/**
+ * Open the editor's Adjust, where its steppers and fits are (#377, D-3822), if it is closed.
+ *
+ * @param page The page.
+ */
+export async function adjust( page: Page ): Promise< void > {
+	const details = page.locator( '#cbuild-graphic .cbuild-graphic__adjust' );
+	if (
+		! ( await details.evaluate(
+			( open ) => ( open as HTMLDetailsElement ).open
+		) )
+	) {
+		await details.locator( 'summary' ).click();
+	}
+	await expect( details ).toHaveAttribute( 'open', '' );
+}
+
+/**
  * The upload route's refusal of a file it does not take, which a test causes on purpose: the suites' net lets it
  * through where the test declares it (D-3430).
  */
@@ -45,6 +68,19 @@ export const deckStep = (): string => {
  * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
  * @param image    The image's file.
  */
+/**
+ * The deck step's cards with the graphic's deck picked: Choose a different deck, which the artwork state links to
+ * (#375, D-3804).
+ */
+export const choosing = (): string => {
+	const url = new URL( deckStep() );
+	url.searchParams.set(
+		'cbuild[_choose]',
+		String( fixture().parts[ 'builder-test-deck-8-0' ] )
+	);
+	return url.toString();
+};
+
 export async function upload( page: Page, scripted = true, image = IMAGE ) {
 	const editor = page.locator( '#cbuild-graphic' );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
@@ -100,6 +136,27 @@ export async function choose( page: Page, image: string, scripted: boolean ) {
 export async function axeInView( page: Page, name: string, include: string ) {
 	await uncovered( page );
 	await axe( page, name, include );
+}
+
+/**
+ * The middle of one of the placed graphic's corner handles, on the screen.
+ *
+ * @param page The page.
+ * @param name The handle: `nw`, `ne`, `se` or `sw`.
+ */
+export async function handleAt(
+	page: Page,
+	name: string
+): Promise< { x: number; y: number } > {
+	const box = await page
+		.locator(
+			`.cbuild-graphic .cbuild-graphic__handle[data-handle="${ name }"]`
+		)
+		.boundingBox();
+	if ( null === box ) {
+		throw new Error( 'No handle drawn.' );
+	}
+	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 /**

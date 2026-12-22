@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Baseplate;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Board;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\WheelSide;
@@ -177,7 +178,7 @@ final class Scene {
 			'height'    => $height,
 			'hanger'    => intdiv( $axle * self::HANGER_THIRDS, 3 ),
 			'baseplate' => array(
-				'length' => self::um( $board->spacing + Board::BASEPLATE_MARGIN ),
+				'length' => self::um( Baseplate::length( $board->spacing ) ),
 				'width'  => self::um( Board::HOLE_COLUMNS + Board::BASEPLATE_MARGIN ),
 			),
 			'holes'     => $holes,

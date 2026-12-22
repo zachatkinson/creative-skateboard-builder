@@ -153,6 +153,27 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3660 · Site Health asks whether graphics are used in one method for the three tests it adds · 2026-12-15](decisions/D-3660.md)
 - [D-3665 · The Build tab's Cards is one job, drawing a document's field on a card, redocumented rather than split · 2026-12-15](decisions/D-3665.md)
 - [D-3730 · The 1.12.0 release audit's DRY and SOLID findings: each rule, value or message written twice has one home, and what stays has its reason · 2026-12-18](decisions/D-3730.md)
+- [D-3877 · The print settings count a refusal reason by the domain's pattern, not mbstring · 2026-12-21](decisions/D-3877.md)
+- [D-3878 · The domain's rules the 1.13.0 audit found written twice each get one home, on a class of its own · 2026-12-21](decisions/D-3878.md)
+- [D-3896 · One writer for the notice that leads to a refused field · 2026-12-21](decisions/D-3896.md)
+- [D-3898 · One builder of the Builder page's address · 2026-12-21](decisions/D-3898.md)
+- [D-3899 · The 1.13.0 admin audit's minors: one home each, and the forwarders 1.14.0 can remove · 2026-12-21](decisions/D-3899.md)
+- [D-3915 · Bolts and risers in fractions is one rule, `Words\SpecMeasureWords`, for the shopper's pages and the ticket · 2026-12-21](decisions/D-3915.md)
+- [D-3916 · The workshop's capability is written once, `Order\WorkshopCapability::held()` · 2026-12-21](decisions/D-3916.md)
+- [D-3917 · The order's repeated reads get one home each: the listed meta's keys, an order and its line, the board's sheets · 2026-12-21](decisions/D-3917.md)
+- [D-3918 · Dead and stale in `src/Order`: `EmailNotes::after()`'s `$graphics` and `TicketPage::pages()` kept for 1.12.0, a hidden import, stale docs · 2026-12-21](decisions/D-3918.md)
+- [D-3920 · The whole read of Health, Rest, Repository, Abilities, Updates, Cli and the top-level files: each rule written once, on a new class where a shipped one may not take it · 2026-12-21](decisions/D-3920.md)
+- [D-3921 · What the W6 whole read leaves where it is, and why · 2026-12-21](decisions/D-3921.md)
+- [D-3928 · The whole service read's minor copies each get one home, a new 1.13.0 class or a private helper · 2026-12-21](decisions/D-3928.md)
+- [D-3937 · The admin's frame waits and its list of controls to land on, written once · 2026-12-21](decisions/D-3937.md)
+- [D-3939 · The front-end whole read's admin minors, and the generated types kept as the schemas' contract · 2026-12-21](decisions/D-3939.md)
+- [D-3955 · The cart's and the order's repeated reads of a graphic and a class get one home each · 2026-12-21](decisions/D-3955.md)
+- [D-3956 · A graphic's refusal is built once, and the cart's numbers are Cast's · 2026-12-21](decisions/D-3956.md)
+- [D-3957 · The rest of W1-10, W1-11 and W1-14: a line's review, an account and a failure's context read one way · 2026-12-21](decisions/D-3957.md)
+- [D-3968 · BuilderExtras composes the view's parts the container gives the builder · 2026-12-21](decisions/D-3968.md)
+- [D-3980 · A posted key or whole number has one reader, `Support\PostedField` · 2026-12-21](decisions/D-3980.md)
+- [D-3981 · The import screen asks `StaffCapability` itself · 2026-12-21](decisions/D-3981.md)
+- [D-4004 · A preset photo's media filter is its field's, not the template's · 2026-12-21](decisions/D-4004.md)
 
 ### Fit rules and pricing in the domain
 
@@ -171,6 +192,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-1957 · The recommender and the size picker keep their own rules; the engine already keeps bearings out · 2026-12-04](decisions/D-1957.md)
 - [D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08](decisions/D-2370.md)
 - [D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08](decisions/D-2371.md)
+- [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](decisions/D-3967.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -283,6 +305,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2376 · A specs sheet names a maker's chart whatever its case · 2026-12-08](decisions/D-2376.md)
 - [D-2377 · A variation set to Any of an attribute is no part, and the Catalogue check names it · 2026-12-08](decisions/D-2377.md)
 - [D-2378 · A chart WordPress refuses to save is a problem on the form and a line in the log · 2026-12-08](decisions/D-2378.md)
+- [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` waits for 1.14.0, and the settings document's keys are named · 2026-12-21](decisions/D-3929.md)
+- [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](decisions/D-3982.md)
 
 ### Kits and their settings
 
@@ -322,6 +346,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3625 · Follow the shop's help is the short form of its note, by design · 2026-12-15](decisions/D-3625.md)
 - [D-3641 · The Build tab's names of terms and products are read by ChosenNames, a class of its own · 2026-12-15](decisions/D-3641.md)
 - [D-3720 · The settings screen's admin kit says each card's description and the reasons' quoted three, each in a help's length · 2026-12-15](decisions/D-3720.md)
+- [D-3886 · The width by height follows Skate Warehouse's deck buying guide, from 7″, and there is no chart by age · 2026-12-21](decisions/D-3886.md)
+- [D-3887 · The kit's most common adult width is a setting, `common_width`, 8.25″ unless the shop sets another · 2026-12-21](decisions/D-3887.md)
+- [D-4037 · No age chart, checked again against the guide: D-3886 stands · 2026-12-21](decisions/D-4037.md)
 
 ### The state route and the public API
 
@@ -356,6 +383,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3502 · The graphic's lead days are calendar days, and the docs say so beside the kit's business days · 2026-12-14](decisions/D-3502.md)
 - [D-3604 · api-surface.php's header names every group it reads, and its check holds it · 2026-12-14](decisions/D-3604.md)
 - [D-3609 · The state route's move, scene and placed query caps held to their measure and two · 2026-12-14](decisions/D-3609.md)
+- [D-3922 · `BuildArguments` and `LimitAnswer` keep their names for every route's refusals · 2026-12-21](decisions/D-3922.md)
+- [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](decisions/D-4014.md)
+- [D-4057 · A deck page's shipping line is the shop's, and reads the graphic's lead from the public setting · 2026-12-22](decisions/D-4057.md)
 
 ### The builder page
 
@@ -495,6 +525,51 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3626 · The kit page's layout and its block template are classes of their own, and PageHooks registers named methods · 2026-12-15](decisions/D-3626.md)
 - [D-3645 · No class of src registers a closure on a hook; Site Health, the graphics' sign-in and the start button register named methods · 2026-12-15](decisions/D-3645.md)
 - [D-3661 · The step's field name has one PHP home, StepField, and the script sends the step by the name the server gives · 2026-12-15](decisions/D-3661.md)
+- [D-3792 · The panel's scroll hands on to the page's at its end · 2026-12-20](decisions/D-3792.md)
+- [D-3793 · The step's end keeps room for the bar in every scroll box it covers · 2026-12-20](decisions/D-3793.md)
+- [D-3800 · All widths: every width's decks, the width a filter above them, amending D-241 · 2026-12-20](decisions/D-3800.md)
+- [D-3801 · The width's stage stands alone: counts in words, a width with none not offered, and search and the brands after it · 2026-12-20](decisions/D-3801.md)
+- [D-3803 · Who's this board for: an optional question at the deck step's top, each answer a button of its form · 2026-12-20](decisions/D-3803.md)
+- [D-3804 · The deck step's artwork state: the picked card the summary, the rest away, the editor under it · 2026-12-20](decisions/D-3804.md)
+- [D-3805 · The builder's styles held to 10,512 B, for lane A's press-time rules on the merged tree · 2026-12-20](decisions/D-3805.md)
+- [D-3806 · The brands' row is laid out only once it is drawn, and "N more" is unseen till it is · 2026-12-20](decisions/D-3806.md)
+- [D-3807 · What 1.13.0 adds to the build's link is read through LinkAdded, so a request begun on 1.12.0 draws · 2026-12-21](decisions/D-3807.md)
+- [D-3812 · Deck-alone mode is the link's `_alone`, set by the deck page's button and kept by every link the page makes · 2026-12-21](decisions/D-3812.md)
+- [D-3813 · In deck-alone mode the deck step stands alone, and once a graphic is placed its panel offers the deck or a complete · 2026-12-21](decisions/D-3813.md)
+- [D-3815 · Build a complete with it goes to the step after the deck out of the mode, with the parts' least total · 2026-12-21](decisions/D-3815.md)
+- [D-3820 · A graphic need not cover the deck: the server keeps the part on the deck at the size floor, never the middle · 2026-12-20](decisions/D-3820.md)
+- [D-3821 · The editor is handled directly: corner handles, Option or Alt to turn, pinch and twist, two turn buttons, Shift on the keys · 2026-12-20](decisions/D-3821.md)
+- [D-3823 · Without the script, the editor keeps its plain form: the upload placed with Fit to deck, and Remove graphic · 2026-12-20](decisions/D-3823.md)
+- [D-3824 · Before the upload, the least size for a sharp print of the picked deck, from the resolution's own sharp line, and tips closed until asked for · 2026-12-20](decisions/D-3824.md)
+- [D-3826 · The upload's drop zone around Choose file, paste while the editor shows, and the file's name, thumbnail and progress as it is sent · 2026-12-20](decisions/D-3826.md)
+- [D-3828 · The editor's deck selects no text, so a second drag of a corner is never the browser's own drag · 2026-12-20](decisions/D-3828.md)
+- [D-3830 · The tips for the best print sit above the upload, so the step ends on a line the bar's room clears · 2026-12-20](decisions/D-3830.md)
+- [D-3840 · The builder breaks words between words, whatever the theme's word-break · 2026-12-20](decisions/D-3840.md)
+- [D-3841 · A bar taller than a third of the window scrolls with the page · 2026-12-20](decisions/D-3841.md)
+- [D-3876 · The width help and the guided start rank a row's width in one place, and count a deck in stock by R7's rule · 2026-12-21](decisions/D-3876.md)
+- [D-3880 · In the deck step's artwork state the editor holds the stage, a phone's first block at its full height · 2026-12-21](decisions/D-3880.md)
+- [D-3881 · The artwork state begins with focus on the editor and ends at the step's own moves, which wait for the artwork's end · 2026-12-21](decisions/D-3881.md)
+- [D-3885 · "Not sure? Help me pick a width" is a server-answered form under the width question, its answer request-only · 2026-12-21](decisions/D-3885.md)
+- [D-3888 · Where the suggested width has no deck in stock, the step says so and offers the nearest widths that have, one each side · 2026-12-21](decisions/D-3888.md)
+- [D-3890 · Add artwork to this board lands on the upload by the page's autofocus, not a fragment · 2026-12-21](decisions/D-3890.md)
+- [D-3925 · A tile's picture is read from its card by one rule, `Service\TileImage` · 2026-12-21](decisions/D-3925.md)
+- [D-3941 · The bar's and the stage's sizes are kept in bar-room.ts; clearance.ts keeps focus clear of them · 2026-12-21](decisions/D-3941.md)
+- [D-3942 · The board layer's key and place are held to the server's by a contract test, not carried in the view · 2026-12-21](decisions/D-3942.md)
+- [D-3943 · `picture.ts` keeps its name, and `wordpress.d.ts` stays one file that names the admin kit's members · 2026-12-21](decisions/D-3943.md)
+- [D-3945 · The editor's size floor is held to the server's by a fixture; the quarter snap is the script's own · 2026-12-21](decisions/D-3945.md)
+- [D-3965 · Help me choose is drawn by who the board is for: a button for a first board or a gift, a link for the rest · 2026-12-21](decisions/D-3965.md)
+- [D-3966 · Change on the width says a picked deck will be cleared and the later picks checked again · 2026-12-21](decisions/D-3966.md)
+- [D-4011 · The width help's sentences are said in `WidthHelpWords`, and "I don't know the size" fits every answer · 2026-12-21](decisions/D-4011.md)
+- [D-4032 · A new width clears the picked deck where its look is not made in it · 2026-12-21](decisions/D-4032.md)
+- [D-4033 · In deck-alone mode the bar's total is the deck's own · 2026-12-21](decisions/D-4033.md)
+- [D-4035 · Who the board is for takes a row of its own at the bar's top · 2026-12-21](decisions/D-4035.md)
+- [D-4036 · A gift's width question asks what width they ride · 2026-12-21](decisions/D-4036.md)
+- [D-4041 · Once a graphic is placed, the deck comes first, the first upload's help gives way, and the deck is brought into view · 2026-12-21](decisions/D-4041.md)
+- [D-4042 · Stacked, the stage that sticks on top stops above the bar's place at the builder's foot · 2026-12-21](decisions/D-4042.md)
+- [D-4055 · The builder is a flex column, so the rail takes back the stage's room for the bar whole · 2026-12-21](decisions/D-4055.md)
+- [D-4056 · A view that moves focus keeps the scroll its focus made, and the deck-alone heading comes to the middle · 2026-12-22](decisions/D-4056.md)
+- [D-4058 · The editor is brought to the top of the screen as the artwork state gives it focus · 2026-12-22](decisions/D-4058.md)
+- [D-4063 · Deck-alone mode's stage on a phone is the artwork state's full block, not the band that sticks · 2026-12-22](decisions/D-4063.md)
 
 ### Accessibility
 
@@ -548,6 +623,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3783 · At 320 px with the text at 200 % the cards' picture gives way to their words, the rail's name is centred under the row, and the review's fields keep no width of their own · 2026-12-19](decisions/D-3783.md)
 - [D-3786 · The builder stays unseen until its markup is whole, so a page painted half read shows nothing that the rest then moves · 2026-12-19](decisions/D-3786.md)
 - [D-3787 · A step's mark on the rail is a figure's width whether it shows the number or the tick, so a pill is one box open and done · 2026-12-20](decisions/D-3787.md)
+- [D-3822 · Adjust, closed by default, holds every drag's single-pointer way: Size, Position, Fit to deck and Fill to edges · 2026-12-20](decisions/D-3822.md)
+- [D-3889 · A suggestion is said in the step's status region and focus moves to its line · 2026-12-21](decisions/D-3889.md)
+- [D-3932 · WebXR clears its placement line at the tap and says it at the session's next frame, so a second placement is read · 2026-12-21](decisions/D-3932.md)
+- [D-3933 · WebXR's reticle is a white ring edged by a dark one, so it shows on a pale floor as on a dark one · 2026-12-21](decisions/D-3933.md)
+- [D-3935 · A slot dragged on the Build tab is a change of the form · 2026-12-21](decisions/D-3935.md)
+- [D-3938 · A summary's link reaches a field in a card the staff shut · 2026-12-21](decisions/D-3938.md)
+- [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](decisions/D-3946.md)
+- [D-3970 · The stage is named by what holds it, and no two regions share a name · 2026-12-21](decisions/D-3970.md)
+- [D-4034 · Choose a different deck puts focus on the picked deck's card · 2026-12-21](decisions/D-4034.md)
+- [D-4038 · The blank start's axe check reads the builder at its end, where the bar covers nothing · 2026-12-22](decisions/D-4038.md)
 
 ### Motion
 
@@ -663,6 +748,17 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2380 · Fill to edges stops at the widest a graphic prints at · 2026-12-08](decisions/D-2380.md)
 - [D-3525 · The 3D view sizes nothing while AR's session has its renderer · 2026-12-14](decisions/D-3525.md)
 - [D-3700 · The 3D view's watch reads the whole scene, whichever renderer draws it (#361) · 2026-12-16](decisions/D-3700.md)
+- [D-3825 · The 3D deck is not drawn while the shopper edits their graphic: Preview in 3D and the artwork's end draw it once · 2026-12-20](decisions/D-3825.md)
+- [D-3906 · A graphic's display copy is shrunk and saved at its quality by `Adapter\DisplayCopy` · 2026-12-21](decisions/D-3906.md)
+- [D-3907 · A part's meta value, its own or its product's, is read through WooCommerce by `Adapter\PartMetaOwners` · 2026-12-21](decisions/D-3907.md)
+- [D-3927 · The size the picture draws a part at has one home, `Service\DrawnSize` · 2026-12-21](decisions/D-3927.md)
+- [D-3930 · The wheel's and bearings' lathe profiles live in `wheel-shapes.ts`, apart from the deck's shapes · 2026-12-21](decisions/D-3930.md)
+- [D-3931 · A graphic laid on the deck with no sheet or no pen to lay it is refused, and the deck stays its maple · 2026-12-21](decisions/D-3931.md)
+- [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](decisions/D-3934.md)
+- [D-3952 · The print tips' title is "Tips for a sharp print" · 2026-12-21](decisions/D-3952.md)
+- [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
+- [D-4030 · An upload made after Remove cancels the view Remove asked for · 2026-12-21](decisions/D-4030.md)
+- [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
 
 ### Cart, checkout and orders
 
@@ -730,6 +826,27 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3750 · The page that edits a build judges that build alone, so the cart is looked over once and a build that came apart is still said · 2026-12-19](decisions/D-3750.md)
 - [D-3760 · The plain graphic emails write their words as text, escaped then decoded, so an apostrophe is kept · 2026-12-19](decisions/D-3760.md)
 - [D-3761 · The refused email leaves what became of the deck's price to the deck's line, said once · 2026-12-19](decisions/D-3761.md)
+- [D-3808 · A deck that takes the shopper's graphic is sold only with artwork, on its page, in the builder and on the server · 2026-12-21](decisions/D-3808.md)
+- [D-3810 · A deck bought alone with the shopper's graphic: its own line, judged by the complete's rule, taken over by a complete · 2026-12-21](decisions/D-3810.md)
+- [D-3814 · Add this deck to cart is a plain form to the deck's page, with exactly the fields the server's deck-alone add reads · 2026-12-21](decisions/D-3814.md)
+- [D-3842 · The cart's Edit build opens a build with its own graphic · 2026-12-20](decisions/D-3842.md)
+- [D-3843 · The graphic's emails are added under their IDs · 2026-12-20](decisions/D-3843.md)
+- [D-3844 · A deck refused on an order not paid comes off the order's total · 2026-12-20](decisions/D-3844.md)
+- [D-3845 · Two builds of one kit are told apart in the cart · 2026-12-20](decisions/D-3845.md)
+- [D-3846 · The waiting email's subject and heading follow the count · 2026-12-20](decisions/D-3846.md)
+- [D-3871 · A refused deck taken off an unpaid order is LineRefusal's effect, amending D-3844, and a failed refund's note has no empty "It said:" · 2026-12-21](decisions/D-3871.md)
+- [D-3872 · The cart's add rules each in one home: AddedPart, SentConfirmations, KitPicks, DeckAloneTakeOver, DeckAloneKeys · 2026-12-21](decisions/D-3872.md)
+- [D-3873 · A deck bought alone stays one deck after the add · 2026-12-21](decisions/D-3873.md)
+- [D-3874 · A variable deck bought alone is judged by its variation, however the Store API names it · 2026-12-21](decisions/D-3874.md)
+- [D-3891 · Who the board is for goes on the kit's cart and order lines, `_cbuild_line_for`, for a checkout plugin to read · 2026-12-21](decisions/D-3891.md)
+- [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](decisions/D-3903.md)
+- [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](decisions/D-3910.md)
+- [D-3953 · A saved build keeps no answer to "Who's this board for?" · 2026-12-21](decisions/D-3953.md)
+- [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](decisions/D-4013.md)
+- [D-4015 · A simple deck sold only with artwork fires the action before WooCommerce's form as well as the one after · 2026-12-21](decisions/D-4015.md)
+- [D-4016 · A deck bought alone again takes the earlier line over only once its add has passed every check · 2026-12-21](decisions/D-4016.md)
+- [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](decisions/D-4017.md)
+- [D-4040 · A refusal email says the rest of the order goes ahead only where a line not refused goes ahead · 2026-12-21](decisions/D-4040.md)
 
 ### Saved builds and privacy
 
@@ -769,6 +886,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2445 · PRIVACY.md's once-an-hour log keys and policy text catch up with 1.9.0, and a unit test holds the keys to the code · 2026-12-08](decisions/D-2445.md)
 - [D-2448 · For M20's A3: a cancelled, failed or refunded order's graphic is deleted on the unordered clock from its status change · 2026-12-08](decisions/D-2448.md)
 - [D-3601 · PRIVACY.md lists every class that logs, and the export says where its archive stops, held by gate 51 · 2026-12-14](decisions/D-3601.md)
+- [D-3900 · Staff read any shopper's graphic but place, cart and order only their own · 2026-12-21](decisions/D-3900.md)
+- [D-3926 · The export's archive is chosen by `Privacy\ExportArchive`, and the graphics' privacy tools read an account one way · 2026-12-21](decisions/D-3926.md)
+- [D-3958 · Who a board is for is personal data once an order holds it, and the export lists it · 2026-12-21](decisions/D-3958.md)
+- [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](decisions/D-4010.md)
 
 ### SEO and sharing
 
@@ -846,6 +967,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3742 · Numbers in plain-text sinks come from one helper, and the 1.12.0 release audit's other i18n and upgrade findings · 2026-12-19](decisions/D-3742.md)
 - [D-3752 · The 1.12.0 audit's copy minors: the visitor-requests help names the IP address, the French says « clients » and holds a number to its unit, and the scene watch reads nothing while the 3D view is closed · 2026-12-19](decisions/D-3752.md)
 - [D-3773 · The builder's right-to-left styles are served where SCRIPT_DEBUG is off, and the rail's name is held centred under its pill · 2026-12-19](decisions/D-3773.md)
+- [D-3895 · The admin's limits said from their constants, through the unit patterns · 2026-12-21](decisions/D-3895.md)
+- [D-3897 · The admin quotes the builder's labels from the builder's own strings · 2026-12-21](decisions/D-3897.md)
+- [D-3914 · The bare deck's refusal names the button by the button's own string · 2026-12-21](decisions/D-3914.md)
+- [D-3936 · The Mixed pack's moves are named by one translated pattern · 2026-12-21](decisions/D-3936.md)
 
 ### Performance
 
@@ -922,6 +1047,16 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3567 · The shop's defaults read every kit together, on the settings page and when they are saved · 2026-12-14](decisions/D-3567.md)
 - [D-3667 · The WooCommerce version whose variations ask their terms one at a time is told in one place, read by Products and its query test · 2026-12-15](decisions/D-3667.md)
 - [D-3785 · The deck step's boards read each deck's layer image from its kept card · 2026-12-19](decisions/D-3785.md)
+- [D-3827 · The builder's styles held to 10,320 B from 1.13.0, for the upload's drop zone · 2026-12-20](decisions/D-3827.md)
+- [D-3829 · The builder's styles held to 10,432 B and its script to 15,584 B from 1.13.0 · 2026-12-20](decisions/D-3829.md)
+- [D-3875 · A part's row read before a forget is not kept: forget marks, taken before the read and checked at the write · 2026-12-21](decisions/D-3875.md)
+- [D-3905 · A slot read alone is read through `KitSlotOffers`, and its kept rows are judged at the moment the shop's answer is stamped with · 2026-12-21](decisions/D-3905.md)
+- [D-3908 · What `KeptByStamp` keeps of a part is named by `Adapter\KeptKind` · 2026-12-21](decisions/D-3908.md)
+- [D-3979 · The QR dialog's styles load with the 3D view, not the page's first paint · 2026-12-21](decisions/D-3979.md)
+- [D-4000 · The closed width guide is a link to itself open, and draws neither its table nor its help · 2026-12-21](decisions/D-4000.md)
+- [D-4001 · "Who's this board for?" draws its four buttons by place, with no list template · 2026-12-21](decisions/D-4001.md)
+- [D-4002 · Past the start the page draws neither the guided start nor the ready builds, and the store loads the page for a view that shows one · 2026-12-21](decisions/D-4002.md)
+- [D-4050 · The stage shows once its own markup is read, before the panel's, and the board's layer is not preloaded · 2026-12-21](decisions/D-4050.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -997,6 +1132,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2428 · The graphic's file field reads on a classic dark theme, and a refusal leaves the focused button clear · 2026-12-08](decisions/D-2428.md)
 - [D-2429 · The primary button works its accent out from its own words, a theme's accent comes first, and axe's equal ratio fails a test · 2026-12-08](decisions/D-2429.md)
 - [D-3568 · An @api kept for the previous release's calls names that release, and a test holds it to the pin · 2026-12-14](decisions/D-3568.md)
+- [D-3879 · Three domain members only their own class reads go private, and what the 1.13.0 domain audit leaves · 2026-12-21](decisions/D-3879.md)
+- [D-3911 · A photo reading's transient names have one home the uninstall loads below the floor · 2026-12-21](decisions/D-3911.md)
+- [D-3912 · Install's repeated read, table names and the network file's mark each get one home on a 1.13.0 class · 2026-12-21](decisions/D-3912.md)
+- [D-3913 · Site Health escapes the space's action line where it writes it, from a 1.13.0 class · 2026-12-21](decisions/D-3913.md)
 
 ### Tooling, CI and tests
 
@@ -1413,6 +1552,31 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3789 · The Fixes check runs on a pull request from a milestone's branch, and passes one from any other, as Dependabot's · 2026-12-20](decisions/D-3789.md)
 - [D-3790 · Three members only 1.11.0's code or nothing called are removed, which shipmonk's dead-code detector 1.6.0 finds · 2026-12-20](decisions/D-3790.md)
 - [D-3791 · The jobs' minutes reads GitHub's API three times and never fails the run · 2026-12-20](decisions/D-3791.md)
+- [D-3809 · The panel's end is where a wheel leaves it, read as it settles, not scrollHeight less clientHeight · 2026-12-21](decisions/D-3809.md)
+- [D-3860 · A builder module that handles input runs its focused specs on Firefox and WebKit too · 2026-12-20](decisions/D-3860.md)
+- [D-3861 · A failed browser shard writes its failed tests to the job's summary page · 2026-12-20](decisions/D-3861.md)
+- [D-3862 · CI reruns a failed run once by itself only where every failed job said its runner was too slow · 2026-12-20](decisions/D-3862.md)
+- [D-3863 · A pre-push hook reads the build and the budget where the commits pushed can move them · 2026-12-20](decisions/D-3863.md)
+- [D-3864 · The integration suite's variants run a job each, and each half's check reads their markers · 2026-12-21](decisions/D-3864.md)
+- [D-3865 · On a lane's branch CI makes the generated translation files as the landing does, and checks them; main and its pull requests keep the strict check · 2026-12-21](decisions/D-3865.md)
+- [D-3866 · CI reruns each job whose runner said it was too slow, at most twice a run, the slow job alone beside another red · 2026-12-21](decisions/D-3866.md)
+- [D-3867 · The domain's mutation run is held at 100 % again: the deck width's tie is ranked with no equivalent mutant, and a refusal's message is tested · 2026-12-21](decisions/D-3867.md)
+- [D-3870 · /verify runs every quick check before any long step, and reports all their failures at once · 2026-12-21](decisions/D-3870.md)
+- [D-3902 · Integration tests read one now each, from the Clock, and the rate-limit tests count by a clock held mid-minute · 2026-12-21](decisions/D-3902.md)
+- [D-3940 · AR's opening goes into the 3D view's chunk by its chunk name: D-1861's revisit point is reached · 2026-12-21](decisions/D-3940.md)
+- [D-3950 · Before a commit, the decisions' self-test reads the staged tree · 2026-12-21](decisions/D-3950.md)
+- [D-3951 · One SheetMark from two lanes: the mark, marked() and strip() · 2026-12-21](decisions/D-3951.md)
+- [D-3969 · The Catalogue check's notice is RunNotice's, and templates keep no key fallback the previous release's code fills · 2026-12-21](decisions/D-3969.md)
+- [D-3990 · The copy gates read the POT the landing, CI's lane form and the handback make, and stop each on a hit · 2026-12-21](decisions/D-3990.md)
+- [D-3991 · A string with no translation is refused with no site, and Infection's coverage is keyed on PHP's extensions · 2026-12-21](decisions/D-3991.md)
+- [D-4003 · A lane is refused while one of OrbStack's Linux machines holds its ports · 2026-12-21](decisions/D-4003.md)
+- [D-4018 · The net's rules are unit-tested, its verdict read on a page, and its wiring proven by declared cases; none is built to fail · 2026-12-21](decisions/D-4018.md)
+- [D-4020 · A test PHP would not load or run is refused with no site, by PHPStan at level 0 on the tests · 2026-12-21](decisions/D-4020.md)
+- [D-4043 · Each integration test starts with no Interactivity API state, as a request does · 2026-12-21](decisions/D-4043.md)
+- [D-4059 · A form's answer is waited on until WooCommerce's second focus on its notice · 2026-12-22](decisions/D-4059.md)
+- [D-4060 · The placement benchmark times 100 placements, so its p95 is not the second slowest · 2026-12-22](decisions/D-4060.md)
+- [D-4061 · A width's press in the tests waits for the page it loads to be ready · 2026-12-22](decisions/D-4061.md)
+- [D-4062 · The visual shots take the builder on a whole pixel, its bar out of its sticky layer · 2026-12-22](decisions/D-4062.md)
 
 ### Releases and the repository
 
@@ -2265,6 +2429,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3712 · The graphic's order notes are written for staff, and an unpaid approval's goes to print once the order is paid · 2026-12-15](decisions/D-3712.md)
 - [D-3713 · The refusal email says an assembled board waits for its deck, read from the order, with nothing new stored · 2026-12-16](decisions/D-3713.md)
 - [D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18](decisions/D-3732.md)
+- [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](decisions/D-3901.md)
 
 ## Numbers not given
 
@@ -2440,3 +2605,29 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3754 to D-3759
 - D-3771 to D-3772
 - D-3784
+- D-3794 to D-3799
+- D-3802
+- D-3811
+- D-3816 to D-3819
+- D-3831 to D-3839
+- D-3847 to D-3859
+- D-3868 to D-3869
+- D-3882 to D-3884
+- D-3892 to D-3894
+- D-3904
+- D-3909
+- D-3919
+- D-3923 to D-3924
+- D-3944
+- D-3947 to D-3949
+- D-3954
+- D-3959 to D-3964
+- D-3971 to D-3978
+- D-3983 to D-3989
+- D-3992 to D-3999
+- D-4005 to D-4009
+- D-4019
+- D-4021 to D-4029
+- D-4039
+- D-4044 to D-4049
+- D-4051 to D-4054

@@ -247,9 +247,11 @@ final class SavedBuildChangesTest extends CartTestCase {
 	}
 
 	public function test_undo_names_an_unnamed_build_as_the_list_did_and_is_offered_on_the_next_view_alone(): void {
-		[ , $fields, $page ] = $this->deleteAndOfferUndo( '' );
+		[ $build, $fields, $page ] = $this->deleteAndOfferUndo( '' );
 		self::assertSame( 1, preg_match( '#aria-label="Undo deleting ([^"]+)">Undo</button>#', $page, $label ) );
-		self::assertNotSame( '', trim( html_entity_decode( $label[1] ) ), 'named as My builds named it' );
+		$listed = $this->service( MyBuildsView::class )->name( $build );
+		self::assertNotSame( '', $listed );
+		self::assertSame( $listed, html_entity_decode( $label[1], ENT_QUOTES ), 'named as My builds named it' );
 		// A later view: the offer has passed, and the form sent from the old page says so.
 		self::assertStringNotContainsString( 'cbuild-my-builds__undo', $this->page() );
 		$this->post( $fields );

@@ -1,0 +1,26 @@
+<?php
+// Gate 56: a trait's static kitLine() over its case's non-static one (wave 3, 38f239dc9): PHP's fatal as the suite loads,
+// "Cannot make non static method ProbeCase::kitLine() static in class ProbeTest".
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+abstract class ProbeCase extends \WP_UnitTestCase {
+	protected function kitLine(): string {
+		return 'kit';
+	}
+}
+
+trait ProbeOrderLine {
+	private static function kitLine(): string {
+		return 'order';
+	}
+}
+
+final class ProbeTest extends ProbeCase {
+	use ProbeOrderLine;
+
+	public function test_a_line(): void {
+		self::assertSame( 'order', self::kitLine() );
+	}
+}

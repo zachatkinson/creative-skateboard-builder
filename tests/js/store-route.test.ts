@@ -39,8 +39,8 @@ describe( 'the store', () => {
 		expect( reads.sort() ).toEqual( [
 			'add',
 			'follow',
+			'graphicFiles',
 			'graphicKey',
-			'graphicOpen',
 			'graphicRemove',
 			'graphicUpload',
 			'submit',
@@ -49,8 +49,8 @@ describe( 'the store', () => {
 			[
 				[ 'add', true ],
 				[ 'follow', true ],
+				[ 'graphicFiles', true ],
 				[ 'graphicKey', true ],
-				[ 'graphicOpen', true ],
 				[ 'graphicRemove', true ],
 				[ 'graphicUpload', true ],
 				[ 'submit', true ],

@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 const hoisted = vi.hoisted( () => ( {
-	navigator: { forget: vi.fn(), go: vi.fn() },
+	navigator: { forget: vi.fn(), go: vi.fn(), drop: vi.fn() },
 } ) );
 
 /** The builder's navigation, stood in for where a test mocks '../../assets/src/builder/nav'. */

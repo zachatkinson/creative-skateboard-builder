@@ -4,6 +4,7 @@
 		"tokens",
 		"base",
 		"frame",
+		"buttons",
 		"rail",
 		"focus",
 		"motion",
@@ -27,6 +28,7 @@
 		"filters": [
 			"cbuild-filters",
 			"cbuild-width",
+			"cbuild-for",
 			"cbuild-chips",
 			"cbuild-chip",
 			"cbuild-sizes",
@@ -59,6 +61,6 @@
 			"cbuild__stage"
 		],
 		"waiting": [ "cbuild-board", "cbuild-picture" ],
-		"width-guide": [ "cbuild-width__guide", "cbuild-width__table" ]
+		"width-guide": [ "cbuild-width__guide", "cbuild-width__ask", "cbuild-width__table" ]
 	}
 }

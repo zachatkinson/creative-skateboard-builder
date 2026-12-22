@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
+use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
+use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
@@ -46,7 +48,9 @@ final class ConfirmationNamesTest extends TestCase {
 		foreach ( array( BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) as $key ) {
 			self::assertStringContainsString( "'" . CartHooks::REQUEST . '[' . $key . "]' === name", $cart );
 		}
-		self::assertSame( 2, preg_match_all( "/'cbuild\\[(\\w+)\\]' === name/", $cart ), 'no other name under cbuild is compared' );
+		// From 1.13.0 who the board is for, which the server reads by BoardForKeys (#380, D-3891).
+		self::assertStringContainsString( "'" . CartHooks::REQUEST . '[' . BoardForKeys::REQUEST . "]' === name", $cart );
+		self::assertSame( 3, preg_match_all( "/'cbuild\\[(\\w+)\\]' === name/", $cart ), 'no other name under cbuild is compared' );
 	}
 
 	public function test_the_servers_readers_and_writers_of_the_add_name_its_fields_by_the_constants(): void {
@@ -55,7 +59,7 @@ final class ConfirmationNamesTest extends TestCase {
 		// a literal, as BuildCheck once read `$request['picks']` (the release audit's D-5).
 		$readers = array_values( array_unique( array( ...SourceCode::holding( 'CartHooks::REQUEST' ), ...SourceCode::holding( 'BuildRequestKeys::' ) ) ) );
 		sort( $readers );
-		self::assertSame( array( 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
+		self::assertSame( array( 'Cart/BoardForHooks.php', 'Cart/DeckAloneHooks.php', 'Cart/GraphicCartAnswer.php', 'Cart/GraphicCartHooks.php', 'Cart/PostedBuild.php', 'Front/BuilderView/ReviewView.php', 'Service/BuildCheck.php' ), $readers, 'the add\'s readers and writers, found by what they name' );
 		$keys  = implode( '|', array( BuildRequestKeys::PICKS, BuildRequestKeys::ASSEMBLY, BuildRequestKeys::REPLACE ) );
 		$field = '/([\'"])[^\'"\n]*\[(?:' . $keys . ')\][^\'"\n]*\1/';
 		$key   = '/([\'"])(?:' . $keys . ')\1/';
@@ -69,6 +73,15 @@ final class ConfirmationNamesTest extends TestCase {
 		}
 	}
 
+	public function test_the_deck_alones_kit_is_written_and_read_by_one_name(): void {
+		// The 1.13.0 release audit's SRV-14 (D-3872): the form that writes the deck bought alone's kit and the answer that
+		// reads it each named the key, one as a literal, the other as a constant of its own.
+		self::assertStringContainsString( 'LinkKeys::field( DeckAloneKeys::REQUEST )', SourceCode::code( 'src/Front/BuilderView/AloneChoice.php' ), 'the form writes it' );
+		self::assertStringContainsString( '[ DeckAloneKeys::REQUEST ]', SourceCode::code( 'src/Cart/DeckAloneAnswer.php' ), 'the answer reads it' );
+		self::assertSame( array(), SourceCode::holding( "field( 'alone' )" ), 'no PHP file writes the field but through DeckAloneKeys' );
+		self::assertSame( 'alone', DeckAloneKeys::REQUEST );
+	}
+
 	public function test_the_step_the_shelf_and_the_cards_ask_for_is_the_links_name(): void {
 		self::assertSame( 1, preg_match( "/\\\$query\\['(\\w+)'\\] = \\\$this->step;/", SourceCode::code( 'src/Front/BuildLink.php' ), $written ), 'BuildLink writes the step' );
 		$snapshot = (array) json_decode( (string) file_get_contents( SourceCode::path( 'tests/Fixtures/api-surface.json' ) ), true );
@@ -79,10 +92,21 @@ final class ConfirmationNamesTest extends TestCase {
 		self::assertSame( BuildLink::PARAM . '[' . StepField::KEY . ']', StepField::name() );
 		self::assertStringContainsString( "'stepName' => StepField::name(),", SourceCode::code( 'src/Front/BuilderView/StepView.php' ) );
 		self::assertSame( array(), SourceCode::holding( "'[step]'" ), 'no PHP file writes the field but through StepField' );
+		// The 1.13.0 whole read's F3-15: the step's fields are written once, in nav.ts's stepFields(), which the shelf's
+		// and the card's forms both send.
+		self::assertSame( 1, substr_count( SourceCode::code( 'assets/src/builder/nav.ts' ), '[ state.view.step.stepName, state.view.step.slot ]' ), 'nav.ts sends the step by the name the server gives' );
 		foreach ( array( 'assets/src/builder/nav.ts', 'assets/src/builder/card-actions.ts' ) as $module ) {
-			self::assertSame( 1, substr_count( SourceCode::code( $module ), '[ state.view.step.stepName, state.view.step.slot ]' ), $module . ' sends the step by the name the server gives' );
+			self::assertSame( 1, preg_match_all( '/\bstepFields\( state, \w+(?:\.form)? \)/', SourceCode::code( $module ) ), $module . ' sends its form\'s fields with the step through stepFields()' );
 		}
+		self::assertSame( array( 'assets/src/builder/nav.ts' ), self::writing( 'state.view.step.stepName' ), 'only nav.ts names the step\'s field' );
 		self::assertSame( array(), self::writing( "'" . BuildLink::PARAM . '[' . StepField::KEY . "]'" ), 'no module of the plugin writes the name itself' );
+	}
+
+	public function test_the_state_routes_client_asks_by_the_links_parameter(): void {
+		// The 1.13.0 whole read's F3-8: route-client.ts decides by its PARAM which fields reach the route and writes the
+		// clean page's `cbuild=`, so its name is the link's.
+		self::assertSame( 1, preg_match( "/^const PARAM = '(\\w+)';$/m", SourceCode::code( 'assets/src/builder/route-client.ts' ), $param ), 'route-client.ts holds its PARAM' );
+		self::assertSame( BuildLink::PARAM, $param[1] );
 	}
 
 	/**

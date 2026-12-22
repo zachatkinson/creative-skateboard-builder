@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
+use CreativeBranding\SkateboardBuilder\Service\AssemblyFields as ServiceFields;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -49,7 +51,7 @@ final class AssemblyShown {
 			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
 			'fee'            => Cards::measure( $assembly['fee'] ?? '' ),
 			'lead_time'      => Cards::text( $assembly, 'lead_time' ),
-			'lead_days'      => Cards::text( $settings, 'lead_days' ),
+			'lead_days'      => Cards::text( $settings, SettingsDocumentKeys::LEAD_DAYS ),
 			'returns_notice' => Cards::text( $assembly, 'returns_notice' ),
 		);
 	}
@@ -79,7 +81,8 @@ final class AssemblyShown {
 	 * @param bool   $default_on Whether a build starts with assembly chosen.
 	 */
 	public static function summary( string $fee, string $decides, bool $default_on ): string {
-		$plain = str_replace( wc_get_price_decimal_separator(), '.', $fee );
+		// Read as both editors read an amount, so nothing typed is none (the whole-codebase audit's W1-3, D-3899).
+		$plain = ServiceFields::decimal( $fee, wc_get_price_decimal_separator() );
 		$price = is_numeric( $plain ) ? PlainText::of( wc_price( (float) $plain ) ) : $fee;
 		return match ( true ) {
 			AssemblyChoice::Never->value === $decides  => __( 'Never assembled', 'creative-skateboard-builder' ),

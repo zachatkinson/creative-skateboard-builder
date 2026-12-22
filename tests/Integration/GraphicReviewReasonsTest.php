@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -57,6 +58,25 @@ final class GraphicReviewReasonsTest extends IntegrationTestCase {
 				self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $body, 'the kit\'s line goes ahead' );
 			}
 		}
+	}
+
+	// The M23 walkthrough, W5 (D-4040): on an unpaid order of two decks, the second deck's refusal email said the rest of
+	// the order goes ahead, though the first deck was refused already and the order's total was $0.00. Only a line not
+	// refused goes ahead.
+	public function test_the_second_refusal_of_two_decks_says_nothing_goes_ahead(): void {
+		$this->ordered( 'cheque', false, false );
+		$order = wc_get_order( $this->order->get_id() );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$deck   = DeckOrder::deck();
+		$second = $order->get_item( (int) $order->add_product( $deck, 1 ) );
+		self::assertInstanceOf( WC_Order_Item_Product::class, $second );
+		DeckOrder::carries( $second, self::TOKEN, $deck->get_id() );
+		$order->calculate_totals();
+		$order->update_status( 'on-hold' );
+		self::assertStringContainsString( 'The rest of your order goes ahead as ordered.', $this->refusedMail(), 'the second deck goes ahead' );
+		reset_phpmailer_instance();
+		$this->item = $second->get_id();
+		self::assertStringNotContainsString( 'The rest of your order goes ahead as ordered.', $this->refusedMail(), 'both decks refused' );
 	}
 
 	// The 1.12.0 release audit (D-3742): an unpaid deck's refusal email says the deck comes off what is paid once, in the
@@ -109,7 +129,7 @@ final class GraphicReviewReasonsTest extends IntegrationTestCase {
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_no_reason', $this->sent( 'refuse' ) );
 		self::assertStringContainsString( GraphicReviewActions::SAID . '=cbuild_graphic_review_no_reason', $this->sent( 'refuse', 3 ) );
 		self::assertSame( 'pending', $this->review()['state'] );
-		update_option( 'cbuild_settings', array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
+		self::storeSettings( array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
 		$box = $this->box();
 		self::assertStringContainsString( 'Ask us first.', $box );
 		self::assertStringNotContainsString( 'too low in resolution', $box );
@@ -143,7 +163,7 @@ final class GraphicReviewReasonsTest extends IntegrationTestCase {
 	public function test_a_reason_from_a_form_drawn_before_the_shop_changed_its_reasons_is_refused(): void {
 		// A4's audit, F9 (D-2694): the box drawn, then the shop's reasons changed, then the form sent.
 		$keys = array_keys( ReviewWords::reasons( $this->service( PrintTerms::class )->settings() ) );
-		update_option( 'cbuild_settings', array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
+		self::storeSettings( array( 'graphic_refusals' => "Not on our decks.\nAsk us first." ) );
 		$this->post( 'refuse', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) );
 		$_POST['reason'] = $keys[0];
 		$catch           = static function ( string $location ): never {

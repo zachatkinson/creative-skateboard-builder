@@ -36,6 +36,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
 
 /**
  * Spec, Admin: the settings tab, who may save it, and what it stores. Audit, Security: a state change needs the
@@ -43,11 +44,11 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  */
 final class SettingsPageTest extends IntegrationTestCase {
 
+	use SendsSettings;
+
 	public function set_up(): void {
 		parent::set_up();
-		// WooCommerce loads its settings classes on its settings screen alone.
-		require_once WC_ABSPATH . 'includes/admin/class-wc-admin-settings.php';
-		require_once WC_ABSPATH . 'includes/admin/settings/class-wc-settings-page.php';
+		self::settingsClasses();
 	}
 
 	public function tear_down(): void {
@@ -56,33 +57,6 @@ final class SettingsPageTest extends IntegrationTestCase {
 		delete_option( Options::SETTINGS );
 		delete_option( Options::REINDEX );
 		parent::tear_down();
-	}
-
-	/**
-	 * A tab of its own, as WooCommerce would be handed.
-	 */
-	private function page(): SettingsPage {
-		return new SettingsPage( $this->service( ShopSettings::class ), $this->service( SettingsEditor::class ) );
-	}
-
-	/**
-	 * Send the form as this role, slashed as PHP's superglobals are in WordPress.
-	 *
-	 * @param string       $role  The user's role.
-	 * @param array<mixed> $lines The mapping's lines.
-	 * @param array<mixed> $order The order.
-	 * @param bool         $nonce Whether the form's nonce is sent.
-	 */
-	private function send( string $role, array $lines, array $order = array( 'table', 'field', 'attribute' ), bool $nonce = true ): SettingsPage {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
-		$_POST['cbuild_mapping'] = wp_slash( $lines );
-		$_POST['cbuild_order']   = wp_slash( $order );
-		if ( $nonce ) {
-			$_REQUEST['_wpnonce'] = wp_create_nonce( 'woocommerce-settings' );
-		}
-		$page = $this->page();
-		$page->save();
-		return $page;
 	}
 
 	/**
@@ -586,21 +560,6 @@ final class SettingsPageTest extends IntegrationTestCase {
 		} finally {
 			remove_filter( 'upload_size_limit', $host, 20 );
 		}
-	}
-
-	/**
-	 * A field's help in the admin kit.
-	 *
-	 * @param SettingsPage $page The tab.
-	 * @param string       $id   The field.
-	 */
-	private static function help( SettingsPage $page, string $id ): ?string {
-		foreach ( $page->form()->toArray()['fields'] as $field ) {
-			if ( $id === $field['id'] ) {
-				return $field['description'] ?? null;
-			}
-		}
-		return null;
 	}
 
 	// Cowork's 1.9.0 review, #297 (D-2732): under Graphics the site keeps, the page with no script says how many

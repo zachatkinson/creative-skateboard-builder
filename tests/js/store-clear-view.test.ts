@@ -312,6 +312,25 @@ describe( 'measuring the bar and the stage', () => {
 	}
 
 	/**
+	 * Draw the bar and the stage at a height from the top of the screen, as tall as it, with nothing over the page's
+	 * points.
+	 *
+	 * @param elements The bar and the stage.
+	 * @param height   Their height now.
+	 */
+	function drawn( elements: HTMLElement[], height: () => number ): void {
+		for ( const element of elements ) {
+			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
+			element.getBoundingClientRect = () =>
+				( { top: 0, bottom: height(), height: height() } ) as DOMRect;
+		}
+		Object.defineProperty( document, 'elementsFromPoint', {
+			value: () => [],
+			configurable: true,
+		} );
+	}
+
+	/**
 	 * A resize observer that keeps what it watches and its callback, which a test calls with the elements resized.
 	 */
 	function observed(): {
@@ -392,6 +411,34 @@ describe( 'measuring the bar and the stage', () => {
 		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '121px' );
 	} );
 
+	// The 1.13.0 whole read's F3-2: a resize observer delivers a first observation for each box it is given, which
+	// init has just measured; where the sizes are still what init kept, that delivery writes nothing again.
+	it( 'writes nothing again at the observer’s first delivery where the sizes are still what init kept', () => {
+		const root = builder();
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const stage = root.querySelector< HTMLElement >( '.cbuild__stage' )!;
+		let height = 70;
+		drawn( [ bar, stage ], () => height );
+		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+			() => ( { position: 'sticky', top: '0px' } ) as CSSStyleDeclaration
+		);
+		const { resized } = observed();
+		const page = document.documentElement.style;
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '70px' );
+		const written = vi.spyOn( page, 'setProperty' );
+		const frames = vi.spyOn( window, 'requestAnimationFrame' );
+		resized( bar, stage );
+		expect( frames, 'no frame asked for' ).not.toHaveBeenCalled();
+		expect( written, 'nothing written' ).not.toHaveBeenCalled();
+		// Only the first delivery is init's: a later one with the same sizes is kept as before.
+		resized( bar );
+		expect( frames ).toHaveBeenCalledOnce();
+		// A first delivery whose sizes changed since init is kept: the test above.
+		height = 90;
+		resized( bar );
+		expect( page.getPropertyValue( '--cbuild-bar-size' ) ).toBe( '90px' );
+	} );
+
 	// #338 (D-3173, D-3221): the two sizes are registered not to inherit, so the graphic editor, whose room reads both
 	// (--cbuild-graphic-room), is given them where it reads them, as the page's root is, and loses them as it does.
 	it( 'keeps both sizes on the graphic editor too, which reads them for its room', () => {
@@ -409,15 +456,7 @@ describe( 'measuring the bar and the stage', () => {
 			'.cbuild-graphic__editor'
 		)!;
 		let height = 80;
-		for ( const element of [ bar, stage ] ) {
-			element.getClientRects = () => [ {} ] as unknown as DOMRectList;
-			element.getBoundingClientRect = () =>
-				( { top: 0, bottom: height, height } ) as DOMRect;
-		}
-		Object.defineProperty( document, 'elementsFromPoint', {
-			value: () => [],
-			configurable: true,
-		} );
+		drawn( [ bar, stage ], () => height );
 		let position = 'sticky';
 		vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
 			() => ( { position, top: '0px' } ) as CSSStyleDeclaration
@@ -743,11 +782,36 @@ describe( 'measuring the bar and the stage', () => {
 
 		site.style.overflowX = 'hidden';
 		actions.fit();
+		vi.advanceTimersToNextFrame();
 		expect( site.style.overflowX ).toBe( 'clip' );
 	} );
 
+	// The 1.13.0 whole read's F3-6: iOS Safari fires resize as its toolbars collapse while the shopper scrolls, so the
+	// fit and the bar's size are read once in the next frame, however many came in it.
+	it( 'fits and measures once in the next frame, however many times the screen changed in it', () => {
+		const root = builder();
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		stuck( root );
+		const bar = root.querySelector< HTMLElement >( '.cbuild-bar' )!;
+		const read = vi.spyOn( bar, 'getBoundingClientRect' );
+		actions.fit();
+		actions.fit();
+		actions.fit();
+		expect( read ).not.toHaveBeenCalled();
+		vi.advanceTimersToNextFrame();
+		const once = read.mock.calls.length;
+		expect( once ).toBeGreaterThan( 0 );
+		actions.fit();
+		actions.fit();
+		vi.advanceTimersToNextFrame();
+		expect( read ).toHaveBeenCalledTimes( once * 2 );
+	} );
+
 	it( 'fits nothing, and throws nothing, when the screen changes where no builder was found', () => {
-		expect( () => actions.fit() ).not.toThrow();
+		actions.fit();
+		expect( () => vi.advanceTimersToNextFrame() ).not.toThrow();
 	} );
 
 	it( 'fits and measures the bar again when the screen changes', () => {
@@ -757,6 +821,7 @@ describe( 'measuring the bar and the stage', () => {
 		 ).callbacks.init();
 		stuck( root );
 		actions.fit();
+		vi.advanceTimersToNextFrame();
 		expect(
 			document.documentElement.style.getPropertyValue(
 				'--cbuild-bar-size'

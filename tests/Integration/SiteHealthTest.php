@@ -500,13 +500,7 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$kits = new InMemoryKits();
 		$kits->add( 5, KitDocuments::kit(), Builds::slotsWith( $decks ), 'Complete' );
 		$check = ( new CatalogueCheck( $kits, $this->service( PartCatalogue::class ), $this->service( SpecIndexer::class ), $this->service( ReindexStore::class ), $this->service( ImportStore::class ), $this->service( Queue::class ), new ShopFit() ) )->withLayers( $this->service( LayerImages::class ) );
-		return ( new SiteHealth(
-			fn (): Health => $this->service( Health::class ),
-			fn (): ShopSettings => $this->service( ShopSettings::class ),
-			fn (): MigrationStore => $this->service( MigrationStore::class ),
-			static fn (): CatalogueCheck => $check,
-			fn (): ComposedPictures => $this->service( ComposedPictures::class )
-		) )->catalogue();
+		return $this->siteHealth( null, static fn (): CatalogueCheck => $check )->catalogue();
 	}
 
 	public function test_parts_with_no_layer_image_have_their_own_wording_and_are_not_things_to_fix(): void {
@@ -737,6 +731,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 		if ( ! is_multisite() ) {
 			self::markTestSkipped( 'The multisite leg (composer test:integration:multisite).' );
 		}
+		// A must-use file there before the test (as a network activation writes it) is there after it.
+		$was = is_file( NetworkFile::path() );
 		NetworkFile::remove();
 		$missing = $this->service( SiteHealth::class )->network();
 		self::assertSame( 'recommended', $missing['status'] );
@@ -746,6 +742,9 @@ final class SiteHealthTest extends IntegrationTestCase {
 			self::assertSame( 'good', $this->service( SiteHealth::class )->network()['status'] );
 		} finally {
 			NetworkFile::remove();
+			if ( $was ) {
+				NetworkFile::ensure();
+			}
 		}
 	}
 

@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use PHPUnit\Framework\Assert;
-use WP_Locale_Switcher;
 
 /**
  * The integration site has no fr_CA of its own, so a test that reads the plugin's French names the language as one
@@ -36,22 +35,20 @@ final class PluginFrench {
 	 * @return T
 	 */
 	public static function during( callable $work ): mixed {
-		$listed = static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) );
-		$before = $GLOBALS['wp_locale_switcher'] ?? null;
-		$known  = clone $GLOBALS['wp_textdomain_registry'];
-		add_filter( 'get_available_languages', $listed );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
-		Assert::assertTrue( switch_to_locale( 'fr_CA' ) );
-		try {
-			Assert::assertTrue( load_textdomain( self::DOMAIN, CBUILD_PATH . 'languages/' . self::DOMAIN . '-fr_CA.mo', 'fr_CA' ) );
-			return $work();
-		} finally {
-			unload_textdomain( self::DOMAIN, true );
-			$GLOBALS['wp_textdomain_registry'] = $known;
-			restore_previous_locale();
-			remove_filter( 'get_available_languages', $listed );
-			$GLOBALS['wp_locale_switcher'] = $before;
-		}
+		// fr_CA listed and its switcher made through InFrench, one home for them (the 1.13.0 audit's T4-7).
+		return InFrench::listed(
+			static function () use ( $work ): mixed {
+				$known = clone $GLOBALS['wp_textdomain_registry'];
+				Assert::assertTrue( switch_to_locale( 'fr_CA' ) );
+				try {
+					Assert::assertTrue( load_textdomain( self::DOMAIN, CBUILD_PATH . 'languages/' . self::DOMAIN . '-fr_CA.mo', 'fr_CA' ) );
+					return $work();
+				} finally {
+					unload_textdomain( self::DOMAIN, true );
+					$GLOBALS['wp_textdomain_registry'] = $known;
+					restore_previous_locale();
+				}
+			}
+		);
 	}
 }

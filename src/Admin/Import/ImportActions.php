@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
+use CreativeBranding\SkateboardBuilder\Support\PostedField;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -61,15 +62,13 @@ final class ImportActions {
 			return new ImportAnswer( ImportScreen::url( ScreenNotice::at( ScreenNotice::IMPORT_DISCARDED ) ) );
 		}
 		if ( 'confirm' === $action ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
-			$token = isset( $_POST['cbuild_token'] ) && is_string( $_POST['cbuild_token'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_token'] ) ) : '';
+			$token = PostedField::of( 'cbuild_token' )->key();
 			return new ImportAnswer( ImportScreen::url( ScreenNotice::at( $this->import->confirm( $token, get_current_user_id() ) ? ScreenNotice::IMPORT_STARTED : ScreenNotice::IMPORT_STALE ) ) );
 		}
 		if ( 'read' !== $action ) {
 			return new ImportAnswer();
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in asked().
-		$key = isset( $_POST['cbuild_key'] ) && is_string( $_POST['cbuild_key'] ) ? sanitize_key( wp_unslash( $_POST['cbuild_key'] ) ) : '';
+		$key = PostedField::of( 'cbuild_key' )->key();
 		$key = SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID;
 		try {
 			$refused = $this->import->read( $this->uploads->csv( ImportScreen::FILE, SpecImport::MAX_BYTES ), $key, wc_get_price_decimal_separator(), get_current_user_id() );

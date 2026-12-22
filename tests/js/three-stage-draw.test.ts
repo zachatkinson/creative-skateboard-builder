@@ -24,6 +24,7 @@ import {
 	open,
 	resized,
 	seen,
+	sized,
 } from './support/stage';
 
 describe( 'stage', () => {
@@ -218,12 +219,7 @@ describe( 'stage', () => {
 	it( 'sizes the drawing to the canvas, at the capped ratio', () => {
 		const { renderer } = open( { memory: 2 } );
 		expect( renderer.sizes.at( -1 ) ).toEqual( [ 1, 1, false ] );
-		Object.defineProperty( renderer.domElement, 'clientWidth', {
-			value: 400,
-		} );
-		Object.defineProperty( renderer.domElement, 'clientHeight', {
-			value: 300,
-		} );
+		sized( renderer.domElement, 400, 300 );
 		putBack( window, 'devicePixelRatio' );
 		Object.defineProperty( window, 'devicePixelRatio', {
 			configurable: true,
@@ -238,11 +234,11 @@ describe( 'stage', () => {
 		const { renderer, shown, frames } = open();
 		shown.show( scene(), false );
 		frame();
-		const sized = renderer.sizes.length;
+		const before = renderer.sizes.length;
 		resized!();
 		resized!();
 		frame();
-		expect( renderer.sizes ).toHaveLength( sized );
+		expect( renderer.sizes ).toHaveLength( before );
 		expect( frames() ).toBe( 1 );
 	} );
 
@@ -286,15 +282,15 @@ describe( 'stage', () => {
 		vi.advanceTimersByTime( 5000 );
 		expect( frames() ).toBe( 1 );
 		// The session sized the canvas for its own layer; given back, the stage sizes it again and draws.
-		const sized = renderer.sizes.length;
+		const before = renderer.sizes.length;
 		back();
-		expect( renderer.sizes.length ).toBe( sized + 1 );
+		expect( renderer.sizes.length ).toBe( before + 1 );
 		frame();
 		expect( frames() ).toBe( 2 );
 		back();
 		vi.advanceTimersByTime( 5000 );
 		expect( frames() ).toBe( 2 );
-		expect( renderer.sizes.length ).toBe( sized + 1 );
+		expect( renderer.sizes.length ).toBe( before + 1 );
 		shown.close();
 		const late = shown.lend();
 		late();
@@ -308,17 +304,12 @@ describe( 'stage', () => {
 		shown.show( scene(), false );
 		frame();
 		const back = shown.lend();
-		const sized = renderer.sizes.length;
-		Object.defineProperty( renderer.domElement, 'clientWidth', {
-			value: 320,
-		} );
-		Object.defineProperty( renderer.domElement, 'clientHeight', {
-			value: 480,
-		} );
+		const before = renderer.sizes.length;
+		sized( renderer.domElement, 320, 480 );
 		resized!();
-		expect( renderer.sizes ).toHaveLength( sized );
+		expect( renderer.sizes ).toHaveLength( before );
 		back();
-		expect( renderer.sizes ).toHaveLength( sized + 1 );
+		expect( renderer.sizes ).toHaveLength( before + 1 );
 		expect( renderer.sizes.at( -1 ) ).toEqual( [ 320, 480, false ] );
 	} );
 
@@ -328,10 +319,10 @@ describe( 'stage', () => {
 		frame();
 		const back = shown.lend();
 		shown.close();
-		const sized = renderer.sizes.length;
+		const before = renderer.sizes.length;
 		back();
 		frame();
-		expect( renderer.sizes ).toHaveLength( sized );
+		expect( renderer.sizes ).toHaveLength( before );
 		expect( frames() ).toBe( 1 );
 	} );
 

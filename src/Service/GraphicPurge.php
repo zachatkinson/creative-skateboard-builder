@@ -98,10 +98,7 @@ final class GraphicPurge {
 			$this->logger->log(
 				Logger::ERROR,
 				'The graphics\' retention failed; the graphics due were not all deleted.',
-				array(
-					'class' => $failed::class,
-					'code'  => $failed->getCode(),
-				)
+				ThrownContext::of( $failed )
 			);
 			throw $failed;
 		}
@@ -121,10 +118,7 @@ final class GraphicPurge {
 			$this->logger->log(
 				Logger::ERROR,
 				'The sweep of shoppers\' graphics\' leftover files failed; the retention went on.',
-				array(
-					'class' => $failed::class,
-					'code'  => $failed->getCode(),
-				)
+				ThrownContext::of( $failed )
 			);
 		}
 	}

@@ -251,7 +251,7 @@ test.describe( 'The builder with JavaScript', () => {
 			page.getByRole( 'radio', { name: /^Choose Builder test deck/ } )
 		).toHaveCount( 1 );
 		// Where the layout is stacked, the bar covers the foot of the window, and axe counts a target it covers as too
-		// small wherever the page happens to stand: on a tablet, "Not sure of your width?" (D-288). The width question
+		// small wherever the page happens to stand: on a tablet, "Not sure? Help me pick a width" (D-288). The width question
 		// is brought into view as a shopper scrolls it, clear of the bar by the page's scroll padding.
 		await page
 			.locator( '.cbuild-width' )

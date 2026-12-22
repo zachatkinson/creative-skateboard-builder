@@ -9,22 +9,18 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
-use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 /**
  * #116: "Not offered in the builder", a checkbox on a part's Part specs and on each variation's. Ticked, the part is
@@ -33,6 +29,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
  * lists the parts kept out (D-351).
  */
 final class NotOfferedTest extends IntegrationTestCase {
+
+	use PartSpecsPanels;
 
 	/**
 	 * The deck slot's category.
@@ -60,15 +58,6 @@ final class NotOfferedTest extends IntegrationTestCase {
 		unset( $_POST['cbuild_not_offered'], $_POST['cbuild_variation_not_offered'], $_POST['product-type'], $GLOBALS['product_object'] );
 		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
 		parent::tear_down();
-	}
-
-	private function panel(): PartSpecsPanel {
-		return ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) );
-	}
-
-	private function hooks(): PartSpecsHooks {
-		$panel = $this->panel();
-		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
 	}
 
 	/**

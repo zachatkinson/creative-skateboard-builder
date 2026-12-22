@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
-use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,12 +48,12 @@ final class StepTitle {
 		if ( $own->asking() || PageTitle::asking() || ! is_array( $sent ) || array() === $sent || ! is_singular() ) {
 			return $title;
 		}
-		$post = get_queried_object();
-		$kit  = $post instanceof WP_Post ? $this->place->kit( $post->ID, $post->post_type ) : 0;
-		if ( ! $post instanceof WP_Post || $kit < 1 ) {
+		$found = QueriedKit::of( $this->place );
+		if ( null === $found ) {
 			return $title;
 		}
-		$step = ( $this->page )()->title( $kit, RequestedBuild::link(), (string) get_permalink( $post ) );
+		[ 'post' => $post, 'kit' => $kit ] = $found;
+		$step                              = ( $this->page )()->title( $kit, RequestedBuild::link(), (string) get_permalink( $post ) );
 		if ( null === $step || '' === $step ) {
 			return $title;
 		}

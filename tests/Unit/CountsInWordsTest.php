@@ -16,20 +16,17 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards as SettingsCards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PackFaces;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
@@ -49,41 +46,19 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	public static function written(): iterable {
-		yield 'an attribute\'s name' => array( 'src/Admin/Settings/ProblemWords.php', 'Use 190 characters or fewer.', 190, AttributeMap::MAX_NAME );
-		yield 'the proxy header' => array( 'src/Admin/Settings/ProblemWords.php', '64 characters at most.', 64, self::headerLength() );
-		yield 'a reindex stopped, on the check' => array( 'src/Admin/Check/FindingSentence.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
+		yield 'the proxy header' => array( 'src/Admin/Settings/HeaderName.php', 'public const int LONGEST = 64;', 64, self::headerLength() );
 		yield 'a reindex stopped, in Site Health' => array( 'src/Health/IndexVerdict.php', 'stopped after five failures', 5, ReindexState::MAX_FAILURES );
 		yield 'a copy failed, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Making a copy failed in the last 30 days.', 30, self::held( WpLayerRenditions::class, 'FAILED_DAYS' ) );
 		// UX-10 of the 1.9.0 release audit (D-2293): the wheel face's refusal on the Catalogue check names the pixel cap.
-		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'no larger than 4,096 by 4,096 pixels', 4096 * 4096, PixelCap::MOST );
+		// From 1.13.0 its side is a constant the sentence says through PixelWords (ADM-3, D-3895).
+		yield 'a wheel photo read, on the check' => array( 'src/Admin/Check/FaceSentence.php', 'private const int SIDE = 4096;', 4096 * 4096, PixelCap::MOST );
 		yield 'a picture kept, in Site Health' => array( 'src/Health/PicturesVerdict.php', 'Pictures not shown for 30 days are deleted.', 30, ComposedPictures::KEPT_DAYS );
-		yield from self::measures();
+		// The admin's lengths are said from their constants from 1.13.0 (ADM-3, D-3895), held by LimitsInWordsTest.
 		yield from self::counts();
 		yield from self::printing();
 		yield from self::limits();
 	}
 
-	/**
-	 * The 1.9.0 release audit's COH-B-3 and COH-B2-2 (D-2330): the lengths a field takes, written in its help and
-	 * its refusal. A measure is held in ten-thousandths of its unit.
-	 *
-	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
-	 */
-	private static function measures(): iterable {
-		$wheelbase = array(
-			'the wheelbase refused'   => array( 'src/Admin/Sentences.php', 'type a wheelbase from 10 to 20 in, or leave it empty.' ),
-			'the wheelbase\'s note'   => array( 'src/Admin/BuildTab/Picture.php', 'is not in its specs, from 10 to 20 in.' ),
-			'the wheelbase\'s help'   => array( 'src/Admin/BuildTab/Picture.php', '__( \'From 10 to 20 in. Leave it empty' ),
-		);
-		foreach ( $wheelbase as $name => $said ) {
-			yield $name . ', its least' => array( $said[0], $said[1], 10, self::whole( PictureSettings::MIN_WHEELBASE ) );
-			yield $name . ', its most' => array( $said[0], $said[1], 20, self::whole( PictureSettings::MAX_WHEELBASE ) );
-		}
-		yield 'a guide\'s width refused, its least' => array( 'src/Admin/Sentences.php', 'type a width from 5 to 12 in.', 5, self::whole( SizeGuide::NARROWEST ) );
-		yield 'a guide\'s width refused, its most' => array( 'src/Admin/Sentences.php', 'type a width from 5 to 12 in.', 12, self::whole( SizeGuide::WIDEST ) );
-		yield 'a wheel size refused, its least' => array( 'src/Admin/Sentences.php', 'type a size from 40 to 90 mm.', 40, self::whole( WheelGuide::SMALLEST ) );
-		yield 'a wheel size refused, its most' => array( 'src/Admin/Sentences.php', 'type a size from 40 to 90 mm.', 90, self::whole( WheelGuide::LARGEST ) );
-	}
 
 	/**
 	 * The 1.9.0 release audit's COH-B-3 and COH-B2-2 (D-2330): counts and places written into the admin's words.
@@ -91,7 +66,6 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	private static function counts(): iterable {
-		yield 'an import stopped, on its screen' => array( 'src/Admin/ImportScreen.php', 'a batch failed four times.', 4, ImportState::MAX_FAILURES );
 		yield 'an import stopped, in Site Health' => array( 'src/Health/JobsVerdict.php', 'A batch of the import failed four times,', 4, ImportState::MAX_FAILURES );
 		foreach ( array( 'src/Admin/Settings/ProblemWords.php' => 'Type a percentage below 100 with up to two decimals', 'src/Admin/Settings/Terms.php' => 'Below 100, with up to two decimals.' ) as $file => $words ) {
 			yield 'the discount in ' . $file . ', below' => array( $file, $words, 100, self::percentBelow() );
@@ -103,6 +77,10 @@ final class CountsInWordsTest extends TestCase {
 		yield 'the graphics\' settings keys listed' => array( 'src/Support/Options.php', '@since 1.10.0 The graphics\' eight', 8, count( GraphicKeys::SETTINGS ) );
 		yield 'the printing\'s settings keys listed' => array( 'src/Support/Options.php', '@since 1.11.0 Their printing\'s seven', 7, count( GraphicLineKeys::PRINTING ) );
 		yield 'the sources\' order refused' => array( 'src/Admin/Settings/ProblemWords.php', 'Put each source in one place: first, second and third.', 3, count( Origin::cases() ) );
+		// W6-16 of the 1.13.0 whole read (D-3920): `wp cbuild specs import`'s synopsis, which WP-CLI reads from the
+		// docblock, so it can take no placeholder. 2 MB is 2,097,152 bytes.
+		yield 'the import\'s file size, on the command line' => array( 'src/Cli/SpecsCommand.php', 'a path ending in .csv, 2 MB and 5,000 rows at most.', 2 * 1024 * 1024, SpecImport::MAX_BYTES );
+		yield 'the import\'s rows, on the command line' => array( 'src/Cli/SpecsCommand.php', 'a path ending in .csv, 2 MB and 5,000 rows at most.', 5000, SpecImport::MAX_ROWS );
 		// The reindex's batch and the assembly days are said through placeholders (I18N-7, I18N-8, D-3742), held by LimitsInWordsTest.
 	}
 
@@ -157,15 +135,6 @@ final class CountsInWordsTest extends TestCase {
 		self::assertStringContainsString( 'PrintBand::SHARP - 1', $source );
 	}
 
-	/**
-	 * A measure's whole number of its unit.
-	 *
-	 * @param int $ten_thousandths The measure, in ten-thousandths of its unit.
-	 */
-	private static function whole( int $ten_thousandths ): int {
-		self::assertSame( 0, $ten_thousandths % 10000, 'The words say a whole number' );
-		return intdiv( $ten_thousandths, 10000 );
-	}
 
 	/**
 	 * The percentage the discount stays below: ten to the power of the whole part's digits.

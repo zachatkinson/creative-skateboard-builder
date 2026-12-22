@@ -50,11 +50,11 @@ final class SpecTableEditor {
 	public const string NAME_TAKEN     = 'name_taken';
 	public const string TABLE_MISSING  = StoredSpecs::TABLE_MISSING;
 	public const string SIZE_MISSING   = StoredSpecs::SIZE_MISSING;
-	public const string SIZE_LONG      = 'size_long';
+	public const string SIZE_LONG      = SpecWriter::SIZE_LONG;
 	public const string SIZE_DUPLICATE = 'size_duplicate';
 	public const string SOURCE_LONG    = 'source_long';
 	public const string DATE_INVALID   = 'date_invalid';
-	public const string TOO_MANY       = 'rows_too_many';
+	public const string TOO_MANY       = 'chart_rows_too_many';
 	public const string RANGE          = SpecWriter::RANGE;
 
 	/**

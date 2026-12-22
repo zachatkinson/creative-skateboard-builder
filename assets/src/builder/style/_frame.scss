@@ -16,13 +16,17 @@ $-panel-min: 23.75rem;
  * stage is on the left, the panel 40 % of the width on the right (50 % on a balanced layout, never under 380 pixels),
  * and the two together the screen's height, the panel scrolling inside itself. A theme with a sticky header sets `--cbuild-top` to its height.
  */
+
+/* A column, not a grid: a negative margin takes back its whole size in a flex line, as the rail takes back the stage's
+   room for the bar (below), where a grid's row is never less than nothing and its item stretches to the rest, which
+   left the room under the rail (D-4055). Stretched across, as the grid's one column held each piece. */
 :where(.cbuild) {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+	display: flex;
+	flex-direction: column;
 }
 
 /* Narrower than 64rem the rail heads the sheet, under the stage, as the prototype has it (D-268): the frame's
-   pieces join the builder's own grid, and the stage goes first. Keyboard and reading order stay the markup's. */
+   pieces join the builder's own column, and the stage goes first. Keyboard and reading order stay the markup's. */
 :where(.cbuild__layout) {
 	display: contents;
 }
@@ -36,7 +40,7 @@ $-panel-min: 23.75rem;
 }
 
 :where(.cbuild__stage) {
-	// First in the builder's grid, as the layout's comment above has it.
+	// First in the builder's column, as the layout's comment above has it.
 	order: -1;
 	position: sticky;
 	inset-block-start: var(--cbuild-top, 0px);
@@ -50,6 +54,21 @@ $-panel-min: 23.75rem;
 	color: var(--cbuild-on-ground);
 }
 
+/* Stacked, the stage that sticks on top keeps clear of the bar's place at the builder's foot. A sticky box stays inside
+   the builder, so at the page's end, with the builder's foot above the screen's, the stage stood over the place the
+   bar sits in there, and the bar lay over the picture's Underside and Top (the M23 walkthrough, W4, D-4042). The
+   stage's margin below is the bar's room, which a sticky box keeps inside the builder with it, so the stage stops above
+   the bar; the rail, next in the builder's column, takes the margin back, so nothing moves in the flow (D-4055). */
+@include cbuild-at(stacked) {
+	:where(.cbuild__stage) {
+		margin-block-end: calc(#{$bar-room});
+	}
+
+	:where(.cbuild > .cbuild-progress) {
+		margin-block-start: calc(-1 * (#{$bar-room}));
+	}
+}
+
 /* Narrower than 320 px, or lower than 20rem, as at 400 % zoom on a small screen or a laptop's 1280 by 720, the stage
    scrolls with the page, so it never squeezes the panel out (spec: Accessibility, zoom and reflow; WCAG 1.4.10,
    2.4.11). The bar does too (_bar.scss), so a card in focus has the screen (ALL-G-1, D-2410). */
@@ -59,18 +78,46 @@ $-panel-min: 23.75rem;
 	}
 }
 
+/* The deck step's artwork state (#375, D-3880): the editor holds the stage, and the picture with the 3D view only while
+   Preview in 3D shows it. By the stage's classes, the server's state and the store's preview, so with no script too.
+   Outside `:where()`, at the weight it has: the editor is a grid at the builder's weight, and its room held from the
+   press at three classes' (`.cbuild .cbuild-graphic--held[hidden]`, _graphic.scss, after this), which this outweighs
+   by one; the picture is a grid at one class's (_picture.scss). No `.cbuild` before it: the stage's classes are the
+   builder's alone (F2-24, STANDARDS.md: CSS). */
+.cbuild__stage:not(.cbuild__stage--artwork:not(.cbuild__stage--preview))
+	> .cbuild-graphic,
+.cbuild__stage--artwork:not(.cbuild__stage--preview) > .cbuild-picture {
+	display: none;
+}
+
+/* Stacked, the stage in the artwork state is the page's first block at its full height, not the band that sticks, so
+   the handles have room. From the press of the deck, as the cards give way (D-3804), so its answer moves nothing. */
+@include cbuild-at(stacked) {
+	:where(
+		#{cbuild-artwork-picked(".cbuild", ".cbuild-step ")} .cbuild__stage
+	) {
+		position: static;
+		block-size: auto;
+		min-block-size: calc(100svh - var(--cbuild-top, 0px));
+	}
+}
+
 :where(.cbuild__panel) {
 	display: grid;
 	align-content: start;
 	min-inline-size: 0;
 }
 
+/* The step's end keeps room for what the bar takes from it (#382, D-3793): with the script, `--cbuild-bar-size` on the
+   panel, which here is what the bar says over itself while it says something, as the bar follows the panel in the
+   page. */
 :where(.cbuild__body) {
 	display: grid;
 	align-content: start;
 	gap: var(--cbuild-gap);
 	min-inline-size: 0;
-	padding-block: var(--cbuild-gap);
+	padding-block: var(--cbuild-gap)
+		calc(var(--cbuild-gap) + var(--cbuild-bar-size));
 }
 
 /* Two classes, over a theme's rule for a heading in its content, as Kadence's `.single-content h2` with 1.5em above
@@ -82,8 +129,8 @@ $-panel-min: 23.75rem;
 /* A heading the builder moves focus to is where a screen reader starts reading, not a control: not boxed when a theme
    outlines anything in focus (a block theme's `:focus`), as after a press of the pointer. Where the browser shows
    focus, after a key, the builder's own ring outranks this (_focus.scss), so a keyboard shopper sees where a new step
-   left them (WCAG 2.4.7; ALL-G-8, D-2419). The error summary keeps its ring. */
-.cbuild :is(.cbuild__heading, .cbuild-changes__heading):focus {
+   left them (WCAG 2.4.7; ALL-G-8, D-2419). The error summary keeps its ring. The editor's region, from 1.13.0, too (#375). */
+.cbuild :is(.cbuild__heading, .cbuild-changes__heading, .cbuild-graphic):focus {
 	outline: none;
 }
 
@@ -112,7 +159,7 @@ $-panel-min: 23.75rem;
 		grid-template-rows: minmax(0, 1fr) auto;
 		// The screen's height under the rail: one row a target high, its list's padding, its own and its rule.
 		// prettier-ignore
-		block-size: calc(100svh - var(--cbuild-top, 0px) - var(--cbuild-target) - 2 * var(--cbuild-gap-small) - 0.5rem - 1px);
+		block-size: calc(100svh - var(--cbuild-top, 0px) - var(--cbuild-target) - 2 * var(--cbuild-gap-small) - #{2 * $gap-tight} - 1px);
 	}
 
 	:where(.cbuild__stage) {
@@ -145,11 +192,26 @@ $-panel-min: 23.75rem;
 	}
 
 	/* The panel's contents stop at 40rem and sit in its middle, so a wide panel keeps a line short enough to read; the
-	   panel itself still fills its share, and scrolls at its own edge (#97, D-321). */
+	   panel itself still fills its share, and scrolls at its own edge (#97, D-321).
+	   The bar sticks at the window's foot here too, so wherever the builder's foot is below the window's, as on the
+	   builder's first landing, it is drawn over the panel's foot: the panel's end keeps room for all of it, the bar as
+	   tall as it is drawn, with what it says over itself (`--cbuild-bar-size`, kept on the panel), and any bar of the
+	   theme's below it (D-163). At the panel's end the wheel scrolls on to the page, which brings the panel's foot up
+	   from under the bar and onto the screen, as the stage's does (#382, D-3793, D-3792; D-2004). */
 	:where(.cbuild__body) {
 		overflow-y: auto;
-		overscroll-behavior: contain;
 		padding-inline: $panel-inset;
+		// prettier-ignore
+		padding-block-end: calc(var(--cbuild-gap) + var(--cbuild-bar-size) + var(--cbuild-bar-offset, 0px));
+	}
+
+	/* Without the script, the stylesheet's room for the bar's tallest two rows, as focus has (_page.scss, D-272). By
+	   the browser's scripting, not the builder's ready mark: a room that shrank as the builder came ready cut back the
+	   scroll of a panel the shopper had scrolled to its end before then (#94). */
+	@media (scripting: none) {
+		.cbuild .cbuild__body {
+			--cbuild-bar-size: calc(#{$bar-room});
+		}
 	}
 
 	/* The kit's Layout (D-255): Board size's share of the width at every width, 60 % for the board on large and 50 % on

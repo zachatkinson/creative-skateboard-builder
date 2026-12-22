@@ -64,6 +64,6 @@ final class SpecsSave {
 		foreach ( $draft->problems as $problem ) {
 			RefusalNotice::tell( $product, $problem['key'], ProblemWords::of( $problem['key'], $problem['code'], $problem['text'] ) );
 		}
-		Refusals::keep( $product, SpecsSent::refused( $draft->problems ) );
+		PartRefusals::keep( $product->get_id(), SpecsSent::refused( $draft->problems ) );
 	}
 }

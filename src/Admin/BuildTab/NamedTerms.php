@@ -39,7 +39,7 @@ final class NamedTerms {
 				$ids = array( ...$ids, ...array_values( is_array( $list ) ? $list : array() ) );
 			}
 		}
-		return array_values( array_unique( array_filter( $ids, static fn( mixed $id ): bool => is_int( $id ) && $id > 0 ) ) );
+		return array_values( array_unique( PositiveIds::of( $ids ) ) );
 	}
 
 	/**

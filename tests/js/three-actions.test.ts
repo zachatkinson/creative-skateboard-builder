@@ -122,4 +122,26 @@ describe( 'threeCallbacks.scene', () => {
 		expect( order ).toEqual( [ 'flatten' ] );
 		expect( arDrawn ).not.toHaveBeenCalled();
 	} );
+
+	// #376 (D-3825): while the editor holds the stage nothing is drawn or read for the renderer; a total or a link the
+	// view brings is still offered.
+	it( 'draws nothing while the editor holds the stage, and draws once it does not', () => {
+		const { read, placed } = following();
+		const view = { scene: placed, picture: { turned: false } };
+		const state = {
+			view,
+			three: { open: true },
+			graphicStaged: true,
+		} as unknown as State;
+		hold( state );
+		threeCallbacks.scene();
+		expect( show ).not.toHaveBeenCalled();
+		expect( arDrawn ).not.toHaveBeenCalled();
+		expect( read ).toEqual( [] );
+		expect( order ).toEqual( [ 'offer' ] );
+		( state as unknown as { graphicStaged: boolean } ).graphicStaged =
+			false;
+		threeCallbacks.scene();
+		expect( show ).toHaveBeenCalledTimes( 1 );
+	} );
 } );

@@ -355,13 +355,13 @@ final class SpecImport {
 				Logger::ERROR,
 				'A batch of the specs import failed.',
 				array(
-					'row'      => $state->cursor + 2,
+					'row'      => SheetRows::number( $state->cursor ),
 					'failures' => $failed->failures,
 					'error'    => $failure->getMessage(),
 				)
 			);
 			if ( ImportState::RUNNING === $failed->status ) {
-				$this->queue->schedule( $now + self::RETRY_AFTER * 2 ** $state->failures, self::JOB );
+				$this->queue->schedule( $now + RetryWait::after( self::RETRY_AFTER, $state->failures ), self::JOB );
 			}
 			return;
 		}

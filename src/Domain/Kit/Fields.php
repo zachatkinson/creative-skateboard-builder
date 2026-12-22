@@ -130,6 +130,33 @@ final readonly class Fields {
 	}
 
 	/**
+	 * Refuse a field for its value: out of its range, its choices or its length.
+	 *
+	 * @param string $key The field, or an item of it.
+	 */
+	private function outOfRange( string $key ): InvalidDocument {
+		return InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
+	}
+
+	/**
+	 * A list field's items, none when it is left out, at most so many.
+	 *
+	 * @param string $key The field.
+	 * @param int    $max The most allowed.
+	 * @return list<mixed>
+	 *
+	 * @throws InvalidDocument When it is there and not a list, or holds too many.
+	 */
+	private function listed( string $key, int $max ): array {
+		$items = $this->items( $key );
+		if ( count( $items ) > $max ) {
+			$refused = $this->outOfRange( $key );
+			throw $refused;
+		}
+		return $items;
+	}
+
+	/**
 	 * A required string of any length, for the readers here that go on to check its form.
 	 *
 	 * @param string $key The field.
@@ -157,7 +184,7 @@ final readonly class Fields {
 	private function sized( string $key, int $min, int $max ): string {
 		$value = $this->string( $key );
 		if ( 1 !== preg_match( '/\A.{' . $min . ',' . $max . '}\z/su', $value ) ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
+			$refused = $this->outOfRange( $key );
 			throw $refused;
 		}
 		return $value;
@@ -226,7 +253,7 @@ final readonly class Fields {
 		}
 		$value = $this->string( $key );
 		if ( ! in_array( $value, $choices, true ) ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
+			$refused = $this->outOfRange( $key );
 			throw $refused;
 		}
 		return $value;
@@ -297,7 +324,7 @@ final readonly class Fields {
 			throw $refused;
 		}
 		if ( $value < $min || $value > $max ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
+			$refused = $this->outOfRange( $key );
 			throw $refused;
 		}
 		return $value;
@@ -329,18 +356,14 @@ final readonly class Fields {
 	 */
 	public function ids( string $key ): array {
 		$ids   = array();
-		$items = $this->items( $key );
-		if ( count( $items ) > self::MAX_IDS ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
-			throw $refused;
-		}
+		$items = $this->listed( $key, self::MAX_IDS );
 		foreach ( $items as $at => $value ) {
 			if ( ! is_int( $value ) ) {
 				$refused = $this->wrongType( $key . '[' . $at . ']' );
 				throw $refused;
 			}
 			if ( $value < 1 ) {
-				$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key . '[' . $at . ']' ) );
+				$refused = $this->outOfRange( $key . '[' . $at . ']' );
 				throw $refused;
 			}
 			$ids[] = $value;
@@ -361,12 +384,8 @@ final readonly class Fields {
 	 * @throws InvalidDocument When it is not a list, holds too many, or holds something that is not a key or is there twice.
 	 */
 	public function keys( string $key, int $max ): array {
-		$items = $this->items( $key );
-		if ( count( $items ) > $max ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
-			throw $refused;
-		}
-		$keys = array();
+		$items = $this->listed( $key, $max );
+		$keys  = array();
 		foreach ( $items as $at => $value ) {
 			if ( ! is_string( $value ) || ! self::isKey( $value ) ) {
 				$refused = InvalidDocument::because( DocumentError::BadKey, $this->path( $key . '[' . $at . ']' ) );
@@ -425,12 +444,8 @@ final readonly class Fields {
 	 * @throws InvalidDocument When it is not a list, holds too many, or holds something that is not an object.
 	 */
 	public function rows( string $key, int $max ): array {
-		$items = $this->items( $key );
-		if ( count( $items ) > $max ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
-			throw $refused;
-		}
-		$rows = array();
+		$items = $this->listed( $key, $max );
+		$rows  = array();
 		foreach ( $items as $at => $item ) {
 			$rows[] = self::of( $item, $this->path( $key . '[' . $at . ']' ) );
 		}
@@ -452,7 +467,7 @@ final readonly class Fields {
 	public function rowsFilled( string $key, int $max ): array {
 		$rows = $this->rows( $key, $max );
 		if ( array() === $rows ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $this->path( $key ) );
+			$refused = $this->outOfRange( $key );
 			throw $refused;
 		}
 		return $rows;

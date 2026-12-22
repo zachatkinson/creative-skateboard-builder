@@ -63,6 +63,10 @@ final class TextShimsTest extends IntegrationTestCase {
 		yield 'a handler' => array( '<b onclick="steal()">Wax</b>', null, null );
 		yield 'a handler in single quotes' => array( "<a href=\"#\" onmouseover='steal()'>Rails</a>", null, null );
 		yield 'a script address' => array( '<a href="javascript:steal()">Rails</a>', null, null );
+		// The tags the shim takes out besides a script's and a style's (the 1.13.0 audit's T4-15).
+		yield 'a frame' => array( '<iframe src="https://evil.test/"></iframe>Grip', null, null );
+		yield 'an object' => array( '<object data="https://evil.test/x.swf"></object>Grip', null, null );
+		yield 'an embed' => array( '<embed src="https://evil.test/x.swf">Grip', null, null );
 		yield 'plain' => array( 'Deck: 8.25 in', null, null );
 	}
 
@@ -125,6 +129,10 @@ final class TextShimsTest extends IntegrationTestCase {
 		yield 'no scheme' => array( '//evil.test/x' );
 		yield 'the shop with no scheme' => array( '//' . wp_parse_url( $home, PHP_URL_HOST ) . '/x' );
 		yield 'another site' => array( 'http://evil.test/' );
+		// The usual open-redirect shapes, which the sign-in return's unit tests trust the shim with (T4-15).
+		yield 'the shop as a user of another site' => array( 'https://' . wp_parse_url( $home, PHP_URL_HOST ) . '@evil.test/' );
+		yield 'a slash and a backslash' => array( '/\\evil.test' );
+		yield 'two backslashes' => array( '\\\\evil.test' );
 		yield 'a script' => array( 'javascript:alert(1)' );
 		yield 'a space and UTF-8' => array( $home . 'kit/?q=Tom\'s café' );
 		yield 'empty' => array( '' );

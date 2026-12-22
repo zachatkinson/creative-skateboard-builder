@@ -173,5 +173,13 @@ check "a source whose fetch failed is set aside, and says so (D-3681)" '[ "$sa_c
 check "a source no failure names stays (D-3681)" '[ -f "$sa/apt/sources.list.d/php.list" ]'
 check "Ubuntu's own archive is never set aside, even when its fetch failed (D-3681)" '[ -f "$sa/apt/sources.list.d/ubuntu.sources" ]'
 check "the Playwright action hands it the failed try's log (D-3681)" 'grep -q "bash tools/apt-mirror.sh \"\$tried\"" .github/actions/playwright/action.yml'
+# A try is held to its limit only where nothing waits on what npx's apt-get keeps open: through tee, a stalled try ran
+# 37 minutes under its three (CI run 50996662641).
+check "the Playwright action's try writes its log to a file, not through a pipe its apt-get can hold open" '! grep -q "\${install\[@\]}\" 2>&1 |" .github/actions/playwright/action.yml && grep -q "\${install\[@\]}\" > \"\$tried\" 2>&1" .github/actions/playwright/action.yml'
+# shellcheck disable=SC2034 # read by check's eval.
+tee_s=$( { s=$(date +%s); timeout 1 bash -c 'sleep 4 & echo x' 2>&1 | tee /dev/null > /dev/null; echo $(( $(date +%s) - s )); } )
+# shellcheck disable=SC2034 # read by check's eval.
+file_s=$( { s=$(date +%s); timeout 1 bash -c 'sleep 4 & echo x' > /dev/null 2>&1; echo $(( $(date +%s) - s )); } )
+check "and a pipe outlives the timeout where a file does not, which is why" '[ "$tee_s" -ge 3 ] && [ "$file_s" -le 1 ]'
 
 [ "$fail" -eq 0 ] && echo "apt-mirror.sh: every case holds." || exit 1

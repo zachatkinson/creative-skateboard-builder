@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
@@ -142,6 +143,11 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 		$answer = $this->answer( array( 'cbuild' => array( 'nope' => 'x', 'deck' => '999999' ) ) );
 		self::assertSame( 'deck', $answer['step'], 'a link is read as the page reads it: what is no part of it is dropped' );
 		self::assertArrayHasKey( 'view', $answer );
+		// The 1.13.0 audit's T4-13: the unknown deck is no pick and no price, so the answer is the empty build's.
+		$empty = $this->answer( array( 'cbuild' => array( 'step' => 'deck' ) ) );
+		self::assertSame( array(), $answer['total']['lines'], 'nothing priced' );
+		self::assertSame( $empty['total'], $answer['total'], 'the empty build\'s total' );
+		self::assertSame( $empty['steps'], $answer['steps'], 'and no step says a deck is picked' );
 	}
 
 	public function test_the_shelf_lists_the_step_as_its_arguments_ask(): void {
@@ -183,7 +189,8 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 	// their shoe sizes through `cbuild_kit_text`, and a hidden guide carries no rows and no words.
 	public function test_the_width_guide_is_the_kits_own_through_the_text_filter_and_a_hidden_one_is_not_in_the_answer(): void {
 		$guide = static fn( array $answer ): mixed => $answer['view']['step']['shelf']['width']['guide'] ?? null;
-		$deck  = array( 'cbuild' => array( 'step' => 'deck' ) );
+		// Open, as its link asks: closed, the answer carries none of its table (D-4000).
+		$deck  = array( 'cbuild' => array( 'step' => 'deck', '_fit' => 'open' ) );
 		$plain = $guide( $this->answer( $deck ) );
 		self::assertIsArray( $plain );
 		self::assertTrue( $plain['shown'] );
@@ -201,7 +208,7 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 				'from' => '8.25',
 			),
 		);
-		$this->kit = $this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'rows' => $rows ) ) )['kit'];
+		$this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'rows' => $rows ) ) );
 		$kit       = $this->kit;
 		add_filter( 'cbuild_kit_text', static fn( string $text, string $field, int $id, string $of ): string => 'width_guide_shoe' === $field && $kit === $id && '1' === $of ? 'EU 41 et plus' : $text, 10, 4 );
 		$own = $guide( $this->answer( $deck ) );
@@ -215,10 +222,10 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 			$own['rows']
 		);
 
-		$this->kit = $this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false, 'rows' => $rows ) ) )['kit'];
+		$this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false, 'rows' => $rows ) ) );
 		$body      = (string) wp_json_encode( $this->answer( $deck ) );
-		self::assertSame( array( 'shown' => false, 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array() ), $guide( json_decode( $body, true ) ) );
+		self::assertSame( array( 'open' => false, 'shown' => false, 'ask' => array( 'shown' => false, 'url' => '' ), 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array(), 'help' => json_decode( (string) wp_json_encode( WidthHelpView::none() ), true ) ), $guide( json_decode( $body, true ) ) );
 		self::assertStringNotContainsString( 'EU 38', $body, 'nothing of the rows in the answer' );
-		self::assertStringNotContainsString( 'Not sure of your width?', $body );
+		self::assertStringNotContainsString( 'Not sure? Help me pick a width', $body );
 	}
 }

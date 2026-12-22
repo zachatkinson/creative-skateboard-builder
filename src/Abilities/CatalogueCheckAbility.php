@@ -30,9 +30,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class CatalogueCheckAbility implements Hookable {
 
 	/**
-	 * The category the plugin's abilities sit in, and the most findings one answer lists.
+	 * The category the plugin's abilities sit in, `AbilityCategory`'s, kept here for 1.12.0's `BuildAbility`, which reads
+	 * it (W6-10, D-3920); the ability's name; and the most findings one answer lists.
 	 */
-	public const string CATEGORY = 'creative-skateboard-builder';
+	public const string CATEGORY = AbilityCategory::NAME;
 	public const string NAME     = 'creative-skateboard-builder/catalogue-check';
 	public const int MOST        = 500;
 
@@ -51,23 +52,18 @@ final class CatalogueCheckAbility implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function register(): void {
-		add_action( 'wp_abilities_api_categories_init', array( $this, 'category' ), 10, 0 );
+		add_action( 'wp_abilities_api_categories_init', array( AbilityCategory::class, 'register' ), 10, 0 );
 		add_action( 'wp_abilities_api_init', array( $this, 'ability' ), 10, 0 );
 	}
 
 	/**
-	 * Register the category.
+	 * Register the category, as `AbilityCategory` does, which this class now hooks (W6-10, D-3920). Kept for 1.12.0's
+	 * container, which names it (PreviousContainerTest, D-208).
 	 *
 	 * @since 0.3.0
 	 */
 	public function category(): void {
-		wp_register_ability_category(
-			self::CATEGORY,
-			array(
-				'label'       => __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ),
-				'description' => __( 'The skateboard builder: what keeps a part out of it, and what a build fits and costs.', 'creative-skateboard-builder' ),
-			)
-		);
+		AbilityCategory::register();
 	}
 
 	/**
@@ -81,7 +77,7 @@ final class CatalogueCheckAbility implements Hookable {
 			array(
 				'label'               => __( 'Run the Catalogue check', 'creative-skateboard-builder' ),
 				'description'         => __( 'Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing.', 'creative-skateboard-builder' ),
-				'category'            => self::CATEGORY,
+				'category'            => AbilityCategory::NAME,
 				'permission_callback' => array( self::class, 'allowed' ),
 				'execute_callback'    => array( $this, 'run' ),
 				'output_schema'       => self::outputSchema(),

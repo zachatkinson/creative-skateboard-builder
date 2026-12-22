@@ -21,7 +21,6 @@ use function intdiv;
 use function max;
 use function min;
 use function sort;
-use function sprintf;
 
 use const PHP_INT_MAX;
 
@@ -133,13 +132,8 @@ final readonly class PartColour {
 	 */
 	public static function read( array $grid ): ?self {
 		$side = count( $grid );
-		if ( $side < PhotoThresholds::LEAST_SIDE ) {
+		if ( $side < PhotoThresholds::LEAST_SIDE || ! PhotoShape::grid( $grid ) ) {
 			return null;
-		}
-		foreach ( $grid as $row ) {
-			if ( count( $row ) !== $side ) {
-				return null;
-			}
 		}
 		$ground = Ground::of( $grid );
 		$part   = array();
@@ -303,6 +297,6 @@ final readonly class PartColour {
 		if ( $green <= $red && $spread <= 2 * ( $green - $blue ) && $spread <= 160 && $red >= 110 ) {
 			return new self( Finish::Gold, self::GOLD );
 		}
-		return new self( Finish::Colour, sprintf( '#%02x%02x%02x', $red, $green, $blue ) );
+		return new self( Finish::Colour, Hex::of( $red, $green, $blue ) );
 	}
 }

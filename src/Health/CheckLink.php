@@ -29,6 +29,6 @@ final class CheckLink {
 	 * @since 1.11.0
 	 */
 	public static function html(): string {
-		return sprintf( '<a href="%s">%s</a>', esc_url( CheckScreen::url() ), esc_html__( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
+		return ActionLink::to( CheckScreen::url(), __( 'Open the Catalogue check', 'creative-skateboard-builder' ) );
 	}
 }

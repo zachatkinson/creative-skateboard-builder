@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Port\Reindex;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -108,13 +109,7 @@ final class CheckScreen {
 	 * @since 0.3.0
 	 */
 	public static function url(): string {
-		return add_query_arg(
-			array(
-				'page' => BuilderHooks::PAGE,
-				'tab'  => BuilderHooks::TAB_CHECK,
-			),
-			admin_url( 'admin.php' )
-		);
+		return BuilderPage::url( BuilderHooks::TAB_CHECK );
 	}
 
 	/**
@@ -147,7 +142,7 @@ final class CheckScreen {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		if ( ! Capability::held() ) {
+		if ( ! StaffCapability::held() ) {
 			return;
 		}
 		$answer    = $this->answer ?? $this->actions()->recalled();

@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
@@ -31,17 +32,13 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartLooks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPlacedArts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
@@ -54,6 +51,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ShelvedKit;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -66,25 +64,7 @@ final class BuilderShelfTest extends TestCase {
 
 	private const string BASE = 'https://shop.test/kit/';
 
-	private InMemoryKits $kits;
-
-	private InMemoryPartLooks $looks;
-
-	protected function setUp(): void {
-		$this->kits  = new InMemoryKits();
-		$this->looks = new InMemoryPartLooks();
-		$this->stock( Shop::parts() );
-	}
-
-	/**
-	 * The kit with these parts, each a look of its own.
-	 *
-	 * @param array<string, list<Part>> $parts The parts by slot.
-	 */
-	private function stock( array $parts ): void {
-		$this->kits->add( self::KIT, Shop::kit(), $parts );
-		$this->looks->plainEach( $parts );
-	}
+	use ShelvedKit;
 
 	/**
 	 * Wheels enough for every tool: 45, of three brands, the last sold out.
@@ -109,6 +89,13 @@ final class BuilderShelfTest extends TestCase {
 		$view = $this->shown( $link, $remembered )['view']['step'];
 		self::assertIsArray( $view );
 		return $view;
+	}
+
+	/**
+	 * The deck step's link with the width guide open, which draws its table and words (D-4000).
+	 */
+	private static function opened(): BuildLink {
+		return BuildLink::read( array( '_fit' => 'open' ) );
 	}
 
 	/**
@@ -169,7 +156,7 @@ final class BuilderShelfTest extends TestCase {
 	 */
 	private function placing( InMemoryGraphics $graphics ): ArtPlacing {
 		$graphics->offering = array( self::KIT );
-		return new ArtPlacing( Answers::buildState( $this->kits ), new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, new InMemoryPlacedArts() );
+		return new ArtPlacing( Answers::buildState( $this->kits ), new PlaceableGraphic( $graphics, $graphics ), $graphics, new InMemoryPlacedArts() );
 	}
 
 	public function test_the_deck_step_asks_the_width_first_with_how_many_decks_are_in_stock_in_each(): void {
@@ -181,21 +168,21 @@ final class BuilderShelfTest extends TestCase {
 		self::assertTrue( $width['asking'] );
 		self::assertSame( 'What width do you ride?', $width['legend'] );
 		self::assertSame( 'cbuild[_width]', $width['name'] );
-		self::assertSame( array( '8in', '8.25in', '8.5in' ), array_column( $width['options'], 'value' ) );
-		self::assertSame( array( '8″', '8.25″', '8.5″' ), array_column( $width['options'], 'text' ) );
-		self::assertSame( array( '1', '1', '1' ), array_column( $width['options'], 'count' ) );
-		self::assertSame( array( 'false', 'false', 'false' ), array_column( $width['options'], 'pressed' ) );
-		self::assertFalse( $width['hasNone'] );
+		// From 1.13.0 All widths comes last, and each count says what it counts (#381, D-3800).
+		self::assertSame( array( '8in', '8.25in', '8.5in', 'all' ), array_column( $width['options'], 'value' ) );
+		self::assertSame( array( '8″', '8.25″', '8.5″', 'All widths' ), array_column( $width['options'], 'text' ) );
+		self::assertSame( array( '1 deck', '1 deck', '1 deck', '' ), array_column( $width['options'], 'count' ) );
+		self::assertSame( array( 'false', 'false', 'false', 'false' ), array_column( $width['options'], 'pressed' ) );
 		self::assertSame( 'deck', self::tail( $step )['cbuild[_on]'] ?? null, 'the width stays on the step it was asked on' );
 		self::assertFalse( $step['shelf']['search']['shown'] );
 	}
 
-	// Spec (configurator): The deck's width first, "Not sure of your width?", a guide by shoe size from Skate
+	// Spec (configurator): The deck's width first, "Not sure? Help me pick a width" (#381), a guide by shoe size from Skate
 	// Warehouse's deck buying guide, in the plugin's own words; `cbuild_width_guide` gives a shop's own rows.
 	public function test_the_width_question_has_a_guide_by_shoe_size_that_a_shop_can_replace(): void {
-		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
-		self::assertSame( 'Not sure of your width?', $guide['summary'] );
+		self::assertSame( 'Not sure? Help me pick a width', $guide['summary'] );
 		self::assertSame( array( 'Shoe size (US)', 'Deck width' ), array( $guide['shoe'], $guide['width'] ) );
 		self::assertSame(
 			array(
@@ -220,7 +207,7 @@ final class BuilderShelfTest extends TestCase {
 			);
 		};
 		try {
-			$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+			$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		} finally {
 			unset( $GLOBALS['cbuild_test_filters']['cbuild_width_guide'] );
 		}
@@ -236,7 +223,7 @@ final class BuilderShelfTest extends TestCase {
 
 		$GLOBALS['cbuild_test_filters']['cbuild_width_guide'] = static fn(): array => array();
 		try {
-			self::assertFalse( $this->step( new BuildLink() )['shelf']['width']['guide']['shown'], 'no rows, no guide' );
+			self::assertFalse( $this->step( self::opened() )['shelf']['width']['guide']['shown'], 'no rows, no guide' );
 		} finally {
 			unset( $GLOBALS['cbuild_test_filters']['cbuild_width_guide'] );
 		}
@@ -247,28 +234,35 @@ final class BuilderShelfTest extends TestCase {
 	public function test_a_kits_width_guide_shows_its_own_rows_or_is_gone_from_the_view(): void {
 		$kit = static fn( array $guide ): Kit => KitDocuments::kit( settings: array( 'schema_version' => 1, 'width_guide' => $guide ) );
 		$this->kits->add( self::KIT, $kit( array( 'rows' => array( array( 'shoe' => 'EU 38 to 40', 'from' => '7.75', 'to' => '8' ) ) ) ), Shop::parts() );
-		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
 		self::assertSame( array( 'Shoe size', 'Deck width' ), array( $guide['shoe'], $guide['width'] ) );
 		self::assertSame( array( array( 'shoe' => 'EU 38 to 40', 'width' => '7.75″ to 8″' ) ), $guide['rows'] );
 
 		$this->kits->add( self::KIT, $kit( array( 'shown' => false, 'rows' => array( array( 'shoe' => 'EU 38 to 40', 'from' => '7.75' ) ) ) ), Shop::parts() );
-		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertSame(
 			array(
+				'open'    => false,
 				'shown'   => false,
+				'ask'     => array(
+					'shown' => false,
+					'url'   => '',
+				),
 				'summary' => '',
 				'caption' => '',
 				'shoe'    => '',
 				'width'   => '',
 				'rows'    => array(),
+				// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
+				'help'    => WidthHelpView::none(),
 			),
 			$guide,
 			'nothing of the guide left to draw or to read'
 		);
 
 		$this->kits->add( self::KIT, $kit( array( 'shown' => true ) ), Shop::parts() );
-		self::assertSame( 'Shoe size (US)', $this->step( new BuildLink() )['shelf']['width']['guide']['shoe'], 'the plugin\'s rows are US sizes' );
+		self::assertSame( 'Shoe size (US)', $this->step( self::opened() )['shelf']['width']['guide']['shoe'], 'the plugin\'s rows are US sizes' );
 	}
 
 	// Spec (configurator): The deck's width first, "A signed-in customer's width comes from their most recent saved
@@ -285,11 +279,11 @@ final class BuilderShelfTest extends TestCase {
 			$GLOBALS['cbuild_test_user'] = 7;
 			$step                        = $this->step( new BuildLink(), $remembered );
 			self::assertSame( array( 102 ), array_column( $step['options'], 'id' ), 'the decks in the width of the build saved last' );
-			self::assertSame( array( 'false', 'true', 'false' ), array_column( $step['shelf']['width']['options'], 'pressed' ) );
-			self::assertSame( '8.25″, 1 in stock', $step['shelf']['width']['options'][1]['said'] ?? null, 'heard as words (the auditor\'s M10 review, 13)' );
+			self::assertSame( array( 'false', 'true', 'false', 'false' ), array_column( $step['shelf']['width']['options'], 'pressed' ) );
+			self::assertSame( '8.25″, 1 deck', $step['shelf']['width']['options'][1]['said'] ?? null, 'heard as words (the auditor\'s M10 review, 13)' );
 			self::assertSame( '8.25in', self::tail( $step )['cbuild[_width]'] ?? null, 'and it travels with the build' );
 			self::assertSame( array( 103 ), array_column( $this->step( BuildLink::read( array( '_width' => '8.5in' ) ), $remembered )['options'], 'id' ), 'a width asked for comes first' );
-			self::assertSame( array( 'true', 'false', 'false' ), array_column( $this->step( BuildLink::read( array( 'deck' => '101', 'step' => 'deck' ) ), $remembered )['shelf']['width']['options'], 'pressed' ), 'and the deck the build holds' );
+			self::assertSame( array( 'true', 'false', 'false', 'false' ), array_column( $this->step( BuildLink::read( array( 'deck' => '101', 'step' => 'deck' ) ), $remembered )['shelf']['width']['options'], 'pressed' ), 'and the deck the build holds' );
 			$GLOBALS['cbuild_test_user'] = 8;
 			self::assertSame( array(), $this->step( new BuildLink(), $remembered )['options'], 'a saved build with no deck brings no width' );
 			$GLOBALS['cbuild_test_user'] = 0;
@@ -359,6 +353,12 @@ final class BuilderShelfTest extends TestCase {
 			array( 'One image is uploading. Choose another once it is placed.', $graphics->limits()->bytes, GraphicWords::refused( UploadRefusal::Bytes, $graphics->limits() ) ),
 			array( $editor['busy'] ?? null, $editor['most'] ?? null, $editor['over'] ?? null )
 		);
+		// #390 (D-3826): a file of another type dropped or pasted, refused in the server's words; the share sent, said in
+		// its pattern; and what the script fills as a file is sent, empty from the server.
+		self::assertSame(
+			array( GraphicWords::refused( UploadRefusal::Type, $graphics->limits() ), 'Uploading your image: %s sent.', '', '', 0, false ),
+			array( $editor['wrong'] ?? null, $editor['percent'] ?? null, $editor['chosen'] ?? null, $editor['thumb'] ?? null, $editor['progress'] ?? null, $editor['dragged'] ?? null )
+		);
 		self::assertSame( GraphicWords::lead( $graphics->limits() ), $editor['lead'], 'the types the shop takes (D-2232)' );
 		self::assertSame( 'image/jpeg,image/png', $editor['accept'] );
 		self::assertSame( array( GraphicWords::bleed(), GraphicWords::safe() ), array( $editor['bleed'], $editor['safe'] ) );
@@ -406,7 +406,7 @@ final class BuilderShelfTest extends TestCase {
 		}
 		$read   = 0;
 		$editor = $this->shown( BuildLink::read( array( 'deck' => '103', 'step' => 'trucks' ) ), null, null, $view )['view']['graphic'];
-		self::assertSame( array( false, '', '', '', '', '', '', '', '', '', '', '', 0, '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'], $editor['unsaved'], $editor['uploading'], $editor['sending'], $editor['busy'] ?? null, $editor['most'] ?? null, $editor['over'] ?? null ) );
+		self::assertSame( array( false, '', '', '', '', '', '', '', '', '', '', '', 0, '', '', '' ), array( $editor['shown'], $editor['action'], $editor['failed'], $editor['removed'], $editor['lead'], $editor['accept'], $editor['bleed'], $editor['safe'], $editor['unsaved'], $editor['uploading'], $editor['sending'], $editor['busy'] ?? null, $editor['most'] ?? null, $editor['over'] ?? null, $editor['wrong'] ?? null, $editor['percent'] ?? null ) );
 		self::assertSame( 0, $editor['deck'] );
 		self::assertSame(
 			array(
@@ -462,7 +462,7 @@ final class BuilderShelfTest extends TestCase {
 		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2550, 9600, 1000, new DateTimeImmutable( '2026-12-06', new DateTimeZone( 'UTC' ) ), 0 );
 		$placed   = new InMemoryPlacedArts();
 		$state    = Answers::buildState( $this->kits );
-		$placing  = new ArtPlacing( $state, new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $placed );
+		$placing  = new ArtPlacing( $state, new PlaceableGraphic( $graphics, $graphics ), $graphics, $placed );
 		$view     = new GraphicView( static fn(): ArtPlacing => $placing, static fn(): InMemoryGraphics => $graphics );
 		$store    = new InMemorySavedBuilds();
 		$saved    = Answers::savedBuilds( $store, $this->kits, new FakeMoney(), state: $state );
@@ -562,16 +562,6 @@ final class BuilderShelfTest extends TestCase {
 		self::assertFalse( $this->step( BuildLink::read( array( 'deck' => '102', 'step' => 'trucks' ) ) )['shelf']['width']['asking'], 'a step with no width question, whose cards show' );
 	}
 
-	public function test_a_width_with_nothing_in_stock_is_dimmed_and_named(): void {
-		$parts                  = Shop::parts();
-		$parts[ SlotKey::DECK ] = array_map( static fn( Part $part ): Part => 102 === $part->id ? Shop::priced( $part, $part->price, false, 0 ) : $part, $parts[ SlotKey::DECK ] );
-		$this->stock( $parts );
-		$width = $this->step( new BuildLink() )['shelf']['width'];
-		self::assertSame( array( false, true, false ), array_column( $width['options'], 'dimmed' ) );
-		self::assertTrue( $width['hasNone'] );
-		self::assertSame( 'Nothing in 8.25″ is in stock right now.', $width['none'] );
-	}
-
 	// F36 (#159): a width with no deck in stock, pressed, listed nothing and blamed "the parts before this step", which the
 	// deck step has none of. It names the width, and the sold-out fold stays under it.
 	public function test_a_width_with_no_deck_in_stock_says_so_and_not_the_parts_before(): void {
@@ -590,7 +580,7 @@ final class BuilderShelfTest extends TestCase {
 		$width = $step['shelf']['width'];
 		self::assertFalse( $width['asking'] );
 		self::assertSame( 'Width', $width['legend'] );
-		self::assertSame( array( 'false', 'true', 'false' ), array_column( $width['options'], 'pressed' ) );
+		self::assertSame( array( 'false', 'true', 'false', 'false' ), array_column( $width['options'], 'pressed' ) );
 		self::assertSame( '8.25in', self::tail( $step )['cbuild[_width]'] ?? null, 'before the width buttons, so a button pressed comes after it' );
 		self::assertSame( '8.25in', self::tail( $this->step( BuildLink::read( array( 'deck' => '102', 'step' => 'trucks', '_width' => '8.25in' ) ) ) )['cbuild[_width]'] ?? null, 'and every later step keeps it (D-242)' );
 		self::assertFalse( $this->step( BuildLink::read( array( 'deck' => '102', 'step' => 'trucks', '_width' => '8.25in' ) ) )['shelf']['width']['shown'], 'the question is the deck step\'s' );
@@ -832,16 +822,23 @@ final class BuilderShelfTest extends TestCase {
 		self::assertStringNotContainsString( 'is now', Cast::str( $shown['view']['status'] ) );
 	}
 
-	public function test_a_new_width_the_picked_decks_look_is_not_made_in_keeps_the_pick_and_its_card_says_which_width_it_is(): void {
+	// The M23 walkthrough's W1: Change on the width says a new width clears the deck, and the 8.25″ deck was kept at 8.5″,
+	// priced, with Next live. A look not made in the width asked is cleared, and the status says so first.
+	public function test_a_new_width_the_picked_decks_look_is_not_made_in_clears_the_deck_and_says_so(): void {
+		// As the builder's form asks it, with the picks before.
+		$shown = $this->shown( BuildLink::read( array( 'deck' => '102', 'step' => 'deck', '_width' => '8.5in', '_was' => array( 'deck' => '102' ) ) ) );
+		self::assertStringNotContainsString( rawurlencode( 'cbuild[deck]' ) . '=', Cast::str( $shown['view']['url'] ), 'the 8.25″ deck is cleared' );
+		self::assertSame( array(), array_values( array_filter( $shown['view']['step']['options'], static fn( array $card ): bool => (bool) $card['checked'] ) ), 'no card ticked' );
+		self::assertStringStartsWith( 'Part 102 is not made in 8.5″, so it is cleared.', Cast::str( $shown['view']['status'] ) );
+		self::assertSame( 'deck', $shown['state']->step, 'the deck step, to pick one in the new width' );
+	}
+
+	// An address with no picks before, typed or kept from before 1.13.0, names the deck it holds: the deck stays, its card
+	// saying which width it is (D-301), and nothing is said of it (D-4032).
+	public function test_an_address_naming_a_deck_at_a_width_its_look_is_not_made_in_keeps_the_deck(): void {
 		$shown = $this->widened( '102' );
-		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=102', Cast::str( $shown['view']['url'] ), 'the 8.25″ deck is kept' );
-		$ticked = array_values( array_filter( $shown['view']['step']['options'], static fn( array $card ): bool => (bool) $card['checked'] ) );
-		self::assertCount( 1, $ticked );
-		self::assertSame( 102, $ticked[0]['id'] );
-		self::assertContains( 'Picked in 8.25″. Not made in 8.5″.', array_column( $ticked[0]['notes'], 'text' ) );
-		// Its own card is the look's in the width asked: the pick is kept, not moved to itself, and nothing is said.
-		self::assertStringNotContainsString( 'is now', Cast::str( $shown['view']['status'] ) );
-		self::assertStringNotContainsString( rawurlencode( 'cbuild[_was]' ), Cast::str( $shown['view']['url'] ), 'no change to explain' );
+		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=102', Cast::str( $shown['view']['url'] ), 'the 8.25″ deck kept' );
+		self::assertStringNotContainsString( 'cleared', Cast::str( $shown['view']['status'] ) );
 	}
 
 	public function test_a_new_width_moves_the_picked_deck_to_its_look_in_that_width_though_it_is_sold_out_there(): void {
@@ -888,6 +885,11 @@ final class BuilderShelfTest extends TestCase {
 		);
 		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=101', Cast::str( $shown['view']['url'] ) );
 		self::assertCount( 1, $this->looks->asked, 'the step\'s own shelf alone: no width asked, nothing to move' );
+		// All widths asks no width either (#381, D-3800).
+		$this->looks->asked = array();
+		$all                = $this->shown( BuildLink::read( array( 'deck' => '101', 'step' => 'deck', '_width' => 'all' ) ) );
+		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=101', Cast::str( $all['view']['url'] ) );
+		self::assertCount( 1, $this->looks->asked, 'all widths: nothing to move' );
 	}
 
 	public function test_a_picked_deck_with_no_width_of_its_own_is_kept_whatever_width_is_asked(): void {

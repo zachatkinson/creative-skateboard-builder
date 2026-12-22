@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\TextLength;
+
 /**
  * Every value A3 leaves to the shop or its print supplier (spec: Proof, rights, approval and the print file (A3);
  * D-2194, D-2200): whether white prints white or shows the wood, the refusal reasons, the print file's resolution,
@@ -216,7 +219,7 @@ final readonly class PrintSettings {
 	 * @since 1.10.0
 	 */
 	public function bleedMicrometres(): int {
-		return (int) round( $this->bleed() * ArtSize::INCH / 1000 );
+		return Rounding::halfUp( $this->bleed() * ArtSize::INCH, 1000 );
 	}
 
 	/**
@@ -288,7 +291,8 @@ final readonly class PrintSettings {
 	}
 
 	/**
-	 * The reasons one a line, blank lines left out; null where there are too many or one is too long.
+	 * The reasons one a line, blank lines left out; null where there are too many or one is too long. A reason is counted
+	 * in characters as the domain counts text, by `TextLength`'s pattern, so one that is not UTF-8 is refused (D-3877).
 	 *
 	 * @param string $text The reasons.
 	 * @return list<string>|null
@@ -299,7 +303,7 @@ final readonly class PrintSettings {
 			return null;
 		}
 		foreach ( $lines as $line ) {
-			if ( mb_strlen( $line ) > self::REASON_LONGEST ) {
+			if ( TextLength::over( $line, self::REASON_LONGEST ) ) {
 				return null;
 			}
 		}

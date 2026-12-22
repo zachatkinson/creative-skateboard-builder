@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
-use WP_Locale_Switcher;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
 /**
@@ -24,9 +23,7 @@ final class StateRouteWordsTest extends StateRouteCase {
 	// Spec review of milestone 7, should-fix: the picture's written description had no test in French. Spec, The
 	// picture: "a written description of the build"; Internationalisation: no sentence is built by joining words.
 	public function test_the_pictures_description_and_the_status_after_it_are_in_the_language_asked_for(): void {
-		add_filter( 'get_available_languages', static fn( array $languages ): array => array_merge( $languages, array( 'fr_CA' ) ) );
-		$GLOBALS['wp_locale_switcher'] = new WP_Locale_Switcher();
-		$GLOBALS['wp_locale_switcher']->init();
+		self::frenchListed();
 		$french = array(
 			'The build so far: %s.' => 'Votre planche jusqu’ici : %s.',
 			'%1$s: %2$s'            => '%1$s : %2$s',
@@ -95,7 +92,7 @@ final class StateRouteWordsTest extends StateRouteCase {
 
 	public function test_a_plugin_that_answers_for_the_owners_words_changes_what_the_route_says(): void {
 		// A Street with every part its slot's, so the answer offers it (#104).
-		$this->kit = $this->whole()['kit'];
+		$this->whole();
 		$plain     = $this->answer();
 		self::assertSame( 'Trucks', $plain['steps'][1]['label'] );
 		self::assertSame( 'Sold in pairs.', $plain['steps'][1]['help'] );

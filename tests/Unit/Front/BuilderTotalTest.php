@@ -77,8 +77,8 @@ final class BuilderTotalTest extends BuilderTestCase {
 					'missing'  => 'Choose your trucks first.',
 				),
 			),
-			// The estimate has a test of its own, below.
-			array_diff_key( $view['bar'], array_flip( array( 'hasEstimate', 'estimate' ) ) )
+			// The estimate has a test of its own, below, and who the board is for in BoardForTest.
+			array_diff_key( $view['bar'], array_flip( array( 'hasEstimate', 'estimate', 'for' ) ) )
 		);
 		self::assertSame( $view['step']['next']['text'], $view['bar']['next']['text'], "the step's own Next, sent from its form" );
 

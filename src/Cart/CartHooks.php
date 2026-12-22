@@ -14,6 +14,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
@@ -122,11 +123,11 @@ final class CartHooks implements Hookable {
 	 * @throws RouteException When the build is refused.
 	 */
 	public function sent( mixed $data, mixed $request ): mixed {
-		$id = is_array( $data ) && is_numeric( $data['id'] ?? null ) ? (int) $data['id'] : 0;
+		$id = is_array( $data ) ? Cast::int( $data['id'] ?? null ) : 0;
 		if ( ! is_array( $data ) || ! $request instanceof WP_REST_Request || ! KitType::is( $id ) ) {
 			return $data;
 		}
-		$verdict = ( $this->builds )()->consider( $id, $request->get_param( self::REQUEST ), is_numeric( $data['quantity'] ?? null ) ? (int) $data['quantity'] : 1 );
+		$verdict = ( $this->builds )()->consider( $id, $request->get_param( self::REQUEST ), Cast::int( $data['quantity'] ?? null, 1 ) );
 		if ( null === $verdict->build ) {
 			// As a change of a line's quantity is refused (the 1.9.0 release audit's COH-B4-1, D-2334).
 			$said    = StoreRefusal::of( $verdict, $this->refusals->sentences( $id, $verdict ) );
@@ -161,7 +162,7 @@ final class CartHooks implements Hookable {
 	 */
 	public function validate( mixed $passed, mixed $product, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): mixed {
 		unset( $variation, $chosen );
-		$id = is_numeric( $product ) ? (int) $product : 0;
+		$id = Cast::int( $product );
 		if ( true !== $passed || ! KitType::is( $id ) ) {
 			return $passed;
 		}
@@ -170,7 +171,7 @@ final class CartHooks implements Hookable {
 		if ( null !== $sent && $id === $sent->kit && $builds->admits( $id ) ) {
 			return true;
 		}
-		$verdict = $builds->consider( $id, PostedBuild::sent(), is_numeric( $quantity ) ? (int) $quantity : 1 );
+		$verdict = $builds->consider( $id, PostedBuild::sent(), Cast::int( $quantity, 1 ) );
 		if ( null !== $verdict->build ) {
 			return true;
 		}
@@ -193,11 +194,11 @@ final class CartHooks implements Hookable {
 	 */
 	public function itemData( mixed $item, mixed $product, mixed $variation = 0, mixed $quantity = 1 ): mixed {
 		unset( $variation );
-		$id = is_numeric( $product ) ? (int) $product : 0;
+		$id = Cast::int( $product );
 		if ( ! is_array( $item ) || isset( $item[ Options::CART_BUILD ] ) || ! KitType::is( $id ) ) {
 			return $item;
 		}
-		$verdict = ( $this->builds )()->consider( $id, PostedBuild::sent(), is_numeric( $quantity ) ? (int) $quantity : 1 );
+		$verdict = ( $this->builds )()->consider( $id, PostedBuild::sent(), Cast::int( $quantity, 1 ) );
 		if ( null !== $verdict->build ) {
 			$item[ Options::CART_BUILD ] = $verdict->build->toArray();
 		}

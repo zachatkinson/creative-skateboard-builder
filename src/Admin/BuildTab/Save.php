@@ -192,7 +192,7 @@ final class Save {
 			$part = (int) ( $kept['values']['part'] ?? 0 );
 			RefusalPlaces::notice(
 				Cards::id( Codes::PRESETS, $kept['path'] ),
-				SaveNotices::unoffered( $kept['values']['preset'] ?? '', ChosenNames::products( array( $part ) )[ $part ] ?? '', Cards::slotLabel( $shown, $kept['values']['slot'] ?? '' ) )
+				SaveNotices::unoffered( $kept['values']['preset'] ?? '', ChosenNames::products( array( $part ) )[ $part ] ?? '', SlotLabel::of( $shown, $kept['values']['slot'] ?? '' ) )
 			);
 		}
 	}
@@ -208,7 +208,7 @@ final class Save {
 			$row = array_search( $note['slot'], array_column( Cards::rows( $shown[ Codes::SLOTS ] ?? null, 'slots' ), 'key' ), true );
 			RefusalPlaces::notice(
 				Cards::IDS . '-slots' . ( false === $row ? '' : '-' . $row . '-units' ),
-				SaveNotices::unsized( $note['count'], Cards::slotLabel( $shown, $note['slot'] ) )
+				SaveNotices::unsized( $note['count'], SlotLabel::of( $shown, $note['slot'] ) )
 			);
 		}
 	}

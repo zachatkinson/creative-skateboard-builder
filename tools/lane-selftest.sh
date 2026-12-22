@@ -22,6 +22,8 @@ unset CBUILD_LANES_HELD
 # Docker answering with no containers: the real lanes' ports may be held by sites this test has nothing to do with,
 # and the ports' own check is tools/lane-ports-selftest.sh's (D-2600).
 export CBUILD_DOCKER=true
+# And no OrbStack machine, whose containers lane.sh also reads (D-4003).
+export CBUILD_LANE_ORB=false
 holders=()
 cleanup() {
 	local p

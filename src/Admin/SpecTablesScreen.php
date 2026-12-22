@@ -25,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -107,7 +108,7 @@ final class SpecTablesScreen {
 	 * @param array<string, int|string> $args Query arguments.
 	 */
 	public static function url( array $args = array() ): string {
-		return add_query_arg( array_merge( array( 'page' => BuilderHooks::PAGE ), $args ), admin_url( 'admin.php' ) );
+		return BuilderPage::url( '', $args );
 	}
 
 	/**
@@ -139,7 +140,7 @@ final class SpecTablesScreen {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		if ( ! Capability::held() ) {
+		if ( ! StaffCapability::held() ) {
 			return;
 		}
 		$tables = $this->tables->all();

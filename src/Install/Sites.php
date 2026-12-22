@@ -53,7 +53,7 @@ final class Sites {
 	 */
 	public static function hasQueueTables(): bool {
 		global $wpdb;
-		foreach ( array( 'actionscheduler_actions', 'actionscheduler_groups', 'actionscheduler_logs' ) as $table ) {
+		foreach ( QueueTables::all() as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Asked once per site, on deactivation and uninstall.
 			if ( null === $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s', $wpdb->prefix . $table ) ) ) {
 				return false;

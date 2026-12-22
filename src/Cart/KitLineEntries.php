@@ -51,7 +51,7 @@ final class KitLineEntries {
 		if ( null === $build || null === $kit ) {
 			return $data;
 		}
-		$query = ( new BuildLink( $build->picks, null, BuildLink::REVIEW, $build->assembly, replace: $build->id ) )->query( $kit->slots );
+		$query = ( new BuildLink( $build->picks, null, BuildLink::REVIEW, $build->assembly, replace: $build->id, cart: true ) )->query( $kit->slots );
 		$url   = add_query_arg( array( BuildLink::PARAM => urlencode_deep( $query ) ), KitAddress::of( $address, $build->kit, $kit ) );
 		$value = __( 'Edit build', 'creative-skateboard-builder' );
 		/* translators: %s: the kit's name, such as Street complete. */

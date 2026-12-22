@@ -7,6 +7,7 @@
  * it, row-names.ts names its rows' buttons, phone-view.ts fits it to a phone, and picked.ts acts on the rows picked.
  */
 import type { Field, View } from '@wordpress/dataviews';
+import { written } from './number';
 import { titleFields, type Narrow, type Titled } from './title-column';
 
 /** A row: its id, a value by column id, and the addresses its linked columns go to. */
@@ -222,24 +223,6 @@ export function fieldsOfTable(
 			...( undefined === drawn ? {} : { render: drawn } ),
 		};
 	} );
-}
-
-/**
- * A number as the page's language writes it.
- *
- * @param value  The number.
- * @param locale The page's language, such as fr-CA.
- */
-export function written(
-	value: number,
-	locale = document.documentElement.lang
-): string {
-	try {
-		return value.toLocaleString( '' === locale ? undefined : locale );
-	} catch {
-		// An unknown language keeps the digits as they are.
-		return String( value );
-	}
 }
 
 /**

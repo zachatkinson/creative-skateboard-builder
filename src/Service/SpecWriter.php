@@ -36,7 +36,7 @@ final class SpecWriter {
 	/**
 	 * A problem's key when it is with the table or the size, not a spec.
 	 */
-	public const string TABLE = 'spec_table';
+	public const string TABLE = SpecSheet::TABLE;
 
 	/**
 	 * Problems with the table and the size. A value's problem carries the domain's own code.

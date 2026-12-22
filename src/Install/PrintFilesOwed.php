@@ -43,7 +43,7 @@ final class PrintFilesOwed {
 	 * @since 1.10.0
 	 */
 	public function ensure(): void {
-		if ( $this->store->page( 0, 1 )->read() > 0 ) {
+		if ( GraphicsKept::any( $this->store ) ) {
 			$this->queue->enqueueDistinct( GraphicLineKeys::OWED, array( 'from' => 0 ) );
 		}
 	}

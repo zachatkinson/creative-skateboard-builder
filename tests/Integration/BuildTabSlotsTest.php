@@ -195,7 +195,7 @@ final class BuildTabSlotsTest extends BuildTabCase {
 		foreach ( $stored[ Options::META_KIT_SLOTS ]['slots'] as $slot ) {
 			self::assertArrayNotHasKey( 'question', $slot, 'the slots document as 1.4.0 reads it' );
 		}
-		self::assertSame( 'Which deck do you ride?', $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class )->kit( $kit->get_id() )?->settings->question( 'deck' ) );
+		self::assertSame( 'Which deck do you ride?', $this->read( $kit->get_id() )?->settings->question( 'deck' ) );
 		self::assertMatchesRegularExpression( '#<input[^>]*id="cbuild-kit-slots-0-question"[^>]*value="Which deck do you ride\?"#', $this->panel( $kit ) );
 
 		$sent['slots'][0]['question'] = '';

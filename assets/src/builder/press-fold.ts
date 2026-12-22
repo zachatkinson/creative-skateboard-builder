@@ -4,6 +4,7 @@
  */
 import { holdUndo, hush } from './press-undo';
 import { root } from './root';
+import { passBy } from './pick-mark';
 import type { Shown } from './shape';
 
 /** Whether the next view shown answers a width folded at its press, whose widths the shopper may have opened since. */
@@ -126,6 +127,15 @@ function fold(
 	if ( notice ) {
 		notice.shown = false;
 	}
+	passBy( step );
+}
+
+/**
+ * The answer to a width's press is in, or failed: the ready builds' wait out of sight, the mark of the fold, gives way
+ * to it.
+ */
+export function unfold(): void {
+	root?.removeAttribute( 'data-folded' );
 }
 
 /**

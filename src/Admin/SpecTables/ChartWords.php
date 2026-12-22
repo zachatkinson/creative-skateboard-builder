@@ -84,7 +84,7 @@ final class ChartWords {
 	 */
 	public static function figure( string $label, string $typed, string $code ): string {
 		if ( SpecTableEditor::RANGE === $code ) {
-			return __( 'The narrowest deck is wider than the widest deck. Check the two figures on this row.', 'creative-skateboard-builder' );
+			return DeckRangeWords::onRow();
 		}
 		return Labelled::with( $label, SpecProblem::sentence( $code, $typed ) ); // COH-B2-5, D-2348.
 	}

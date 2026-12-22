@@ -137,7 +137,6 @@ final class PriceBuildAbility extends BuildAbility {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public function run( mixed $input = null ): array|WP_Error {
-		$answer = $this->answer( $input );
-		return $answer instanceof WP_Error ? $answer : array_intersect_key( $answer, array_flip( array( 'kit', 'total' ) ) );
+		return RequiredKeys::of( $this->answer( $input ), self::outputSchema() );
 	}
 }

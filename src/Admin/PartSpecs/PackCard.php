@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Admin\Form\KitWords;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 
@@ -57,11 +58,14 @@ final class PackCard {
 			'wheels'      => $wheels(),
 			// The wheels' order by keyboard, which pack-order.ts draws under the search (UX-2, D-2059).
 			'order'       => array(
-				'label' => __( 'Order of the wheels in this pack', 'creative-skateboard-builder' ),
-				'up'    => __( 'Move up', 'creative-skateboard-builder' ),
-				'down'  => __( 'Move down', 'creative-skateboard-builder' ),
+				'label'     => __( 'Order of the wheels in this pack', 'creative-skateboard-builder' ),
+				'up'        => KitWords::list()['moveUp'],
+				'down'      => KitWords::list()['moveDown'],
+				// Each button's name for a screen reader, one pattern with the wheel's name (F4-2, D-3936).
+				'upNamed'   => KitWords::list()['moveUpNamed'],
+				'downNamed' => KitWords::list()['moveDownNamed'],
 				/* translators: 1: a wheel's name. 2: its place in the pack, such as 2. 3: how many wheels the pack lists. */
-				'moved' => __( '%1$s is now wheel %2$s of %3$s.', 'creative-skateboard-builder' ),
+				'moved'     => __( '%1$s is now wheel %2$s of %3$s.', 'creative-skateboard-builder' ),
 			),
 			'mixed'       => array(
 				'id'      => $inputs->id( PackForm::MIXED ),

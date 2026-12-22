@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\SeoHooks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderPages;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
@@ -23,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\VisitsBuilds;
  */
 final class BuilderYoastTest extends IntegrationTestCase {
 
+	use BuilderPages;
 	use VisitsBuilds;
 
 	public function set_up(): void {
@@ -60,13 +62,7 @@ final class BuilderYoastTest extends IntegrationTestCase {
 	public function test_yoast_says_noindex_follow_with_no_canonical_and_the_build_link_as_og_url_for_a_build(): void {
 		self::assertTrue( function_exists( 'YoastSEO' ), 'Yoast SEO is loaded' );
 		$kit  = KitFactory::kit( 'Complete' )->get_id();
-		$page = self::factory()->post->create(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $kit . '} /-->',
-			)
-		);
+		$page = $this->builderPage( $kit );
 
 		$clean = $this->head( $page );
 		self::assertDoesNotMatchRegularExpression( "/<meta name='robots' content='[^']*noindex/", $clean );
@@ -93,13 +89,7 @@ final class BuilderYoastTest extends IntegrationTestCase {
 	 */
 	public function test_yoast_keeps_a_nofollow_another_source_set_on_a_build_link(): void {
 		$kit  = KitFactory::kit( 'Complete' )->get_id();
-		$page = self::factory()->post->create(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $kit . '} /-->',
-			)
-		);
+		$page = $this->builderPage( $kit );
 		add_filter(
 			'wpseo_robots_array',
 			static function ( array $robots ): array {
@@ -113,14 +103,7 @@ final class BuilderYoastTest extends IntegrationTestCase {
 
 	public function test_yoasts_title_keeps_its_own_with_the_builders_step_before_it_once(): void {
 		$kit  = KitFactory::kit( 'Complete' )->get_id();
-		$page = self::factory()->post->create(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_title'   => 'Build a complete',
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $kit . '} /-->',
-			)
-		);
+		$page = $this->builderPage( $kit, array( 'post_title' => 'Build a complete' ) );
 		$clean = $this->head( $page );
 		self::assertMatchesRegularExpression( '#<title>Build a complete - Test Blog</title>#', $clean, 'Yoast\'s own, for the clean page' );
 		$built = $this->head( $page, array( 'step' => 'deck' ) );
@@ -174,13 +157,7 @@ final class BuilderYoastTest extends IntegrationTestCase {
 	 */
 	public function test_with_yoast_a_kits_page_and_the_builder_page_print_no_product_and_a_parts_page_keeps_it(): void {
 		$kit  = KitFactory::kit( 'Complete' )->get_id();
-		$page = self::factory()->post->create(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $kit . '} /-->',
-			)
-		);
+		$page = $this->builderPage( $kit );
 		$part = new \WC_Product_Simple();
 		$part->set_name( 'A deck' );
 		$part->set_status( 'publish' );
@@ -201,13 +178,7 @@ final class BuilderYoastTest extends IntegrationTestCase {
 		// (`src/integrations/front-end-integration.php:432`).
 		remove_action( 'wp_head', 'wp_robots', 1 );
 		$kit  = KitFactory::kit( 'Complete' )->get_id();
-		$page = self::factory()->post->create(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $kit . '} /-->',
-			)
-		);
+		$page = $this->builderPage( $kit );
 		$built = $this->head( $page, array( 'deck' => '12' ) );
 		add_action( 'wp_head', 'wp_robots', 1 );
 

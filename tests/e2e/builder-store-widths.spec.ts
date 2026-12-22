@@ -49,6 +49,17 @@ test.describe( 'The builder with JavaScript', () => {
 			boxed,
 			'the deck is drawn, so its labelled photo is not shown'
 		).toBeHidden();
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both, as the builder's own width would clear the 8.0
+		// deck (D-4032), keeps it, its card saying its width (D-301).
+		await page.goto(
+			linkTo( {
+				deck: id( 'builder-test-deck-8-0' ),
+				step: 'deck',
+				_width: '8.5in',
+			} )
+		);
+		await page.waitForLoadState( 'load' );
+		await mark( page );
 		await deck.evaluate( ( element ) => {
 			( element as HTMLElement & { kept?: boolean } ).kept = true;
 		} );
@@ -183,11 +194,14 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'a wider deck opens the change panel with focus on its heading, and Use these and Undo stay on the page', async ( {
 		page,
 	} ) => {
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both keeps it (D-301), where the builder's own width
+		// would clear it (D-4032).
 		await page.goto(
 			linkTo( {
 				deck: id( 'builder-test-deck-8-0' ),
 				trucks: id( 'builder-test-trucks-139' ),
 				step: 'deck',
+				_width: '8.5in',
 			} )
 		);
 		await page.waitForLoadState( 'load' );
@@ -248,17 +262,19 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'a wider deck picked and left opens the change panel as a step of its own, which Back leaves', async ( {
 		page,
 	} ) => {
+		// The 8.5 deck's card beside the 8.0 deck: an address naming both keeps it (D-301), where the builder's own width
+		// would clear it (D-4032).
 		await page.goto(
 			linkTo( {
 				deck: id( 'builder-test-deck-8-0' ),
 				trucks: id( 'builder-test-trucks-139' ),
 				step: 'deck',
+				_width: '8.5in',
 			} )
 		);
 		await page.waitForLoadState( 'load' );
 		await mark( page );
-		// The wider width first: Back leaves the panel for the step as it was just before the pick.
-		await ride( page, '8.5″' );
+		// Back leaves the panel for the step as it was just before the pick.
 		const before = page.url();
 		await pickDeck( page, '8.5' );
 

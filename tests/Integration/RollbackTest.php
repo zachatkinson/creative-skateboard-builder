@@ -35,10 +35,10 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 final class RollbackTest extends BuildTabCase {
 
 	/**
-	 * The kit documents of the release before, 1.10.0: each meta key and its schema's file in the fixtures, each taken
-	 * with `git show v1.10.0:schema/<file>` and held to it by PreviousSchemasTest, which reads the release from
+	 * The kit documents of the release before, 1.12.0: each meta key and its schema's file in the fixtures, each taken
+	 * with `git show v1.12.0:schema/<file>` and held to it by PreviousSchemasTest, which reads the release from
 	 * `tests/Fixtures/previous-release/reaches.json` (UPD-1, D-2034; UPD-7, D-2281; ALL-Q-1, D-2901).
-	 * 1.10.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
+	 * 1.12.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
 	 */
 	private const array PREVIOUS = array(
 		'_cbuild_slots'    => 'kit-slots.json',
@@ -109,8 +109,8 @@ final class RollbackTest extends BuildTabCase {
 	// size is sent too (D-909); from 1.8.0 the release before is 1.7.0, and the 3D view's eleven switches, each trick
 	// and each view control, are sent too (UPD-1, D-2034); from 1.9.0 the release before is 1.8.0, and Your own graphic
 	// is sent, ticked (UPD-7, D-2281); from 1.10.0 the release before is 1.9.0, and each switch here is the kit's own,
-	// so no list of those that follow the shop is stored; from 1.11.0 the release before is 1.10.0. The test after this
-	// one sends Shop default (ALL-Q-1, D-2901).
+	// so no list of those that follow the shop is stored; from 1.13.0 the release before is 1.12.0, and the kit's most
+	// common adult width is sent too (#381, D-3887). The test after this one sends Shop default (ALL-Q-1, D-2901).
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -122,11 +122,7 @@ final class RollbackTest extends BuildTabCase {
 				'post_content' => '<!-- wp:creative-skateboard-builder/builder {"kit":' . $kit->get_id() . '} /-->',
 			)
 		);
-		clean_post_cache( $kit->get_id() );
-		$GLOBALS['product_object'] = wc_get_product( $kit->get_id() );
-		ob_start();
-		$this->hooks()->panel();
-		$panel = (string) ob_get_clean();
+		$panel = $this->panel( $kit );
 
 		// 1.4.0's: the tab shows the trick buttons only once the 3D view is saved on (D-474), so the 3D view is chosen
 		// and saved first, as a shop manager would, and the panel drawn again; from 1.5.0 by Board view (D-690).
@@ -139,11 +135,7 @@ final class RollbackTest extends BuildTabCase {
 		$this->hooks()->save( $kit );
 		$kit->save();
 		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ), 'the 3D view saved with no notice' );
-		clean_post_cache( $kit->get_id() );
-		$GLOBALS['product_object'] = wc_get_product( $kit->get_id() );
-		ob_start();
-		$this->hooks()->panel();
-		$panel = (string) ob_get_clean();
+		$panel = $this->panel( $kit );
 
 		// Own rows, the guide hidden and the start button off: a box left unticked is not sent.
 		$guide  = substr( self::named( $panel, 'Use the builder&#039;s rows' ), 0, -strlen( '[plugins]' ) );
@@ -191,6 +183,8 @@ final class RollbackTest extends BuildTabCase {
 			self::named( $panel, 'Close up' )         => '0',
 			// 1.9.0's: Your own graphic, ticked, as it is off by default (D-2141).
 			self::named( $panel, 'Your own graphic' )         => '1',
+			// 1.13.0's: the kit's most common adult width, not the default (#381, D-3887).
+			self::named( $panel, 'Most common adult width (in)' ) => '8.5',
 			BuildTab::FIELD . '[' . BuildTab::END . ']'       => '1',
 		);
 		// 1.5.0's question for the deck's slot (C1, D-652), sent with every slot's row as the panel draws it.
@@ -225,6 +219,8 @@ final class RollbackTest extends BuildTabCase {
 		self::assertSame( array( array(), false, false, array() ), array( $read?->settings->controls->tricks(), $read?->settings->controls->zoom, $read?->settings->controls->pan, $read?->settings->controls->views() ), 'and read off' );
 		self::assertTrue( $document['own_graphic'] ?? null, '1.9.0\'s Your own graphic, stored on in _cbuild_settings, a key 1.8.0 lets through' );
 		self::assertArrayNotHasKey( ShopSwitches::FOLLOWS, $document, '1.10.0\'s list: a kit that had none gains none while each switch is sent as its own' );
+		self::assertSame( 85000, $read?->settings->commonWidth, '1.13.0\'s most common adult width, read' );
+		self::assertArrayHasKey( \CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth::KEY, $document, 'and stored in _cbuild_settings, a key 1.12.0 lets through at its top' );
 	}
 
 	// The release audit's ALL-Q-1 (D-2901): 1.10.0's one new kit setting is the list of the switches that follow the
@@ -241,11 +237,8 @@ final class RollbackTest extends BuildTabCase {
 		self::assertSame( array(), array_intersect_assoc( $defaults->toArray(), ShopSwitches::read( null )->toArray() ), 'no default is left as the plugin\'s' );
 		$this->service( ShopDefaults::class )->save( $defaults );
 
-		$kit                       = KitFactory::kit();
-		$GLOBALS['product_object'] = wc_get_product( $kit->get_id() );
-		ob_start();
-		$this->hooks()->panel();
-		$panel = (string) ob_get_clean();
+		$kit   = KitFactory::kit();
+		$panel = $this->panel( $kit );
 
 		// Each switch's control is named as Help me choose's is, by its key, and offers Shop default.
 		$guide = self::named( $panel, 'Help me choose' );
@@ -307,9 +300,9 @@ final class RollbackTest extends BuildTabCase {
 		}
 	}
 
-	// The release audit's UPD-7 (D-2281), carried to 1.10.0 (ALL-Q-1, D-2901) and 1.11.0: the shop's settings as this
-	// release writes them, every one of its settings at its most or at a choice that is not the default, still pass the
-	// release before's `cbuild_settings` schema, so 1.10.0's settings page reads and saves them. Each is saved through
+	// The release audit's UPD-7 (D-2281), carried to 1.10.0 (ALL-Q-1, D-2901), 1.11.0 and 1.13.0: the shop's settings as
+	// this release writes them, every one of its settings at its most or at a choice that is not the default, still pass
+	// the release before's `cbuild_settings` schema, so 1.12.0's settings page reads and saves them. Each is saved through
 	// its own port, as the settings page saves it: the uploads' ranges (1.9.0's seven and 1.10.0's free space to keep),
 	// the print settings (1.11.0's seven, the floor among them) and the kit switches' defaults (1.10.0's twelve).
 	public function test_the_shops_settings_with_every_setting_of_this_release_pass_the_schema_of_the_release_before(): void {

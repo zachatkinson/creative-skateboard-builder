@@ -84,7 +84,8 @@ use CreativeBranding\SkateboardBuilder\Words\ListWords;
 				<?php endif; ?>
 				<span class="cbuild-my-builds__name" id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_row['name'] ); ?></span>
 				<?php
-				// The shopper's own graphic, kept with the build (D-2268): from 1.10.0, so none from a row 1.9.0 passes (D-1611).
+				// The shopper's own graphic, kept with the build (D-2268): an optional key, as the previous release's template
+				// declares it, which the update checks take for its caller's type (D-2584).
 				$cbuild_graphic = $cbuild_row['graphic'] ?? '';
 				?>
 				<?php if ( '' !== $cbuild_graphic ) : ?>

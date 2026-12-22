@@ -39,6 +39,8 @@ final class GraphicCartHooksAskTest extends TestCase {
 	#[DataProvider( 'rules' )]
 	public function test_the_hooks_ask_the_answer_for_it( string $rule ): void {
 		self::assertStringNotContainsString( $rule, SourceCode::code( 'src/Cart/GraphicCartHooks.php' ) );
-		self::assertStringContainsString( $rule, SourceCode::code( 'src/Cart/GraphicCartAnswer.php' ) );
+		// From 1.13.0 the confirmations and the verdict on them are `SentConfirmations`', which the answer asks, as a deck
+		// added alone is judged by the same rule (the 1.13.0 release audit's SRV-1, D-3872).
+		self::assertStringContainsString( $rule, SourceCode::code( 'src/Cart/GraphicCartAnswer.php' ) . SourceCode::code( 'src/Cart/SentConfirmations.php' ) );
 	}
 }

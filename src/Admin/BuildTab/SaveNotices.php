@@ -27,7 +27,8 @@ final class SaveNotices {
 	 * @since 1.7.0
 	 */
 	public static function typedOver(): string {
-		return __( 'Width guide: the rows you typed were not saved, since "Use the builder\'s rows" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' );
+		/* translators: %s: the box's label, Use the builder's rows. */
+		return sprintf( __( 'Width guide: the rows you typed were not saved, since "%s" is ticked. Untick it and save again to keep them.', 'creative-skateboard-builder' ), WidthGuideCard::label( 'width_guide.plugins' ) );
 	}
 
 	/**

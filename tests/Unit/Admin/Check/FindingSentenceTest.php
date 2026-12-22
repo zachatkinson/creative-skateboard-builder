@@ -116,7 +116,7 @@ final class FindingSentenceTest extends TestCase {
 			),
 			'the reindex failed'                     => array(
 				$finding( 'reindex_failed' ),
-				'Reading every part again stopped after five failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.',
+				'Reading every part again stopped after 5 failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.',
 			),
 			'the import failed'                      => array(
 				$finding( 'import_failed' ),

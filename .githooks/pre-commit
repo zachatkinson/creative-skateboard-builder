@@ -74,8 +74,16 @@ while IFS= read -r -d '' file; do
 	fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
+# Whether a staged change is a test's PHP or the tests' analysis' own config, which gate 56 reads below: the tests are
+# outside the lint's scope, so this alone can give the hook work to do.
+tested=0
+while IFS= read -r -d '' file; do
+	case "$file" in
+		tests/Integration/*.php | tests/Support/*.php | tests/Benchmark/*.php | tests/Unit/*.php | phpstan-tests*.neon | tools/phpstan/tests-* | tools/phpstan/analyse-tests.sh) tested=1 ;;
+	esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
 total=$(( ${#php_whole[@]} + ${#php_part[@]} + ${#pretty_whole[@]} + ${#pretty_part[@]} + ${#md_whole[@]} + ${#md_part[@]} ))
-[ "$total" -gt 0 ] || exit 0
+[ "$total" -gt 0 ] || [ "$tested" = 1 ] || exit 0
 
 phpcbf=vendor/bin/phpcbf
 phpcs=vendor/bin/phpcs
@@ -242,6 +250,9 @@ if [ ${#docs[@]} -gt 0 ]; then
 		# Composer's quiet flag, which hid a failing test's reason behind "returned with error code 1" (F1, D-1520).
 		rm -rf tmp/pre-commit
 		mkdir -p tmp/pre-commit
+		# The staged tree, for a reader that reads a commit's decisions (tools/gate-decisions-fix-selftest.sh): HEAD is the
+		# commit before this one, so a staged fix to its indexes would be judged by the indexes it fixes (D-3950).
+		staged_tree=$(git write-tree)
 		readers=0
 		readers_run() { # a label, then the command
 			local label="$1" log
@@ -252,7 +263,7 @@ if [ ${#docs[@]} -gt 0 ]; then
 			# Without git's variables for the hook: a reader that makes its own repository would work on this one (D-1048),
 			# and one that lists files by a pattern would list none under the hook's literal pathspecs.
 			if ! env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX -u GIT_COMMON_DIR -u GIT_OBJECT_DIRECTORY \
-				-u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_LITERAL_PATHSPECS CBUILD_PRE_COMMIT_READERS=1 "$@" > "$log" 2>&1; then
+				-u GIT_ALTERNATE_OBJECT_DIRECTORIES -u GIT_LITERAL_PATHSPECS CBUILD_PRE_COMMIT_READERS=1 CBUILD_DECISIONS_REF="$staged_tree" "$@" > "$log" 2>&1; then
 				tail -n 60 "$log" >&2
 				echo "pre-commit: ${label} failed on the staged docs (D-921); its whole output: ${log}" >&2
 				failed=1
@@ -275,6 +286,32 @@ if [ ${#docs[@]} -gt 0 ]; then
 	fi
 	if [ ${#left[@]} -gt 0 ]; then
 		echo "pre-commit: left to /verify, which runs them in composer gates or build: $(printf '%s\n' "${left[@]}" | sort -u | paste -sd ' ' -)." >&2
+	fi
+fi
+
+# A string the code gives the text domain with no translation (gate 55, D-3991): read with no site, in about a second,
+# whenever a staged change could add a string or take a translation away. It reads the working tree, as the readers do.
+strings=0
+while IFS= read -r -d '' file; do
+	case "$file" in
+		src/*.php | templates/*.php | creative-skateboard-builder.php | uninstall.php | assets/src/*.ts | assets/src/*.tsx | assets/src/*block.json | languages/*.po) strings=1 ;;
+	esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+if [ "$strings" = 1 ] && [ -f tools/i18n-strings.php ] && compgen -G 'languages/*.po' > /dev/null; then
+	if ! php tools/i18n-strings.php >&2; then
+		echo "pre-commit: a string has no translation (gate 55, D-3991); add it to each .po (composer i18n:po makes the entries)." >&2
+		failed=1
+	fi
+fi
+
+
+# A test PHP would refuse to load or run (gate 56, D-4020): PHPStan at level 0 on the tests, with no site, a few seconds
+# from its cache. Wave 3's merged lanes met a fatal at the suite's load, an unknown class and a variable never set first
+# in CI's integration legs.
+if [ "$tested" = 1 ] && [ -f tools/phpstan/analyse-tests.sh ]; then
+	if ! bash tools/phpstan/analyse-tests.sh >&2; then
+		echo "pre-commit: a test PHP would refuse to load or run (gate 56, D-4020); fix what PHPStan names." >&2
+		failed=1
 	fi
 fi
 

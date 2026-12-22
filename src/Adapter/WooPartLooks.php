@@ -97,7 +97,7 @@ final class WooPartLooks implements PartLooks {
 	public function looks( array $ids ): array {
 		$posts = PartPosts::of( $ids );
 		$facts = $this->kept->of(
-			'look',
+			KeptKind::LOOK,
 			$this->prices->key(),
 			array_map( PartPosts::stamp( ... ), $posts ),
 			self::read( ... ),
@@ -310,12 +310,12 @@ final class WooPartLooks implements PartLooks {
 	 * @since 1.0.0
 	 * @api Nothing of this release calls it. 1.9.0's container lists it among the methods its code calls on this
 	 *      service (`tests/Fixtures/previous-release/services.json`, `PreviousContainerTest`), and a request that
-	 *      began on 1.9.0 still runs that code (D-208). It goes in 1.13.0 if 1.11.0's list no longer names it (D-3686;
+	 *      began on 1.9.0 still runs that code (D-208). It goes in 1.14.0 if 1.13.0's list no longer names it (D-3686;
 	 *      the 1.10.0 audit's ALL-E12, D-2979).
 	 *
 	 * @param int $id The part's ID.
 	 */
 	public static function key( int $id ): string {
-		return KeptByStamp::key( 'look', $id );
+		return KeptByStamp::key( KeptKind::LOOK, $id );
 	}
 }

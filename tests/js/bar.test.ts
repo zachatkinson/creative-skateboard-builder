@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fit, taken, unclip } from '../../assets/src/builder/bar';
-import { OVER, above, size, stage } from '../../assets/src/builder/clearance';
+import { OVER, above, size, stage } from '../../assets/src/builder/bar-room';
 
 /**
  * A page: the builder, with its bar, inside two wrappers.
@@ -287,6 +287,46 @@ describe( 'size', () => {
 		expect( read(), 'the taller of the two' ).toBe( '200px' );
 	} );
 
+	// #382 (D-3793): in the page's flow, what a press of the dimmed Next says takes room at the step's end, as the press
+	// asked for it; the limit's line, which comes on its own, takes none, or the bar would move as it came (D-364).
+	it( "keeps room in the page's flow for what a press says, and none for the limit's line", () => {
+		const { root } = page( '', '' );
+		const panel = document.createElement( 'div' );
+		panel.className = 'cbuild__body';
+		root.prepend( panel );
+		const room = () => panel.style.getPropertyValue( '--cbuild-bar-size' );
+		const bar = root.querySelector( '.cbuild-bar' ) as HTMLElement;
+		bar.innerHTML =
+			'<p class="cbuild__limited"></p><p class="cbuild-bar__missing"></p>';
+		const limited = bar.querySelector( '.cbuild__limited' ) as HTMLElement;
+		const missing = bar.querySelector(
+			'.cbuild-bar__missing'
+		) as HTMLElement;
+		vi.spyOn( bar, 'getClientRects' ).mockReturnValue( [
+			new DOMRect(),
+		] as unknown as DOMRectList );
+		box( bar, 600, 100 );
+		box( limited, 500, 62 );
+		box( missing, 0, 0 );
+		for ( const position of [ 'static', 'sticky' ] ) {
+			bar.style.position = position;
+			size( root );
+			expect( room(), `the limit's line, ${ position }` ).toBe( '' );
+		}
+		box( missing, 555.5, 44 );
+		size( root );
+		expect( room(), 'a press, sticky' ).toBe( '45px' );
+		bar.style.position = 'static';
+		size( root );
+		expect( room(), 'a press' ).toBe( '45px' );
+		// In a panel that scrolls on its own, under a bar that doesn't stick, nothing said is no room, not 0px.
+		panel.style.overflowY = 'auto';
+		box( limited, 0, 0 );
+		box( missing, 0, 0 );
+		size( root );
+		expect( room(), 'nothing said, its own scroll' ).toBe( '' );
+	} );
+
 	// Under the panel on a desktop the bar is in the flow, and the lines lie over the panel's foot, which scrolls
 	// inside itself: their height is the panel's scroll padding, sticky or not (D-383).
 	it( "makes the height of what the bar says over itself the panel's scroll padding, sticky or not, and none while it says nothing", () => {
@@ -296,6 +336,7 @@ describe( 'size', () => {
 		root.prepend( panel );
 		const said = () =>
 			panel.style.getPropertyValue( 'scroll-padding-block-end' );
+		const room = () => panel.style.getPropertyValue( '--cbuild-bar-size' );
 		const bar = root.querySelector( '.cbuild-bar' ) as HTMLElement;
 		bar.innerHTML = '<p class="cbuild__limited"></p>';
 		const limited = bar.querySelector( '.cbuild__limited' ) as HTMLElement;
@@ -311,18 +352,78 @@ describe( 'size', () => {
 		size( root );
 		expect( said(), 'under the panel' ).toBe( '71px' );
 		expect( read(), 'the page has no bar over it' ).toBe( '' );
+		// #382 (D-3793): in the page's flow, room that came with the line would move the bar under it (D-364).
+		expect( room(), 'no room in the page’s flow' ).toBe( '' );
+		// In a panel that scrolls on its own, what the bar says over itself lies over its end, and room there moves
+		// nothing on the screen.
+		panel.style.overflowY = 'auto';
+		size( root );
+		expect( room(), 'the room at the panel’s end' ).toBe( '71px' );
+		panel.style.removeProperty( 'overflow-y' );
 		bar.style.position = 'sticky';
 		size( root );
 		expect( said(), 'sticky' ).toBe( '71px' );
 		expect( read() ).toBe( '171px' );
+		expect( room(), 'the bar follows the panel in the page' ).toBe( '' );
+		// Where the panel scrolls on its own, the sticky bar lies over its foot, all of it.
+		panel.style.overflowY = 'auto';
+		size( root );
+		expect( room(), 'the panel scrolls on its own' ).toBe( '171px' );
 		box( limited, 0, 0 );
 		size( root );
 		expect( said(), 'said and gone' ).toBe( '' );
+		expect( room(), 'the bar alone' ).toBe( '100px' );
+		panel.style.removeProperty( 'overflow-y' );
+		size( root );
+		expect( room(), 'nothing over the panel’s end' ).toBe( '' );
 		box( limited, 529.5, 62 );
 		size( root );
 		shown.mockReturnValue( [] as unknown as DOMRectList );
 		size( root );
 		expect( said(), 'no bar shown' ).toBe( '' );
+	} );
+} );
+
+describe( 'size, a tall bar', () => {
+	const read = () =>
+		document.documentElement.style.getPropertyValue( '--cbuild-bar-size' );
+
+	// #387 (D-3841): at 200 % text on a phone the sticky bar took 493 of 640 pixels, which left the cards about 100.
+	// Over a third of the window it is marked, and the stylesheet lets it scroll with the page: nothing over the page.
+	it( 'marks the bar tall over a third of the window, keeps no room for it there, and takes the mark away under', () => {
+		const { root } = page( '', '' );
+		const bar = root.querySelector( '.cbuild-bar' ) as HTMLElement;
+		const shown = vi
+			.spyOn( bar, 'getClientRects' )
+			.mockReturnValue( [ new DOMRect() ] as unknown as DOMRectList );
+		vi.spyOn( window, 'innerHeight', 'get' ).mockReturnValue( 600 );
+		bar.style.position = 'sticky';
+		box( bar, 300, 200 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ), 'a third, exactly' ).toBe(
+			false
+		);
+		expect( read() ).toBe( '200px' );
+		box( bar, 300, 200.5 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ) ).toBe( true );
+		expect( read(), 'it covers nothing' ).toBe( '' );
+		const marked = vi.spyOn( root, 'toggleAttribute' );
+		size( root );
+		expect(
+			marked,
+			'written only where it changes'
+		).not.toHaveBeenCalled();
+		box( bar, 500, 100 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ) ).toBe( false );
+		expect( read(), 'read again as it now sticks' ).toBe( '100px' );
+		shown.mockReturnValue( [] as unknown as DOMRectList );
+		box( bar, 0, 400 );
+		size( root );
+		expect( root.hasAttribute( 'data-tall' ), 'no bar shown' ).toBe(
+			false
+		);
 	} );
 } );
 

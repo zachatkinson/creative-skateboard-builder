@@ -30,6 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the file: its memory is `GraphicMemoryHealth`'s and the job's own note (D-2504). `GraphicHealth` adds it, so it is
  * built only when Site Health asks (the release audit's PERF-3).
  *
+ * @phpstan-import-type Result from HealthResult
+ *
  * @since 1.10.0
  */
 final class PrintHealth {
@@ -71,7 +73,7 @@ final class PrintHealth {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function limited(): array {
 		$settings = ( $this->printing )()->settings();

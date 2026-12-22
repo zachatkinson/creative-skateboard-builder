@@ -255,13 +255,7 @@ final class PageHooks implements Hookable {
 	 * @since 0.6.0
 	 */
 	public function kitPage(): void {
-		global $product;
-		if ( ! $product instanceof WC_Product ) {
-			return;
-		}
-		$kit = $product->get_id();
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template's every value is set by the HTML API's processing of its directives, which escapes each; the failure sentence is escaped where it is made.
-		echo $this->page()->render( $kit, RequestedBuild::link(), (string) get_permalink( $kit ) );
+		$this->draw( false );
 	}
 
 	/**
@@ -270,13 +264,23 @@ final class PageHooks implements Hookable {
 	 * @since 1.0.0
 	 */
 	public function kitWide(): void {
+		$this->draw( true );
+	}
+
+	/**
+	 * The builder on the kit's page, full width with the product's name as its h1 where wide (the 1.13.0 whole read's
+	 * F6-9: the two callbacks drew it apart).
+	 *
+	 * @param bool $wide Whether a classic theme's full width, before the summary.
+	 */
+	private function draw( bool $wide ): void {
 		global $product;
 		if ( ! $product instanceof WC_Product ) {
 			return;
 		}
 		$kit = $product->get_id();
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- as kitPage(): the HTML API's processing escapes every value.
-		echo $this->page()->render( $kit, RequestedBuild::link(), (string) get_permalink( $kit ), true, true );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template's every value is set by the HTML API's processing of its directives, which escapes each; the failure sentence is escaped where it is made.
+		echo $this->page()->render( $kit, RequestedBuild::link(), (string) get_permalink( $kit ), true, $wide );
 	}
 
 	/**

@@ -79,6 +79,18 @@
 	}
 }
 
+/* Who the board is for, with Change (#380): a row of its own at the bar's top, so its words never take Next's room
+   beside the total, which at 1280 px broke "Next: Trucks" over two lines, and Next stays at the bar's foot (the M23
+   walkthrough's W8, D-4035). Its margin at two classes' weight, as the lines' under the total (#150, D-417). */
+:where(.cbuild-bar__for) {
+	order: -1;
+	flex: 1 0 100%;
+}
+
+.cbuild-bar .cbuild-bar__for {
+	margin: 0;
+}
+
 /* Each line of the total keeps its line's height from the first paint, before its words are drawn, so the bar does
    not grow as they come (D-2811: 44 px to 82 px on CI). A line that wraps is taller still. */
 :where(
@@ -103,6 +115,12 @@
 	:where(.cbuild-bar) {
 		position: static;
 	}
+}
+
+/* Where the bar would take more than a third of the window, as at 200 % text on a phone, it scrolls with the page at
+   the builder's foot and the cards keep the screen; the script marks it (WCAG 1.4.4, 1.4.10; #387, D-3841). */
+:where(.cbuild[data-tall] .cbuild-bar) {
+	position: static;
 }
 
 /* The total, and "Show the parts" whole under it (Cowork's recheck, N6). Not under :where(): Kadence's and
@@ -241,6 +259,21 @@
 	}
 }
 
+// A line of words over the bar, out of the page's flow, on the bar's ground, that a press passes through: what is
+// missing, and the limit's line (F2-7).
+@mixin -over-bar {
+	position: absolute;
+	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: var(--cbuild-on-ground);
+	pointer-events: none;
+}
+
 /*
  * What a press of the dimmed Next says is missing, above the bar at Next's end: the bar keeps its height, so Next
  * stays under the thumb, and the words cover none of the bar's own. Placed by the bar, not by Back and Next: on a
@@ -249,20 +282,12 @@
  * it says nothing. A tap goes through it to the card under it (W7): a pick is what it asks for, and clears it.
  */
 :where(.cbuild-bar__missing) {
-	position: absolute;
-	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	@include -over-bar;
+
 	inset-inline-end: var(--cbuild-gap-small);
-	box-sizing: border-box;
 	inline-size: max-content;
 	max-inline-size: min(20rem, calc(100% - 2 * var(--cbuild-gap-small)));
-	margin: 0;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--cbuild-line);
-	border-radius: var(--cbuild-radius);
-	background: var(--cbuild-ground);
-	color: var(--cbuild-on-ground);
 	font-size: var(--cbuild-small);
-	pointer-events: none;
 }
 
 :where(.cbuild-bar__missing:empty) {
@@ -276,18 +301,10 @@
  * page's flow, it moves nothing as it comes or goes, and a press passes through it (D-383).
  */
 :where(.cbuild__limited) {
-	position: absolute;
-	inset-block-end: calc(100% + var(--cbuild-gap-small));
+	@include -over-bar;
+
 	inset-inline: var(--cbuild-gap-small);
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--cbuild-line);
 	border-inline-start: $stripe solid var(--cbuild-wrong);
-	border-radius: var(--cbuild-radius);
-	background: var(--cbuild-ground);
-	color: var(--cbuild-on-ground);
-	pointer-events: none;
 }
 
 /* Full width, the panel's words keep the page's gutter (D-283), and so does the line. */

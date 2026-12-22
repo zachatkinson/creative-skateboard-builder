@@ -35,16 +35,7 @@ final class WheelFacesTest extends IntegrationTestCase {
 	 * @return int The product's ID.
 	 */
 	private static function wheel( int $across = 700, int $down = 700, string $type = 'jpeg', bool $clear = false ): int {
-		$image = imagecreatetruecolor( 800, 800 );
-		self::assertNotFalse( $image );
-		imagealphablending( $image, false );
-		imagesavealpha( $image, true );
-		imagefill( $image, 0, 0, (int) ( $clear ? imagecolorallocatealpha( $image, 0, 0, 0, 127 ) : imagecolorallocate( $image, 255, 255, 255 ) ) );
-		imagealphablending( $image, true );
-		imagefilledellipse( $image, 400, 400, $across, $down, (int) imagecolorallocate( $image, 200, 30, 40 ) );
-		imagefilledellipse( $image, 400, 400, intdiv( $across * 6, 10 ), intdiv( $down * 6, 10 ), (int) imagecolorallocate( $image, 60, 60, 60 ) );
-		imagefilledellipse( $image, 400, 400, intdiv( $across, 5 ), intdiv( $down, 5 ), (int) imagecolorallocate( $image, 255, 255, 255 ) );
-		$photo = LayerFiles::uploadedImage( $image, 'wheel', $type );
+		$photo   = LayerFiles::wheel( $across, $down, $type, $clear );
 		$product = new WC_Product_Simple();
 		$product->set_name( 'Wheel ' . wp_generate_password( 4, false ) );
 		$product->set_image_id( $photo );

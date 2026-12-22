@@ -41,7 +41,7 @@ final class OrdersList {
 	 */
 	public function columns( mixed $columns ): array {
 		$columns = is_array( $columns ) ? $columns : array();
-		if ( ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( ! WorkshopCapability::held() ) {
 			return $columns;
 		}
 		$label = __( 'Assembly', 'creative-skateboard-builder' );
@@ -66,7 +66,7 @@ final class OrdersList {
 	 * @param mixed $order  The order, or its ID.
 	 */
 	public function cell( mixed $column, mixed $order = null ): void {
-		if ( self::COLUMN !== $column || ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( self::COLUMN !== $column || ! WorkshopCapability::held() ) {
 			return;
 		}
 		$order = $order instanceof WC_Order ? $order : ( is_numeric( $order ) ? wc_get_order( (int) $order ) : false );
@@ -87,7 +87,7 @@ final class OrdersList {
 	 */
 	public function actions( mixed $actions ): array {
 		$actions = is_array( $actions ) ? $actions : array();
-		if ( current_user_can( 'edit_shop_orders' ) ) {
+		if ( WorkshopCapability::held() ) {
 			$actions[ TicketPage::ACTION ] = __( 'Print assembly tickets', 'creative-skateboard-builder' );
 		}
 		return $actions;
@@ -107,7 +107,7 @@ final class OrdersList {
 	 * @return mixed
 	 */
 	public function handle( mixed $redirect, mixed $action, mixed $ids = array() ): mixed {
-		if ( TicketPage::ACTION !== $action || ! current_user_can( 'edit_shop_orders' ) ) {
+		if ( TicketPage::ACTION !== $action || ! WorkshopCapability::held() ) {
 			return $redirect;
 		}
 		$picked = array();

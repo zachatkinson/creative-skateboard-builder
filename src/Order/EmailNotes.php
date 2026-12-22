@@ -18,7 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * After an email's order table: each assembled build's lead time and returns notice, as the shopper read them at the
- * review, each said once (the second pass's ADMIN-1, D-1583), and the days a build's own graphic adds (D-2817).
+ * review, each said once (the second pass's ADMIN-1, D-1583). The days a build's own graphic adds are said on the
+ * deck's line from 1.11.0, not here (D-3253).
  *
  * @since 1.7.0 From 0.8.0 to 1.6.0, in `Order\EmailHooks`.
  */
@@ -30,13 +31,15 @@ final class EmailNotes {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @since 1.10.0 `$graphics`: the days a build's own graphic adds (D-2817).
+	 * @since 1.10.0 `$graphics`: the days a build's own graphic adds (D-2817). No caller passes it from 1.11.0
+	 *               (D-3253); it stays, as 1.12.0's code calls this method across an update with the same arguments
+	 *               (D-208, D-1614, D-3918).
 	 *
 	 * @param mixed                 $order    The order.
 	 * @param mixed                 $admin    Whether the email goes to the shop.
 	 * @param mixed                 $plain    Whether the email is plain text.
 	 * @param array<string, string> $graphics The sentence that says the days a build's own graphic adds, by the
-	 *                                        build's ID, for each build whose deck is printed with one.
+	 *                                        build's ID; empty from 1.11.0, as the deck's line says them.
 	 */
 	public static function after( mixed $order, mixed $admin, mixed $plain, array $graphics = array() ): void {
 		if ( $order instanceof WC_Order ) {

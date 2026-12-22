@@ -10,14 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Words\ProofWords;
 use WC_Email;
-use WC_Order_Item_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -240,7 +237,7 @@ final class CustomerOrderHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function thumbnail( mixed $image, mixed $item = null ): mixed {
-		$line = $item instanceof WC_Order_Item_Product ? GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) ) : null;
+		$line = ItemGraphic::of( $item );
 		if ( null === $line ) {
 			return KitThumbnail::of( $image, $item );
 		}

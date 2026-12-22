@@ -14,6 +14,7 @@ import {
 	type Texture,
 } from 'three';
 import type { Laid } from './needs';
+import type { Slot } from './scene';
 
 /**
  * What a part asks for its textures: the texture at an address, handed to `use` once its image has arrived, or null
@@ -215,6 +216,47 @@ export function bare( of: MeshStandardMaterial ): MeshStandardMaterial {
 	return copy;
 }
 
+/** A part whose texture was asked for and isn't drawn: its slot, and the texture, which may yet be refused. */
+export interface Undrawn {
+	slot: Slot;
+	texture: Texture;
+}
+
+/**
+ * The slot a mesh draws: its nearest group that names one (parts.ts).
+ *
+ * @param object The mesh.
+ */
+function slotOf( object: Object3D ): Slot {
+	let at: Object3D | null = object;
+	while ( at && ! at.userData.slot ) {
+		at = at.parent;
+	}
+	return at?.userData.slot as Slot;
+}
+
+/**
+ * Each mesh of the board whose texture was asked for and isn't drawn, so in its colour: the one walk both `waiting()`
+ * and AR's `missing()` read (F1-2).
+ *
+ * @param board The 3D view's board group.
+ */
+export function undrawn( board: Object3D ): Undrawn[] {
+	const found: Undrawn[] = [];
+	board.traverse( ( object ) => {
+		if ( ! ( object instanceof Mesh ) ) {
+			return;
+		}
+		// Every part's mesh has one material (parts.ts).
+		const drawn = object.material as MeshStandardMaterial;
+		const texture = asked( drawn );
+		if ( texture && ! drawn.map ) {
+			found.push( { slot: slotOf( object ), texture } );
+		}
+	} );
+	return found;
+}
+
 /**
  * Whether the board still waits on a picture: a part whose texture was asked for, isn't drawn yet, and wasn't refused
  * (F2, D-1852). Its arrival or its refusal tells the view of a change, so Quick Look exports once, with it, and the
@@ -223,16 +265,7 @@ export function bare( of: MeshStandardMaterial ): MeshStandardMaterial {
  * @param board The 3D view's board group.
  */
 export function waiting( board: Object3D ): boolean {
-	let found = false;
-	board.traverse( ( object ) => {
-		if ( ! ( object instanceof Mesh ) ) {
-			return;
-		}
-		const drawn = object.material as MeshStandardMaterial;
-		const texture = asked( drawn );
-		if ( texture && ! drawn.map && true !== texture.userData.refused ) {
-			found = true;
-		}
-	} );
-	return found;
+	return undrawn( board ).some(
+		( { texture } ) => true !== texture.userData.refused
+	);
 }

@@ -85,7 +85,7 @@ final class BuildBox {
 		$this->shown[ $order->get_id() ] = $view;
 		add_meta_box( self::ID, __( 'Build', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'default' );
 		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( Sheets::ORDER_BOARD ) . Inline::text( Sheets::ORDER_BOX ) );
+		wp_add_inline_style( self::STYLE, BoardSheets::text() . Inline::text( Sheets::ORDER_BOX ) );
 		wp_enqueue_style( self::STYLE );
 	}
 

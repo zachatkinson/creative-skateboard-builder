@@ -37,13 +37,12 @@ final class Bushings {
 	);
 
 	/**
-	 * A colour's shade.
-	 *
-	 * @since 1.8.0
+	 * A colour's shade. Private from 1.13.0: `of()` reads it, and no release reached it from another class; the update
+	 * checks hold that (the 1.13.0 release audit's DOM-20, D-1610, D-3879).
 	 *
 	 * @param BushingColour $colour The colour.
 	 */
-	public static function color( BushingColour $colour ): string {
+	private static function color( BushingColour $colour ): string {
 		return self::SHADES[ $colour->value ];
 	}
 

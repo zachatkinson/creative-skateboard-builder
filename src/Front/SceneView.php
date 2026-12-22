@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Scene;
 use CreativeBranding\SkateboardBuilder\Front\SceneView\SceneContract;
@@ -147,11 +147,8 @@ final class SceneView {
 			return null;
 		}
 		$counted = $state->counted();
-		$picks   = Picks::none();
-		foreach ( $counted as $slot => $part ) {
-			$picks = $picks->with( $slot, $part );
-		}
-		$shape = Scene::of( $picks, $state->kit->picture );
+		$picks   = BuildParts::picks( $counted );
+		$shape   = Scene::of( $picks, $state->kit->picture );
 		if ( null === $shape ) {
 			return null;
 		}
@@ -168,7 +165,7 @@ final class SceneView {
 		 * @param int                  $kit   The kit product's ID.
 		 * @param array<string, int>   $parts The parts it was measured from, slot key to part ID.
 		 */
-		$said = apply_filters( 'cbuild_scene', $scene, $state->id, array_map( static fn( $part ): int => $part->id, $counted ) );
+		$said = apply_filters( 'cbuild_scene', $scene, $state->id, BuildParts::ids( $counted ) );
 		return is_array( $said ) && is_array( $said['deck'] ?? null ) ? self::theirTexture( $scene, $said ) : $scene;
 	}
 

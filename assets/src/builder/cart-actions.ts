@@ -1,14 +1,13 @@
 /**
  * Add to cart in the store: the build posted to the Store API, the carts told, and the add said (D-155).
  */
-import { type Config } from './shape';
-import { NAME } from './name';
 import { add, body } from './cart';
 import { board, root } from './root';
 import { carted } from './boxes';
 import { calm } from './motion';
 import { browser, fields, leaving } from './forms';
-import { getConfig, getElement, withSyncEvent } from '@wordpress/interactivity';
+import { getElement, withSyncEvent } from '@wordpress/interactivity';
+import { pageConfig, pageFetch } from './nav';
 import { state } from './store-state';
 import { told } from './say';
 import { tell } from './tell';
@@ -39,12 +38,11 @@ export const cartActions = {
 		adding = true;
 		state.status = '';
 		const sent = fields( form, event.submitter );
-		const config = getConfig( NAME ) as Partial< Config >;
 		state.pending = true;
 		const added = await add(
 			{
-				cart: String( config.cart ?? '' ),
-				fetch: ( input, init ) => window.fetch( input, init ),
+				cart: String( pageConfig().cart ?? '' ),
+				fetch: pageFetch,
 			},
 			sent
 		);

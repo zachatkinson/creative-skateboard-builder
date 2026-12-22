@@ -50,6 +50,25 @@ describe( "the builder's stylesheets and its custom properties", () => {
 		);
 	} );
 
+	// F2-20 (1.13.0's whole read): a change of state moves at the builder's own ease, which a theme sets.
+	it( 'eases every transition by --cbuild-ease', () => {
+		expect(
+			found( /transition:.*(?<!-)\bease(-in|-out|-in-out)?\b(?!-)/ )
+		).toEqual( [] );
+	} );
+
+	// F2-5 and F2-6: the room kept for the bar without the script, and the deck picked that takes a graphic, each
+	// written once in the tokens.
+	it( "writes the bar's room and the artwork's deck picked once", () => {
+		expect( found( /3\.25rem/ ) ).toEqual( [
+			expect.stringMatching( /^_tokens\.scss:\d+: \$bar-room:/ ),
+		] );
+		expect( found( /scroll-margin-block-end:.*10rem/ ) ).toEqual( [] );
+		expect( found( /cbuild-card__graphic:not\(\[hidden\]\)/ ) ).toEqual( [
+			expect.stringMatching( /^_tokens\.scss:/ ),
+		] );
+	} );
+
 	it( "says the maple's usual colour once", () => {
 		expect( found( /#dcbf8f/i ) ).toHaveLength( 1 );
 	} );

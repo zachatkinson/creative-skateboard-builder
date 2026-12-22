@@ -67,7 +67,7 @@ final class NetworkFile {
 		return '<?php' . "\n"
 			. '/**' . "\n"
 			. ' * Plugin Name: Creative Skateboard Builder, network deletions' . "\n"
-			. ' * Description: Written by Creative Skateboard Builder on a network, so that deleting a site drops the plugin\'s tables and its customers\' erasure times, and deleting an account deletes its saved builds, and the files of its uploaded graphics with their records, on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
+			. ' * Description: ' . NetworkFileMark::TEXT . ' on a network, so that deleting a site drops the plugin\'s tables and its customers\' erasure times, and deleting an account deletes its saved builds, and the files of its uploaded graphics with their records, on every site, even where the plugin is not loaded. Removed when the plugin is deleted.' . "\n"
 			. ' */' . "\n\n"
 			. "defined( 'ABSPATH' ) || exit;\n\n"
 			. "add_filter(\n"
@@ -205,7 +205,7 @@ final class NetworkFile {
 	 */
 	public static function remove(): void {
 		$path = self::path();
-		if ( is_file( $path ) && false !== strpos( (string) LocalDisk::open()->get_contents( $path ), 'Written by Creative Skateboard Builder' ) ) {
+		if ( is_file( $path ) && false !== strpos( (string) LocalDisk::open()->get_contents( $path ), NetworkFileMark::TEXT ) ) {
 			LocalDisk::open()->delete( $path );
 		}
 	}

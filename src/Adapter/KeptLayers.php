@@ -41,10 +41,10 @@ final class KeptLayers {
 		if ( array() === $stamps ) {
 			return array();
 		}
-		$entries = wp_cache_get_multiple( array_map( static fn( int $part ): string => KeptByStamp::key( 'card', $part ), array_keys( $stamps ) ), Options::CACHE_GROUP );
+		$entries = wp_cache_get_multiple( array_map( static fn( int $part ): string => KeptByStamp::key( KeptKind::CARD, $part ), array_keys( $stamps ) ), Options::CACHE_GROUP );
 		$layers  = array();
 		foreach ( $stamps as $part => $stamp ) {
-			$layer = KeptCardLayer::of( $entries[ KeptByStamp::key( 'card', $part ) ] ?? null, $stamp );
+			$layer = KeptCardLayer::of( $entries[ KeptByStamp::key( KeptKind::CARD, $part ) ] ?? null, $stamp );
 			if ( null !== $layer ) {
 				$layers[ $part ] = $layer;
 			}

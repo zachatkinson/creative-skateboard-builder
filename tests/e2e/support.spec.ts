@@ -3,11 +3,14 @@ import {
 	expect,
 	expectedFailures,
 	expectedWarnings,
+	listen,
+	routeToShop,
 	SITE,
 	type Page,
 } from './support/test';
+import type { Browser } from '@playwright/test';
 import { createServer, type Server, type Socket, AddressInfo } from 'node:net';
-import { PLUGIN } from './support/net';
+import { PLUGIN, unexpected, type Heard, type Judged } from './support/net';
 import { answerDrawn, STATE } from './support/state';
 import { fixture, pickDeck, ride } from './support/builder';
 import { fetchHeld } from './support/held';
@@ -16,8 +19,9 @@ import { login } from './support/login';
 /**
  * The suites' own support, tested where a test leans on it to be right.
  *
- * - The net for the plugin's failures (support/net.ts, D-3430): what it must fail, and what it lets through. A test
- *   the net fails is marked `test.fail()`, so it passes only where the net threw.
+ * - The net for the plugin's failures (support/net.ts, D-3430): its verdict on a page, exactly the 404 or the warning
+ *   it must report, read in a context of the case's own; and its wiring, through each test's own fixture, by a case
+ *   that declares exactly what it must hear. Its rules are unit-tested in tests/js/e2e-net.test.ts (D-4018).
  * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
  * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
  * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing.
@@ -53,22 +57,81 @@ async function warnFromPlugin( page: Page ): Promise< void > {
 	} );
 }
 
+/** Each case's verdict is read under an ID of its own, so its declarations are never the test's. */
+let cases = 0;
+
+/**
+ * A record for the net to judge, as a test's own `TestInfo` is (D-4018).
+ *
+ * @param status How the case ended: passed unless given.
+ */
+function judged( status: Judged[ 'status' ] = 'passed' ): Judged {
+	cases += 1;
+	return { testId: `the-nets-case-${ cases }`, status };
+}
+
+/**
+ * What the net hears in a context of its own, routed and listened to as each test's is, while `act` runs on its page:
+ * the test's own context stays quiet, so no case is built to fail (D-4018, amending D-3430).
+ *
+ * @param browser The browser.
+ * @param act     What the page does.
+ * @param heard   How many things the case waits to hear, as an event can come after the page's own answer.
+ */
+async function hear(
+	browser: Browser,
+	act: ( page: Page ) => Promise< unknown >,
+	heard = 0
+): Promise< Heard[] > {
+	const context = await browser.newContext();
+	try {
+		await routeToShop( context, new URL( SITE ).origin );
+		const said = await listen( context );
+		await act( await context.newPage() );
+		await expect.poll( () => said.length ).toBeGreaterThanOrEqual( heard );
+		return said;
+	} finally {
+		await context.close();
+	}
+}
+
 test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
 	test.beforeEach( ( { javaScriptEnabled } ) => {
 		test.skip( ! javaScriptEnabled, 'The page asks with its own script.' );
 	} );
 
-	test( 'fails a test whose page got a 404 for one of the plugin’s files', async ( {
-		page,
+	// The verdict, end to end: a context of the case's own, routed and listened to as every test's is, so the test's
+	// own context stays quiet and the net's report on the page is compared exactly (D-4018).
+	test( 'reports a 404 for one of the plugin’s files, and nothing else', async ( {
+		browser,
 	} ) => {
-		test.fail(
-			true,
-			'The net throws once the test is done: the server’s 404 on the plugin’s file.'
-		);
-		expect( await askMissing( page ) ).toBe( 404 );
+		const heard = await hear( browser, askMissing, 1 );
+		expect( unexpected( judged(), heard ) ).toEqual( [
+			`response 404 from ${ MISSING }`,
+		] );
 	} );
 
-	test( 'lets the same 404 through once the test declares it', async ( {
+	test( 'reports a warning from the plugin’s script, and nothing else', async ( {
+		browser,
+		browserName,
+	} ) => {
+		test.skip(
+			'webkit' === browserName,
+			'WebKit names no sourceURL in a stack: the builder’s own warnings are its real files.'
+		);
+		const left = unexpected(
+			judged(),
+			await hear( browser, warnFromPlugin, 1 )
+		);
+		expect( left ).toHaveLength( 1 );
+		expect( left[ 0 ] ).toMatch(
+			/^console warning: console: The 3D view stopped: a test of the net\./
+		);
+	} );
+
+	// The wiring, through the test's own fixture: each declares exactly what the net must hear, and a declaration
+	// nothing answers fails a test that otherwise passed, so each passes only where the fixture heard exactly it.
+	test( 'hears the plugin’s 404 in a test’s own page, and lets it through once declared', async ( {
 		page,
 	}, info ) => {
 		expectedFailures( info, {
@@ -87,26 +150,11 @@ test.describe( "The suites' net for the plugin's own failures (D-3430)", () => {
 		expect( await askMissing( page ) ).toBe( 404 );
 	} );
 
-	test( 'fails a test whose page heard a warning from the plugin’s script', async ( {
-		page,
-		browserName,
-	} ) => {
-		test.skip(
-			'webkit' === browserName,
-			'WebKit names no sourceURL in a stack: the builder’s own warnings are its real files.'
-		);
-		test.fail(
-			true,
-			'The net throws once the test is done: the plugin’s console warning.'
-		);
-		await warnFromPlugin( page );
-	} );
-
-	test( 'lets the same warning through once the test declares it', async ( {
+	test( 'hears the plugin’s warning in a test’s own page, and lets it through once declared', async ( {
 		page,
 		browserName,
 	}, info ) => {
-		// Skipped where the test above is, and for its reason: WebKit gives no sourceURL in a stack, so the injected
+		// Skipped where the verdict's case is, and for its reason: WebKit gives no sourceURL in a stack, so the injected
 		// warning is never the plugin's there, and a declared warning that can never arrive fails the test.
 		test.skip(
 			'webkit' === browserName,

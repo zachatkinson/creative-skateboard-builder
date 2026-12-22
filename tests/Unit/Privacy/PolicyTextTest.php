@@ -82,12 +82,12 @@ final class PolicyTextTest extends TestCase {
 		self::assertStringNotContainsString( 'The shop may set other periods.', $text, 'it says the shop\'s own' );
 	}
 
-	public function test_the_policy_is_twelve_paragraphs_each_with_its_own_words_and_nothing_between_them(): void {
+	public function test_the_policy_is_thirteen_paragraphs_each_with_its_own_words_and_nothing_between_them(): void {
 		$text = self::policy();
-		self::assertSame( 12, preg_match_all( '#<p>([^<]+)</p>#', $text, $paragraphs ) );
+		self::assertSame( 13, preg_match_all( '#<p>([^<]+)</p>#', $text, $paragraphs ) );
 		self::assertSame( $text, '<p>' . implode( '</p><p>', $paragraphs[1] ) . '</p>', 'no words outside a paragraph and no paragraph empty' );
 		self::assertSame(
-			array( 'When you are signed', 'Saved builds are kept', 'When you delete a', 'When we erase your', 'A link to a', 'Where the shop lets', 'An image no order', 'An image that is', 'The shop&#039;s staff look', 'When you ask us', 'When you ask us', 'When you use See' ),
+			array( 'When you are signed', 'Saved builds are kept', 'When you delete a', 'When we erase your', 'A link to a', 'Where you tell the', 'Where the shop lets', 'An image no order', 'An image that is', 'The shop&#039;s staff look', 'When you ask us', 'When you ask us', 'When you use See' ),
 			array_map( static fn( string $said ): string => implode( ' ', array_slice( explode( ' ', $said ), 0, 4 ) ), $paragraphs[1] ),
 			'in the order a reader needs them'
 		);

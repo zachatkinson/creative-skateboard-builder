@@ -47,7 +47,7 @@ final class GraphicPurgeOwed {
 	 * @since 1.9.0
 	 */
 	public function ensure(): void {
-		if ( $this->store->page( 0, 1 )->read() > 0 ) {
+		if ( GraphicsKept::any( $this->store ) ) {
 			$this->queue->recurringUnique( $this->clock->now()->getTimestamp() + GraphicJobs::EVERY, GraphicJobs::EVERY, GraphicJobs::PURGE );
 		}
 	}

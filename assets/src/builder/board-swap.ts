@@ -55,6 +55,13 @@ export function swap( view: Shown, value: string ): void {
 }
 
 /**
+ * The answer to a deck's press is in, or failed: the mark of the deck drawn at the press gives way to it.
+ */
+export function unswap(): void {
+	root?.removeAttribute( 'data-swapped' );
+}
+
+/**
  * A view is shown: a deck drawn at its press is the view's to confirm or put back from now (D-357).
  */
 export function forgetSwap(): void {

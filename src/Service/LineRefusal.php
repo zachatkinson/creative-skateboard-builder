@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewRefusal;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
@@ -23,6 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A refusal's effects, in order: the line refunded first, or staff told to pay it back by hand (D-3176, D-3252); then
  * the refusal kept, the blank deck put back in stock (D-3251) and the graphic let go on the unordered clock (D-2496).
+ * From 1.13.0 `UnpaidRefusal` adds the last, a deck on an order not paid taken off its total (D-3844, D-3871).
  * A refund that fails keeps nothing, so the line still waits (D-2693). `GraphicApproval` decides the line under its
  * hold and says the decision; each milestone's new effect had made it grow by a collaborator (the 1.11.0 audit's
  * ALL-C-4, D-3333). A class of its own, as `GraphicApproval` is 1.10.0's (D-1351).
@@ -50,19 +52,21 @@ final readonly class LineRefusal {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @param int    $order   The order's ID.
-	 * @param int    $item    The line's ID.
-	 * @param Review $refused The refusal, with whether the order was paid and whether its refund goes by hand.
-	 * @param string $byHand  The note for staff where the payment method can't send the refund.
-	 * @param string $failed  The note for staff where WooCommerce didn't refund it: `%s` is what it said.
+	 * @param int                            $order   The order's ID.
+	 * @param int                            $item    The line's ID.
+	 * @param Review                         $refused The refusal, with whether the order was paid and whether its refund goes by hand.
+	 * @param string                         $byHand  The note for staff where the payment method can't send the refund.
+	 * @param string                         $failed  The note for staff where WooCommerce didn't refund it: `%s` is what it said.
+	 * @param (Closure(string): string)|null $said @since 1.13.0. The note from what WooCommerce said, which may be
+	 *                                             nothing, in place of `$failed` (W5-1, D-3871).
 	 */
-	public function carry( int $order, int $item, Review $refused, string $byHand, string $failed ): ?ReviewRefusal {
+	public function carry( int $order, int $item, Review $refused, string $byHand, string $failed, ?Closure $said = null ): ?ReviewRefusal {
 		// Where the payment method can't send it, no refund is recorded now: staff pay the shopper back, then mark it,
 		// and WooCommerce's refund is recorded then, so its row and its email follow the money (#330, D-3176).
 		$failure = $refused->refunded && ! $refused->byHand ? $this->refunds->refund( $order, $item, $refused->reason, $byHand ) : null;
 		if ( null !== $failure ) {
 			// What WooCommerce or the gateway said, for staff, whom the refusal's words send to the notes (F5, D-2693).
-			$this->notes->note( $order, sprintf( $failed, $failure ), false );
+			$this->notes->note( $order, null === $said ? sprintf( $failed, $failure ) : $said( $failure ), false );
 			return ReviewRefusal::NotRefunded;
 		}
 		$this->reviews->decide( $order, $item, $refused );

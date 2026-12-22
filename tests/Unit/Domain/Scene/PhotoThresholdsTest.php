@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Scene;
 
 use CreativeBranding\SkateboardBuilder\Domain\Scene\GridSplit;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\Ground;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\Hex;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
+use CreativeBranding\SkateboardBuilder\Domain\Scene\PhotoShape;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PhotoThresholds;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\WheelFace;
 use PHPUnit\Framework\TestCase;
@@ -52,5 +54,24 @@ final class PhotoThresholdsTest extends TestCase {
 		self::assertNull( PartColour::read( $small ) );
 		self::assertNotNull( PartColour::read( self::grid( PhotoThresholds::LEAST_SIDE, array( 40, 40, 40, 255 ) ) ) );
 		self::assertNotSame( WheelFace::TOO_SMALL, WheelFace::read( 100, 100, self::grid( PhotoThresholds::LEAST_SIDE, array( 40, 40, 40, 255 ) ) )->refused );
+	}
+
+	/**
+	 * The 1.13.0 release audit's DOM-15 (D-3878): the square tests are written once, in `PhotoShape`, and a colour once,
+	 * in `Hex`.
+	 */
+	public function test_the_shape_tests_and_the_colour_are_one_rule_each(): void {
+		$within = 100 + PhotoThresholds::SHAPE_PERCENT;
+		self::assertTrue( PhotoShape::square( $within, 100 ) );
+		self::assertTrue( PhotoShape::square( 100, $within ), 'either side the longer' );
+		self::assertFalse( PhotoShape::square( $within + 1, 100 ) );
+		self::assertFalse( PhotoShape::square( 100, $within + 1 ) );
+		$ragged      = self::grid( PhotoThresholds::LEAST_SIDE, array( 40, 40, 40, 255 ) );
+		$ragged[3][] = array( 40, 40, 40, 255 );
+		self::assertTrue( PhotoShape::grid( self::grid( PhotoThresholds::LEAST_SIDE, array( 40, 40, 40, 255 ) ) ) );
+		self::assertFalse( PhotoShape::grid( $ragged ) );
+		self::assertNull( PartColour::read( $ragged ), 'a ragged grid is no colour' );
+		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 100, 100, $ragged )->refused, 'nor a wheel face' );
+		self::assertSame( '#0a0bff', Hex::of( 10, 11, 255 ) );
 	}
 }

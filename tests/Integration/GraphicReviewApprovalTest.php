@@ -16,7 +16,6 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order_Item_Product;
-use WPDieException;
 
 /**
  * Spec: Proof, rights, approval and the print file (A3), staff's review of a shopper's graphic on the order (D-2206):
@@ -83,18 +82,7 @@ final class GraphicReviewApprovalTest extends IntegrationTestCase {
 	public function test_the_print_file_is_offered_once_made_and_a_missing_one_is_refused(): void {
 		$this->sent( 'approve' );
 		self::assertStringContainsString( 'The print file is being made. Reload the order in a minute.', $this->box() );
-		$_GET = array(
-			'order'    => (string) $this->order->get_id(),
-			'item'     => (string) $this->item,
-			'_wpnonce' => wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ),
-		);
-		try {
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
-			do_action( 'admin_post_' . GraphicReviewActions::FILE );
-			self::fail( 'A print file not made is sent.' );
-		} catch ( WPDieException $stopped ) {
-			self::assertStringContainsString( 'isn\'t made yet', html_entity_decode( $stopped->getMessage(), ENT_QUOTES ) );
-		}
+		self::assertSame( 404, $this->fetched( wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item ) ) ), 'a print file not made is refused as not made yet' );
 		$item = $this->order->get_item( $this->item );
 		self::assertInstanceOf( WC_Order_Item_Product::class, $item );
 		$item->update_meta_data( GraphicLineKeys::PRINT, self::TOKEN . '.print.' . $this->item . '.png' );

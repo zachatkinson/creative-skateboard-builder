@@ -15,7 +15,7 @@ import {
 	usdzOf,
 	quickLook,
 	type Usdz,
-	type Needs,
+	type QuickLookNeeds,
 } from '../../assets/src/builder/three/ar/quicklook';
 import {
 	fragment,
@@ -128,7 +128,7 @@ const board = new Group();
  *
  * @param given What the case changes.
  */
-function open( given: Partial< Needs > = {} ) {
+function open( given: Partial< QuickLookNeeds > = {} ) {
 	const anchor = markup();
 	const time = scheduler();
 	const job = exports();

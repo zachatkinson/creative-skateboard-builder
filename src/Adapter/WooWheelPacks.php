@@ -69,7 +69,7 @@ final class WooWheelPacks implements WheelPacks, PackHolders {
 		$loaded = array() === $packs ? array() : $this->products->load( ...$packs );
 		$held   = array();
 		foreach ( $packs as $id ) {
-			$pack = isset( $loaded[ $id ] ) ? PackMeta::read( $loaded[ $id ]->get_meta( PackMeta::KEY, true ) ) : null;
+			$pack = isset( $loaded[ $id ] ) ? self::stored( $loaded[ $id ] ) : null;
 			if ( null !== $pack && PackMeta::holds( $pack ) ) {
 				$held[ $id ] = $pack;
 			}
@@ -125,7 +125,7 @@ final class WooWheelPacks implements WheelPacks, PackHolders {
 			$found = is_array( $found ) ? $found : array();
 			$full  = count( $found ) >= self::PAGE;
 			foreach ( $found as $product ) {
-				$pack = $product instanceof WC_Product ? PackMeta::read( $product->get_meta( PackMeta::KEY, true ) ) : null;
+				$pack = $product instanceof WC_Product ? self::stored( $product ) : null;
 				if ( $product instanceof WC_Product && null !== $pack && PackMeta::holds( $pack ) ) {
 					$all[ $product->get_id() ] = $pack;
 				}
@@ -147,7 +147,7 @@ final class WooWheelPacks implements WheelPacks, PackHolders {
 		if ( ! $product instanceof WC_Product ) {
 			return;
 		}
-		PackMeta::put( $product, $wheels, PackMeta::read( $product->get_meta( PackMeta::KEY, true ) )['mixed'] );
+		PackMeta::put( $product, $wheels, self::stored( $product )['mixed'] );
 		$product->save();
 	}
 
@@ -168,5 +168,15 @@ final class WooWheelPacks implements WheelPacks, PackHolders {
 			}
 		}
 		return $skus;
+	}
+
+	/**
+	 * The pack a product's meta stores, as `PackMeta` reads it (the whole read's W3-10).
+	 *
+	 * @param WC_Product $product The product.
+	 * @return array{wheels: list<int>, mixed: bool}
+	 */
+	private static function stored( WC_Product $product ): array {
+		return PackMeta::read( $product->get_meta( PackMeta::KEY, true ) );
 	}
 }

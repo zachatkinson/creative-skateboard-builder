@@ -486,10 +486,11 @@ map_fixture() {
 
 build=0
 style_picked=0   # a piece partial's specs are picked: past the cost cap, the engines go before the specs widen (D-3746)
+input_picked=0   # a module that handles input adds the engines: past the cost cap, they go before the specs widen (D-3860)
 while IFS= read -r file; do
 	[ -n "$file" ] || continue
 	case "$file" in
-		tools/focused.sh | tools/focused-selftest.sh)
+		tools/focused.sh | tools/focused-selftest.sh | tools/engine-input.txt)
 			pick none "$file" "tested by its self-test in composer gates" ;;
 		*.md | docs/* | .github/* | languages/* | LICENSE | readme.txt | .claude/*)
 			pick none "$file" "not run by the integration or browser suites" ;;
@@ -556,7 +557,11 @@ fi
 
 # The browser projects a change needs beyond Chromium's two (D-919): a stylesheet is drawn by every engine, so it adds
 # Firefox and WebKit; words, a template or a translated string, add fr-ca and rtl; the French translation alone runs
-# fr-ca over every spec (D-1030). Each project is added once, with the first change that asked for it.
+# fr-ca over every spec (D-1030). A builder module that handles the shopper's pointer, keys, selection or clipboard,
+# listed in tools/engine-input.txt, adds Firefox and WebKit too: each engine delivers that input its own way (D-3860).
+# Each project is added once, with the first change that asked for it.
+inputs=""
+[ ! -f tools/engine-input.txt ] || inputs="$(sed 's/#.*//; s/[[:space:]]*$//; /^$/d' tools/engine-input.txt)"
 calls='(^|[^A-Za-z0-9_])(__|_e|_n|_x|_nx|_ex|esc_html__|esc_attr__|esc_html_e|esc_attr_e|esc_html_x|esc_attr_x)[[:space:]]*\('
 engines=() locales=() french_only=1
 while IFS= read -r file; do
@@ -575,6 +580,12 @@ while IFS= read -r file; do
 			pick project fr-ca "$file is the French translation" ;;
 		*.php | *.ts)
 			french_only=0
+			if grep -qxF -- "$file" <<< "$inputs"; then
+				for project in firefox-desktop firefox-phone webkit-desktop webkit-phone; do
+					pick project "$project" "$file handles the shopper's input (tools/engine-input.txt)"
+				done
+				input_picked=1
+			fi
 			# The change is read whole before it is searched: under pipefail, `cat | grep -q` on a file larger than a pipe
 			# holds failed when grep stopped at a match and cat, still writing, ended on a broken pipe (D-1035).
 			changed="$(git diff -U0 --no-renames "$base" -- "$file" 2> /dev/null | grep -E '^[-+][^-+]' || true)"
@@ -791,8 +802,9 @@ if [ "$e2e_all" -eq 1 ] || [ -n "$whole_specs" ] || [ -n "$title_specs" ] || [ -
 	whole_cost=$((every * 2))
 	# A piece partial's picked specs on every engine can cost more than the whole Chromium step, as the bar's do: the
 	# engines are left to verify.sh --full's set and CI, and the picked specs still run on Chromium and the locales
-	# (D-3746). The plan is still past the cap only where it picks more than the whole step does.
-	if [ "$cost" -gt "$whole_cost" ] && [ "$style_picked" -eq 1 ] && [ "${#engines[@]}" -gt 0 ]; then
+	# (D-3746). A module that handles input is held the same way (D-3860). The plan is still past the cap only where it
+	# picks more than the whole step does.
+	if [ "$cost" -gt "$whole_cost" ] && [ $((style_picked + input_picked)) -gt 0 ] && [ "${#engines[@]}" -gt 0 ]; then
 		echo "The plan runs ${planned} tests on ${#projects[@]} projects, ${cost} in all, past the whole Chromium step's ${whole_cost}: the engines are left to verify.sh --full's set and CI."
 		projects=(--project=chromium-desktop --project=chromium-phone ${locales[@]+"${locales[@]}"})
 		cost=$((planned * ${#projects[@]}))

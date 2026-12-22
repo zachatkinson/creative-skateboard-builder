@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
@@ -51,6 +52,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 	private static function emptyShelf(): array {
 		return array(
 			'width'   => array(
+				'clears'  => '',
 				'shown'   => false,
 				'asking'  => false,
 				'legend'  => 'Width',
@@ -58,16 +60,29 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'change'  => 'Change',
 				'name'    => 'cbuild[_width]',
 				'options' => array(),
-				'hasNone' => false,
-				'none'    => '',
+				// From 1.13.0 the width's stage links to a search of every width (#381).
+				'search'  => array(
+					'shown' => false,
+					'text'  => 'Know the deck you want?',
+					'link'  => 'Search decks',
+					'url'   => '',
+				),
 				// A guide not shown has no words either, from 1.2.0 (#114).
 				'guide'   => array(
+					'open'    => false,
 					'shown'   => false,
+					// From 1.13.0 its closed summary is a link to it open, gone with it (D-4000).
+					'ask'     => array(
+						'shown' => false,
+						'url'   => '',
+					),
 					'summary' => '',
 					'caption' => '',
 					'shoe'    => '',
 					'width'   => '',
 					'rows'    => array(),
+					// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
+					'help'    => WidthHelpView::none(),
 				),
 			),
 			'search'  => array(
@@ -118,6 +133,15 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'before'    => array(),
 				'after'     => array(),
 				'tail'      => array(),
+				'for'       => array(
+					'shown'   => false,
+					'legend'  => '',
+					'name'    => 'cbuild[_for]',
+					'options' => array(),
+				),
+				'artwork'   => false,
+				'away'      => false,
+				'stage'     => 'cbuild-picture-heading',
 				'compact'   => false,
 				'options'   => array(),
 				'hidden'    => array(

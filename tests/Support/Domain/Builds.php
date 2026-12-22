@@ -68,8 +68,8 @@ final class Builds {
 	}
 
 	/**
-	 * Picks with slots emptied: a test's way to leave a slot out, which no production code needs (the 1.6.0 audit's
-	 * S1-10 took Picks::without() away).
+	 * Picks with slots emptied, as `ChangePlanner` and `RiserClearance` leave one out with `Picks::only()` (the 1.6.0
+	 * audit's S1-10 took Picks::without() away; the 1.13.0 release audit's DOM-3).
 	 *
 	 * @param Picks  $picks The picks.
 	 * @param string ...$slots The slots' keys.

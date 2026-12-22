@@ -111,7 +111,36 @@ held_elsewhere() {
 	done
 	return "$held"
 }
+# The lane's ports in one of OrbStack's Linux machines (D-4003). A machine's container that publishes a port is
+# forwarded to this Mac's localhost ahead of the Mac's own container on that port, so a Linux lane's sites left up (from
+# tools/linux-lane.sh) answered every Mac run in the same lane, which tested that machine's tree, not its checkout, for
+# 14 hours. So a command is refused, naming the machine and its containers, while a running machine's container
+# publishes one of the lane's ports, unless the command is tools/linux-lane.sh's own run in that machine
+# (CBUILD_LINUX_LANE_RUN, the machine's name). No orb, or a machine not answering, is taken as no containers.
+# CBUILD_LANE_ORB stands in for OrbStack's orb in the self-tests.
+held_in_linux() {
+	local orb machine rows port name ports names held=1
+	read -r -a orb <<< "${CBUILD_LANE_ORB:-orb}"
+	command -v "${orb[0]}" > /dev/null 2>&1 || return 1
+	for machine in $("${orb[@]}" list -r -q 2> /dev/null || true); do
+		[ "$machine" != "${CBUILD_LINUX_LANE_RUN:-}" ] || continue
+		rows="$("${orb[@]}" run -m "$machine" docker ps --format '{{.Names}}|{{.Ports}}' 2> /dev/null)" || continue
+		names=''
+		for port in "${lane_ports[@]}"; do
+			while IFS='|' read -r name ports; do
+				[ -n "$name" ] || continue
+				case "$ports" in *":${port}->"*) ;; *) continue ;; esac
+				case " $names " in *" $name "*) ;; *) names="${names:+$names }$name" ;; esac
+			done <<< "$rows"
+		done
+		[ -n "$names" ] || continue
+		echo "lane ${lane}: OrbStack's Linux machine ${machine} holds the lane's ports with ${names}, which answer on this Mac ahead of its own sites. Stop them: orb run -m ${machine} docker stop ${names}" >&2
+		held=0
+	done
+	return "$held"
+}
 if held_elsewhere; then exit 69; fi # EX_UNAVAILABLE
+if held_in_linux; then exit 69; fi
 
 # shellcheck source=tools/lock.sh
 source "$(dirname "$0")/lock.sh"
@@ -173,7 +202,7 @@ forward() {
 trap forward INT TERM
 trap release EXIT
 # Sites another checkout started while this command waited for the lock.
-if held_elsewhere; then exit 69; fi
+if held_elsewhere || held_in_linux; then exit 69; fi
 # A stop before the command starts: it never starts.
 [ "$stopping" -eq 0 ] || stop
 # In the background so a TERM to this script reaches the command and still releases the lane; `<&0` keeps the

@@ -26,10 +26,13 @@ namespace {
 				return (object) array( 'arguments' => self::$arguments );
 			}
 
+			// What a test's call left, its commands and words too, as a new process starts (the 1.13.0 audit's T1-17).
 			public static function reset(): void {
-				self::$lines  = array();
-				self::$items  = array();
-				self::$format = '';
+				self::$lines     = array();
+				self::$items     = array();
+				self::$format    = '';
+				self::$commands  = array();
+				self::$arguments = array( 'cbuild' );
 			}
 			public static function add_command( string $name, $callable, array $args = array() ): bool {
 				self::$commands[ $name ] = $callable;
@@ -59,6 +62,12 @@ namespace WP_CLI\Utils {
 		function format_items( string $format, array $items, $fields ): void {
 			\WP_CLI::$format = $format;
 			\WP_CLI::$items  = $items;
+		}
+	}
+	if ( ! function_exists( 'WP_CLI\Utils\get_flag_value' ) ) {
+		// As WP-CLI's (php/utils.php): the flag's value where it is given, else the default.
+		function get_flag_value( array $assoc_args, string $flag, $default = null ) {
+			return $assoc_args[ $flag ] ?? $default;
 		}
 	}
 }

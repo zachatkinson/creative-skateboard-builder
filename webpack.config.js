@@ -19,6 +19,9 @@ const { Bundled } = require( './tools/bundled-packages.cjs' );
 // What the plugin prints inline, built from assets/src/inline/ to build/inline/<file>.php (L1-15, S3-10).
 const { Inline } = require( './tools/inline-assets.cjs' );
 
+/** The QR dialog's entry: a stylesheet alone, so the empty script webpack writes beside it is not shipped (D-3979). */
+const STYLES_ALONE = 'builder/qr-dialog';
+
 const ADMIN = {
 	// The Cart and Checkout blocks' line filters and the carts' styles (milestone 5): a classic script too, since
 	// WooCommerce's `wc.blocksCheckout` is one.
@@ -44,9 +47,39 @@ const ADMIN = {
 		__dirname,
 		'assets/src/admin/spec-tables.ts'
 	),
+	// The QR dialog's styles (F2-4, D-3979): a stylesheet alone, build/builder/qr-dialog.css, which the 3D view's chunk
+	// links once a desktop is offered the dialog, so the builder's blocking stylesheet holds none of it.
+	[ STYLES_ALONE ]: path.resolve(
+		__dirname,
+		'assets/src/builder/qr-dialog.scss'
+	),
 };
 
 // Asked for the blocks' scripts only once there is a block: with none, wp-scripts warns that it found no entry.
+/**
+ * Drops the empty script, and its asset file, that webpack writes for an entry that is a stylesheet alone, and the
+ * stylesheet's right-to-left copy, which the page never asks for.
+ */
+class StylesAlone {
+	apply( compiler ) {
+		compiler.hooks.thisCompilation.tap( 'StylesAlone', ( compilation ) => {
+			compilation.hooks.processAssets.tap(
+				{
+					name: 'StylesAlone',
+					stage: compiler.webpack.Compilation
+						.PROCESS_ASSETS_STAGE_REPORT,
+				},
+				() => {
+					// Its right-to-left copy too: the rules are all logical, so the two are the same file.
+					for ( const file of [ '.js', '.asset.php', '-rtl.css' ] ) {
+						compilation.deleteAsset( STYLES_ALONE + file );
+					}
+				}
+			);
+		} );
+	}
+}
+
 const blocks =
 	fs.globSync( 'assets/src/**/block.json', { cwd: __dirname } ).length > 0;
 
@@ -83,6 +116,7 @@ module.exports = [
 			new Later(),
 			new Bundled( 'scripts' ),
 			new Inline(),
+			new StylesAlone(),
 		],
 		entry: async () => ( {
 			...( blocks ? await scripts.entry() : {} ),

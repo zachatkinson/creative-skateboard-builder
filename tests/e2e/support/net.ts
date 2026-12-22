@@ -25,6 +25,12 @@ export interface ExpectedFailure {
 	status?: number;
 }
 
+/**
+ * What the net reads of a test: its ID, which keys its declarations, and its status. A test's own `TestInfo` is one;
+ * `support.spec.ts` gives its cases' verdicts one of their own, so they never touch the test's (D-4018).
+ */
+export type Judged = Pick< TestInfo, 'testId' | 'status' >;
+
 /** What one thing the net heard was. */
 export interface Heard {
 	/** A response, a request that never got one, a console error or a thrown error, or a console warning. */
@@ -97,7 +103,7 @@ export function isAbort( error: string ): boolean {
  * @param expected Each failure: its address, and its status where it matters.
  */
 export function expectedFailures(
-	info: TestInfo,
+	info: Judged,
 	...expected: ExpectedFailure[]
 ): void {
 	entry( info ).failures.push( ...expected );
@@ -109,7 +115,7 @@ export function expectedFailures(
  * @param info The test's info.
  * @param said Each warning's words.
  */
-export function expectedWarnings( info: TestInfo, ...said: RegExp[] ): void {
+export function expectedWarnings( info: Judged, ...said: RegExp[] ): void {
 	entry( info ).warnings.push( ...said );
 }
 
@@ -123,7 +129,7 @@ export function expectedWarnings( info: TestInfo, ...said: RegExp[] ): void {
  * @param info  The test's info.
  * @param heard Everything the net heard.
  */
-export function unexpected( info: TestInfo, heard: Heard[] ): string[] {
+export function unexpected( info: Judged, heard: Heard[] ): string[] {
 	const { failures, warnings } = entry( info );
 	declared.delete( info.testId );
 	if ( 'skipped' === info.status ) {
@@ -203,7 +209,7 @@ function told( heard: Heard ): string {
  *
  * @param info The test's info.
  */
-function entry( info: TestInfo ) {
+function entry( info: Judged ) {
 	let found = declared.get( info.testId );
 	if ( undefined === found ) {
 		found = { failures: [], warnings: [] };

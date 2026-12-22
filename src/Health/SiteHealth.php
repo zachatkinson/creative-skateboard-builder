@@ -25,14 +25,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Four tests on Tools > Site Health, five on a network, and the section `SiteInfo` adds to its Info tab (C-96,
- * D-1234). Two are direct: the specs index up to date and no failed background job, each a saved place read and failed
- * actions counted; on a network a third says whether the must-use file is in place that tidies up after a deleted
- * site or account (D-220). Two read every drawn part or every part, so they are asynchronous: the page asks for each
- * over REST once it has drawn, and WordPress's weekly check calls it (D-094). One is whether composed pictures can be drawn and
- * saved, from the host's libraries, the uploads folder and the drawn parts' layer images (D-198, from 1.7.0 async,
- * PERF-4, D-1775); the other runs the Catalogue check. Nothing here is about a person. This class registers them;
- * each test's verdict, in the shop's words, is its own class (the 1.10.0 audit's ALL-G-3).
+ * Four tests on Tools > Site Health, five on a network, and the section `SiteInfo` adds to its Info tab (C-96, D-1234),
+ * with the free space's, the graphics' and the name key's tests that the container's additions give it while the shop
+ * uses graphics (D-2549, D-2731, D-2705, D-2770). Of the four, two are direct: the specs index up to date and no failed
+ * background job, each a saved place read and failed actions counted; on a network a third says whether the must-use
+ * file is in place that tidies up after a deleted site or account (D-220). Two read every drawn part or every part, so
+ * they are asynchronous: the page asks for each over REST once it has drawn, and WordPress's weekly check calls it
+ * (D-094). One is whether composed pictures can be drawn and saved, from the host's libraries, the uploads folder and
+ * the drawn parts' layer images (D-198, from 1.7.0 async, PERF-4, D-1775); the other runs the Catalogue check. Nothing
+ * here is about a person. This class registers them; each test's verdict, in the shop's words, is its own class (the
+ * 1.10.0 audit's ALL-G-3).
+ *
+ * @phpstan-import-type Result from HealthResult
  *
  * @since 0.3.0
  */
@@ -330,7 +334,7 @@ final class SiteHealth implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function index(): array {
 		return ( new IndexVerdict( $this->health ) )->result();
@@ -341,7 +345,7 @@ final class SiteHealth implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function jobs(): array {
 		return ( new JobsVerdict( $this->health, $this->migrations ) )->result();
@@ -353,7 +357,7 @@ final class SiteHealth implements Hookable {
 	 *
 	 * @since 0.8.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function network(): array {
 		return NetworkVerdict::result();
@@ -364,7 +368,7 @@ final class SiteHealth implements Hookable {
 	 *
 	 * @since 0.7.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function pictures(): array {
 		return ( new PicturesVerdict( $this->pictures, $this->renditions ) )->result();
@@ -376,7 +380,7 @@ final class SiteHealth implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function catalogue(): array {
 		return ( new CatalogueVerdict( $this->check ) )->result();

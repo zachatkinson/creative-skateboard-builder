@@ -127,7 +127,7 @@ final class PrintFiles {
 	 * @return PrintOutcome|array{0: string, 1: PrintLayout, 2: int, 3: string, 4: string}
 	 */
 	private function planned( int $order, int $item ): PrintOutcome|array {
-		$found = $this->reviews->lines( $order )[ $item ] ?? null;
+		$found = ReviewLine::of( $this->reviews, $order, $item );
 		if ( null === $found || ReviewState::Approved !== $found['review']->state ) {
 			return PrintOutcome::NotApproved;
 		}

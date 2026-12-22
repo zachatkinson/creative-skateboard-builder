@@ -79,7 +79,7 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 	 * @api Nothing of this release asks it here: the container answers `Port\NamedLayers` with `WooNamedLayers` (the
 	 *      1.10.0 audit's ALL-E5, D-2983). 1.9.0's container answers that port with this class
 	 *      (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.9.0 still does (D-208). It
-	 *      goes in 1.13.0 if 1.11.0's list no longer names it (D-2584, D-3686).
+	 *      goes in 1.14.0 if 1.13.0's list no longer names it (D-2584, D-3686).
 	 *
 	 * @param string ...$files Files' names.
 	 * @return array<string, list<int>>

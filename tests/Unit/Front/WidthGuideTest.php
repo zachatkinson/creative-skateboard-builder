@@ -16,7 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Spec (configurator): The deck's width first, "Not sure of your width?". A shop's rows through `cbuild_width_guide`
+ * Spec (configurator): The deck's width first, "Not sure? Help me pick a width". A shop's rows through `cbuild_width_guide`
  * are shown as plain text, a row without both a shoe size and a width is left out, and twelve rows are shown at most.
  */
 final class WidthGuideTest extends TestCase {

@@ -140,6 +140,7 @@ export function page( anchor = true ): HTMLAnchorElement | null {
 			</div>
 			<p class="cbuild-3d__failed">The 3D view can't be shown here.</p>
 			<form id="cbuild-review-form"></form>
+			<template class="cbuild-3d__qr-styles"><link rel="stylesheet" href="https://shop.test/build/builder/qr-dialog.css?ver=1" data-cbuild-qr></template>
 			<dialog class="cbuild-3d__qr"><input class="cbuild-3d__qr-link" readonly></dialog>
 		</div>`;
 	setElement( document.querySelector< HTMLElement >( '.cbuild__status' ) );
@@ -148,9 +149,10 @@ export function page( anchor = true ): HTMLAnchorElement | null {
 }
 
 /**
- * Let every promise waiting settle.
+ * Let every promise waiting settle, AR's opening loaded with the 3D view's chunk among them (D-3940).
  */
 export const settle = async (): Promise< void > => {
+	await vi.dynamicImportSettled();
 	for ( let i = 0; i < 10; i++ ) {
 		await Promise.resolve();
 	}
@@ -168,8 +170,23 @@ export const needs = (): Needs =>
 export const xrNeeds = (): XrNeeds =>
 	loaded.webXr.mock.calls[ 0 ]![ 0 ] as XrNeeds;
 
+/**
+ * The frames a test asked the page for, each cancelled once it ends: a frame left waiting, as `sayAgain()`'s, would
+ * otherwise write the store's shared state during a later test, now that `settle()` waits for a dynamic import, which
+ * takes as long as a frame (D-3940).
+ */
+const asked: number[] = [];
+
 export function resetStore(): void {
 	beforeEach( () => {
+		const ask = window.requestAnimationFrame.bind( window );
+		vi.spyOn( window, 'requestAnimationFrame' ).mockImplementation(
+			( run ) => {
+				const id = ask( run );
+				asked.push( id );
+				return id;
+			}
+		);
 		reset();
 		vi.clearAllMocks();
 		opened.open.mockImplementation( () => drawn );
@@ -222,7 +239,12 @@ export function resetStore(): void {
 	} );
 
 	afterEach( () => {
+		asked
+			.splice( 0 )
+			.forEach( ( id ) => window.cancelAnimationFrame( id ) );
 		document.body.innerHTML = '';
+		// The QR dialog's stylesheet, which the store links in the head (D-3979).
+		document.head.innerHTML = '';
 		vi.restoreAllMocks();
 	} );
 }

@@ -31,9 +31,6 @@ export type Spot = Readonly<
 export type Deck = Scene[ 'deck' ];
 export type Trucks = NonNullable< Scene[ 'trucks' ] >;
 export type Wheels = NonNullable< Scene[ 'wheels' ] >;
-export type Risers = NonNullable< Scene[ 'risers' ] >;
-export type Bolts = NonNullable< Scene[ 'bolts' ] >;
-export type Grip = NonNullable< Scene[ 'grip' ] >;
 
 /** The scene's parts, each drawn as a group of its own, so a change to one swaps that group alone. */
 export const SLOTS = [ 'deck', 'trucks', 'wheels', 'risers', 'bolts' ] as const;

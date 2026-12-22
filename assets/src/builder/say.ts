@@ -29,7 +29,34 @@ function first( view: Shown ): string {
 	if ( view.errors.shown ) {
 		return '.cbuild-errors';
 	}
-	return view.isChanges ? '.cbuild-changes__heading' : '.cbuild__heading';
+	if ( view.isChanges ) {
+		return '.cbuild-changes__heading';
+	}
+	// The deck step's artwork state: its one task is the editor on the stage, a phone's first block (#375, D-3881).
+	return view.step.artwork ? EDITOR : '.cbuild__heading';
+}
+
+/** The editor on the stage, by its anchor. */
+const EDITOR = '#cbuild-graphic';
+
+/**
+ * Focus what the template's selector finds once the page shows the new view, as the Interactivity API renders it
+ * before the next frame. The editor is brought to the top first and focused unscrolled: focus alone left the scroll
+ * to the browser, and WebKit, finding it partly on the screen, did not move it; it then grew above the cards, and the
+ * browser's scroll anchoring kept the card in place, the editor pushed off the top (CI run 51006983417; D-4058).
+ *
+ * @param target The selector.
+ */
+function focusOn( target: string ): void {
+	window.requestAnimationFrame( () => {
+		const found = root?.querySelector< HTMLElement >( target );
+		if ( EDITOR !== target ) {
+			found?.focus();
+			return;
+		}
+		found?.scrollIntoView( { block: 'start' } );
+		found?.focus( { preventScroll: true } );
+	} );
 }
 
 /**
@@ -58,6 +85,11 @@ export function say(
 	if ( guided instanceof Object ) {
 		swappedFrom = guided.swap;
 	}
+	// A view that begins the artwork state: the cards a pick or the upload's link was pressed on give way to the editor
+	// (#375, D-3881). A step change focuses the same below.
+	if ( view.step.artwork && ! before.step.artwork ) {
+		focusOn( first( view ) );
+	}
 	if ( 'replace' === history ) {
 		state.status = view.status;
 		return;
@@ -83,11 +115,7 @@ export function say(
 	state.status = view.isChanges ? view.status : '';
 	const around = config.title ?? { before: '', after: '' };
 	document.title = around.before + view.title + around.after;
-	const target = first( view );
-	// The page shows the new view once the Interactivity API has rendered it, before the next frame.
-	window.requestAnimationFrame( () => {
-		root?.querySelector< HTMLElement >( target )?.focus();
-	} );
+	focusOn( first( view ) );
 }
 
 /**
@@ -104,13 +132,11 @@ function guide( state: State, view: Shown, guided: 'show' | 'skip' ): void {
 	if ( 'skip' === guided ) {
 		root?.querySelector( '.cbuild-guide__ask' )?.removeAttribute( 'open' );
 	}
-	const target =
+	focusOn(
 		'show' === guided && true === view.guide?.asked && ! view.errors.shown
 			? '.cbuild-guide__heading'
-			: first( view );
-	window.requestAnimationFrame( () => {
-		root?.querySelector< HTMLElement >( target )?.focus();
-	} );
+			: first( view )
+	);
 }
 
 /**
@@ -161,11 +187,18 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	// After Show more the region says how many it added, and the card focus goes to is read with it.
 	state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
 	if ( more ) {
-		window.requestAnimationFrame( () => {
-			root?.querySelector< HTMLElement >(
-				`.cbuild-cards > li:nth-child(${ shown + 1 }) input`
-			)?.focus();
-		} );
+		focusOn( `.cbuild-cards > li:nth-child(${ shown + 1 }) input` );
+	}
+	// The width guide's link, followed, gives way to the guide open, which takes focus at its summary (D-4000). Read
+	// before the view is drawn, while the link still has it.
+	const ask = root?.querySelector( '.cbuild-width__ask a' );
+	if ( ask && ask === ask.ownerDocument.activeElement ) {
+		focusOn( '.cbuild-width__guide > summary' );
+	}
+	// Choose a different deck ends the artwork state, its link gone with it: focus goes to the picked deck's card in the
+	// cards it brings back (the M23 walkthrough's W6, D-4034).
+	if ( before.step.artwork && ! view.step.artwork ) {
+		focusOn( '.cbuild-card__control:checked' );
 	}
 }
 

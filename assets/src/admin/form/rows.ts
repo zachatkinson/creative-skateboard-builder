@@ -2,10 +2,11 @@
  * Gives each change the admin kit's table makes to a list's rows (docs/ADMIN-KIT.md) as a new list, as DataForm's data
  * holds them, with the words said of a row. Nothing here draws or posts.
  */
-import type { FieldDescription, Row } from './describe';
+import type { FieldDescription, Row, Value } from './describe';
 import { filled } from './filled';
-import { emptyOf, holds } from './holds';
-import { shownAs, written } from './table';
+import { holds } from './holds';
+import { written } from './number';
+import { shownAs } from './table';
 
 /**
  * Says a sentence to a screen reader, as wp.a11y.speak does.
@@ -143,4 +144,14 @@ export function clashes(
 				columns.every( ( column ) => other[ column ] === row[ column ] )
 		)
 	);
+}
+
+/**
+ * The value a column holds empty: unticked for a checkbox, nothing for the rest. It sat in holds.ts, whose job is
+ * when a field shows (the 1.13.0 release audit's ADM-22, D-3899).
+ *
+ * @param column The column.
+ */
+export function emptyOf( column: Pick< FieldDescription, 'type' > ): Value {
+	return 'boolean' === column.type ? false : '';
 }

@@ -10,6 +10,7 @@ import {
 	REFUSED,
 	axeInView,
 	choose,
+	choosing,
 	clearUploads,
 	editorHooks,
 	upload,
@@ -34,11 +35,41 @@ test.describe( 'the graphic editor', () => {
 		// deck's link moves focus to the field, past it.
 		const lead = editor.locator( '#cbuild-graphic-lead' );
 		await expect( lead ).toBeVisible();
+		// Then the least size for a sharp print of the picked deck, 8.0 in by 31.5 in at 200 DPI (#378, D-3824), in the
+		// shop's number format.
+		const sharp = editor.locator( '#cbuild-graphic-sharp' );
+		await expect( sharp ).toHaveText(
+			/^(For a sharp print that fills this deck, use an image of at least 1,600 by 6,300 pixels\.|.*1\s600.*6\s300.*)$/
+		);
 		await expect(
 			editor.locator( 'input[type=file]' )
 		).toHaveAccessibleDescription(
-			`${ await lead.innerText() } ${ await rights.innerText() }`
+			`${ await lead.innerText() } ${ await rights.innerText() } ${ await sharp.innerText() }`
 		);
+	} );
+
+	// #378 (D-3824): the tips are one press away, closed, with and without the script, and fit a 320 px screen.
+	test( 'keeps the tips for the best print closed until asked for, at 320 px too', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await page.setViewportSize( { width: 320, height: 640 } );
+		const tips = page.locator( '#cbuild-graphic .cbuild-graphic__tips' );
+		await expect( tips ).not.toHaveAttribute( 'open' );
+		const first = tips.locator( 'li' ).first();
+		await expect( first ).toBeHidden();
+		await tips.locator( 'summary' ).click();
+		await expect( first ).toBeVisible();
+		await expect( tips.locator( 'li' ) ).toHaveCount( 3 );
+		const wider = await page.evaluate(
+			() =>
+				document.documentElement.scrollWidth >
+				document.documentElement.clientWidth
+		);
+		expect( wider, 'no sideways scroll' ).toBe( false );
+		if ( false !== javaScriptEnabled ) {
+			await axeInView( page, 'the tips, open', '#cbuild-graphic' );
+		}
 	} );
 
 	// Audit #8 (D-2226): the button goes with the editor, so focus moves to the file field, and it is said once.
@@ -95,26 +126,32 @@ test.describe( 'the graphic editor', () => {
 		);
 	} );
 
-	// #295 (D-2736): the picked deck that takes a graphic links to its upload under the list; with the script the link
-	// moves focus to the file field, without it the browser follows it to the editor.
+	// #295 (D-2736): the picked deck that takes a graphic links to its upload under the list. From 1.13.0 the editor is
+	// on the stage in the step's artwork state alone (#375, D-3880): from the cards the link goes there, followed by the
+	// store with focus on the editor (D-3881), and by the browser to the editor without the script.
 	test( 'links the picked deck to its upload, under the list, and takes focus there', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
+		// The cards, which the artwork state puts away (#375, D-3804).
+		await page.goto( choosing() );
 		const link = page.locator( '.cbuild-card__upload:visible' );
 		await expect( link ).toHaveCount( 1 );
 		await expect( link ).toHaveText(
 			/^(Upload your graphic|Téléverser votre image)$/
 		);
 		await link.click();
+		await expect( page.locator( '.cbuild__stage' ) ).toHaveClass(
+			/cbuild__stage--artwork/
+		);
 		if ( false === javaScriptEnabled ) {
 			await expect( page ).toHaveURL( /#cbuild-graphic$/ );
 			await expect( page.locator( '#cbuild-graphic' ) ).toBeInViewport();
 			return;
 		}
-		const file = page.locator( '#cbuild-graphic-file' );
-		await expect( file ).toBeFocused();
-		await expect( file ).toBeInViewport();
+		await expect( page ).not.toHaveURL( /_choose/ );
+		await expect( page.locator( '#cbuild-graphic' ) ).toBeFocused();
+		await expect( page.locator( '#cbuild-graphic' ) ).toBeInViewport();
 	} );
 
 	// #298 (WCAG 2.4.11): without the script, on a screen wide enough for the bar to stick under the step, the file
@@ -158,9 +195,14 @@ test.describe( 'the graphic editor', () => {
 			const cover = await bar.boundingBox();
 			expect( box ).not.toBeNull();
 			expect( cover ).not.toBeNull();
+			// From 1.13.0 the editor is in the stage, beside the panel whose foot the bar covers (#375, D-3880): clear of the
+			// bar is its foot above the bar's top, or its whole box beside the bar's.
+			const beside =
+				( box?.x ?? 0 ) + ( box?.width ?? 0 ) <= ( cover?.x ?? 0 ) ||
+				( cover?.x ?? 0 ) + ( cover?.width ?? 0 ) <= ( box?.x ?? 0 );
 			expect(
-				( box?.y ?? 0 ) + ( box?.height ?? 0 ),
-				"its foot above the bar's top"
+				beside ? -Infinity : ( box?.y ?? 0 ) + ( box?.height ?? 0 ),
+				"its foot above the bar's top, or beside the bar"
 			).toBeLessThanOrEqual( cover?.y ?? 0 );
 		}
 	} );

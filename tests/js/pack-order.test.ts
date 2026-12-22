@@ -20,7 +20,7 @@ function field( chosen: string[] ) {
 	document.body.innerHTML = `<div id="cbuild_part_specs"><p id="pack-field">
 		<label for="pack" id="pack-label">Wheels in this pack</label>
 		<select id="pack" multiple>${ options }<option value="99">Not chosen</option></select>
-		<span class="cbuild-pack-order" role="list" aria-label="Order of the wheels" data-cbuild-pack-order="pack" data-cbuild-up="Move up" data-cbuild-down="Move down" data-cbuild-moved="${ SAID }" hidden></span>
+		<span class="cbuild-pack-order" role="list" aria-label="Order of the wheels" data-cbuild-pack-order="pack" data-cbuild-up="Move up" data-cbuild-down="Move down" data-cbuild-up-named="Move up %s" data-cbuild-down-named="Move down %s" data-cbuild-moved="${ SAID }" hidden></span>
 	</p></div>`;
 }
 
@@ -68,12 +68,22 @@ describe( "the Mixed pack's order", () => {
 				wheel.getAttribute( 'role' )
 			)
 		).toEqual( [ 'listitem', 'listitem', 'listitem' ] );
-		// Each button's name starts with its words and ends with the wheel's (WCAG 2.5.3).
-		expect( button( 1, 'up' ).textContent ).toBe( 'Move up Retna 54' );
-		expect( button( 1, 'down' ).textContent ).toBe( 'Move down Retna 54' );
-		expect( list().children[ 1 ]!.textContent ).toBe(
-			'Retna 54 Move up Retna 54 Move down Retna 54'
-		);
+		// Each button's name is one translated pattern filled with the wheel's, starting with the words it shows
+		// (WCAG 2.5.3); the words shown are hidden from a screen reader, so the name is not said twice (F4-2, D-3936).
+		const spoken = ( way: 'up' | 'down' ) =>
+			Array.from( button( 1, way ).children ).map( ( part ) => [
+				part.getAttribute( 'aria-hidden' ),
+				part.className,
+				part.textContent,
+			] );
+		expect( spoken( 'up' ) ).toEqual( [
+			[ 'true', '', 'Move up' ],
+			[ null, 'screen-reader-text', 'Move up Retna 54' ],
+		] );
+		expect( spoken( 'down' ) ).toEqual( [
+			[ 'true', '', 'Move down' ],
+			[ null, 'screen-reader-text', 'Move down Retna 54' ],
+		] );
 		// WordPress's own looks: the admin's small buttons, the wheel's name for a screen reader alone.
 		expect( list().children[ 1 ]!.className ).toBe(
 			'cbuild-pack-order__wheel'
@@ -89,7 +99,7 @@ describe( "the Mixed pack's order", () => {
 		expect(
 			button( 1, 'up' ).querySelector( '.screen-reader-text' )!
 				.textContent
-		).toBe( ' Retna 54' );
+		).toBe( 'Move up Retna 54' );
 		expect( button( 1, 'up' ).type ).toBe( 'button' );
 		expect( button( 0, 'up' ).disabled ).toBe( true );
 		expect( button( 0, 'down' ).disabled ).toBe( false );
@@ -199,12 +209,18 @@ describe( "the Mixed pack's order", () => {
 
 	it( 'leaves a list with no words its wheels names, and says nothing of a move', () => {
 		field( [ 'Retna 52', 'Retna 54' ] );
-		for ( const words of [ 'cbuildUp', 'cbuildDown', 'cbuildMoved' ] ) {
+		for ( const words of [
+			'cbuildUp',
+			'cbuildDown',
+			'cbuildUpNamed',
+			'cbuildDownNamed',
+			'cbuildMoved',
+		] ) {
 			delete list().dataset[ words ];
 		}
 		const speak = vi.fn();
 		order( document, undefined, speak );
-		expect( button( 0, 'down' ).textContent ).toBe( ' Retna 52' );
+		expect( button( 0, 'down' ).textContent ).toBe( 'Retna 52' );
 		button( 0, 'down' ).click();
 		expect( posted() ).toEqual( [ '11', '10' ] );
 		expect( speak ).not.toHaveBeenCalled();

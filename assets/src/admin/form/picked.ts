@@ -2,7 +2,8 @@
  * Carries out a table's action on the rows picked through the server's own form, in the action's words (D-630).
  */
 import { filled } from './filled';
-import { written, type Picked, type Record_ } from './table';
+import { written } from './number';
+import type { Picked, Record_ } from './table';
 
 /**
  * Whether a row is one the action on the rows picked takes.

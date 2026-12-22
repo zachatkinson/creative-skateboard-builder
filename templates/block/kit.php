@@ -15,11 +15,12 @@ defined( 'ABSPATH' ) || exit;
 
 <!-- wp:group {"tagName":"main","align":"full","layout":{"type":"default"}} -->
 <main class="wp-block-group alignfull">
+<!-- wp:woocommerce/store-notices /-->
+
 <!-- wp:creative-skateboard-builder/builder {"title":true,"align":"full"} /-->
 
 <!-- wp:group {"layout":{"type":"constrained"}} -->
 <div class="wp-block-group">
-<!-- wp:woocommerce/store-notices /-->
 
 <!-- wp:woocommerce/product-details {"align":"wide"} /-->
 </div>

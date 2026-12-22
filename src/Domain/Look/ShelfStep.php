@@ -32,6 +32,7 @@ final readonly class ShelfStep {
 	 * @param SpecKey|null $spec   The slot's size spec, whose sizes each card lists.
 	 * @param Measure|null $width  The deck width asked, on decks.
 	 * @param Measure|null $wanted The size the cards show where the build doesn't decide it.
+	 * @param bool         $every  From 1.13.0, whether every width's decks are asked (#381).
 	 */
 	public function __construct(
 		public Kit $kit,
@@ -39,6 +40,7 @@ final readonly class ShelfStep {
 		public Picks $build,
 		public ?SpecKey $spec,
 		public ?Measure $width,
-		public ?Measure $wanted
+		public ?Measure $wanted,
+		public bool $every = false
 	) {}
 }

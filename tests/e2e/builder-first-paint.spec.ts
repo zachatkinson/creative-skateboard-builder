@@ -102,6 +102,8 @@ test.describe( 'The builder on a page read in part (#370)', () => {
 	for ( const [ name, size ] of [
 		[ '320 px wide', { width: 320, height: 640 } ],
 		[ 'a phone held sideways', { width: 844, height: 390 } ],
+		// The stage shows before the panel is read (D-4050), which beside it on a desktop must not move it.
+		[ 'a desktop', { width: 1280, height: 800 } ],
 	] as const ) {
 		for ( const kit of [ 'the builder', 'the 3D view' ] as const ) {
 			test( `shows nothing of ${ kit } at ${ name } that the rest of its markup then moves`, async ( {
@@ -155,6 +157,17 @@ test.describe( 'The builder on a page read in part (#370)', () => {
 					'the whole page shows the builder'
 				).toBeGreaterThan( 10 );
 				expect( moved, 'seen, then moved' ).toEqual( [] );
+				if ( 'the builder' === kit ) {
+					// D-4050: the board, the page's largest paint, is seen once the stage is read, before the panel is.
+					expect(
+						places.some( ( seen ) =>
+							Object.keys( seen ).some( ( which ) =>
+								which.endsWith( 'img.cbuild-board__image' )
+							)
+						),
+						'the board seen before the builder is whole'
+					).toBe( true );
+				}
 			} );
 		}
 	}

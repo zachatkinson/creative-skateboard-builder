@@ -3,14 +3,13 @@
  * foretold and asked at once (D-308).
  */
 import { getElement } from '@wordpress/interactivity';
-import { chosen, foretell } from './pick-mark';
+import { chosen, foretell, passBy } from './pick-mark';
 import { reserve } from './held-room';
 import { leave as leaveSlot } from './press-leave';
 import { swap } from './board-swap';
 import { cut } from './cut';
 import { fetchBoard, preloadOf } from './board-image';
-import { fields } from './forms';
-import { narrows, nav, picks } from './nav';
+import { narrows, nav, picks, stepFields } from './nav';
 import { root } from './root';
 import { state } from './store-state';
 import { tell } from './tell';
@@ -71,6 +70,7 @@ export const cardActions = {
 		narrows( false );
 		chosen( state.view, input.value );
 		foretell( state.view, input.value );
+		passBy( state.view.step );
 		// No risers takes the slot's photo off the stage now, and where it moves the builder on, its "Showing" line
 		// (#228, D-2617). First: it measures the stage's photos, which the room written below would make the browser
 		// lay out again to answer (COH-T-3, D-3107).
@@ -95,10 +95,7 @@ export const cardActions = {
 		pressed = Number.NEGATIVE_INFINITY;
 		nav( state ).pick(
 			{
-				fields: [
-					...fields( input.form ),
-					[ state.view.step.stepName, state.view.step.slot ],
-				],
+				fields: stepFields( state, input.form ),
 				history: 'replace',
 				// The radio stays picked, and the form's Next sends it.
 				fallback: () => undefined,

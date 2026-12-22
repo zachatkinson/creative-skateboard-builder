@@ -58,7 +58,7 @@ export interface Usdz {
 }
 
 /** What the store gives Quick Look's half. */
-export interface Needs {
+export interface QuickLookNeeds {
 	/** The server's hidden anchor. */
 	anchor: HTMLAnchorElement;
 	/** The 3D view's board, or none where the view has none. */
@@ -195,7 +195,7 @@ class Ahead implements QuickLook {
 	 *
 	 * @param needs The anchor, the board, the offer and whom it tells.
 	 */
-	constructor( private readonly needs: Needs ) {
+	constructor( private readonly needs: QuickLookNeeds ) {
 		this.make = needs.make ?? usdzOf;
 		this.urls = needs.urls ?? URL;
 		this.later = needs.later ?? wait;
@@ -351,6 +351,6 @@ class Ahead implements QuickLook {
  * @param needs The anchor, the board, the offer and whom it tells.
  * @return The half, or none where the anchor isn't the server's form.
  */
-export function quickLook( needs: Needs ): QuickLook | null {
+export function quickLook( needs: QuickLookNeeds ): QuickLook | null {
 	return fits( needs.anchor ) ? new Ahead( needs ) : null;
 }

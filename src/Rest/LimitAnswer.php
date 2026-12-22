@@ -1,6 +1,6 @@
 <?php
 /**
- * The rate limit's refusal, for the plugin's routes.
+ * The rate limit's refusal, and every refusal's answer, for the plugin's routes.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -21,7 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * One request counted against the builder's rate limit, by the connection's address or the trusted proxy's header, and
  * the 429 that says how long to wait past it: the state route's and, from 1.9.0, the graphics route's (spec: Your own
- * graphic, Rate).
+ * graphic, Rate). `refusal()` builds every refusal's answer, the 507 and 503 of an upload among them, not only a
+ * rate limit's (D-2287); it keeps the name it shipped with, as the API's snapshot reads the codes passed to it (W6-7,
+ * D-3922).
  *
  * @since 1.9.0
  */
@@ -36,8 +37,7 @@ final class LimitAnswer {
 	 * @param WP_REST_Request<array<string, mixed>> $request The request.
 	 */
 	public static function past( RateLimit $limit, WP_REST_Request $request ): ?WP_REST_Response {
-		$header = $limit->header();
-		return self::after( $limit->wait( ...Sender::of( $header, Cast::str( $request->get_header( $header ) ) ) ) );
+		return self::after( $limit->wait( ...RequestSender::of( $limit, $request ) ) );
 	}
 
 	/**

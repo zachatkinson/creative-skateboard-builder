@@ -139,12 +139,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$first = LayerFiles::attachment( 420, 1626 );
 		$name  = $this->service( PartLayers::class )->fileName( $first );
 		// The same name uploaded in another month: WordPress renames a clash in one folder only.
-		$twin  = LayerFiles::attachment( 420, 1626 );
-		$older = wp_upload_dir()['basedir'] . '/2025/01/' . $name;
-		wp_mkdir_p( dirname( $older ) );
-		rename( (string) get_attached_file( $twin ), $older );
-		$this->moved[] = $older;
-		update_attached_file( $twin, $older );
+		$twin  = $this->twin( $name, '2025/01' );
 		self::assertSame( array( $first, $twin ), $this->service( PartLayers::class )->named( $name ), 'two images uploaded with one name' );
 		$small = LayerFiles::attachment( 419, 1625 );
 
@@ -179,12 +174,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 			);
 			update_attached_file( $decoy, wp_upload_dir()['basedir'] . "/2025/03/cbuild-crowded-copy-{$n}.png" );
 		}
-		$image = LayerFiles::attachment( 420, 1626 );
-		$named = wp_upload_dir()['basedir'] . '/2025/04/cbuild-crowded.png';
-		wp_mkdir_p( dirname( $named ) );
-		rename( (string) get_attached_file( $image ), $named );
-		$this->moved[] = $named;
-		update_attached_file( $image, $named );
+		$image = $this->twin( 'cbuild-crowded.png', '2025/04' );
 		self::assertSame( array( $image ), $this->service( PartLayers::class )->named( 'cbuild-crowded.png' ) );
 		self::assertSame( array(), $this->service( PartLayers::class )->named( 'crowded.png' ), 'a name is the whole name' );
 	}
@@ -199,12 +189,7 @@ final class LayerColumnTest extends IntegrationTestCase {
 		$deck->save();
 		$name = $this->service( PartLayers::class )->fileName( $own );
 		// The same name uploaded in another month.
-		$twin  = LayerFiles::attachment( 420, 1626 );
-		$older = wp_upload_dir()['basedir'] . '/2025/02/' . $name;
-		wp_mkdir_p( dirname( $older ) );
-		rename( (string) get_attached_file( $twin ), $older );
-		$this->moved[] = $older;
-		update_attached_file( $twin, $older );
+		$twin = $this->twin( $name, '2025/02' );
 		self::assertCount( 2, $this->service( PartLayers::class )->named( $name ) );
 
 		foreach ( array( $name, (string) $own ) as $cell ) {
@@ -234,5 +219,21 @@ final class LayerColumnTest extends IntegrationTestCase {
 		self::assertSame( array( SpecImport::KEEP_LAYER, 0 ), array_column( $plan, 'layer' ) );
 		self::assertNotSame( '', self::layer( $parent->get_id() ) );
 		self::assertSame( '', self::layer( $variation->get_id() ) );
+	}
+
+	/**
+	 * An image uploaded with this name in an older month's folder, as WordPress renames a clash in one folder only.
+	 *
+	 * @param string $name  The file's name.
+	 * @param string $month The month's folder, as `2025/01`.
+	 */
+	private function twin( string $name, string $month ): int {
+		$image = LayerFiles::attachment( 420, 1626 );
+		$older = wp_upload_dir()['basedir'] . '/' . $month . '/' . $name;
+		wp_mkdir_p( dirname( $older ) );
+		rename( (string) get_attached_file( $image ), $older );
+		$this->moved[] = $older;
+		update_attached_file( $image, $older );
+		return $image;
 	}
 }

@@ -33,12 +33,13 @@ final class GraphicCheckout {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @param BuildState  $states  Builds a kit's state.
-	 * @param ArtPlacing  $placing Knows what is placed on a kit's deck.
-	 * @param OwnGraphics $own     Finds the shopper's own graphic, to check a carted one again (D-2684).
-	 * @param PlacedArts  $kept    What the visit keeps placed on each kit, asked before any state is built.
+	 * @param BuildState       $states  Builds a kit's state.
+	 * @param ArtPlacing       $placing Knows what is placed on a kit's deck.
+	 * @param PlaceableGraphic $mine Finds the shopper's own graphic, to check a carted one again (D-2684): one staff
+	 *                               may read but did not upload is gone from their cart (from 1.13.0, SEC-3, D-3900).
+	 * @param PlacedArts       $kept    What the visit keeps placed on each kit, asked before any state is built.
 	 */
-	public function __construct( private BuildState $states, private ArtPlacing $placing, private OwnGraphics $own, private PlacedArts $kept ) {}
+	public function __construct( private BuildState $states, private ArtPlacing $placing, private PlaceableGraphic $mine, private PlacedArts $kept ) {}
 
 	/**
 	 * The shopper's own graphic as placed on the deck a build counts, so that its add is judged here, or null where it
@@ -102,6 +103,6 @@ final class GraphicCheckout {
 	 */
 	public function gone( mixed $stored ): bool {
 		$line = GraphicLine::read( $stored );
-		return null !== $line && null === $this->own->find( $line->token );
+		return null !== $line && null === $this->mine->of( $line->token );
 	}
 }

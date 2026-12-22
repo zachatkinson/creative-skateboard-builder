@@ -15,6 +15,7 @@ use function array_values;
 use function cos;
 use function deg2rad;
 use function in_array;
+use function intdiv;
 use function max;
 use function min;
 use function round;
@@ -22,19 +23,25 @@ use function sin;
 use function sqrt;
 
 /**
- * The covering rule (#343, D-3172; spec: The editor (A2), The server decides). A moved graphic is kept where 1.10.0 kept
- * it, its middle on the bleed, or past that anywhere the placed and turned graphic still covers the bleed, so any part
- * of a large or turned picture can be slid onto the deck. Sent where it does neither, it goes to the nearer of the two,
- * but not to the hold where that would move it along an axis the covering place keeps: only the axis that broke cover is
- * brought back (D-3299).
- * And the edges of the bleed a placement leaves bare, which the editor says.
+ * The overlap rule (#377, D-3820; spec: The editor (A2), The server decides). From 1.13.0 a graphic need not cover the
+ * deck: it may be as small as the size floor, its shorter side a tenth of the deck's width, and moved anywhere so long as
+ * the part of it on the deck reaches at least the floor along each of its own sides. Its middle is never held: any part
+ * of a large or turned picture can be brought onto the deck, and none can be lost off it. Until 1.13.0 a moved graphic
+ * was kept covering the bleed, or its middle on it (#343, D-3172, D-3299). And the edges of the bleed a placement leaves
+ * bare, which the editor says.
  *
  * The graphic is read along its own sides, turned clockwise as it is drawn, not by its upright box, which covers more
- * than the graphic does at any turn but a quarter. The bleed's ends are round, as the editor draws them.
+ * than the graphic does at any turn but a quarter. The deck's and the bleed's ends are round, as the editor draws them.
  *
  * @since 1.11.0
  */
 final class Covering {
+
+	/**
+	 * The size floor's share of the deck's width: a tenth, so the graphic is still big enough to see and grab and its
+	 * handles never overlap (#377).
+	 */
+	private const int FLOOR = 10;
 
 	/**
 	 * The farthest a middle is written from the deck's, as `Placement::PATTERN` reads it: seven digits.
@@ -42,16 +49,16 @@ final class Covering {
 	private const int FARTHEST = 9999999;
 
 	/**
-	 * What a placement may be past covering and still be read as covering: a micrometre and a half, more than a middle
-	 * written whole is moved by its rounding, so a placement kept is kept again as it is and leaves no edge bare, and
-	 * never a whole number, so a placement on whole micrometres is never as far as it, where a float's error would
-	 * decide.
+	 * What a placement may be past its hold and still be read as on it: a micrometre and a half, more than a middle
+	 * written whole is moved by its rounding, so a placement kept is kept again as it is, and never a whole number, so a
+	 * placement on whole micrometres is never as far as it, where a float's error would decide.
 	 */
 	private const float SLACK = 1.5;
 
 	/**
-	 * The placement the server keeps: its width and turn held as `Placement::within()` holds them, its middle as the
-	 * rule says.
+	 * The placement the server keeps: its width at least the size floor's, its shorter side a tenth of the deck's width, within `Placement::within()`'s, its turn
+	 * within a circle, and its middle where it was sent while the part on the deck reaches the floor along each of the
+	 * graphic's own sides; past that, brought back along that side alone, as far as it broke the rule.
 	 *
 	 * @since 1.11.0
 	 *
@@ -60,32 +67,23 @@ final class Covering {
 	 * @param Placement $sent The placement sent.
 	 */
 	public static function kept( DeckSize $deck, ArtSize $art, Placement $sent ): Placement {
-		// The middle's hold, 1.10.0's: a placement on it is no distance from it, so it is kept as it was.
 		$held            = $sent->within( $deck );
-		$bleed           = $deck->bleed();
+		$width           = max( $held->width, min( Placement::WIDEST * $deck->length, self::least( $deck, $art ) ) );
+		$cut             = $deck->cut();
+		$floor           = self::floor( $deck );
 		[ $side, $down ] = self::sides( $held->turn );
-		// Along each of its sides, its middle may be at most half the side, less how far the bleed reaches that way.
-		$wide = $held->width / 2 - self::reach( $bleed, $side );
-		$high = $art->height( $held->width ) / 2 - self::reach( $bleed, $down );
-		if ( $wide < 0 || $high < 0 ) {
-			return $held;
-		}
-		$along = $sent->x * $side[0] + $sent->y * $side[1];
-		$below = $sent->x * $down[0] + $sent->y * $down[1];
+		// Along each of its sides, its middle may be as far from the deck's as the deck reaches that way and half the
+		// side, less the floor: there the part on the deck is the floor.
+		$wide  = self::reach( $cut, $side ) + $width / 2 - $floor;
+		$high  = self::reach( $cut, $down ) + $art->height( $width ) / 2 - $floor;
+		$along = $held->x * $side[0] + $held->y * $side[1];
+		$below = $held->x * $down[0] + $held->y * $down[1];
 		if ( abs( $along ) <= $wide + self::SLACK && abs( $below ) <= $high + self::SLACK ) {
-			return new Placement( $sent->x, $sent->y, $held->width, $held->turn );
+			return new Placement( $held->x, $held->y, $width, $held->turn );
 		}
-		$along   = max( -$wide, min( $wide, $along ) );
-		$below   = max( -$high, min( $high, $below ) );
-		$x       = $along * $side[0] + $below * $down[0];
-		$y       = $along * $side[1] + $below * $down[1];
-		$there   = new Placement( self::written( $x ), self::written( $y ), $held->width, $held->turn );
-		$sideway = ( $held->x !== $sent->x && $there->x === $sent->x ) || ( $held->y !== $sent->y && $there->y === $sent->y );
-		// The hold would move the middle along an axis the covering place keeps as released: a drag down would jump
-		// sideways (the pre-audit walkthrough's defect 8, D-3299). Only the axis that broke cover is brought back.
-		return $sideway || ( $x - $sent->x ) ** 2 + ( $y - $sent->y ) ** 2 < ( $held->x - $sent->x ) ** 2 + ( $held->y - $sent->y ) ** 2
-			? $there
-			: $held;
+		$along = max( -$wide, min( $wide, $along ) );
+		$below = max( -$high, min( $high, $below ) );
+		return new Placement( self::written( $along * $side[0] + $below * $down[0] ), self::written( $along * $side[1] + $below * $down[1] ), $width, $held->turn );
 	}
 
 	/**
@@ -173,6 +171,26 @@ final class Covering {
 	 */
 	private static function reach( Outline $bleed, array $direction ): float {
 		return max( self::farthest( $bleed, $direction ) );
+	}
+
+	/**
+	 * The size floor on a deck: a tenth of its width, rounded up, in micrometres.
+	 *
+	 * @param DeckSize $deck The deck.
+	 */
+	private static function floor( DeckSize $deck ): int {
+		return intdiv( $deck->width + self::FLOOR - 1, self::FLOOR );
+	}
+
+	/**
+	 * The least width a graphic prints at on a deck: its shorter side at the floor, rounded up.
+	 *
+	 * @param DeckSize $deck The deck.
+	 * @param ArtSize  $art  The graphic.
+	 */
+	private static function least( DeckSize $deck, ArtSize $art ): int {
+		// Upright or square, the width is the shorter side and the floor itself; wider, the floor over the height's share.
+		return intdiv( self::floor( $deck ) * max( $art->width, $art->height ) + $art->height - 1, $art->height );
 	}
 
 	/**

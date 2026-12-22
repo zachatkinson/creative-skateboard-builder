@@ -9,9 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use WC_Order_Item_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,7 +36,7 @@ final class GraphicLineLead {
 	 * @param int                   $days The days the shop's one-off decks add now.
 	 */
 	public static function keep( WC_Order_Item_Product $item, int $days ): void {
-		if ( null !== GraphicLine::read( $item->get_meta( GraphicLineKeys::LINE, true ) ) ) {
+		if ( null !== ItemGraphic::of( $item ) ) {
 			$item->add_meta_data( DeckLineKeys::LEAD_DAYS, (string) $days, true );
 		}
 	}

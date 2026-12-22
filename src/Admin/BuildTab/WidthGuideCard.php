@@ -11,11 +11,17 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\LimitWords;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
+use CreativeBranding\SkateboardBuilder\Words\WidthHelpWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,6 +45,11 @@ final class WidthGuideCard {
 	 * The card's list of rows, which a refused row is summed up on.
 	 */
 	public const string ROWS = 'guide_rows';
+
+	/**
+	 * The most common adult width's path among the tab's fields (1.13.0, #381, D-3887).
+	 */
+	private const string COMMON = 'settings.' . CommonWidth::KEY;
 
 	/**
 	 * Constructor.
@@ -83,6 +94,15 @@ final class WidthGuideCard {
 						$plugins ? '1' : '',
 						array( 'note' => __( 'The builder\'s rows go by US shoe size and are shown in the shopper\'s language. Ticked, the rows below are not saved: untick it to save your own. With no rows, the guide has the builder\'s.', 'creative-skateboard-builder' ) )
 					),
+					// From 1.13.0, the width "I don't know the size" names (#381, D-3887).
+					$this->fields->field(
+						Cards::at( self::COMMON ),
+						Cards::name( self::COMMON ),
+						UnitLabel::of( self::label( CommonWidth::KEY ), Labels::sign( Unit::Inch ) ),
+						'text',
+						Cards::measure( $document[ CommonWidth::KEY ] ?? '' ),
+						array( 'note' => self::commonNote() )
+					),
 				)
 			),
 		);
@@ -109,6 +129,9 @@ final class WidthGuideCard {
 			Cards::toggle( 'guide_plugins', 'settings.width_guide.plugins', self::label( 'width_guide.plugins' ), $plugins ? '1' : '' )
 				->help( /* translators: A field's help, 140 characters at most. */ __( 'By US shoe size, in the shopper\'s language. Turn it off to show and save rows of your own.', 'creative-skateboard-builder' ) ),
 			self::rowsField( $rows ),
+			Cards::typed( 'guide_common', self::COMMON, self::label( CommonWidth::KEY ), $settings[ CommonWidth::KEY ] ?? '' )
+				->suffix( Labels::sign( Unit::Inch ) )
+				->help( sprintf( /* translators: 1: the deck widths it takes, such as 5″ to 12″. 2: a deck width, such as 8.25″. A field's help, 140 characters at most. */ __( 'From %1$s. Suggested to a shopper who does not know their size. Leave it empty for %2$s.', 'creative-skateboard-builder' ), self::widths(), self::common() ) ),
 			Field::says(
 				'guide_said',
 				self::title(),
@@ -122,7 +145,7 @@ final class WidthGuideCard {
 		);
 		return array(
 			'fields' => $fields,
-			'card'   => Card::of( 'guide_card', self::title(), array( self::FIRST, 'guide_plugins', self::ROWS ) )->closed( 'guide_said' ),
+			'card'   => Card::of( 'guide_card', self::title(), array( self::FIRST, 'guide_plugins', self::ROWS, 'guide_common' ) )->closed( 'guide_said' ),
 		);
 	}
 
@@ -137,7 +160,7 @@ final class WidthGuideCard {
 	 */
 	public static function typedOver( array $sent ): bool {
 		$settings = is_array( $sent['settings'] ?? null ) ? $sent['settings'] : array();
-		$guide    = is_array( $settings['width_guide'] ?? null ) ? $settings['width_guide'] : array();
+		$guide    = is_array( $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] ?? null ) ? $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] : array();
 		if ( '' === Cards::text( $guide, 'plugins' ) || ! is_array( $guide['rows'] ?? null ) ) {
 			return false;
 		}
@@ -159,16 +182,41 @@ final class WidthGuideCard {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param string $key The field's key: `width_guide.shown` or `.plugins`, or a row's `shoe`, `from` or `to`.
+	 * @param string $key The field's key: `width_guide.shown` or `.plugins`, `common_width` (1.13.0), or a row's `shoe`,
+	 *                    `from` or `to`.
 	 */
 	public static function label( string $key ): string {
 		return match ( $key ) {
 			'width_guide.shown'   => __( 'Show the width guide', 'creative-skateboard-builder' ),
 			'width_guide.plugins' => __( 'Use the builder\'s rows', 'creative-skateboard-builder' ),
+			CommonWidth::KEY      => __( 'Most common adult width', 'creative-skateboard-builder' ),
 			'shoe'                => __( 'Shoe size', 'creative-skateboard-builder' ),
 			'from'                => __( 'Deck width from', 'creative-skateboard-builder' ),
 			default               => __( 'Deck width to', 'creative-skateboard-builder' ),
 		};
+	}
+
+	/**
+	 * The note under the most common adult width (1.13.0, #381, D-3887).
+	 */
+	private static function commonNote(): string {
+		/* translators: 1: the deck step's guide, as the builder labels it: Not sure? Help me pick a width. 2: the deck widths it takes, such as 5″ to 12″. 3: a deck width, such as 8.25″. */
+		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, under "%1$s", from %2$s. Leave it empty for %3$s.', 'creative-skateboard-builder' ), WidthHelpWords::summary(), self::widths(), self::common() );
+	}
+
+	/**
+	 * The widths the most common adult width takes, from the domain's limits, said alike in its note and its help (the
+	 * 1.13.0 release audit's ADM-1 and ADM-3, D-3895).
+	 */
+	private static function widths(): string {
+		return LimitWords::range( SizeGuide::NARROWEST, SizeGuide::WIDEST, Unit::Inch );
+	}
+
+	/**
+	 * The width a kit with none names, as the notes say it.
+	 */
+	private static function common(): string {
+		return MeasureWords::measure( Measure::inches( CommonWidth::DEFAULT ) );
 	}
 
 	/**
@@ -188,7 +236,7 @@ final class WidthGuideCard {
 	 * @return array{0: array<mixed>, 1: bool, 2: list<array<mixed>>}
 	 */
 	private static function kept( array $settings ): array {
-		$guide   = is_array( $settings['width_guide'] ?? null ) ? $settings['width_guide'] : array();
+		$guide   = is_array( $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] ?? null ) ? $settings[ SettingsDocumentKeys::WIDTH_GUIDE ] : array();
 		$plugins = ! isset( $guide['rows'] );
 		return array( $guide, $plugins, $plugins ? self::pluginRows() : Cards::rows( $guide, 'rows' ) );
 	}

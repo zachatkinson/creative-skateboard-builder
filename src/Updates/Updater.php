@@ -134,7 +134,7 @@ final class Updater {
 			'new_version'  => $manifest->version,
 			'url'          => $manifest->url,
 			'package'      => $manifest->package,
-			'tested'       => self::tested( $manifest->tested, get_bloginfo( 'version' ) ),
+			'tested'       => self::testedHere( $manifest ),
 			'requires'     => $manifest->requires,
 			'requires_php' => $manifest->requires_php,
 		);
@@ -187,7 +187,7 @@ final class Updater {
 			'homepage'      => $manifest->url,
 			'requires'      => $manifest->requires,
 			'requires_php'  => $manifest->requires_php,
-			'tested'        => self::tested( $manifest->tested, get_bloginfo( 'version' ) ),
+			'tested'        => self::testedHere( $manifest ),
 			'download_link' => $manifest->package,
 			'sections'      => array(
 				'description' => '<p>' . esc_html__( 'Complete skateboards built from the parts the shop stocks: fit checked from specs, a picture of the build, the total in view, each part its own cart and order line.', 'creative-skateboard-builder' ) . '</p>',
@@ -261,11 +261,14 @@ final class Updater {
 
 	/**
 	 * Dashboard > Updates > Check again: the source forgets the manifest it keeps, so the next check reads it afresh.
+	 * From 1.13.0 only for who may update plugins: WordPress fires `load-update-core.php` before update-core.php asks
+	 * that, and on a network a site's administrator reaches it (the release audit's SEC-4, D-3901). Core's own
+	 * force-check takes no nonce, and its link is core's, so none is asked here either.
 	 *
 	 * @since 1.7.0
 	 */
 	public function checkAgain(): void {
-		if ( isset( $_GET['force-check'] ) && $this->source instanceof ManifestCache ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only clears a cache, as core's own check does.
+		if ( isset( $_GET['force-check'] ) && $this->source instanceof ManifestCache && current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Core's own force-check takes none (update-core.php); the capability is asked.
 			$this->forget( $this->source );
 		}
 	}
@@ -278,5 +281,14 @@ final class Updater {
 	 */
 	private function forget( ManifestCache $cache ): void {
 		$cache->forget();
+	}
+
+	/**
+	 * The manifest's "Tested up to", as WordPress compares it on this site (`tested()`).
+	 *
+	 * @param Manifest $manifest The release's manifest.
+	 */
+	private static function testedHere( Manifest $manifest ): string {
+		return self::tested( $manifest->tested, get_bloginfo( 'version' ) );
 	}
 }

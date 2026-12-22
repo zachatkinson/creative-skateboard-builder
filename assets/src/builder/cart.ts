@@ -28,6 +28,7 @@ export interface AddItem {
 		picks: Record< string, number >;
 		assembly?: boolean;
 		replace?: string;
+		for?: string;
 		proof?: boolean;
 		rights?: boolean;
 		soft?: boolean;
@@ -49,7 +50,8 @@ const SAID = /^cbuild\[(proof|rights|soft)\]$/;
 
 /**
  * The review form's fields as the Store API takes them: the kit, and under `cbuild` the picks, assembly where the
- * form says, the build it replaces where Edit build sent one, and the confirmations of the shopper's own graphic.
+ * form says, the build it replaces where Edit build sent one, who the board is for where the shopper said, and the
+ * confirmations of the shopper's own graphic.
  *
  * @param fields The form's fields.
  */
@@ -65,6 +67,9 @@ export function body( fields: Iterable< [ string, string ] > ): AddItem {
 			item.cbuild.assembly = '1' === value;
 		} else if ( 'cbuild[replace]' === name ) {
 			item.cbuild.replace = value;
+		} else if ( 'cbuild[for]' === name ) {
+			// Who the board is for, which the server reads only once it has taken the build (#380, D-3891).
+			item.cbuild.for = value;
 		} else {
 			// The confirmations, ticked or not sent at all.
 			const said = SAID.exec( name )?.[ 1 ] as
@@ -91,7 +96,9 @@ function under( cart: string, path: string ): string {
 		url.searchParams.set( 'rest_route', route + path );
 		return url.toString();
 	}
-	return cart + path;
+	// On the parsed path, so a query on the cart's address, as a language plugin's `?lang=fr`, stays a query (F3-12).
+	url.pathname += path;
+	return url.toString();
 }
 
 /**

@@ -159,7 +159,9 @@ final class ShareCardTest extends CartTestCase {
 		$this->service( Kits::class )->forget( $this->parts['wheels'] );
 		$review = array_map( 'strval', $this->picks() ) + array( 'step' => 'review' );
 		self::assertNotSame( array(), $this->head( $review ), 'none in this site: the plugin prints its card' );
-		define( 'CBUILD_TEST_OTHER_SEO', '1' );
+		// Defined once a process: a second run of this test (`--repeat`) would otherwise raise "already defined" (the
+		// 1.13.0 audit's T4-14). No other test reads it but through a hooks() list that names it.
+		defined( 'CBUILD_TEST_OTHER_SEO' ) || define( 'CBUILD_TEST_OTHER_SEO', '1' );
 		self::assertSame( array(), $this->head( $review, $this->hooks( array( 'CBUILD_TEST_OTHER_SEO' ) ) ), 'another SEO plugin prints its own tags, and the plugin no second set' );
 	}
 
@@ -320,7 +322,8 @@ final class ShareCardTest extends CartTestCase {
 		$tags = $this->head( array_map( 'strval', $this->picks() ) );
 		$file = (string) wp_get_attachment_url( $photo );
 		self::assertStringStartsWith( substr( $file, 0, -strlen( '.png' ) ), $tags['og:image'][0], 'the deck\'s photo, at the size the builder shows it' );
-		self::assertGreaterThanOrEqual( array( '300' ), $tags['og:image:width'], 'at least the 300 pixels a large card needs' );
+		self::assertCount( 1, $tags['og:image:width'] );
+		self::assertGreaterThanOrEqual( 300, (int) $tags['og:image:width'][0], 'at least the 300 pixels a large card needs' );
 	}
 
 	// Cowork's review of 1.0.0, F19 (#105, #106; D-309): a deck another plugin blurs on the share card is drawn blurred

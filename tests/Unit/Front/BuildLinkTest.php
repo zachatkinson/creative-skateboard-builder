@@ -628,8 +628,72 @@ final class BuildLinkTest extends TestCase {
 	 * (ALL-D-1, D-3400).
 	 */
 	public function test_no_link_made_from_another_carries_the_saved_build_or_the_asked_step(): void {
-		$link  = new BuildLink( array( 'deck' => 12 ), step: 'trucks', asked: true, saved: '0f8fad5b-d9cb-469f-a165-70867728950e' );
-		$made  = array(
+		$link  = new BuildLink( array( 'deck' => 12 ), step: 'trucks', asked: true, saved: '0f8fad5b-d9cb-469f-a165-70867728950e', cart: true );
+		$made  = self::madeFrom( $link ) + array( 'shared' => $link->shared() );
+		foreach ( $made as $wither => $copy ) {
+			self::assertSame( '', $copy->saved, $wither );
+			self::assertFalse( $copy->asked, $wither );
+			self::assertFalse( $copy->cart, $wither . ': the cart\'s mark is Edit build\'s alone (#384)' );
+		}
+	}
+
+	/**
+	 * The cart's Edit build marks its link so the build's graphic goes back on the deck (#384, D-3842): written as
+	 * `_cart=1`, read back from that alone, and left out of a link without it.
+	 */
+	public function test_the_carts_edit_build_marks_its_link_and_only_a_1_is_read_as_the_mark(): void {
+		$replace = '0f8fad5b-d9cb-469f-a165-70867728950e';
+		$query   = ( new BuildLink( array( 'deck' => 12 ), step: 'review', replace: $replace, cart: true ) )->query( self::slots() );
+		self::assertSame( '1', $query['_cart'] ?? null );
+		self::assertTrue( BuildLink::read( $query )->cart, 'read back' );
+		self::assertArrayNotHasKey( '_cart', ( new BuildLink( array( 'deck' => 12 ), replace: $replace ) )->query( self::slots() ) );
+		foreach ( array( 'zero' => '0', 'a word' => 'yes', 'a number' => 1, 'a list' => array( '1' ) ) as $what => $sent ) {
+			self::assertFalse( BuildLink::read( array( '_cart' => $sent ) )->cart, $what );
+		}
+	}
+
+	/**
+	 * Deck-alone mode, the deck page's Add artwork to this board (#374, D-3812): written as `_alone=1`, read back from
+	 * that alone, kept by every link made from the page, and left out of the link as it is shared.
+	 */
+	public function test_deck_alone_mode_is_written_read_back_and_kept_by_every_link_made_from_it(): void {
+		$link  = new BuildLink( array( 'deck' => 12 ), step: 'deck', alone: true );
+		$query = $link->query( self::slots() );
+		self::assertSame( '1', $query['_alone'] ?? null );
+		self::assertTrue( BuildLink::read( $query )->alone, 'read back' );
+		self::assertArrayNotHasKey( '_alone', ( new BuildLink( array( 'deck' => 12 ) ) )->query( self::slots() ) );
+		foreach ( array( 'zero' => '0', 'a word' => 'yes', 'a number' => 1, 'a list' => array( '1' ) ) as $what => $sent ) {
+			self::assertFalse( BuildLink::read( array( '_alone' => $sent ) )->alone, $what );
+		}
+		foreach ( self::madeFrom( $link ) as $wither => $copy ) {
+			self::assertTrue( $copy->alone, $wither );
+		}
+		self::assertFalse( $link->shared()->alone, 'a shared link is the build alone' );
+	}
+
+	// The 1.13.0 whole read's F6-7: a shared link is the build alone, its picks, step, assembly and the slots left
+	// empty; nothing of the shelf, the saved build or the cart. Who the board is for is the shopper's, not the build's:
+	// the visit's own links keep it, a shared link does not (the M23 audit's F1, D-4010, amending D-3803).
+	public function test_a_shared_link_keeps_the_slots_left_empty_and_not_who_the_board_is_for(): void {
+		$link   = new BuildLink( array( 'deck' => 12 ), null, 'deck', true, none: array( 'risers' ), boardFor: 'gift', shelf: new ShelfQuery( '8.25in' ) );
+		$shared = $link->shared();
+		self::assertSame( '', $shared->boardFor, 'a shared link says nothing of the shopper (spec: Privacy)' );
+		self::assertArrayNotHasKey( '_for', $shared->query( self::slots() ) );
+		self::assertSame( 'gift', $link->at( 'review' )->boardFor, "the visit's own links keep it" );
+		self::assertSame( array( 'risers' ), $shared->none );
+		self::assertSame( array( 'deck' => 12 ), $shared->picks );
+		self::assertSame( array( 'deck', true ), array( $shared->step, $shared->assembly ) );
+		self::assertSame( '', $shared->shelf->width, 'its width comes with the deck' );
+	}
+
+	/**
+	 * Every link a wither makes from another, by the wither's name.
+	 *
+	 * @param BuildLink $link The link they are made from.
+	 * @return array<string, BuildLink>
+	 */
+	private static function madeFrom( BuildLink $link ): array {
+		return array(
 			'pick'      => $link->pick( 'deck', 13 ),
 			'at'        => $link->at( 'wheels' ),
 			'filtered'  => $link->filtered( 'acme', '' ),
@@ -639,11 +703,6 @@ final class BuildLinkTest extends TestCase {
 			'shelved'   => $link->shelved( new ShelfQuery( '8.25' ) ),
 			'guided'    => $link->guided( new GuideAnswers( asked: true ) ),
 			'undoing'   => $link->undoing( array( 'deck' => 11 ) ),
-			'shared'    => $link->shared(),
 		);
-		foreach ( $made as $wither => $copy ) {
-			self::assertSame( '', $copy->saved, $wither );
-			self::assertFalse( $copy->asked, $wither );
-		}
 	}
 }

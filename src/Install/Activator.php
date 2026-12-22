@@ -53,13 +53,15 @@ final class Activator {
 	 */
 	public static function site(): void {
 		$result = Plugin::container()->get( MigrationRunner::class )->run();
+		// Asked once: up to three information_schema queries a site (the 1.13.0 whole read's W5-14).
+		$queue = Sites::hasQueueTables();
 		// A run that stopped short asks when it finishes (Hooks\InstallHooks). A site with no queue yet has nowhere to
 		// put the job: WooCommerce is missing. It is owed, and asked for on the first request with a queue (D-095).
 		if ( in_array( $result, array( RunResult::Finished, RunResult::NotNeeded ), true ) ) {
-			self::settle( Sites::hasQueueTables(), Plugin::container()->get( Reindex::class ) );
+			self::settle( $queue, Plugin::container()->get( Reindex::class ) );
 		}
 		// Deactivation cancelled every job, the upkeep's with them: they are queued again (SEC-10, D-1768, D-1773).
-		if ( Sites::hasQueueTables() ) {
+		if ( $queue ) {
 			Plugin::container()->get( UpkeepOwed::class )->ensure();
 			// The graphics' retention too, where any graphic is kept (UPD-1, D-2274).
 			Plugin::container()->get( GraphicPurgeOwed::class )->ensure();

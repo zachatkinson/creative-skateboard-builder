@@ -11,6 +11,7 @@
 # <wave base>, and each step runs the command CI runs, on that difference where CI's runs on a pull request's:
 #
 #   composer check, npm run check, npm run types   always (the types committed are the ones the schemas make)
+#                                                   (composer check's gates read the tests with PHPStan, gate 56, D-4020)
 #   composer test:coverage                          src/Domain or its tests changed: 100 % of its lines and branches
 #   composer test:benchmark                         src/ changed
 #   composer audit:deps                             a lock file changed
@@ -132,6 +133,8 @@ refuse_other_lane_sites bash tools/handback.sh "$@"
 in_own_lane tools/handback.sh "$@"
 
 read -r -a composer <<< "${CBUILD_COMPOSER:-composer}"
+# The copy gates the i18n check runs on the POT it makes (D-3990); a stand-in in tools/landing-selftest.sh.
+read -r -a gates <<< "${CBUILD_GATES:-bash tools/gates.sh}"
 read -r -a npm <<< "${CBUILD_NPM:-npm}"
 read -r -a focused <<< "${CBUILD_FOCUSED:-bash tools/focused.sh}"
 read -r -a verify <<< "${CBUILD_VERIFY:-bash tools/verify.sh}"
@@ -201,11 +204,13 @@ focused_step() {
 	rm -f "$out"
 }
 # A lane commits only its .po; the landing makes the POT and the compiled files (D-922). So the check reads them made
-# in the tree as tools/land-i18n.sh makes them, and languages/ is put back as the commit holds it (D-1837).
+# in the tree as tools/land-i18n.sh makes them, with the copy gates 8 and 8b on them as the landing runs them (D-3990),
+# and languages/ is put back as the commit holds it (D-1837). First, each string the code gives the text domain has its
+# translation in every .po, read with no site (gate 55, D-3991), which composer check's gates also run.
 i18n_step() {
 	local code=0
-	"${composer[@]}" i18n:pot && "${composer[@]}" i18n:po && "${composer[@]}" i18n:compile && "${composer[@]}" i18n:check \
-		|| code=$?
+	php tools/i18n-strings.php && "${composer[@]}" i18n:pot && "${composer[@]}" i18n:po && "${composer[@]}" i18n:compile && "${composer[@]}" i18n:check \
+		&& CBUILD_GATES_ONLY='8 8b' "${gates[@]}" || code=$?
 	git checkout -q -- languages
 	git clean -qfd -- languages
 	return "$code"
@@ -228,6 +233,7 @@ browser_reason() {
 }
 # The CI run given (--ci-run), read once: "green" for a full run's success at HEAD, "browsers" for a full run at HEAD red
 # only at CI's strict i18n check, which a lane's .po-only tree fails by design (D-922), or why it counts for nothing.
+# Since D-3865 a lane's run is green at its i18n check; the exemption stays harmless, for a run made before it.
 ci_read() {
 	local run head status conclusion code artifacts failed
 	if ! run="$("${gh[@]}" run view "$ci_run" --json headSha,status,conclusion,workflowName,jobs 2>&1)"; then
@@ -250,9 +256,13 @@ ci_read() {
 			echo "run ${ci_run} is not CI's full set (no passed-code-${code} marker): run gh workflow run ci.yml --ref ${branch} -f job=all, with no part or form"
 		elif [ "$conclusion" = success ]; then
 			echo green
+		# A browser group's check (e2e-merge) mirrors the update job in its first step, so it is red with it; its
+		# other steps, the shards' own check, still count.
 		elif [ -z "$(jq -r '.jobs[] | . as $j | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")
 			| if ($j.name | startswith("Plugin Check, the zip and the update")) then
 				(.steps[] | select(.conclusion == "failure" and .name != "The i18n check (the POT current, the translations complete)") | .name)
+				elif ($j.name | startswith("Plugin Check, the zip, browser")) then
+				(.steps[] | select(.conclusion == "failure" and .name != "Plugin Check, the zip and the update passed") | .name)
 				else .name end' <<< "$run")" ] && [ -n "$failed" ]; then
 			echo browsers
 		else

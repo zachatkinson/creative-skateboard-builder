@@ -24,8 +24,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
  */
 final class WheelPackCheckTest extends IntegrationTestCase {
 
-	use \CreativeBranding\SkateboardBuilder\Tests\Support\RunsTheCheck;
-
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\MakesWheelPacks;
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\RunsTheCheck;
 

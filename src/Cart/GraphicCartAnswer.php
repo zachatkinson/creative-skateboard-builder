@@ -17,8 +17,6 @@ use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,13 +53,13 @@ final class GraphicCartAnswer {
 	 * @param mixed $item The line's data, which the Store API fills before it asks.
 	 */
 	public function form( int $kit, mixed $item ): GraphicLine|OrderRefusal|null {
-		$placed = KitType::is( $kit ) ? $this->checkout->placed( $kit, self::picks( $kit, $item ) ) : null;
+		$placed = KitType::is( $kit ) ? $this->checkout->placed( $kit, KitPicks::of( $kit, $item ) ) : null;
 		if ( null === $placed ) {
 			return null;
 		}
 		// The Store API's request carries its own nonce; the classic form's has none, and a visitor's session cookie
 		// goes with a form another site posts, so its ticks count only from the shop's own pages (SEC-9, D-2838).
-		$sent = null !== LineRoles::build( $item ) || SameOrigin::is() ? PostedBuild::sent() : self::unticked( PostedBuild::sent() );
+		$sent = null !== LineRoles::build( $item ) || SameOrigin::is() ? PostedBuild::sent() : SentConfirmations::unticked( PostedBuild::sent() );
 		return $this->judged( $placed, $sent );
 	}
 
@@ -79,41 +77,14 @@ final class GraphicCartAnswer {
 	}
 
 	/**
-	 * Why the build sent can't go to the cart with its graphic, or the line its deck carries where it can.
+	 * Why the build sent can't go to the cart with its graphic, or the line its deck carries where it can, by the rule a
+	 * deck added alone is judged by too (SRV-1, D-3872).
 	 *
 	 * @param PlacedGraphic $placed The graphic as placed on the deck the build counts, worked out once.
 	 * @param mixed         $sent   The build sent: its picks and its confirmations.
 	 */
 	private function judged( PlacedGraphic $placed, mixed $sent ): GraphicLine|OrderRefusal {
-		$sent    = Cast::map( $sent );
-		$deck    = Cast::int( Cast::map( $sent[ BuildRequestKeys::PICKS ] ?? null )[ SlotKey::DECK ] ?? null );
-		$refusal = $this->checkout->refusal( $placed, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ), Cast::bool( $sent[ GraphicSoftKey::SOFT ] ?? null ) );
-		return $refusal ?? $this->checkout->line( $placed );
-	}
-
-	/**
-	 * The build sent with no confirmation, as a form that did not come from the shop's own pages is read: from 1.11.0
-	 * the third too (#323).
-	 *
-	 * @param mixed $sent The build sent.
-	 * @return array<string, mixed>
-	 */
-	private static function unticked( mixed $sent ): array {
-		$sent = Cast::map( $sent );
-		unset( $sent[ GraphicLineKeys::PROOF ], $sent[ GraphicLineKeys::RIGHTS ], $sent[ GraphicSoftKey::SOFT ] );
-		return $sent;
-	}
-
-	/**
-	 * The build's picks: the Store API's line's where its build is this kit's, as `CartHooks::validate()` takes it, or
-	 * the form's, each by its one reader (COH-9, D-2288).
-	 *
-	 * @param int   $kit  The kit's ID.
-	 * @param mixed $item The line's data.
-	 * @return array<mixed>
-	 */
-	private static function picks( int $kit, mixed $item ): array {
-		$built = LineRoles::build( $item );
-		return null !== $built && $kit === $built->kit ? $built->picks : PostedBuild::picks();
+		$deck = Cast::int( Cast::map( Cast::map( $sent )[ BuildRequestKeys::PICKS ] ?? null )[ SlotKey::DECK ] ?? null );
+		return ( new SentConfirmations( $this->checkout ) )->judged( $placed, $deck, $sent );
 	}
 }

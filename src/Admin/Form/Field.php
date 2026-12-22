@@ -18,10 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A field's id, the input name its value is posted under, its label, its DataForm type and control, its help, its
  * choices and the limits the server holds it to (M15's principle 2, docs/ADMIN-KIT.md); a list's are its `Rows`. The
- * strings arrive translated: the kit has no words of its own. Each method returns a new field, so a description shared between screens is never
- * changed by one of them. A description that would draw a broken form is refused where it is written.
- *
- * The limits are hints for the script; the server's own check decides, and its answer comes back through Errors.
+ * strings arrive translated: the kit has no words of its own. Each method returns a new field, so a description shared
+ * between screens is never changed by one of them. A description that would draw a broken form is refused where it is
+ * written. The limits are hints for the script; the server's own check decides, and its answer comes back through Errors.
  *
  * @since 1.5.0
  */
@@ -160,13 +159,14 @@ final class Field {
 	 * @param string      $label   Its label, translated.
 	 * @param list<Field> $columns Its columns, each posted inside its row: a name that starts with "[".
 	 * @param int         $max     The most rows it holds, Rows::LIMIT at most.
+	 * @param Rows|null   $whole   From 1.13.0, the list whole, so `RowsField` calls no list method (ADM-12, D-3899).
 	 *
 	 * @throws InvalidArgumentException A list that cannot be drawn.
 	 */
-	public static function rows( string $id, string $name, string $label, array $columns, int $max ): self {
+	public static function rows( string $id, string $name, string $label, array $columns, int $max, ?Rows $whole = null ): self {
 		self::named( $id, $name, $label );
 		$made       = new self( $id, $name, $label, RowsType::NAME );
-		$made->rows = Rows::of( $id, $columns, $max );
+		$made->rows = null !== $whole && $whole->id === $id ? $whole : Rows::of( $id, $columns, $max );
 		return $made;
 	}
 
@@ -351,6 +351,8 @@ final class Field {
 	/**
 	 * The list with its rows, each keyed by its columns' ids.
 	 *
+	 * @api 1.12.0's `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
+	 *
 	 * @param list<array<string, string>> $rows The rows.
 	 */
 	public function listed( array $rows ): self {
@@ -361,8 +363,8 @@ final class Field {
 	/**
 	 * The list with the words its buttons and its empty table say.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param string $add  Add's words.
 	 * @param string $edit Edit's words.
@@ -377,8 +379,8 @@ final class Field {
 	/**
 	 * The list in an order the shop owner sets, with what is said when a row moves.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param string $moved What is said when a row moves.
 	 */
@@ -390,8 +392,8 @@ final class Field {
 	/**
 	 * The list with no two rows alike in its columns, and what is said of one that is.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param list<string> $columns The columns.
 	 * @param string       $message What is said of a row like another.
@@ -404,8 +406,8 @@ final class Field {
 	/**
 	 * The list's rows fixed, in an order the shop owner sets.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param string $moved What is said when a row moves.
 	 */
@@ -417,6 +419,8 @@ final class Field {
 	/**
 	 * The list with columns each row carries that its table does not show.
 	 *
+	 * @api 1.12.0's `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
+	 *
 	 * @param list<string> $columns The columns.
 	 */
 	public function carries( array $columns ): self {
@@ -426,6 +430,8 @@ final class Field {
 
 	/**
 	 * The list's table with a range: two columns shown as one.
+	 *
+	 * @api 1.12.0's `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param string                $id        The range's id.
 	 * @param string                $label     Its label, translated.
@@ -444,8 +450,8 @@ final class Field {
 	/**
 	 * The list's table on a phone: its title column, and the columns under it.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param string       $title   The title column.
 	 * @param list<string> $columns The columns under it.
@@ -458,8 +464,8 @@ final class Field {
 	/**
 	 * The list's table with the column each row is named by.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param string $title The column.
 	 */
@@ -471,8 +477,8 @@ final class Field {
 	/**
 	 * The list's table with its columns' headings.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param array<string, string> $headings Each column's heading.
 	 */
@@ -484,8 +490,8 @@ final class Field {
 	/**
 	 * The list's table with columns of figures.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param list<string> $columns The columns.
 	 */
@@ -497,8 +503,8 @@ final class Field {
 	/**
 	 * The list's table with columns that link.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 *
 	 * @param list<string> $columns The columns.
 	 */
@@ -510,8 +516,8 @@ final class Field {
 	/**
 	 * The list's table drawn compact.
 	 *
-	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. It stays
-	 *      while a release a shop updates from draws its lists through it (D-1900).
+	 * @api For a request that began on 1.6.0, whose screens call it (D-208, D-1614); `Rows` holds it. 1.12.0's
+	 *      `RowsField` calls it (D-1900); 1.13.0's does not, so 1.14.0 removes it (ADM-12, D-3899).
 	 */
 	public function compact(): self {
 		$list = $this->listOnly( 'density' );

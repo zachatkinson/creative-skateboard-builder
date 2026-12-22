@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -37,7 +38,8 @@ final class ProblemWords {
 		$words = array(
 			SettingsEditor::ATTRIBUTE_MISSING => __( 'Choose the attribute this spec is read from, or clear the line.', 'creative-skateboard-builder' ),
 			SettingsEditor::SPEC_MISSING      => __( 'Choose the spec this attribute feeds, or clear the line.', 'creative-skateboard-builder' ),
-			SettingsEditor::ATTRIBUTE_LONG    => __( 'The attribute\'s name is too long. Use 190 characters or fewer.', 'creative-skateboard-builder' ),
+			/* translators: %s: the most characters an attribute's name may have, such as 190. */
+			SettingsEditor::ATTRIBUTE_LONG    => sprintf( _n( 'The attribute\'s name is too long. Use %s character or fewer.', 'The attribute\'s name is too long. Use %s characters or fewer.', AttributeMap::MAX_NAME, 'creative-skateboard-builder' ), PlainNumber::of( AttributeMap::MAX_NAME ) ),
 			SettingsEditor::SPEC_UNKNOWN      => __( 'Choose a spec from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::UNIT_UNKNOWN      => __( 'Choose a unit from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::UNIT_NOT_MEASURE  => __( 'This spec is not a length, so it has no unit. Set the unit to the spec\'s own.', 'creative-skateboard-builder' ),
@@ -49,7 +51,8 @@ final class ProblemWords {
 			SettingsEditor::COUPONS_INVALID   => __( 'Choose where the coupon applies from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::ORDER_UNKNOWN     => __( 'Choose the Recommended order from the list.', 'creative-skateboard-builder' ),
 			SettingsEditor::RATE_INVALID      => WholeNumberWords::problem( RouteTerms::RATE_MIN, RouteTerms::RATE_MAX ),
-			SettingsEditor::HEADER_INVALID    => __( 'Type the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, 64 characters at most.', 'creative-skateboard-builder' ),
+			/* translators: %s: the most characters a header's name may have, such as 64. */
+			SettingsEditor::HEADER_INVALID    => sprintf( _n( 'Type the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, %s character at most.', 'Type the header\'s name alone, such as X-Forwarded-For: letters, digits and hyphens, starting with a letter, %s characters at most.', HeaderName::LONGEST, 'creative-skateboard-builder' ), PlainNumber::of( HeaderName::LONGEST ) ),
 			SettingsEditor::FEE_INVALID       => __( 'Type an amount with up to four decimals, or 0 for none.', 'creative-skateboard-builder' ),
 			/* translators: %s: the most characters the assembly time may have, such as 200. */
 			SettingsEditor::LEAD_TIME_LONG    => sprintf( __( 'The assembly time is too long. Use %s characters or fewer.', 'creative-skateboard-builder' ), PlainNumber::of( Assembly::MAX_LEAD_TIME ) ),

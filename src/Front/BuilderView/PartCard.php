@@ -10,10 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Words\CardWords;
 use CreativeBranding\SkateboardBuilder\Words\Listed;
 
@@ -198,7 +199,7 @@ final readonly class PartCard {
 	 * @return array<string, mixed>
 	 */
 	private function sizes( array $look, bool $checked, string $input, string $title ): array {
-		$field  = BuildLink::PARAM . '[' . $this->state->step . ']';
+		$field  = LinkKeys::field( $this->state->step );
 		$inputs = array();
 		foreach ( Cast::items( $look['sized'] ?? null ) as $sized ) {
 			$sized    = Cast::map( $sized );
@@ -271,7 +272,7 @@ final readonly class PartCard {
 	 * @param bool   $checked   Whether the build counts it.
 	 */
 	private static function classes( int $kit, string $slot, int $part, string $fit, bool $available, bool $checked ): string {
-		$classes = array( 'cbuild-card', 'cbuild-card--' . sanitize_html_class( $fit ) );
+		$classes = array( ThemeClasses::CLASS_CARD, ThemeClasses::CLASS_CARD . '--' . sanitize_html_class( $fit ) );
 		if ( ! $available ) {
 			$classes[] = 'cbuild-card--sold-out';
 		}

@@ -866,6 +866,8 @@ test.describe( "The bar's and the stage's sizes (#338)", () => {
 					editor: sizes(
 						document.querySelector( '.cbuild-graphic__editor' )
 					),
+					panel: sizes( document.querySelector( '.cbuild__body' ) ),
+					step: sizes( document.querySelector( '.cbuild__heading' ) ),
 				};
 			} );
 		// On a phone the bar sticks at the foot and the stage at the top, so both have a size on the root.
@@ -878,5 +880,12 @@ test.describe( "The bar's and the stage's sizes (#338)", () => {
 		expect( kept.body, 'the body' ).toEqual( [ '0px', '0px' ] );
 		expect( kept.builder, 'the builder' ).toEqual( [ '0px', '0px' ] );
 		expect( kept.editor, 'the graphic editor' ).toEqual( kept.root );
+		// The panel keeps the room the bar takes from its end alone (#382, D-3793): on a phone the bar follows it in the
+		// page and says nothing over it here, so none.
+		expect( kept.panel, 'the panel' ).toEqual( [ '0px', '0px' ] );
+		expect( kept.step, 'the step under the panel' ).toEqual( [
+			'0px',
+			'0px',
+		] );
 	} );
 } );

@@ -40,7 +40,7 @@ export interface Lent {
 }
 
 /** What the store gives WebXR's half. */
-export interface Needs {
+export interface WebXrNeeds {
 	/** The browser's `navigator.xr`, which a browser without WebXR doesn't have. */
 	xr: Pick< XRSystem, 'requestSession' > | undefined;
 	/** The server's overlay, the DOM overlay's root. */
@@ -101,7 +101,7 @@ class Immersion implements WebXr {
 	 *
 	 * @param needs What the store gives.
 	 */
-	constructor( private readonly needs: Needs ) {
+	constructor( private readonly needs: WebXrNeeds ) {
 		this.listen();
 		this.tell();
 	}
@@ -353,9 +353,13 @@ class Immersion implements WebXr {
 		const { needs } = this;
 		const { renderer } = needs;
 		now.session.addEventListener( 'end', () => source.cancel() );
+		// A placement's line is cleared at the tap and said at the next frame, so a second placement changes the live
+		// region's words too (F1-14, D-3932). The session's own frames say it: WebXR may pause the page's.
+		let placed = false;
 		now.session.addEventListener( 'select', () => {
 			if ( now.place() ) {
-				needs.said( 'placed' );
+				needs.said( null );
+				placed = true;
 			}
 		} );
 		// The first line is said at the session's first frame, once the overlay shows: a live region's words are read
@@ -369,6 +373,10 @@ class Immersion implements WebXr {
 				told = true;
 				needs.said( 'floor' );
 			}
+			if ( placed ) {
+				placed = false;
+				needs.said( 'placed' );
+			}
 			// A hit is read only while the session is seen: placement waits otherwise (D-906).
 			now.read( frame, renderer.xr.getReferenceSpace(), source );
 			renderer.render( drawn.scene, drawn.camera );
@@ -381,6 +389,6 @@ class Immersion implements WebXr {
  *
  * @param needs What the store gives.
  */
-export function webXr( needs: Needs ): WebXr {
+export function webXr( needs: WebXrNeeds ): WebXr {
 	return new Immersion( needs );
 }

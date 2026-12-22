@@ -14,8 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use DateTimeImmutable;
@@ -56,7 +55,7 @@ final class PlacedShop {
 	 * The placing, over the fakes as they stand.
 	 */
 	public function placing(): ArtPlacing {
-		$own = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
+		$own = new PlaceableGraphic( $this->graphics, $this->graphics );
 		return new ArtPlacing( $this->states, $own, $this->graphics, $this->placed );
 	}
 }

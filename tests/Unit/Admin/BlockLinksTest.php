@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BlockLinks;
+use CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,8 +32,10 @@ final class BlockLinksTest extends TestCase {
 	public function test_the_editor_script_is_handed_the_two_controls_ids_before_it_runs(): void {
 		$GLOBALS['cbuild_test_scripts'] = array( self::HANDLE );
 		BlockLinks::hand();
+		// From 1.13.0 the two pages' addresses too, the kit's with %d for its ID, so the script writes neither (F3-7).
+		$admin = str_replace( '/', '\\/', WordPressAddress::HOME . '/wp-admin/' );
 		self::assertSame(
-			array( array( self::HANDLE, 'var cbuildBlockLinks = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button","types":["cbuild_kit"]};', 'before' ) ),
+			array( array( self::HANDLE, 'var cbuildBlockLinks = {"kit":"cbuild-kit-settings-start_button","shop":"cbuild-terms-switch_start_button","types":["cbuild_kit"],"edit":"' . $admin . 'post.php?post=%d&action=edit","defaults":"' . $admin . 'admin.php?page=wc-settings&tab=cbuild"};', 'before' ) ),
 			$GLOBALS['cbuild_test_script_calls'] ?? array()
 		);
 	}

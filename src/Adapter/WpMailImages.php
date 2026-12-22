@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Port\MailImages;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
 use WP_Image_Editor;
 
@@ -23,16 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The display copy opened in `wp_get_image_editor()` (wp-includes/media.php), made no more than `MailImages::SIDE` on
  * its longest side, and saved through `EditorSave` as the type asked to a file of its own in the site's temporary
  * folder (`get_temp_dir()`), read, and deleted: the mail holds the bytes, and no copy of the shopper's art is left
- * (#336, D-3273). A JPEG at the display copy's quality.
+ * (#336, D-3273). A JPEG at the display copy's quality, `DisplayCopy::QUALITY`.
  *
  * @since 1.11.0
  */
 final class WpMailImages implements MailImages {
-
-	/**
-	 * A JPEG's quality, the display copy's (D-2297).
-	 */
-	private const int QUALITY = 80;
 
 	/**
 	 * Each copy made in this request, by its type and path, or null where none could be: an order's emails, the
@@ -71,14 +65,12 @@ final class WpMailImages implements MailImages {
 		if ( ! $editor instanceof WP_Image_Editor || ! $editor::supports_mime_type( $type->value ) ) {
 			return null;
 		}
-		$size = $editor->get_size();
-		$long = max( Cast::int( $size['width'] ?? null ), Cast::int( $size['height'] ?? null ) );
-		if ( $long > self::SIDE && true !== $editor->resize( self::SIDE, self::SIDE, false ) ) {
+		if ( ! DisplayCopy::fitted( $editor, self::SIDE ) ) {
 			return null;
 		}
 		$temp = get_temp_dir() . 'cbuild-mail-' . wp_generate_password( 20, false ) . '.' . $type->extension();
 		try {
-			if ( null !== EditorSave::to( $editor, $temp, $type->value, self::QUALITY, static fn(): bool => false ) ) {
+			if ( null !== EditorSave::to( $editor, $temp, $type->value, DisplayCopy::QUALITY, static fn(): bool => false ) ) {
 				return null;
 			}
 			$bytes = LocalDisk::open()->get_contents( $temp );

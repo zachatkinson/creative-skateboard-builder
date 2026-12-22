@@ -84,7 +84,7 @@ final class SizesField {
 				self::withUnit( __( 'Deck range', 'creative-skateboard-builder' ), SpecKey::DeckMin ),
 				SpecKey::DeckMin->value,
 				SpecKey::DeckMax->value,
-				__( 'The narrowest deck is wider than the widest deck.', 'creative-skateboard-builder' ),
+				DeckRangeWords::crossed(),
 				array(
 					// The builder's one range pattern, its two ends left for the kit to fill (D-1295).
 					'both' => RangeWords::of( '%1$s', '%2$s' ),

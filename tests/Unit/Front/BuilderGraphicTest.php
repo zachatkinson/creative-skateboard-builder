@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
@@ -22,18 +23,18 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
+use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
+use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
@@ -106,6 +107,17 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( '', $this->view( SlotKey::DECK, false, 102 )['graphic']['kept'], 'a kit that offers none keeps none' );
 	}
 
+	// #375 (D-3804): a picked deck that takes the graphic is a summary while the editor shows; Choose a different deck
+	// asks for the cards.
+	public function test_a_picked_deck_that_takes_the_graphic_puts_the_cards_away_until_the_shopper_chooses_again(): void {
+		self::assertTrue( $this->view( SlotKey::DECK )['step']['artwork'] );
+		self::assertFalse( $this->view( SlotKey::DECK, true, 102 )['step']['artwork'], 'a deck that takes none' );
+		self::assertFalse( $this->view( SlotKey::DECK, false )['step']['artwork'], 'a kit that offers none' );
+		$shown = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, choose: 101 ), self::BASE );
+		self::assertNotNull( $shown );
+		self::assertFalse( $shown['view']['step']['artwork'], 'the cards, asked for' );
+	}
+
 	// The 1.9.0 audit's D-16 (D-2267): on the deck step, a card whose deck takes the shopper's graphic says so.
 	public function test_a_deck_card_says_it_takes_your_own_graphic_where_the_kit_offers_one(): void {
 		$cards = array_column( $this->view( SlotKey::DECK, true, 102 )['step']['options'], 'graphic', 'id' );
@@ -130,6 +142,32 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( $lead, $other['lead'], 'the same words the editor shows' );
 		self::assertSame( array( '', '', '' ), array( $other['accept'], $other['failed'], $other['said'] ), 'nothing else of the editor\'s' );
 		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['lead'], 'off the deck step' );
+	}
+
+	// #378 (D-3824): before the upload, the least size for a sharp print that fills the picked deck, at 200 DPI, each
+	// side rounded up to 50 pixels; the step's largest deck's where the editor is not shown yet; nothing off the step.
+	public function test_the_least_size_for_a_sharp_print_is_the_picked_decks_at_200_dpi_rounded_up_to_50(): void {
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,600 by 6,400 pixels.', $this->view( SlotKey::DECK )['graphic']['sharp'], 'the 8.0 in deck, 32 in long: 200 DPI whole' );
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,700 by 6,400 pixels.', $this->view( SlotKey::DECK, true, 102 )['graphic']['sharp'], 'not shown yet: the step\'s largest deck, the 8.5 in, for the room a deck\'s press holds' );
+		$this->graphics->takers = array( 101, 102 );
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,650 by 6,400 pixels.', $this->view( SlotKey::DECK, true, 102 )['graphic']['sharp'], 'the 8.25 in deck: 1,650 at 200 DPI, the issue\'s own figure' );
+		// A deck 8.1 in by 31.9 in: 1,620 and 6,380 at 200 DPI, each rounded up, not to the nearest.
+		$parts                    = Shop::parts();
+		$parts[ SlotKey::DECK ][] = Shop::priced( Parts::of( array( 'deck_width' => '8.1', 'deck_length' => '31.9', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 104 ), 6000 );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), $parts );
+		$this->graphics->takers = array( 104 );
+		self::assertSame( 'For a sharp print that fills this deck, use an image of at least 1,650 by 6,400 pixels.', $this->view( SlotKey::DECK, true, 104 )['graphic']['sharp'] );
+		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['sharp'], 'off the deck step' );
+	}
+
+	// #378 (D-3824): a step whose decks list no width has no size to name.
+	public function test_no_size_is_named_where_no_deck_has_a_width_to_measure(): void {
+		$parts                  = Shop::parts();
+		$parts[ SlotKey::DECK ] = array( Shop::priced( Parts::of( array( 'deck_length' => '32', 'hole_pattern' => 'new_school', 'set_size' => 1 ), 105 ), 6000 ) );
+		$this->kits->add( self::KIT, KitDocuments::kit( settings: array( 'schema_version' => 1, 'view_3d' => true ) ), $parts );
+		$graphic = $this->view( SlotKey::DECK, true, 105 )['graphic'];
+		self::assertFalse( $graphic['shown'] );
+		self::assertSame( '', $graphic['sharp'] );
 	}
 
 	public function test_off_the_deck_step_with_nothing_placed_there_is_no_editor_and_no_graphic(): void {
@@ -335,6 +373,31 @@ final class BuilderGraphicTest extends TestCase {
 	 * @param bool   $offered Whether the kit offers a graphic.
 	 * @return array<string, mixed>
 	 */
+	// Cowork's 1.12.0 review, #384 (D-3842): the cart's Edit build puts the build's own graphic back on the deck as it
+	// opens, as a saved build's reopen does. Only Edit build's own link asks the cart, only a builder given the cart's
+	// graphics and the editor asks it, and giving them leaves the builder it came from as it was.
+	public function test_the_carts_edit_build_puts_its_own_graphic_back_on_the_deck(): void {
+		$carts   = new class() implements CartArts {
+			public function of( int $kit, string $build ): ?array {
+				return 'carted' === $build ? array( 'art' => new SavedArt( 'abcdefabcdefabcdefabcdefabcdef12', '0,0,203200,0' ) ) : null;
+			}
+		};
+		$builder = $this->builder();
+		$carted  = $builder->withCarts( $carts );
+		$link    = static fn( bool $cart, string $build = 'carted' ): BuildLink => new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK, replace: $build, cart: $cart );
+		self::assertNotNull( $builder->show( self::KIT, $link( true ), self::BASE ) );
+		self::assertSame( array(), $this->placed->kept, 'the builder it came from asks no cart' );
+		self::assertNotNull( $carted->show( self::KIT, $link( false ), self::BASE ) );
+		self::assertSame( array(), $this->placed->kept, 'a link that is not Edit build\'s puts nothing back' );
+		self::assertNotNull( $carted->show( self::KIT, $link( true, 'other' ), self::BASE ) );
+		self::assertSame( array(), $this->placed->kept, 'a build the cart does not hold puts nothing back' );
+		self::assertNotNull( $this->builder( false )->withCarts( $carts )->show( self::KIT, $link( true ), self::BASE ), 'a builder with no editor' );
+		self::assertSame( array(), $this->placed->kept, 'and one with no editor puts nothing back' );
+		self::assertNotNull( $carted->show( self::KIT, $link( true ), self::BASE ) );
+		self::assertSame( self::TOKEN, $this->placed->kept[ self::KIT ]['token'] ?? '', 'Edit build\'s own link' );
+		self::assertSame( '0,0,203200,0', $this->placed->kept[ self::KIT ]['at'] ?? '' );
+	}
+
 	private function view( string $step, bool $offered = true, int $deck = 101 ): array {
 		$this->graphics->offering = $offered ? array( self::KIT ) : array();
 		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
@@ -358,17 +421,18 @@ final class BuilderGraphicTest extends TestCase {
 		self::fail( "No {$slot} row." );
 	}
 
-	private function builder(): Builder {
+	private function builder( bool $graphic = true ): Builder {
 		$states  = Answers::buildState( $this->kits );
-		$own     = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
+		$own     = new PlaceableGraphic( $this->graphics, $this->graphics );
 		$placing  = new ArtPlacing( $states, $own, $this->graphics, $this->placed );
 		$printing = $this->printing;
 		$placing  = null === $printing ? $placing : $placing->withPrinting( $printing );
 		$artwork = new LayerArtwork( $this->layers, $this->renditions );
-		return ( new Builder(
+		$builder = ( new Builder(
 			$states,
 			( Answers::state( $this->kits ) )->withArtwork( $artwork ),
 			new BuilderView()
-		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) )->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
+		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) );
+		return ! $graphic ? $builder : $builder->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
 	}
 }

@@ -8,11 +8,21 @@ import { signed } from '../route-client';
 import type { Config, State } from '../shape';
 
 export type Graphic = NonNullable< State[ 'view' ][ 'graphic' ] >;
+
+/**
+ * The header the editor's nonce goes in, which `Rest\GraphicAnswers::nonce()` reads (W6-22, D-3920).
+ */
+const NONCE_HEADER = 'X-CBuild-Nonce';
+
+/**
+ * How long an upload may send nothing, and get no answer, before it is given up as a lost one (the 1.13.0 audit's F8).
+ */
+export const STALL = 30000;
 export type Art = Graphic[ 'art' ];
 
 /**
- * The placed graphic an answer holds, or null where it holds none the editor can draw: the fields a move, the picture
- * and the 3D view read, each of its type (D-2644). The server decides the rest.
+ * The placed graphic an answer holds, or null where it holds none the editor can draw: the fields a move, a drag, the
+ * picture, the 3D view and what is said read, each of its type (D-2644). The server decides the rest.
  *
  * @param body The answer, parsed.
  */
@@ -24,8 +34,7 @@ export function artOf( body: unknown ): Art | null {
 	const art = body as Record< string, unknown >;
 	const read = ( value: unknown, key: string ) =>
 		( value as Record< string, unknown > | null | undefined )?.[ key ];
-	const bleed = read( art.guides, 'bleed' );
-	const texts = [ art.src, art.at, art.box, art.token ].concat(
+	const texts = [ art.src, art.at, art.box, art.token, art.spoken ].concat(
 		[ 'deck', 'shape' ].map( ( key ) => read( art.styles, key ) )
 	);
 	const numbers = [ 'x', 'y', 'width', 'height', 'turn' ]
@@ -33,7 +42,13 @@ export function artOf( body: unknown ): Art | null {
 		.concat(
 			[ 'width', 'height' ].map( ( key ) => read( art.pixels, key ) )
 		)
-		.concat( [ 'width', 'height' ].map( ( key ) => read( bleed, key ) ) );
+		.concat(
+			[ 'width', 'height' ].map( ( key ) =>
+				read( read( art.guides, 'bleed' ), key )
+			)
+		)
+		// The cut line's width: a drag's and a pinch's floor (F2-2).
+		.concat( read( read( art.guides, 'cut' ), 'width' ) );
 	return texts.every( ( value ) => 'string' === typeof value ) &&
 		numbers.every( ( value ) => 'number' === typeof value )
 		? ( body as Art )
@@ -79,10 +94,72 @@ export async function asked(
 			credentials: 'same-origin',
 			headers: signed( ( getConfig( NAME ) as Partial< Config > ).rest, {
 				...headers,
-				'X-CBuild-Nonce': graphic.nonce,
+				[ NONCE_HEADER ]: graphic.nonce,
 			} ),
 		} );
 	} catch {
 		return null;
 	}
+}
+
+/**
+ * Send an upload to its route with the editor's nonce, telling how much has gone as it goes, which `fetch` can't: the
+ * route's answer, or null where the network failed (#390, D-3826).
+ *
+ * @param graphic The editor's view.
+ * @param url     The route.
+ * @param body    The upload.
+ * @param gone    Told the share sent, 0 to 1, as it is sent.
+ */
+export function sent(
+	graphic: Graphic,
+	url: string,
+	body: FormData,
+	gone: ( share: number ) => void
+): Promise< Response | null > {
+	return new Promise( ( resolve ) => {
+		const request = new XMLHttpRequest();
+		request.open( 'POST', url );
+		const headers = signed(
+			( getConfig( NAME ) as Partial< Config > ).rest,
+			{ [ NONCE_HEADER ]: graphic.nonce }
+		);
+		for ( const [ name, value ] of Object.entries( headers ) ) {
+			request.setRequestHeader( name, value );
+		}
+		// An upload that sends nothing for STALL ms is given up as a lost one: the editor says so and is free again
+		// (the 1.13.0 audit's F8). Each share sent waits again, so a large file on a slow line is not cut off.
+		let stalled: ReturnType< typeof setTimeout > | undefined;
+		const watch = () => {
+			clearTimeout( stalled );
+			stalled = setTimeout( () => request.abort(), STALL );
+		};
+		request.upload.onprogress = ( event ) => {
+			watch();
+			if ( event.lengthComputable ) {
+				gone( event.loaded / Math.max( 1, event.total ) );
+			}
+		};
+		request.onload = () => {
+			clearTimeout( stalled );
+			try {
+				resolve(
+					new Response( request.responseText, {
+						status: request.status,
+					} )
+				);
+			} catch {
+				// A status a Response can't hold is no answer the editor can read.
+				resolve( null );
+			}
+		};
+		request.onerror = () => {
+			clearTimeout( stalled );
+			resolve( null );
+		};
+		request.onabort = request.onerror;
+		request.ontimeout = request.onerror;
+		watch();
+		request.send( body );
+	} );
 }

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
@@ -79,7 +80,7 @@ final readonly class CardFit {
 			$short   = '' === $short ? Cast::str( $message['short'] ?? null ) : $short;
 			// A spec the owner left out and the rule assumed is the owner's to fix, and the catalogue check says so. A card
 			// that fits keeps quiet about it; one that warns or is blocked says it, since it may be the reason.
-			if ( 'fits' === $fit && 'fits' === Cast::str( $message['severity'] ?? null ) ) {
+			if ( Severity::Fits->value === $fit && Severity::Fits->value === Cast::str( $message['severity'] ?? null ) ) {
 				continue;
 			}
 			$notes[] = array( 'text' => Cast::str( $message['text'] ?? null ) );
@@ -92,7 +93,7 @@ final readonly class CardFit {
 			'stock'         => Cast::str( $card['stock'] ?? null ),
 			'stockClass'    => 'cbuild-card__stock cbuild-card__stock--' . sanitize_html_class( Cast::str( $card['stock_class'] ?? null ) ),
 			// A warning with a short label of its own says it on the card, as "Needs ⅛″ risers with your trucks".
-			'fit'           => 'warn' === $fit && '' !== $short ? $short : self::fit( $fit, $this->against['fits'] ),
+			'fit'           => Severity::Warn->value === $fit && '' !== $short ? $short : self::fit( $fit, $this->against['fits'] ),
 			'fitClass'      => 'cbuild-card__fit cbuild-card__fit--' . sanitize_html_class( $fit ),
 			'notes'         => $notes,
 			'recommended'   => Cast::bool( $option['recommended'] ?? null ),
@@ -159,10 +160,10 @@ final readonly class CardFit {
 	 * @param string $against A fitting part's label ("Fits your 8.25″ deck"), or empty.
 	 */
 	private static function fit( string $fit, string $against ): string {
-		if ( 'warn' === $fit ) {
+		if ( Severity::Warn->value === $fit ) {
 			return __( 'Fits, with a note', 'creative-skateboard-builder' );
 		}
-		if ( 'block' === $fit ) {
+		if ( Severity::Block->value === $fit ) {
 			return __( 'Does not fit', 'creative-skateboard-builder' );
 		}
 		return $against;

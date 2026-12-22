@@ -1,0 +1,12 @@
+<?php
+// Gate 56: a class whose use line a merge dropped (wave 3, 84e4a5ced): `Review` read in the test's own namespace,
+// "Class "...\Tests\Integration\Review" not found" when the test runs.
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+final class ProbeTest extends \WP_UnitTestCase {
+	public function test_a_review(): void {
+		self::assertNotNull( Review::pending() );
+	}
+}

@@ -52,11 +52,24 @@ function edit( kit: number, title = false ) {
 	} );
 }
 
+/**
+ * The two addresses the server hands for the sidebar's links (`Admin\BlockLinks`, F3-7), the kit's with `%d` for its ID.
+ */
+const ADDRESSES = {
+	edit: 'post.php?post=%d&action=edit',
+	defaults: 'admin.php?page=wc-settings&tab=cbuild',
+};
+
 beforeEach( () => {
 	asked.length = 0;
 	answers.next = () => Promise.resolve( [] );
 	// What the server hands the block's editor script (`Admin\BlockLinks`), the kit's type with it (ALL-H-2, D-3348).
-	window.cbuildBlockLinks = { kit: '', shop: '', types: [ 'handed_kit' ] };
+	window.cbuildBlockLinks = {
+		kit: '',
+		shop: '',
+		types: [ 'handed_kit' ],
+		...ADDRESSES,
+	};
 } );
 
 describe( 'the Builder block', () => {
@@ -145,6 +158,7 @@ describe( 'the Builder block', () => {
 			kit: '',
 			shop: '',
 			types: [ 'handed_kit', 'other_kit' ],
+			...ADDRESSES,
 		};
 		answers.next = () => Promise.resolve( [ { id: 7, name: 'Complete' } ] );
 		const block = edit( 0 );
@@ -282,6 +296,7 @@ describe( "the chosen kit's features", () => {
 			kit: 'cbuild-kit-settings-start_button',
 			shop: 'cbuild-terms-switch_start_button',
 			types: [ 'handed_kit' ],
+			...ADDRESSES,
 		};
 	} );
 
@@ -289,11 +304,12 @@ describe( "the chosen kit's features", () => {
 		delete window.cbuildBlockLinks;
 	} );
 
-	it( 'leads to the controls whose IDs the server hands it, and to each page’s top where it hands none', () => {
+	it( 'leads to the addresses and controls the server hands it, to each page’s top where it hands no ID, and nowhere where it hands nothing', () => {
 		window.cbuildBlockLinks = {
 			kit: 'kit-control',
 			shop: 'shop-control',
 			types: [ 'handed_kit' ],
+			...ADDRESSES,
 		};
 		expect(
 			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
@@ -301,17 +317,31 @@ describe( "the chosen kit's features", () => {
 			'post.php?post=7&action=edit#kit-control',
 			'admin.php?page=wc-settings&tab=cbuild#shop-control',
 		] );
+		window.cbuildBlockLinks = {
+			kit: '',
+			shop: '',
+			types: [ 'handed_kit' ],
+			edit: 'https://shop.example/wp-admin/post.php?post=%d&action=edit',
+			defaults:
+				'https://shop.example/wp-admin/admin.php?page=wc-settings&tab=cbuild',
+		};
+		expect(
+			links( edit( 7 ).render() ).map( ( [ href ] ) => href ),
+			'the addresses the server hands, the kit’s ID in the first'
+		).toEqual( [
+			'https://shop.example/wp-admin/post.php?post=7&action=edit',
+			'https://shop.example/wp-admin/admin.php?page=wc-settings&tab=cbuild',
+		] );
 		delete window.cbuildBlockLinks;
 		expect(
-			links( edit( 7 ).render() ).map( ( [ href ] ) => href )
-		).toEqual( [
-			'post.php?post=7&action=edit',
-			'admin.php?page=wc-settings&tab=cbuild',
-		] );
+			links( edit( 7 ).render() ),
+			'nothing handed, no links'
+		).toEqual( [] );
 		window.cbuildBlockLinks = {
 			kit: '',
 			shop: 'shop-control',
 			types: [ 'handed_kit' ],
+			...ADDRESSES,
 		};
 		expect( links( edit( 7 ).render() )[ 0 ]?.[ 0 ] ).toBe(
 			'post.php?post=7&action=edit'

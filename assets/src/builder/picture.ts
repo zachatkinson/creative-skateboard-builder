@@ -2,7 +2,8 @@
  * The picture's renderers behind one interface (SPEC: The picture, "Ready for 3D"). The 2D board is drawn by the
  * server's template and re-rendered by the store, so its renderer has nothing to do; the 3D view, loaded on the press
  * of "View in 3D", draws the same view's scene. The store holds one renderer at a time, and goes back to the board's
- * when the 3D view closes or fails.
+ * when the 3D view closes or fails. The interface's inputs are here too: the places the camera goes to, its nudges and
+ * the board's tricks, and `scened()`, the store's reader of a view's scene (F3-16, D-3943).
  */
 import type { Object3D } from 'three';
 import type { Shown } from './shape';
@@ -114,7 +115,8 @@ export function trickOf( value: string | undefined ): TrickName | null {
 }
 
 /**
- * The scene the server measured for a view, where the kit offers 3D and a deck is picked.
+ * The scene the server measured for a view, where the kit offers 3D and a deck is picked: the store's and AR's one
+ * reader of `view.scene`, kept for the nine places that ask it (the graphic editor reads its deck's alone).
  *
  * @param view The view.
  */

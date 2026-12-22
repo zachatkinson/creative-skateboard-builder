@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.5
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,9 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.12.0.
-
-1.12.0 adds no feature: its changes are fixes, listed in the changelog.
+This is version 1.13.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -38,6 +36,7 @@ This is version 1.12.0.
 * **The admin, from 1.5.0.** The builder's settings, a kit's Build tab, Part specs, the makers' charts, the specs import and the Catalogue check are drawn as WordPress's own cards and tables: rare settings wait in shut cards, lists are edited in a modal, a change that can't be saved is named on its field, and long tables filter, search and keep each user's view. Where the admin's own script doesn't load, each screen is the server's form, as before.
 * **The board at real size, from 1.6.0.** On an iPhone or iPad, a button in the open 3D view shows the board in the room at its real size, with an Add to cart banner where the build is ready. On Android, in a browser with WebXR such as Chrome, the same button places the board on the floor, where Turn left and Turn right turn it. On a computer, it shows a QR code that opens the build on a phone. A kit can turn it off.
 * **More kit choices, from 1.5.0.** A kit's Build tab can show the board as the 2D picture, in 3D from the start, or both, give each step its own question, decide who chooses assembly, turn off Save build or Link to this build, and choose where the 3D view opens. A shop can list each step's parts in its own menu order.
+* **The deck step and custom decks, from 1.13.0.** The deck step asks who the board is for and the width first, then lists that width's decks. A deck that takes the shopper's own graphic opens its artwork editor in the board's place, where the graphic is dragged, scaled by its corners and turned, and can be bought alone or built into a complete.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 * **Other SEO plugins, from 1.7.0.** A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as it is under Yoast SEO.
 * **The 3D view's controls, from 1.8.0.** A kit's Build tab turns each trick, zoom, pan and each view button on or off, every one on to start. The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
@@ -146,6 +145,11 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
+
+= 1.13.0 =
+* The deck step asks who the board is for and the width first, then lists that width's decks. A custom deck opens its artwork editor in the board's place, where the graphic is moved, scaled by its corners and turned, and the deck can be sold alone.
+* Fixes from the 1.12.0 review, listed in CHANGELOG.md.
+* For developers: three members no code of this release or of 1.12.0 calls are removed, each listed in CHANGELOG.md; what 1.12.0's code still reaches, or its container still lists, stays until 1.14.0.
 
 = 1.12.0 =
 * No new feature: fixes from the 1.11.0 review and from the release's own audit, among them French numbers shown with their no-break space and plain-text emails that keep an apostrophe, each listed in CHANGELOG.md.
@@ -290,6 +294,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 Releases before 1.0.0 are listed in CHANGELOG.md.
 
 == Upgrade Notice ==
+
+= 1.13.0 =
+From 1.12.0 no step is needed. From a release before 1.12.0, deactivate the plugin before updating, then activate it again.
 
 = 1.12.0 =
 From 1.11.0 no step is needed. From a release before 1.11.0, deactivate the plugin before updating, then activate it again.

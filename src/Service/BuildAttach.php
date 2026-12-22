@@ -90,7 +90,7 @@ final class BuildAttach {
 	private function parts( Build $build, string $key, int $quantity ): ?array {
 		$children = array();
 		foreach ( $build->picks as $slot => $part ) {
-			$child = $this->cart->add( $part, $build->quantities[ $slot ] * $quantity, $key, $slot );
+			$child = $this->cart->add( $part, PartLineQuantity::of( $build, $slot, $quantity ), $key, $slot );
 			if ( null === $child ) {
 				foreach ( $children as $added ) {
 					$this->cart->remove( $added );
@@ -113,7 +113,7 @@ final class BuildAttach {
 	private function hold( Build $build, string $key, array $children, int $held ): void {
 		$this->cart->setQuantity( $key, $held );
 		foreach ( $children as $slot => $child ) {
-			$this->cart->setQuantity( $child, $build->quantities[ $slot ] * $held );
+			$this->cart->setQuantity( $child, PartLineQuantity::of( $build, $slot, $held ) );
 		}
 	}
 

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Install\Schema;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use WP_Interactivity_API;
 use WP_UnitTestCase;
 
 /**
@@ -26,8 +27,10 @@ use WP_UnitTestCase;
 abstract class IntegrationTestCase extends WP_UnitTestCase {
 
 	use AsksTheSite;
+	use GlobalAttributes;
 	use OnTheNetwork;
 	use RunsTheQueue;
+	use StoresSettings;
 
 	/**
 	 * Set up.
@@ -44,6 +47,10 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		// a route registered it on that one again, up to 80,589 handlers and a 1.5 GB peak (#274, D-2603). A test
 		// registers the routes it reaches (restRoutes()).
 		$GLOBALS['wp_rest_server'] = null;
+		// No Interactivity API state from the test before, as a request starts with none: WordPress keeps it in one global
+		// for the process and merges each page's into it (class-wp-interactivity-api.php:255), so a step of 14 cards a
+		// test drew left 13 past the next test's one (CI run 50947182885, seed 1797903966, D-4043).
+		$GLOBALS['wp_interactivity'] = new WP_Interactivity_API();
 		// The object cache first: it is the last test's, which may hold what that test's rollback took back, so a read
 		// below would see a value the table no longer has (L3-14's shuffled run, D-1960).
 		wp_cache_flush();
@@ -90,6 +97,11 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		$used = new \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed( $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicStore::class ) );
 		$this->container()->set( \CreativeBranding\SkateboardBuilder\Port\GraphicsUsed::class, $used );
 		$this->container()->set( \CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed::class, $used );
+		// The deck-alone lines judged are kept for one request too (#374): the 1.13.0 audit's TST-9.
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Cart\DeckAloneLines::class, new \CreativeBranding\SkateboardBuilder\Cart\DeckAloneLines() );
+		// The email's copies of a graphic are made once a request (D-3555): the last test's, by the same token and path,
+		// would answer this one's without an editor opened (the 1.13.0 audit's T2-2).
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Port\MailImages::class, new \CreativeBranding\SkateboardBuilder\Adapter\WpMailImages() );
 		// WordPress loads the suite at its non-debug error level, which hides deprecations and notices. Every level
 		// is reported while a test runs, and phpunit-integration.xml.dist turns each into a failure.
 		$this->errorLevel = error_reporting( E_ALL ); // phpcs:ignore
@@ -214,6 +226,7 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		$GLOBALS['wp_rest_server'] = null;
 		$this->leftoversRemoved();
 		LayerFiles::removeMade();
+		LayerFiles::emptyRenditions();
 		// WooCommerce's mark that a product's boxes were saved is a static, kept for the process: a save by a later test
 		// would do nothing and say nothing (ALL-T-9, D-2968).
 		if ( class_exists( \WC_Admin_Meta_Boxes::class, false ) ) {
@@ -250,14 +263,10 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 	 * order's details are not said twice (D-3415).
 	 */
 	protected static function freshMailer(): void {
-		foreach ( $GLOBALS['wp_filter'] as $name => $hook ) {
-			foreach ( $hook->callbacks as $priority => $callbacks ) {
-				foreach ( $callbacks as $callback ) {
-					$owner = is_array( $callback['function'] ) ? $callback['function'][0] : null;
-					if ( $owner instanceof \WC_Emails || $owner instanceof \WC_Email ) {
-						remove_filter( $name, $callback['function'], $priority );
-					}
-				}
+		foreach ( iterator_to_array( HookedCallbacks::each(), false ) as $callback ) {
+			$owner = is_array( $callback['function'] ) ? $callback['function'][0] : null;
+			if ( $owner instanceof \WC_Emails || $owner instanceof \WC_Email ) {
+				remove_filter( $callback['name'], $callback['function'], $callback['priority'] );
 			}
 		}
 		( new \ReflectionProperty( \WC_Emails::class, 'instance' ) )->setValue( null, null );

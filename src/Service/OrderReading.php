@@ -267,16 +267,16 @@ final readonly class OrderReading {
 	 */
 	private static function pick( string $slot, mixed $pick ): ?array {
 		$pick     = is_array( $pick ) ? $pick : array();
-		$part     = $pick['part'] ?? null;
+		$part     = SoldPart::of( $pick );
 		$quantity = $pick['quantity'] ?? null;
-		if ( ! is_int( $part ) || $part < 1 || ! is_int( $quantity ) || $quantity < 1 ) {
+		if ( null === $part || ! is_int( $quantity ) || $quantity < 1 ) {
 			return null;
 		}
-		$label = self::text( $pick['label'] ?? null );
+		$label = StoredValue::text( $pick['label'] ?? null );
 		return array(
 			'label'    => '' !== $label ? $label : $slot,
-			'name'     => self::text( $pick['name'] ?? null ),
-			'sku'      => self::text( $pick['sku'] ?? null ),
+			'name'     => StoredValue::text( $pick['name'] ?? null ),
+			'sku'      => StoredValue::text( $pick['sku'] ?? null ),
 			'part'     => $part,
 			'quantity' => $quantity,
 			'specs'    => self::specs( $pick['specs'] ?? null ),
@@ -297,15 +297,6 @@ final readonly class OrderReading {
 			}
 		}
 		return $read;
-	}
-
-	/**
-	 * A stored value as text, or empty where it is not text.
-	 *
-	 * @param mixed $value The value as stored.
-	 */
-	private static function text( mixed $value ): string {
-		return is_string( $value ) ? $value : '';
 	}
 
 	/**

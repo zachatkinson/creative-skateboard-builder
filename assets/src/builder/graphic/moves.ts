@@ -1,14 +1,14 @@
 /**
  * The editor's moves (spec: The editor (A2)): a move is drawn at once, sent as numbers once the shopper pauses, and
- * the server's answer replaces it, in the editor, the picture and the 3D view; a refusal puts the graphic back where
- * the server last kept it (COH-T-5, D-3104).
+ * the server's answer replaces it in the editor, then the picture (`shown.ts`) and the 3D view (`stage.ts`); a refusal
+ * puts the graphic back where the server last kept it (COH-T-5, D-3104; F2-12).
  */
-import { nav } from '../nav';
 import type { State } from '../shape';
-import type { Move } from './keys';
+import type { Move } from '../graphic-keys';
 import { framed, moved, styles, written, type Place } from './place';
 import { artOf, asked, refusal, type Art, type Graphic } from './client';
 import { say } from './said';
+import { again, pictured } from './shown';
 
 /** How long the editor waits after a move before it sends the placement. */
 export const PAUSE = 150;
@@ -20,6 +20,16 @@ let sending: ReturnType< typeof setTimeout > | undefined;
 
 /** How many moves the shopper has made: an answer to an ask made before the last of them is not drawn (D-2159). */
 let moves = 0;
+
+/**
+ * The placement on its way, or the last one sent, which the 3D view waits for (#376, D-3825).
+ */
+let pending: Promise< void > = Promise.resolve();
+
+/**
+ * Whether a placement waits for the shopper's pause, not yet sent.
+ */
+let due = false;
 
 /**
  * The editor's view, where the view has one.
@@ -66,13 +76,14 @@ export function drawn( art: Art, place: Place ): void {
  *
  * @param state  The store's state.
  * @param wanted What the shopper asked.
+ * @param far    Whether Shift is held (#377).
  */
-export function move( state: State, wanted: Move ): void {
+export function move( state: State, wanted: Move, far = false ): void {
 	const art = editing( state )?.art;
 	if ( ! art?.shown ) {
 		return;
 	}
-	drawn( art, moved( current( art ), wanted, art.pixels ) );
+	drawn( art, moved( current( art ), wanted, art.pixels, far ) );
 	later( state );
 }
 
@@ -85,8 +96,10 @@ export function later( state: State ): void {
 	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
 	moves++;
 	clearTimeout( sending );
+	due = true;
 	sending = setTimeout( () => {
-		void placed( state );
+		due = false;
+		pending = placed( state );
 	}, PAUSE );
 }
 
@@ -98,7 +111,9 @@ export function later( state: State ): void {
  */
 export async function frame( state: State, which: string ): Promise< void > {
 	clearTimeout( sending );
-	await placed( state, { frame: which } );
+	due = false;
+	pending = placed( state, { frame: which } );
+	await pending;
 }
 
 /**
@@ -153,61 +168,25 @@ export async function placed(
 	graphic.said = '';
 	graphic.art = art;
 	pictured( state, art );
+	// Deck-alone mode's panel holds the server's proof of the placement, so the view is asked again (#374, D-3813).
+	if ( state.view.alone?.on ) {
+		again( state );
+	}
 	// The server's sentences as it put them together, in the shopper's language, never joined here (U-1, D-3545).
 	say( state, art.spoken );
 }
 
 /**
- * Show the server's placement in the picture and the 3D view at once (D-2162): the graphic's layer over the deck, there
- * with no image until one is placed, takes the graphic and its new place, as does the deck's photo where it stands in
- * for the board (D-2250), and the 3D deck's underside takes the graphic where it lies. The view is not asked again, so
- * a move made meanwhile is not undone. An answer asked ahead was asked before the move, and is forgotten.
- *
- * @param state The store's state.
- * @param art   The placed graphic, as the server answered.
- */
-export function pictured( state: State, art: Art ): void {
-	nav( state ).forget();
-	const layer = state.view.picture?.board?.layers.find(
-		( one ) => 'graphic-1' === one.key
-	);
-	if ( layer ) {
-		layer.src = art.src;
-		layer.width = art.pixels.width;
-		layer.height = art.pixels.height;
-		layer.inner = art.styles.deck;
-	}
-	// A deck drawn by its photo takes the graphic in the photo's place, cut by the cut line's box (D-2250).
-	const photo = state.view.picture?.items?.find( ( one ) => one.art )?.art;
-	if ( photo ) {
-		photo.src = art.src;
-		photo.shape = art.styles.shape;
-		photo.inner = art.styles.deck;
-	}
-	// The caption and the 3D canvas's name say the graphic (UX-11, D-2265): Remove graphic asks for the view again.
-	const picture = state.view.picture;
-	if ( picture?.graphic ) {
-		picture.description = picture.graphic;
-	}
-	const deck = state.view.scene?.deck;
-	if ( deck ) {
-		deck.texture.bottom = art.src;
-		deck.art = { ...art.place };
-	}
-}
-
-/**
- * Ask the server for the view again, at the address it has: once the graphic is taken off, the picture and the 3D
- * view draw the deck as it is.
+ * Wait for the placement: one waiting for the shopper's pause is sent now, and the last answer is in. The last change
+ * wins, as a move made meanwhile drops an earlier answer (#376, D-3825).
  *
  * @param state The store's state.
  */
-export function again( state: State ): void {
-	const go = nav( state );
-	go.forget();
-	go.go( {
-		fields: new URL( state.view.url ).searchParams,
-		history: 'replace',
-		fallback: () => undefined,
-	} );
+export async function settled( state: State ): Promise< void > {
+	if ( due ) {
+		clearTimeout( sending );
+		due = false;
+		pending = placed( state );
+	}
+	await pending;
 }

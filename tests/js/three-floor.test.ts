@@ -18,7 +18,7 @@ import {
 	shade,
 } from '../../assets/src/builder/three/floor';
 import { ends } from '../../assets/src/builder/three/shapes';
-import { TRUCK } from '../../assets/src/builder/three/truck';
+import { TRUCK } from '../../assets/src/builder/three/hardware';
 import { scene } from './support/scene';
 
 describe( 'shade', () => {

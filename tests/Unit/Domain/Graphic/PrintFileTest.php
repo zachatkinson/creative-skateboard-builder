@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -61,5 +62,17 @@ final class PrintFileTest extends TestCase {
 		$layout = PrintLayout::of( $line, new ArtSize( 2550, 9600 ), 300, 125 );
 		self::assertNotNull( $layout );
 		self::assertSame( 101_653_036, PrintFile::most( $layout ), '2,625 by 9,675 pixels at 4 bytes each, and 64 KiB for the headers and the sRGB profile (D-2550)' );
+	}
+
+	/**
+	 * The 1.13.0 release audit's DOM-8: the print file's types are listed as the setting's choices and as `ENDINGS`'
+	 * keys, and a type in one alone would fall back to a PNG's name silently. A test holds the lists together, and
+	 * each ending to `PRINTED`'s pattern.
+	 */
+	public function test_each_type_the_setting_offers_has_its_own_ending_and_no_other(): void {
+		self::assertSame( PrintSettings::CHOICES[ PrintSettings::TYPE_KEY ], array_keys( PrintFile::ENDINGS ) );
+		foreach ( PrintFile::ENDINGS as $type => $ending ) {
+			self::assertMatchesRegularExpression( '/\A' . PrintFile::PRINTED . '\z/', '.print.7.' . $ending, $type );
+		}
 	}
 }

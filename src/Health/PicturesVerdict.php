@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\PartRenditions;
@@ -25,6 +26,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The composed pictures' test on Tools > Site Health: whether this host can draw and keep them, and the parts whose
  * layer images have no resized copies, named (D-198, D-209, D-372). Split from `SiteHealth`, which registers it (the
  * 1.10.0 audit's ALL-G-3).
+ *
+ * @phpstan-import-type Result from HealthResult
  *
  * @since 1.11.0
  */
@@ -51,7 +54,7 @@ final class PicturesVerdict {
 	 *
 	 * @since 1.11.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function result(): array {
 		$verdict = ( $this->pictures )()->health();
@@ -74,8 +77,7 @@ final class PicturesVerdict {
 			// The fix named is the one for the cause, and each says only what is so (Cowork's 0.7.0 recheck, N1; D-214):
 			// a host whose editors write neither type; a copy that failed in the last 30 days, whose reason is logged;
 			// or copies not made yet, which "Read every part again" queues the parts' jobs to make.
-			$writes = wp_image_editor_supports( array( 'mime_type' => 'image/avif' ) ) || wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) );
-			if ( ! $writes ) {
+			if ( ! self::writesOne() ) {
 				$says = ListWords::sentences( $says, __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "Read every part again" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ) );
 			} elseif ( false !== get_transient( Options::RENDITIONS_FAILED ) ) {
 				$says = ListWords::sentences( $says, __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "Read every part again" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ) );
@@ -87,6 +89,19 @@ final class PicturesVerdict {
 			return HealthResult::of( SiteHealth::TEST_PICTURES, Health::RECOMMENDED, $label, $says, CheckLink::html() );
 		}
 		return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder can compose pictures', 'creative-skateboard-builder' ), __( 'Each build added to a cart gets pictures of the built board for the cart and share cards, made in the background. Pictures not shown for 30 days are deleted.', 'creative-skateboard-builder' ), '' );
+	}
+
+	/**
+	 * Whether this server's image editors write one of the types the renditions are made in (`Renditions::TYPES`, the
+	 * 1.13.0 whole read's W6-6, D-3920). The words say AVIF and WebP, held to the list by `PicturesVerdictTypesTest`.
+	 */
+	private static function writesOne(): bool {
+		foreach ( array_keys( Renditions::TYPES ) as $type ) {
+			if ( wp_image_editor_supports( array( 'mime_type' => $type ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -108,7 +123,7 @@ final class PicturesVerdict {
 		}
 		$list = ListWords::joined( $names );
 		if ( count( $parts ) > self::NAMED ) {
-			/* translators: %s: the names of five parts, as a list. */
+			/* translators: %s: the names of the first few parts, as a list. */
 			return sprintf( __( 'Among them: %s.', 'creative-skateboard-builder' ), $list );
 		}
 		/* translators: %s: the names of the parts, as a list. */

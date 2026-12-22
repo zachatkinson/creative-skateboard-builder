@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Group, Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { declined } from '../../assets/src/builder/three/ar/declined';
-import { type Needs } from '../../assets/src/builder/three/ar/webxr';
+import { type WebXrNeeds } from '../../assets/src/builder/three/ar/webxr';
 import {
 	board,
 	closeSession,
@@ -95,7 +95,7 @@ describe( 'WebXR', () => {
 			const asked = permissions( 'denied' );
 			const { xr, needs, refuse } = open( {
 				permissions: asked,
-			} satisfies Partial< Needs > );
+			} satisfies Partial< WebXrNeeds > );
 			xr.press();
 			await refuse( new DOMException( 'no', 'NotSupportedError' ) );
 			expect( asked.query ).toHaveBeenCalledWith( { name: 'camera' } );
@@ -113,7 +113,7 @@ describe( 'WebXR', () => {
 			}`, async () => {
 				const { xr, needs, refuse } = open( {
 					permissions: permissions( state ),
-				} satisfies Partial< Needs > );
+				} satisfies Partial< WebXrNeeds > );
 				xr.press();
 				const why = new DOMException( 'no', 'NotSupportedError' );
 				await refuse( why );
@@ -126,7 +126,7 @@ describe( 'WebXR', () => {
 			const asked = permissions( 'denied' );
 			const { xr, needs, refuse } = open( {
 				permissions: asked,
-			} satisfies Partial< Needs > );
+			} satisfies Partial< WebXrNeeds > );
 			xr.press();
 			const why = new DOMException( 'policy', 'SecurityError' );
 			await refuse( why );
@@ -143,7 +143,7 @@ describe( 'WebXR', () => {
 			expect( bare.needs.failed ).toHaveBeenCalledWith( why );
 			const odd = open( {
 				permissions: permissions( 'denied' ),
-			} satisfies Partial< Needs > );
+			} satisfies Partial< WebXrNeeds > );
 			odd.xr.press();
 			const thrown = { name: 'NotSupportedError' };
 			await odd.refuse( thrown );
@@ -171,7 +171,7 @@ describe( 'WebXR', () => {
 							} )
 					),
 				},
-			} satisfies Partial< Needs > );
+			} satisfies Partial< WebXrNeeds > );
 			xr.press();
 			await refuse( new DOMException( 'no', 'NotSupportedError' ) );
 			xr.close();
@@ -199,7 +199,7 @@ describe( 'WebXR', () => {
 				requestSession: vi.fn( () => {
 					throw why;
 				} ),
-			} as unknown as Needs[ 'xr' ],
+			} as unknown as WebXrNeeds[ 'xr' ],
 		} );
 		expect( xr.press() ).toBe( false );
 		expect( needs.failed ).toHaveBeenCalledWith( why );

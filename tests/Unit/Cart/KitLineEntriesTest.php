@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( KitLineEntries::class )]
 final class KitLineEntriesTest extends TestCase {
 
-	private const string EDIT = '<a class="cbuild-edit" href="https://shop.test/?p=900&#038;cbuild%5Bdeck%5D=103&#038;cbuild%5Bstep%5D=review&#038;cbuild%5Bassembly%5D={on}&#038;cbuild%5B_replace%5D=b-1" aria-label="Edit build: Street &amp; co">Edit build</a>';
+	private const string EDIT = '<a class="cbuild-edit" href="https://shop.test/?p=900&#038;cbuild%5Bdeck%5D=103&#038;cbuild%5Bstep%5D=review&#038;cbuild%5Bassembly%5D={on}&#038;cbuild%5B_replace%5D=b-1&#038;cbuild%5B_cart%5D=1" aria-label="Edit build: Street &amp; co">Edit build</a>';
 
 	private const array BLOCKS = array(
 		'hidden'                                   => true,

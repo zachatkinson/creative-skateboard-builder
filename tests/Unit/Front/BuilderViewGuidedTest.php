@@ -61,6 +61,7 @@ final class BuilderViewGuidedTest extends TestCase {
 				'offered' => true,
 				'shown'   => true,
 				'asked'   => false,
+				'button'  => false,
 				'summary' => 'Help me choose',
 				'intro'   => 'Answer what you know and leave the rest. Each answer is optional.',
 				'shoe'    => array(

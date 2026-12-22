@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
@@ -56,10 +56,7 @@ final class PictureAnswer {
 	 * @return array{items: list<array<string, mixed>>, description: string, width: int, height: int, layers: list<array<string, mixed>>, top: list<array<string, mixed>>}
 	 */
 	public function of( State $state, array $counted, array $labels, array $brands, array $cards ): array {
-		$picks = Picks::none();
-		foreach ( $counted as $slot => $part ) {
-			$picks = $picks->with( $slot, $part );
-		}
+		$picks  = BuildParts::picks( $counted );
 		$layout = Layout::of( $picks, $state->kit->picture );
 		$board  = $this->renderer->render( $layout, null === $this->artwork ? array() : $this->artwork->of( $layout, $counted ) );
 		// A part either side draws: the grip and the hardware are drawn on the top alone (#46).

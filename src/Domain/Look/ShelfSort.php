@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 
+use function array_column;
+
 /**
  * The orders a step's Sort offers, the first the default: the shop's Recommended order, then by price either way,
  * then the newest first. `ShelfAsk::SORTS` kept their values for 1.6.0's callers until 1.8.0 (the 1.6.0 audit's S1-12, D-1632, D-1956).
@@ -53,6 +55,6 @@ enum ShelfSort: string {
 	 * @return non-empty-list<string>
 	 */
 	public static function values(): array {
-		return array( self::Recommended->value, self::PriceUp->value, self::PriceDown->value, self::Newest->value );
+		return array_column( self::cases(), 'value' );
 	}
 }

@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,7 +31,7 @@ final class OptionPrintTerms implements PrintTerms {
 	 * @since 1.10.0
 	 */
 	public function settings(): PrintSettings {
-		return PrintSettings::read( get_option( Options::SETTINGS, array() ) );
+		return PrintSettings::read( StoredSettings::read() );
 	}
 
 	/**

@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
  * @since 1.5.0 Where the 3D view opens, Save build, the build's link, who decides assembly, each slot's question and
  *              the board's view.
  * @since 1.8.0 Which of the 3D view's controls it offers.
+ * @since 1.13.0 The most common adult width.
  */
 final readonly class KitSettings {
 
@@ -91,6 +92,10 @@ final readonly class KitSettings {
 	 *                                          (1.5.0, `assembly`, B6, D-651).
 	 * @param array<string, string> $questions Each slot's question as its step's heading asks it, by the slot's key, for
 	 *                                   the slots the owner gave one (1.5.0, `slot_questions`, C1, D-652).
+	 * @param int                   $commonWidth The shop's most common adult deck width, in ten-thousandths of an inch,
+	 *                                           which "I don't know the size" names (1.13.0, `common_width`, #381,
+	 *                                           D-3887). Read it through `HelpAsked::of()`, as a request begun
+	 *                                           on 1.12.0 holds a `KitSettings` with none (D-3807).
 	 */
 	private function __construct(
 		public bool $startButton,
@@ -116,7 +121,8 @@ final readonly class KitSettings {
 		public bool $saves,
 		public bool $shares,
 		public AssemblyChoice $assembly,
-		private array $questions
+		private array $questions,
+		public int $commonWidth = CommonWidth::DEFAULT
 	) {
 		$this->view3d = $board->offers3d();
 	}
@@ -145,18 +151,19 @@ final readonly class KitSettings {
 	public static function fromDocument( mixed $document ): self {
 		// No document reads as an empty one, so the defaults are written once, below (the 1.6.0 audit's S1-14).
 		$root = Fields::document( $document ?? array( 'schema_version' => Fields::VERSION ) );
-		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
-		$starts = ! $root->has( SettingsKeys::START_BUTTON ) || $root->flag( SettingsKeys::START_BUTTON );
-		// One with no width_guide shows the plugin's rows.
-		$guide = $root->has( 'width_guide' ) ? SizeGuide::fromFields( $root->object( 'width_guide' ) ) : SizeGuide::plugins();
-		// One with no lead_days has no assembly time (#142).
-		$days = $root->has( 'lead_days' ) ? LeadDays::kept( $root->text( 'lead_days', self::TYPED ), $root->path( 'lead_days' ) ) : null;
-		// One with no wheel_guide, as every kit saved before 1.3.0, has the plugin's wheel sizes.
-		$wheels = $root->has( 'wheel_guide' ) ? WheelGuide::fromFields( $root->object( 'wheel_guide' ) ) : WheelGuide::plugins();
-		// One with no swaps offers them, as one saved before 1.3.0 is read.
-		$swaps = ! $root->has( SettingsKeys::SWAPS ) || $root->flag( SettingsKeys::SWAPS );
-		// One with no guide, picks or ratings shows each, as one saved before 1.3.0 is read (D-409).
+		// A switch the document leaves out is on, each from the release named beside it.
 		$shows = static fn( string $key ): bool => ! $root->has( $key ) || $root->flag( $key );
+		// A kit with no start_button shows the button on its parts' pages, as one saved before 1.2.0 did.
+		$starts = $shows( SettingsKeys::START_BUTTON );
+		// One with no width_guide shows the plugin's rows.
+		$guide = $root->has( SettingsDocumentKeys::WIDTH_GUIDE ) ? SizeGuide::fromFields( $root->object( SettingsDocumentKeys::WIDTH_GUIDE ) ) : SizeGuide::plugins();
+		// One with no lead_days has no assembly time (#142).
+		$days = $root->has( SettingsDocumentKeys::LEAD_DAYS ) ? LeadDays::kept( $root->text( SettingsDocumentKeys::LEAD_DAYS, self::TYPED ), $root->path( SettingsDocumentKeys::LEAD_DAYS ) ) : null;
+		// One with no wheel_guide, as every kit saved before 1.3.0, has the plugin's wheel sizes.
+		$wheels = $root->has( SettingsDocumentKeys::WHEEL_GUIDE ) ? WheelGuide::fromFields( $root->object( SettingsDocumentKeys::WHEEL_GUIDE ) ) : WheelGuide::plugins();
+		// One with no swaps offers them, as one saved before 1.3.0 is read.
+		$swaps = $shows( SettingsKeys::SWAPS );
+		// One with no guide, picks or ratings shows each, as one saved before 1.3.0 is read (D-409).
 		// One with no view_3d, as every kit saved before 1.4.0, offers no 3D view; one with no tricks offers them with it
 		// (D-474).
 		$view3d = $root->has( SettingsKeys::VIEW_3D ) && $root->flag( SettingsKeys::VIEW_3D );
@@ -167,7 +174,7 @@ final readonly class KitSettings {
 		// One with no assembly, as every kit saved before 1.5.0, leaves it to the shopper (D-651).
 		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array_column( AssemblyChoice::cases(), 'value' ) ) );
 		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
-		$asked     = $root->objectOrEmpty( 'slot_questions' );
+		$asked     = $root->objectOrEmpty( SettingsDocumentKeys::SLOT_QUESTIONS );
 		$questions = KeyedFields::of( $asked, static fn( string $slot ): string => $asked->text( $slot, self::MAX_QUESTION ) );
 		// One with no key for a 3D control, as every kit saved before 1.8.0, offers it; where the view it opens on has
 		// its button off, it opens on the build (D-1951).
@@ -177,7 +184,7 @@ final readonly class KitSettings {
 		// size with its 3D view (D-909).
 		return new self(
 			startButton: $starts,
-			builderPage: $root->idOrNull( 'builder_page' ),
+			builderPage: $root->idOrNull( SettingsDocumentKeys::BUILDER_PAGE ),
 			guide: $guide,
 			leadDays: $days,
 			wheels: $wheels,
@@ -194,6 +201,8 @@ final readonly class KitSettings {
 			shares: $shows( SettingsKeys::BUILD_LINK ),
 			assembly: $chooses,
 			questions: $questions,
+			// One with no common_width, as every kit saved before 1.13.0, names 8.25″ (D-3887).
+			commonWidth: CommonWidth::read( $root ),
 		);
 	}
 

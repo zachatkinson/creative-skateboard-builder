@@ -101,6 +101,7 @@ final class UploadLimitsTest extends TestCase {
 			self::fail( 'A pixel past the room was taken.' );
 		} catch ( GraphicRefused $refused ) {
 			self::assertSame( UploadRefusal::Memory, $refused->reason );
+			self::assertSame( UploadRefusal::Memory->value, $refused->getMessage(), 'its message is the reason\'s code, never a sentence (D-3867)' );
 		}
 		try {
 			$held->accepted( 10, new GraphicHeader( GraphicType::Png, 6000, 5001 ) );

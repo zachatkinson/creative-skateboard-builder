@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -22,7 +23,6 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\Mismatch;
 use CreativeBranding\SkateboardBuilder\Service\OrderedBuild;
-use CreativeBranding\SkateboardBuilder\Service\OrderedPick;
 use CreativeBranding\SkateboardBuilder\Service\OrderReading;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -138,9 +138,8 @@ final class WorkshopView {
 		$kit    = $build->kit > 0 ? $this->kits->kit( $build->kit ) : null;
 		$labels = $this->labels( $build );
 		$rows   = array();
-		$parts  = array();
 		foreach ( $build->picks as $slot => $pick ) {
-			$rows[]         = array(
+			$rows[] = array(
 				'slot'     => $slot,
 				'label'    => $labels[ $slot ],
 				'name'     => $pick->name,
@@ -149,7 +148,6 @@ final class WorkshopView {
 				'specs'    => self::said( $pick->specs ),
 				'ticket'   => self::said( self::chosen( $pick->specs, TicketSpecs::of( $slot, $build->kit ) ) ),
 			);
-			$parts[ $slot ] = $pick->part;
 		}
 		$problems = array();
 		foreach ( $reading->about( $build->id ) as $mismatch ) {
@@ -174,7 +172,7 @@ final class WorkshopView {
 				'said' => ReviewWords::workshop( $graphic['review']->state, $graphic['review']->refunded, '' !== $graphic['print'], $graphic['review']->byHand, PaidBackLine::dayOf( $order, $build ) ),
 			),
 			'description' => WorkshopWords::described( $this->named( $build ) ),
-			'steps'       => WorkshopWords::steps( $parts, $build->assembly, $build->kit, $order->get_id() ),
+			'steps'       => WorkshopWords::steps( OrderBuilds::parts( $build ), $build->assembly, $build->kit, $order->get_id() ),
 		);
 	}
 
@@ -184,8 +182,7 @@ final class WorkshopView {
 	 * @param OrderedBuild $build The build.
 	 */
 	private static function deck( OrderedBuild $build ): bool {
-		$picked = array_keys( array_filter( $build->picks, static fn( OrderedPick $pick ): bool => $pick->part > 0 ) );
-		return ! $build->assembly && array( SlotKey::DECK ) === $picked;
+		return ! $build->assembly && array( SlotKey::DECK ) === array_keys( BuildAssembly::filled( OrderBuilds::parts( $build ) ) );
 	}
 
 	/**

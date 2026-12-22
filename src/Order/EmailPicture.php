@@ -69,10 +69,11 @@ final class EmailPicture {
 			echo "\n" . wp_kses( $words, array() ) . "\n";
 			return;
 		}
-		if ( ! self::shown( $item, $order, $email ) ) {
+		// The order the build was read from: the one given, or the line's own, as KitLineBuild reads it.
+		$sold = $order instanceof WC_Order ? $order : ( $item instanceof WC_Order_Item_Product ? $item->get_order() : null );
+		if ( ! self::shown( $sold, $email ) ) {
 			return;
 		}
-		$sold    = $order instanceof WC_Order ? $order : ( $item instanceof WC_Order_Item_Product ? $item->get_order() : null );
 		$graphic = $sold instanceof WC_Order ? BuildGraphic::of( null === $this->reviews ? null : ( $this->reviews )(), $sold, $build ) : null;
 		if ( null !== $graphic ) {
 			$this->graphic( $graphic['line']->token, $email );
@@ -113,13 +114,10 @@ final class EmailPicture {
 	/**
 	 * Whether the shop lets this email show the picture; an order's own page always does.
 	 *
-	 * @param mixed       $item  The order item.
-	 * @param mixed       $order The order.
-	 * @param string|null $email The email's ID, or null outside an email.
+	 * @param WC_Order|false|null $sold  The order the build was sold on, where it is found.
+	 * @param string|null         $email The email's ID, or null outside an email.
 	 */
-	private static function shown( mixed $item, mixed $order, ?string $email ): bool {
-		// The order the build was read from: the one given, or the line's own (as KitLineBuild reads it).
-		$sold = $order instanceof WC_Order ? $order : ( $item instanceof WC_Order_Item_Product ? $item->get_order() : null );
+	private static function shown( WC_Order|false|null $sold, ?string $email ): bool {
 		if ( null === $email || ! $sold instanceof WC_Order ) {
 			return true;
 		}

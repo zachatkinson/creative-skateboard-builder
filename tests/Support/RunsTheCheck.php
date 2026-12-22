@@ -23,13 +23,14 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
  */
 trait RunsTheCheck {
 
+	use AdminPosts;
+
 	/**
 	 * Run the check from its form, with its nonce, and draw the page.
 	 */
 	private function checkedPage(): string {
 		$screen = ( new CheckScreen( $this->service( CatalogueCheck::class ), $this->service( Kits::class ), $this->service( Reindex::class ), $this->service( PartsKeptOut::class ), new FakeClock() ) )->withRuns( $this->service( CheckRuns::class ) );
-		$_POST['cbuild_action'] = 'check';
-		$_REQUEST['_wpnonce']   = wp_create_nonce( CheckScreen::NONCE );
+		self::posted( array(), array( 'cbuild_action' => 'check' ), CheckScreen::NONCE );
 		$screen->handle();
 		ob_start();
 		$screen->render();

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceState;
 use CreativeBranding\SkateboardBuilder\Port\DiskSpace;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Service\Health;
+use CreativeBranding\SkateboardBuilder\Words\SpaceActionWords;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -28,6 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * free space to read, it says no check is made, recommended, as core's own "Could not determine available disk space
  * for updates." (`:1871`) (D-2493, D-2549). `SiteHealth` hooks it, and the container builds it only when one of
  * the hooks runs, so no request builds it at boot.
+ *
+ * @phpstan-import-type Result from HealthResult
  *
  * @since 1.10.0
  */
@@ -91,7 +94,7 @@ final class SpaceHealth {
 	 *
 	 * @since 1.10.0
 	 *
-	 * @return array{label: string, status: string, badge: array{label: string, color: string}, description: string, actions: string, test: string}
+	 * @return Result
 	 */
 	public function space(): array {
 		$free   = ( $this->space )()->free();
@@ -107,7 +110,7 @@ final class SpaceHealth {
 			},
 			SpaceWords::heading( $state ),
 			SpaceWords::says( $state, null === $free ? '' : (string) size_format( $free ), (string) size_format( $margin->margin ) ),
-			SpaceState::Low === $state || SpaceState::Critical === $state ? SpaceWords::actions() : ''
+			SpaceState::Low === $state || SpaceState::Critical === $state ? esc_html( SpaceActionWords::action() ) : ''
 		);
 	}
 }

@@ -142,17 +142,16 @@ final readonly class GuidedBuilds {
 		foreach ( $kept as $at ) {
 			[ $tier, $picks ] = $made[ $at ];
 			$deck             = $picks[ SlotKey::DECK ] ?? 0;
-			$builds[]         = array(
+			// The deck's picture, whole, by the rule a preset tile's is (D-461, D-282; W1-2, D-3925).
+			$tile     = TileImage::of( $cards[ $deck ] ?? null );
+			$builds[] = array(
 				'tier'   => $tier,
 				'picks'  => $picks,
 				'total'  => $this->money->text( $totals[ $at ], $decimals ),
 				'amount' => $totals[ $at ],
 				'over'   => $over && null !== $budget ? $this->money->text( $totals[ $at ] - $budget, $decimals ) : '',
-				// A tile shows its picture whole (D-461): a photo in the shop's single-product size, never cropped, not its
-				// thumbnail, which WooCommerce crops square; a layer image as the card has it, never cropped either.
-				'image'  => $cards[ $deck ]['large'] ?? $cards[ $deck ]['image'] ?? null,
-				// The deck's card picture is its layer image where it has no photo (D-282): marked drawn, as the card's is.
-				'drawn'  => null !== ( $cards[ $deck ]['image'] ?? null ) && false === ( $cards[ $deck ]['photo'] ?? true ),
+				'image'  => $tile['image'],
+				'drawn'  => $tile['drawn'],
 				'deck'   => $deck,
 			);
 		}

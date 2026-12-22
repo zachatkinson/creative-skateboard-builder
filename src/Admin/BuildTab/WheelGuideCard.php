@@ -9,14 +9,15 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WheelGuide;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
+use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -155,7 +156,7 @@ final class WheelGuideCard {
 	 */
 	private static function styles( array $settings ): array {
 		$rows = array();
-		foreach ( Cards::rows( is_array( $settings['wheel_guide'] ?? null ) ? $settings['wheel_guide'] : array(), 'rows' ) as $row ) {
+		foreach ( Cards::rows( is_array( $settings[ SettingsDocumentKeys::WHEEL_GUIDE ] ?? null ) ? $settings[ SettingsDocumentKeys::WHEEL_GUIDE ] : array(), 'rows' ) as $row ) {
 			$rows[ Cards::text( $row, 'style' ) ] = $row;
 		}
 		return $rows;

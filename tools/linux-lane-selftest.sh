@@ -19,6 +19,8 @@ source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
+# And no OrbStack machine, whose containers lane.sh also reads (D-4003).
+export CBUILD_LANE_ORB=false
 
 # The lane's lock goes in this TMPDIR, never beside the real lanes' (tools/lane.sh).
 export TMPDIR="$work"
@@ -86,7 +88,7 @@ check "it makes the machine, Ubuntu 26.04 on amd64" "grep -qx 'create -a amd64 u
 check "and sets it up with .nvmrc's major, the Mac's user and the setup script" "[ \"\$(cat '$stub/setup.args')\" = \"24 \$(id -un)\" ] && cmp -s '$stub/setup.stdin' tools/linux-lane-setup.sh"
 first="$(git rev-parse HEAD)"
 check "the command runs on lane 2's ports, inside its lock, in a clone at this commit" "[ \"\$(cat '$stub/probe')\" = \"8900 8901 8910 1| 2|${first}|$stub/home/cbuild-lanes/lane2\" ]"
-check "the packages are installed" "[ \"\$(tr '\n' ' ' < '$stub/installs.log')\" = 'composer install -q npm ci --silent ' ]"
+check "the packages are installed, then the assets built" "[ \"\$(tr '\n' ' ' < '$stub/installs.log')\" = 'composer install -q npm ci --silent npm run build --silent ' ]"
 
 echo more >> README
 git add -A && git commit -qm second
@@ -97,7 +99,10 @@ check "a second run passes" "lane 2 \"\${probe[@]}\""
 check "it makes no machine again" "! grep -q '^create' '$stub/orb.log' && ! grep -q 'bash -s' '$stub/orb.log'"
 check "the clone moves to the new commit" "grep -q \"|\$(git rev-parse HEAD)|\" '$stub/probe'"
 check "what an earlier run left in the clone is cleaned" "[ ! -e '$stub/home/cbuild-lanes/lane2/left-behind' ]"
-check "with the lock files unchanged, nothing is installed again" "[ ! -s '$stub/installs.log' ]"
+check "with the lock files unchanged, nothing is installed again" "! grep -qE 'install|npm ci' '$stub/installs.log'"
+check "at a new commit the assets are built again, as build/ is ignored and kept" "grep -qx 'npm run build --silent' '$stub/installs.log'"
+: > "$stub/installs.log"
+check "at the same commit they are not" "lane 2 true && [ ! -s '$stub/installs.log' ]"
 echo '{"a":1}' > package-lock.json
 git commit -qam "a lock changes"
 check "a changed lock file installs again" "lane 2 true && grep -q 'npm ci' '$stub/installs.log'"
@@ -115,6 +120,10 @@ rm "$stub/setup-fails"
 check "the next run sets the machine up again, and passes (ALL-N-7)" "lane 2 true && ! grep -q '^create' '$stub/orb.log' && grep -q 'bash -s' '$stub/orb.log'"
 : > "$stub/orb.log"
 check "and the run after that sets nothing up" "lane 2 true && ! grep -q 'bash -s' '$stub/orb.log'"
+# D-4003: the run's own machine's sites on the lane's ports are its own, which lane.sh lets through by the machine's name.
+printf '#!/usr/bin/env bash\ncase "$1" in list) echo cbuild-ci ;; run) echo "wp-env-lane2-wordpress-1|0.0.0.0:8900->80/tcp" ;; esac\n' > "$stub/lane-orb"
+check "its own machine's sites on the lane's ports let the run through (D-4003)" "CBUILD_LANE_ORB='bash $stub/lane-orb' lane 2 true"
+check "while a Mac command on that lane is refused, naming them" "! CBUILD_LANE_ORB='bash $stub/lane-orb' bash tools/lane.sh 2 true 2> '$out' && grep -qF 'wp-env-lane2-wordpress-1' '$out'"
 check "a lane that isn't 1, 2 or 3 is a usage error" "lane 4 true; [ \$? = 2 ]"
 
 if [ "$fail" -ne 0 ]; then

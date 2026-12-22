@@ -74,7 +74,7 @@ final class ProductMetaRepository implements ProductMeta {
 	private static function cold( array $products ): array {
 		$asked = array();
 		foreach ( array_unique( $products ) as $product ) {
-			if ( $product > 0 && ! is_array( wp_cache_get( WC_Data::generate_meta_cache_key( $product, self::GROUP ), self::GROUP ) ) ) {
+			if ( $product > 0 && ! self::cached( $product ) ) {
 				$asked[] = $product;
 			}
 		}
@@ -111,7 +111,16 @@ final class ProductMetaRepository implements ProductMeta {
 			}
 		}
 		// A product already in the cache is left as WooCommerce holds it.
-		$found = array_filter( $found, static fn( int $id ): bool => in_array( $id, $asked, true ) || ! is_array( wp_cache_get( WC_Data::generate_meta_cache_key( $id, self::GROUP ), self::GROUP ) ), ARRAY_FILTER_USE_KEY );
+		$found = array_filter( $found, static fn( int $id ): bool => in_array( $id, $asked, true ) || ! self::cached( $id ), ARRAY_FILTER_USE_KEY );
 		WC_Data::prime_raw_meta_data_cache( $found, self::GROUP );
+	}
+
+	/**
+	 * Whether WooCommerce's cache holds a product's meta.
+	 *
+	 * @param int $product The product's or variation's ID.
+	 */
+	private static function cached( int $product ): bool {
+		return is_array( wp_cache_get( WC_Data::generate_meta_cache_key( $product, self::GROUP ), self::GROUP ) );
 	}
 }

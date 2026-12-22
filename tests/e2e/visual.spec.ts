@@ -86,6 +86,52 @@ async function still( on: Page, width: number, height: number ) {
 				} )
 		);
 	} );
+	// The builder's top on a whole pixel, so what is drawn in it sits on the same pixels whatever the theme's page above
+	// it measures to a fraction. The bar's "Show the parts" lay 0.016 pixels above a pixel's edge, and a page 0.02 pixels
+	// taller above the builder drew it a pixel lower (129 pixels, CI run 51071670521, Storefront dark phone; a spacer of
+	// 0.03 pixels above the builder did it each time; D-4062). The builder's own layout is still compared whole.
+	await expect
+		.poll(
+			() =>
+				on.evaluate( () => {
+					const builder =
+						document.querySelector< HTMLElement >( '.cbuild' );
+					if ( ! builder ) {
+						return 0;
+					}
+					const top =
+						builder.getBoundingClientRect().top + window.scrollY;
+					const off = Math.ceil( top ) - top;
+					if ( off > 0.001 ) {
+						// Moved by an offset of its own, not a margin, which a margin around it can take in.
+						const style = getComputedStyle( builder );
+						if ( 'static' === style.position ) {
+							builder.style.position = 'relative';
+						}
+						builder.style.insetBlockStart = `${
+							( parseFloat( style.insetBlockStart ) || 0 ) + off
+						}px`;
+					}
+					const now =
+						builder.getBoundingClientRect().top + window.scrollY;
+					return Math.abs( now - Math.round( now ) );
+				} ),
+			{ message: "the builder's top on a whole pixel" }
+		)
+		.toBeLessThan( 0.001 );
+	// The bar in the page's flow, where the screen, as tall as the page, has it already: sticky, it was drawn on a layer of
+	// its own, and its "Show the parts" a pixel off now and then though its place measured the same (122 and 148 pixels,
+	// lane runs of 22 December; #110, D-486; D-4062). Where it sits is measured unchanged, so its look is still compared.
+	const moved = await on.evaluate( () => {
+		const bar = document.querySelector< HTMLElement >( '.cbuild-bar' );
+		if ( ! bar || 'sticky' !== getComputedStyle( bar ).position ) {
+			return 0;
+		}
+		const before = bar.getBoundingClientRect().top;
+		bar.style.position = 'static';
+		return bar.getBoundingClientRect().top - before;
+	} );
+	expect( moved, 'the bar where it was, out of its sticky layer' ).toBe( 0 );
 }
 
 for ( const theme of THEMES ) {

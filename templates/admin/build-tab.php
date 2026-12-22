@@ -230,7 +230,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 									<?php endif; ?>
 									<?php if ( array() !== $cbuild_field['choose'] ) : ?>
 										<?php // The media library's modal, where the page has it: without JavaScript the field takes the ID (D-252). ?>
-										<button type="button" class="button cbuild-layer__choose" hidden data-cbuild-layer="<?php echo esc_attr( $cbuild_field['id'] ); ?>" data-cbuild-title="<?php echo esc_attr( $cbuild_field['choose']['title'] ); ?>"<?php echo isset( $cbuild_field['choose']['label'] ) ? ' aria-label="' . esc_attr( $cbuild_field['choose']['label'] ) . '"' : ''; ?> data-cbuild-types="image/jpeg,image/png,image/webp,image/avif"><?php echo esc_html( $cbuild_field['choose']['title'] ); ?></button>
+										<button type="button" class="button cbuild-layer__choose" hidden data-cbuild-layer="<?php echo esc_attr( $cbuild_field['id'] ); ?>" data-cbuild-title="<?php echo esc_attr( $cbuild_field['choose']['title'] ); ?>"<?php echo isset( $cbuild_field['choose']['label'] ) ? ' aria-label="' . esc_attr( $cbuild_field['choose']['label'] ) . '"' : ''; ?><?php echo isset( $cbuild_field['choose']['types'] ) ? ' data-cbuild-types="' . esc_attr( implode( ',', $cbuild_field['choose']['types'] ) ) . '"' : ''; ?>><?php echo esc_html( $cbuild_field['choose']['title'] ); ?></button>
 										<span class="cbuild-preset__preview" id="<?php echo esc_attr( $cbuild_field['id'] . '-preview' ); ?>"><img alt="" width="60" height="60" src="<?php echo esc_url( $cbuild_field['choose']['preview'] ); ?>"<?php echo '' === $cbuild_field['choose']['preview'] ? ' hidden' : ''; ?> /></span>
 									<?php endif; ?>
 								</p>
@@ -255,7 +255,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 				/* translators: %s: a row's name, such as Row 2. */
 				$cbuild_removed = __( '%s removed. The rows after it moved up.', 'creative-skateboard-builder' );
 				// And that typing in a row unticked the builder's rows, once.
-				$cbuild_unticked = __( '"Use the builder\'s rows" is now unticked, so the rows you type are saved.', 'creative-skateboard-builder' );
+				/* translators: %s: the box's label, Use the builder's rows. */
+				$cbuild_unticked = sprintf( __( '"%s" is now unticked, so the rows you type are saved.', 'creative-skateboard-builder' ), \CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard::label( 'width_guide.plugins' ) );
 				?>
 				<p class="cbuild-kit-add"><button type="button" class="button" data-cbuild-add data-cbuild-removed="<?php echo esc_attr( $cbuild_removed ); ?>" data-cbuild-unticked="<?php echo esc_attr( $cbuild_unticked ); ?>" hidden><?php echo esc_html( $cbuild_section['add'] ); ?></button></p>
 			<?php endif; ?>

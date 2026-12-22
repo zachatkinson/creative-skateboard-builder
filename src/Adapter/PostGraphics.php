@@ -185,7 +185,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	public function page( int $from, int $size ): GraphicPage {
 		$graphics   = array();
 		$unreadable = array();
-		$posts      = $this->posts(
+		$posts      = GraphicPosts::found(
 			array(
 				'offset'         => $from,
 				'posts_per_page' => $size,
@@ -228,7 +228,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 		if ( array() === $tokens ) {
 			return array();
 		}
-		$posts = $this->posts(
+		$posts = GraphicPosts::found(
 			array(
 				'post_name__in'          => $tokens,
 				'posts_per_page'         => count( $tokens ),
@@ -261,7 +261,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 			wp_delete_post( $read, true );
 			return;
 		}
-		foreach ( $this->posts( array( 'name' => $token ) ) as $post ) {
+		foreach ( GraphicPosts::found( array( 'name' => $token ) ) as $post ) {
 			wp_delete_post( $post->ID, true );
 		}
 	}
@@ -325,23 +325,13 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	 */
 	private function query( array $query ): array {
 		$graphics = array();
-		foreach ( $this->posts( $query ) as $post ) {
+		foreach ( GraphicPosts::found( $query ) as $post ) {
 			$graphic = $this->graphic( $post );
 			if ( null !== $graphic ) {
 				$graphics[] = $graphic;
 			}
 		}
 		return $graphics;
-	}
-
-	/**
-	 * The posts a query finds, with their meta in one more query.
-	 *
-	 * @param array<string, mixed> $query What to find.
-	 * @return list<WP_Post>
-	 */
-	private function posts( array $query ): array {
-		return GraphicPosts::found( $query );
 	}
 
 	/**
@@ -363,8 +353,9 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 			return null;
 		}
 		// From 1.10.0 the orders holding it and when they let it go, written by `PostGraphicHolds` (D-2507); a graphic kept
-		// before has its one order alone.
-		$orders = array_values( array_filter( Cast::ints( $meta['orders'] ?? null ), static fn( int $order ): bool => $order > 0 ) );
+		// before has its one order alone. Which of them hold it is `HoldingOrders`' one rule (D-2974), which every
+		// reader asks (the whole read's W3-6).
+		$orders = Cast::ints( $meta['orders'] ?? null );
 		return new Graphic( $post->post_name, $post->post_title, $type, Cast::int( $meta['width'] ?? null ), Cast::int( $meta['height'] ?? null ), Cast::int( $meta['bytes'] ?? null ), $uploaded, Cast::int( $meta['order'] ?? null ), $orders, Moment::read( $meta['released'] ?? null ) );
 	}
 

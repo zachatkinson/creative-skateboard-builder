@@ -43,8 +43,7 @@ final class Queried {
 	 * @param string $field The field's name.
 	 */
 	public static function key( string $field ): string {
-		$sent = self::sent( $field );
-		return null === $sent ? '' : sanitize_key( $sent );
+		return ( new FieldValue( self::sent( $field ) ) )->key();
 	}
 
 	/**
@@ -55,8 +54,7 @@ final class Queried {
 	 * @param string $field The field's name.
 	 */
 	public static function number( string $field ): int {
-		$sent = self::sent( $field );
-		return null === $sent ? 0 : absint( $sent );
+		return ( new FieldValue( self::sent( $field ) ) )->number();
 	}
 
 	/**

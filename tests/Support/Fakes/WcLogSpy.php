@@ -34,7 +34,16 @@ final class WcLogSpy implements WC_Logger_Interface {
 		return $spy;
 	}
 
-	public function add( $handle, $message, $level = WC_Log_Levels::NOTICE ) {}
+	/**
+	 * Writes nothing, and says so.
+	 *
+	 * @param string $handle  The log's handle.
+	 * @param string $message The message.
+	 * @param string $level   The level.
+	 */
+	public function add( $handle, $message, $level = WC_Log_Levels::NOTICE ): bool {
+		return false;
+	}
 
 	public function log( $level, $message, $context = array() ) {
 		$this->entries[] = array(

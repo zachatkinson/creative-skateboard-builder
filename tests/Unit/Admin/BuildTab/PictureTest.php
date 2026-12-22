@@ -119,7 +119,7 @@ final class PictureTest extends TestCase {
 		self::assertSame( '14.25', $wheelbase['value'] );
 		self::assertSame( 'cbuild_kit[picture][wheelbase]', $wheelbase['name'] );
 		self::assertSame( 'in', $wheelbase['suffix'] );
-		self::assertSame( 'From 10 to 20 in. Leave it empty for the usual on a deck of its width and length.', $wheelbase['description'] );
+		self::assertSame( 'From 10″ to 20″. Leave it empty for the usual on a deck of its width and length.', $wheelbase['description'] );
 		self::assertSame( '', self::form( array( 'wheelbase' => 14 ), self::slots() )['fields']['wheelbase']['value'] );
 	}
 

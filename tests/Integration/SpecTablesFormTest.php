@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\WcLogSpy;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SpecTablesScreens;
 
@@ -86,22 +87,6 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 			$parts[] = $part->save();
 		}
 		return $parts;
-	}
-
-	/**
-	 * A field of a form, as the script reads it.
-	 *
-	 * @param array<string, mixed> $form The form, as toArray() gives it.
-	 * @param string               $id   The field's id.
-	 * @return array<string, mixed>
-	 */
-	private static function field( array $form, string $id ): array {
-		foreach ( $form['fields'] as $field ) {
-			if ( $id === $field['id'] ) {
-				return $field;
-			}
-		}
-		self::fail( "No field {$id}." );
 	}
 
 	/**
@@ -353,7 +338,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertNotNull( $form );
 		self::assertSame( 'cbuild-chart-add', $form['id'] );
 		self::assertSame( array(), $form['cards'], "no card: the page's heading is the form's" );
-		$name = self::field( $form, 'name' );
+		$name = FormDescription::field( $form, 'name' );
 		self::assertSame( 'cbuild_name', $name['name'] );
 		self::assertSame( array( 'required' => true, 'maxLength' => 190 ), $name['rules'] );
 		self::assertSame( array(), $form['errors'] );
@@ -386,9 +371,9 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertTrue( $form['leave'], 'the page warns before it is left with a change' );
 		self::assertSame( array( array( 'chart', array( 'name' ) ), array( 'sizes', array( 'sizes' ) ) ), array_map( static fn( array $card ): array => array( $card['id'], $card['fields'] ), $form['cards'] ) );
 		self::assertSame( array( false, false ), array_column( $form['cards'], 'collapsible' ), 'a card of one field has no toggle (Should 3)' );
-		self::assertSame( 'Independent', self::field( $form, 'name' )['value'] );
+		self::assertSame( 'Independent', FormDescription::field( $form, 'name' )['value'] );
 
-		$sizes = self::field( $form, 'sizes' );
+		$sizes = FormDescription::field( $form, 'sizes' );
 		self::assertSame( 'rows', $sizes['type'] );
 		self::assertSame( 'cbuild_rows', $sizes['name'] );
 		self::assertSame( 100, $sizes['max'], 'Add is turned off at 100 sizes' );
@@ -575,8 +560,8 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 			$form['errors']['sizes'],
 			"each row by its place in the table, which holds no blank row"
 		);
-		self::assertSame( array( '149', '149' ), array_column( self::field( $form, 'sizes' )['rows'], 'size' ), 'the rows as they were typed' );
-		self::assertSame( 'thunder', self::field( $form, 'name' )['value'] );
+		self::assertSame( array( '149', '149' ), array_column( FormDescription::field( $form, 'sizes' )['rows'], 'size' ), 'the rows as they were typed' );
+		self::assertSame( 'thunder', FormDescription::field( $form, 'name' )['value'] );
 
 		$page = self::drawn( $screen, array( 'table' => $id ) );
 		self::assertStringContainsString( '2 fields need a change before the form can be saved.', $page );
@@ -622,7 +607,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		$form = self::described( $screen, 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
 		self::assertSame( 'WordPress did not save the chart, and the rows are still here. Save them again, and if it happens again, look in WooCommerce > Status > Logs for why.', $form['errors']['name'] );
-		self::assertSame( array( '159' ), array_column( self::field( $form, 'sizes' )['rows'], 'size' ), 'the rows as they were typed' );
+		self::assertSame( array( '159' ), array_column( FormDescription::field( $form, 'sizes' )['rows'], 'size' ), 'the rows as they were typed' );
 		self::assertCount( 1, $logger->entries );
 		self::assertSame( 'error', $logger->entries[0]['level'] );
 	}

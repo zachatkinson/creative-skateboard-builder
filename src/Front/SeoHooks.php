@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Hookable;
-use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -180,7 +179,6 @@ final class SeoHooks implements Hookable {
 		if ( ! isset( $_GET[ BuildLink::PARAM ] ) || ! is_singular() ) {
 			return false;
 		}
-		$post = get_queried_object();
-		return $post instanceof WP_Post && $this->place->kit( $post->ID, $post->post_type ) > 0;
+		return null !== QueriedKit::of( $this->place );
 	}
 }

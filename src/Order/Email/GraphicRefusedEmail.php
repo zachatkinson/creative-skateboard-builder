@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order\Email;
 
+use CreativeBranding\SkateboardBuilder\Order\OrderItemOf;
 use CreativeBranding\SkateboardBuilder\Order\RefusedDeckOrder;
+use CreativeBranding\SkateboardBuilder\Service\GraphicEmailIds;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailLines;
 use CreativeBranding\SkateboardBuilder\Words\RefusedEmailLine;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
-use WC_Order;
-use WC_Order_Item;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,7 +35,7 @@ final class GraphicRefusedEmail extends GraphicEmail {
 	 * @since 1.10.0
 	 */
 	public function __construct() {
-		parent::__construct( 'cbuild_graphic_refused', true );
+		parent::__construct( GraphicEmailIds::REFUSED, true );
 		add_action( 'cbuild_graphic_refused_notification', array( $this, 'trigger' ), 10, 3 );
 	}
 
@@ -49,11 +49,11 @@ final class GraphicRefusedEmail extends GraphicEmail {
 	 * @param mixed $reason Why, as kept: the shop's own words, or the plugin's own in English (D-2694).
 	 */
 	public function trigger( mixed $order, mixed $item = 0, mixed $reason = '' ): void {
-		$found = is_numeric( $order ) ? wc_get_order( (int) $order ) : null;
-		$line  = $found instanceof WC_Order && is_numeric( $item ) ? $found->get_item( (int) $item ) : null;
-		if ( ! $found instanceof WC_Order || ! $line instanceof WC_Order_Item || ! is_string( $reason ) ) {
+		$pair = OrderItemOf::of( $order, $item );
+		if ( null === $pair || ! is_string( $reason ) ) {
 			return;
 		}
+		[ $found, $line ] = $pair;
 		// The reason put in the email's language once WooCommerce has switched to it (A4's audit, F4, D-2694). What became
 		// of the deck's price, refunded only where the order was paid (F3, D-2692), is the deck's line's in the order's
 		// details below, said once (the 1.12.0 diff audit, UX-1, D-3761).

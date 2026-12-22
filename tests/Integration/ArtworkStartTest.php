@@ -1,0 +1,268 @@
+<?php
+/**
+ * A deck that takes the shopper's graphic, on its own page.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Front\ArtworkStart;
+use CreativeBranding\SkateboardBuilder\Front\StartButton;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+
+/**
+ * #373, Zach's call of 20 Dec (D-3808): on a deck that takes the shopper's graphic, in a kit that offers one, the
+ * product page's Add to cart and quantity are replaced by Add artwork to this board, which opens the builder with the
+ * deck picked. Other decks keep Build a complete with this deck beside Add to cart.
+ */
+final class ArtworkStartTest extends IntegrationTestCase {
+
+	use \CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
+
+	private int $taking;
+
+	private int $plain;
+
+	private int $kit;
+
+	private int $decks;
+
+	private int $trucks;
+
+	public function set_up(): void {
+		parent::set_up();
+		[ $decks, $trucks ] = self::deckAndTruckCategories();
+		$this->decks        = $decks;
+		$this->trucks       = $trucks;
+		[ $this->taking, $this->plain ] = $this->takingAndPlain( $decks );
+		$this->kit = KitFactory::kit(
+			'Complete',
+			array(
+				Options::META_KIT_SLOTS    => self::deckAndTruckSlots( $decks, $trucks ),
+				Options::META_KIT_SETTINGS => array(
+					'schema_version' => 1,
+					'own_graphic'    => true,
+				),
+			)
+		)->get_id();
+		$this->service( ArtworkStart::class )->register();
+	}
+
+	public function tear_down(): void {
+		remove_action( 'wp', array( $this->service( ArtworkStart::class ), 'page' ), 9 );
+		remove_all_filters( 'cbuild_start_button' );
+		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
+		remove_all_actions( 'woocommerce_simple_add_to_cart' );
+		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
+		// includes/wc-template-hooks.php:188 (WooCommerce 11.2.1), which a variable deck's page takes off.
+		add_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button', 20 );
+		parent::tear_down();
+	}
+
+	/**
+	 * What a simple product's Add to cart prints on its page, the button placed.
+	 *
+	 * @param int $product The product.
+	 */
+	private function form( int $product ): string {
+		$this->go_to( (string) get_permalink( $product ) );
+		// The plugin's own `wp` hook may have placed it already, as the request went to the page.
+		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
+		$this->service( StartButton::class )->place();
+		$GLOBALS['product'] = wc_get_product( $product );
+		ob_start();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_simple_add_to_cart' );
+		return (string) ob_get_clean();
+	}
+
+	public function test_a_deck_that_takes_a_graphic_is_sold_from_its_page_only_with_artwork(): void {
+		$html = $this->form( $this->taking );
+		self::assertStringContainsString( '>Add artwork to this board</a>', $html );
+		self::assertStringNotContainsString( 'class="single_add_to_cart_button', $html, 'no Add to cart' );
+		self::assertSame( 1, substr_count( $html, 'Add artwork to this board' ), 'the button once, where the form was' );
+		self::assertStringNotContainsString( 'name="quantity"', $html, 'no quantity' );
+		self::assertStringContainsString( 'cbuild[deck]=' . $this->taking, rawurldecode( html_entity_decode( $html ) ), 'with the deck picked' );
+		self::assertStringContainsString( 'cbuild[step]=deck', rawurldecode( html_entity_decode( $html ) ), 'on the deck step, where its artwork is added' );
+		self::assertStringContainsString( 'cbuild[_alone]=1', rawurldecode( html_entity_decode( $html ) ), 'in deck-alone mode (#374)' );
+	}
+
+	// The M23 audit's F6 (D-4015): in place of a simple deck's form, the after-form action fired without the one before,
+	// so what a theme or plugin prints before WooCommerce's form went missing on a deck sold only with artwork.
+	public function test_a_simple_deck_sold_only_with_artwork_fires_the_action_before_the_form_and_the_one_after(): void {
+		$before = static function (): void {
+			echo '<p class="before-the-form">Before the form</p>';
+		};
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		add_action( 'woocommerce_before_add_to_cart_form', $before );
+		try {
+			$html = $this->form( $this->taking );
+		} finally {
+			remove_action( 'woocommerce_before_add_to_cart_form', $before );
+		}
+		$said   = strpos( $html, 'Before the form' );
+		$button = strpos( $html, 'Add artwork to this board' );
+		self::assertIsInt( $said, 'the action before the form, as WooCommerce\'s template fires it' );
+		self::assertIsInt( $button );
+		self::assertLessThan( $button, $said, 'before the button, which the action after the form prints' );
+	}
+
+	public function test_a_shops_filter_names_the_step_the_button_opens_on_a_slot_of_the_kits_alone(): void {
+		$asked = 'trucks';
+		add_filter(
+			'cbuild_start_button',
+			static function ( mixed $button ) use ( &$asked ): mixed {
+				return is_array( $button ) ? array( 'step' => $asked ) + $button : $button;
+			}
+		);
+		self::assertStringContainsString( 'cbuild[step]=trucks', rawurldecode( html_entity_decode( $this->form( $this->plain ) ) ) );
+		$asked = 'no-such-slot';
+		self::assertStringNotContainsString( 'cbuild[step]', rawurldecode( html_entity_decode( $this->text( $this->plain ) . $this->form( $this->plain ) ) ), 'no slot of the kit\'s: the step after the part\'s' );
+	}
+
+	public function test_where_the_first_kit_offers_no_graphic_the_button_opens_the_first_that_does(): void {
+		$first = KitFactory::kit( 'Cruiser complete', array( Options::META_KIT_SLOTS => self::deckAndTruckSlots( $this->decks, $this->trucks ) ) )->get_id();
+		wp_update_post(
+			array(
+				'ID'         => $first,
+				'menu_order' => 1,
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'         => $this->kit,
+				'menu_order' => 2,
+			)
+		);
+		$html = $this->form( $this->taking );
+		self::assertStringContainsString( '>Add artwork to this board</a>', $html );
+		$href = html_entity_decode( (string) preg_replace( '/\A.*?href="([^"]*)".*\z/s', '$1', $html ) );
+		self::assertStringStartsWith( (string) get_permalink( $this->kit ), $href, 'the kit that offers a graphic' );
+		self::assertStringNotContainsString( 'class="single_add_to_cart_button', $html );
+		self::assertSame( 'Build a complete with this deck', $this->text( $this->plain ), 'a plain blank keeps the first kit' );
+	}
+
+	/**
+	 * The button's words on a product's page.
+	 *
+	 * @param int $product The product.
+	 */
+	private function text( int $product ): string {
+		remove_all_actions( 'woocommerce_simple_add_to_cart' );
+		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
+		return (string) preg_replace( '/\A.*?cbuild-start__link[^>]*>([^<]*)<.*\z/s', '$1', $this->form( $product ) );
+	}
+
+	public function test_a_plain_blank_and_a_kit_that_offers_none_keep_add_to_cart_and_build_a_complete(): void {
+		$html = $this->form( $this->plain );
+		self::assertStringContainsString( '>Build a complete with this deck</a>', $html );
+		self::assertStringContainsString( 'class="single_add_to_cart_button', $html );
+		self::assertStringNotContainsString( '_alone', rawurldecode( html_entity_decode( $html ) ), 'no deck-alone mode (#374)' );
+		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
+		remove_all_actions( 'woocommerce_simple_add_to_cart' );
+		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
+		update_post_meta( $this->kit, Options::META_KIT_SETTINGS, (string) wp_json_encode( array( 'schema_version' => 1 ) ) );
+		$off = $this->form( $this->taking );
+		self::assertStringContainsString( '>Build a complete with this deck</a>', $off );
+		self::assertStringContainsString( 'class="single_add_to_cart_button', $off );
+	}
+
+	// The 1.13.0 audit's F6-6: no test sold a variable deck only with artwork. On its page the variation's Add to cart
+	// is left out, the form keeping its choices, and each variation's link opens the deck step in deck-alone mode
+	// (`ArtworkStart::page()`, `StartButton::place()`). A bare add of a variation is refused by
+	// `ArtRequiredCartTest::test_a_variable_deck_is_refused_bare_and_goes_alone_with_its_graphic_by_either_route`.
+	public function test_a_variable_deck_that_takes_a_graphic_loses_its_add_to_cart_and_each_variation_opens_the_deck_step_alone(): void {
+		[ $parent, $variations ] = $this->variableDeck( 'Variable blank', true );
+
+		$starts = $this->starts( $parent );
+
+		self::assertFalse( has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ), 'no Add to cart for the variation chosen' );
+		self::assertSame( array_map( 'strval', $variations ), array_map( 'strval', array_keys( $starts ) ), 'each variation in stock' );
+		foreach ( $starts as $variation => $start ) {
+			$start = rawurldecode( $start );
+			self::assertStringContainsString( 'cbuild[deck]=' . $variation, $start, 'with its variation picked' );
+			self::assertStringContainsString( 'cbuild[step]=deck', $start, 'on the deck step, where its artwork is added' );
+			self::assertStringContainsString( 'cbuild[_alone]=1', $start, 'in deck-alone mode (#374)' );
+		}
+	}
+
+	public function test_a_plain_variable_blank_keeps_its_add_to_cart_and_its_links_open_no_deck_alone_mode(): void {
+		[ $parent ] = $this->variableDeck( 'Variable plain', false );
+
+		$starts = $this->starts( $parent );
+
+		self::assertSame( 20, has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ) );
+		self::assertNotSame( array(), $starts );
+		foreach ( $starts as $start ) {
+			self::assertStringNotContainsString( '_alone', rawurldecode( $start ) );
+		}
+	}
+
+	/**
+	 * A variable deck in the kit's decks, with two sizes in stock.
+	 *
+	 * @param string $name    Its name.
+	 * @param bool   $graphic Whether it takes the shopper's graphic.
+	 * @return array{int, list<int>} The product's ID and its variations'.
+	 */
+	private function variableDeck( string $name, bool $graphic ): array {
+		$width = new \WC_Product_Attribute();
+		$width->set_name( 'Width' );
+		$width->set_options( array( '8.0', '8.5' ) );
+		$width->set_visible( true );
+		$width->set_variation( true );
+		$product = new \WC_Product_Variable();
+		$product->set_name( $name );
+		$product->set_status( 'publish' );
+		$product->set_attributes( array( $width ) );
+		$product->set_category_ids( array( $this->decks ) );
+		if ( $graphic ) {
+			$product->update_meta_data( GraphicKeys::DECK, 'yes' );
+		}
+		$parent     = $product->save();
+		$variations = array();
+		foreach ( array( '8.0' => '8.0000', '8.5' => '8.5000' ) as $option => $spec ) {
+			$variation = new \WC_Product_Variation();
+			$variation->set_parent_id( $parent );
+			$variation->set_status( 'publish' );
+			$variation->set_regular_price( '60' );
+			$variation->set_attributes( array( 'width' => $option ) );
+			$variation->update_meta_data( Options::META_SPECS, array( 'deck_width' => $spec ) );
+			$variations[] = $variation->save();
+		}
+		\WC_Product_Variable::sync( $parent );
+		foreach ( array( $parent, ...$variations ) as $id ) {
+			$this->service( SpecIndexer::class )->index( $id );
+		}
+		return array( $parent, $variations );
+	}
+
+	/**
+	 * Each variation's link on a variable deck's page, by its ID, the request gone to the page and the button placed.
+	 *
+	 * @param int $product The variable product.
+	 * @return array<int|string, string>
+	 */
+	private function starts( int $product ): array {
+		$this->go_to( (string) get_permalink( $product ) );
+		// `ArtworkStart::page()` runs on `wp`, as the request went to the page; asked again, it changes nothing.
+		$this->service( ArtworkStart::class )->page();
+		remove_all_actions( 'woocommerce_after_add_to_cart_form' );
+		$this->service( StartButton::class )->place();
+		ob_start();
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+		do_action( 'woocommerce_after_add_to_cart_form' );
+		$html = (string) ob_get_clean();
+		self::assertSame( 1, preg_match( '/data-cbuild-starts="([^"]*)"/', $html, $found ), $html );
+		$starts = json_decode( html_entity_decode( $found[1] ), true );
+		self::assertIsArray( $starts );
+		return array_map( 'strval', $starts );
+	}
+}

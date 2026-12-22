@@ -166,7 +166,7 @@ composer test:integration  # the integration suite, in the integration site
 npx playwright test        # the browser suite
 ```
 
-[CLAUDE.md](CLAUDE.md) lists every command, and [CONTRIBUTING.md](CONTRIBUTING.md) says how a change is made.
+[docs/PIPELINE.md](docs/PIPELINE.md) explains how the checks run, from the pre-commit hook to the release. [CLAUDE.md](CLAUDE.md) lists every command, and [CONTRIBUTING.md](CONTRIBUTING.md) says how a change is made.
 
 ## Documentation
 

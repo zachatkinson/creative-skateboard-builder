@@ -82,10 +82,9 @@ final class PlacedArtTest extends TestCase {
 		self::assertEquals( new Placement( 0, 0, 3251200, 0 ), ( new Placement( 0, 0, 99999999, 0 ) )->within( $deck ), 'at most four lengths of the deck wide' );
 		self::assertEquals( new Placement( 0, 0, 3251200, 0 ), ( new Placement( 0, 0, 3251200, 0 ) )->within( $deck ) );
 		self::assertEquals( new Placement( 0, 0, 3251199, 0 ), ( new Placement( 0, 0, 3251199, 0 ) )->within( $deck ) );
-		self::assertEquals( new Placement( 107950, -409575, 209550, 0 ), ( new Placement( 9999999, -9999999, 209550, 0 ) )->within( $deck ), 'its middle on the bleed' );
-		self::assertEquals( new Placement( -107950, 409575, 209550, 0 ), ( new Placement( -9999999, 9999999, 209550, 0 ) )->within( $deck ) );
-		self::assertEquals( new Placement( 107950, 409575, 209550, 0 ), ( new Placement( 107950, 409575, 209550, 0 ) )->within( $deck ) );
-		self::assertEquals( new Placement( -107949, -409574, 209550, 0 ), ( new Placement( -107949, -409574, 209550, 0 ) )->within( $deck ) );
+		// From 1.13.0 its middle is not held here, but by the part on the deck (Covering::kept(), #377, D-3820).
+		self::assertEquals( new Placement( 9999999, -9999999, 209550, 0 ), ( new Placement( 9999999, -9999999, 209550, 0 ) )->within( $deck ), 'its middle not held' );
+		self::assertEquals( new Placement( -9999999, 9999999, 209550, 0 ), ( new Placement( -9999999, 9999999, 209550, 0 ) )->within( $deck ) );
 		self::assertEquals( new Placement( 0, 0, 209550, 5 ), ( new Placement( 0, 0, 209550, 725 ) )->within( $deck ), 'a turn within one circle' );
 		self::assertEquals( new Placement( 0, 0, 209550, 0 ), ( new Placement( 0, 0, 209550, 360 ) )->within( $deck ) );
 		self::assertEquals( new Placement( 0, 0, 209550, 359 ), ( new Placement( 0, 0, 209550, 359 ) )->within( $deck ) );
@@ -159,8 +158,8 @@ final class PlacedArtTest extends TestCase {
 		self::assertSame( PrintBand::Soft, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 152400, 0 ) )->band );
 		self::assertSame( PrintBand::Low, PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 152401, 0 ) )->band );
 		$kept = PlacedArt::check( Decks::usual(), $square, new Placement( 0, 0, 1, 0 ) );
-		self::assertSame( 6350, $kept->placement->width, 'measured as kept on the deck' );
-		self::assertSame( 2400, $kept->dpi );
+		self::assertSame( 20955, $kept->placement->width, 'measured as kept on the deck, at the size floor' );
+		self::assertSame( 727, $kept->dpi );
 	}
 
 	public function test_the_check_takes_the_shops_floor(): void {

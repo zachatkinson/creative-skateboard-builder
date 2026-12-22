@@ -78,6 +78,7 @@
 			"bash tools/release-fixes-selftest.sh",
 			"bash tools/sort-failures-selftest.sh",
 			"bash tools/pre-commit-selftest.sh",
+			"bash tools/pre-push-selftest.sh",
 			"bash tools/phone-selftest.sh",
 			"bash tools/sbom-selftest.sh",
 			"bash tools/worktree-done-selftest.sh",

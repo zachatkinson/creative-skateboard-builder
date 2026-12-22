@@ -2,7 +2,7 @@
 # The block-scope gate of the builder's styles (tools/stylelint-block-scope.js, D-3746), each refusal made to happen on
 # a throwaway partial and a throwaway map:
 # - a rule that starts with its partial's block passes, with the shared `.cbuild` root and a `:where()` around it;
-# - a rule that starts with another piece's class, or styles one, or a bare element, fails;
+# - a rule that starts with another piece's class, or styles one, or a bare element, fails, in any selector of a list;
 # - a class in `:has()` only conditions, so it does not count as styled;
 # - a partial in the shared list is exempt, and one in neither list fails;
 # - the map's check (tools/style-map.mjs) fails a partial in neither list, a listed one that is no file and a block no
@@ -41,6 +41,10 @@ check "a rule that starts with another piece's class fails" '[ "$code" -ne 0 ] &
 
 lint bar '.cbuild-bar .cbuild-card__name { color: red; }'
 check "a rule that styles another piece's class fails" '[ "$code" -ne 0 ] && grep -qF "styles .cbuild-card__name" <<<"$out"'
+
+lint bar '.cbuild .cbuild-bar__total,
+.cbuild .cbuild-card__name button { color: red; }'
+check "each selector of a comma list is judged, not the first alone" '[ "$code" -ne 0 ] && grep -qF "begins with .cbuild-card__name" <<<"$out"'
 
 lint bar '.cbuild-bar:has(.cbuild-card) { color: red; }'
 check "a class in :has() does not count as styled" '[ "$code" -eq 0 ]'

@@ -56,8 +56,7 @@ final class BuildTabHooks implements Hookable {
 	 * @since 0.4.0
 	 */
 	public function styles(): void {
-		$screen = get_current_screen();
-		if ( null !== $screen && 'product' === $screen->id ) {
+		if ( ProductScreen::is() ) {
 			( $this->tab )()->styles();
 		}
 	}

@@ -24,6 +24,8 @@ import {
 	pointer,
 	resized,
 	seen,
+	settle,
+	sized,
 } from './support/stage';
 
 describe( 'stage, to the letter', () => {
@@ -33,25 +35,6 @@ describe( 'stage, to the letter', () => {
 			board.position.set( 0, 0, 100 * progress );
 		},
 	} );
-	const settle = async () => {
-		for ( let one = 0; one < 4; one++ ) {
-			await Promise.resolve();
-		}
-	};
-	const sized = (
-		canvas: HTMLCanvasElement,
-		width: number,
-		height: number
-	) => {
-		Object.defineProperty( canvas, 'clientWidth', {
-			configurable: true,
-			value: width,
-		} );
-		Object.defineProperty( canvas, 'clientHeight', {
-			configurable: true,
-			value: height,
-		} );
-	};
 
 	it( 'lights the board with a key light that follows the camera, and the room from above and below', () => {
 		const { shown, renderer } = open();

@@ -18,7 +18,6 @@ use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Cart\ShowHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use WC_Product_Simple;
 use WP_HTML_Tag_Processor;
 use WP_REST_Request;
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
@@ -33,12 +32,7 @@ final class CartShowTest extends CartTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$plain = new WC_Product_Simple();
-		$plain->set_name( 'Wax' );
-		$plain->set_status( 'publish' );
-		$plain->set_regular_price( '3' );
-		$plain->save();
-		$this->plain = $plain->get_id();
+		$this->plain = self::looseProduct( 'Wax', '3' );
 		$response    = $this->store(
 			array(
 				'id'       => $this->kit,
@@ -252,9 +246,10 @@ final class CartShowTest extends CartTestCase {
 				'step'     => 'review',
 				'assembly' => $build['assembly'] ? '1' : '0',
 				'_replace' => $build['id'],
+				'_cart'    => '1',
 			),
 			$query['cbuild'],
-			'The build at the review, with the build it replaces (D-157).'
+			'The build at the review, with the build it replaces (D-157), marked as the cart\'s, so its graphic comes back (#384).'
 		);
 
 		// Where the builder is on another page of the site, the link goes there.

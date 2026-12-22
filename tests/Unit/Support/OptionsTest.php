@@ -48,7 +48,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array( '_cbuild_specs', '_cbuild_spec_table', '_cbuild_layer', '_cbuild_not_offered', '_cbuild_rank', '_cbuild_rows', '_cbuild_seed', '_cbuild_pack', '_cbuild_graphic', '_cbuild_takes_graphic', '_cbuild_slots', '_cbuild_rules', '_cbuild_presets', '_cbuild_assembly', '_cbuild_picture', '_cbuild_layout', '_cbuild_settings' ), Options::metaKeys() );
 		self::assertSame( array( '_cbuild_slots', '_cbuild_rules', '_cbuild_presets', '_cbuild_assembly', '_cbuild_picture', '_cbuild_layout', '_cbuild_settings' ), Options::kitDocuments() );
 		self::assertSame( array( 'cbuild_kit' ), Options::productTypes() );
-		self::assertSame( array( 'cbuild', 'cbuild_children', 'cbuild_parent', 'cbuild_slot', 'cbuild_graphic' ), Options::cartKeys() );
+		self::assertSame( array( 'cbuild', 'cbuild_children', 'cbuild_parent', 'cbuild_slot', 'cbuild_graphic', 'cbuild_for' ), Options::cartKeys() );
 		self::assertSame( array( 'role', 'build', 'parent', 'slot', 'name', 'removed' ), CartLineExtension::fields() );
 		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print', '_cbuild_graphic_lead_days', '_cbuild_graphic_paid_back' ), Options::orderItemKeys() );
 		self::assertLessThanOrEqual( 32, strlen( Options::PRODUCT_TYPE_KIT ), 'a term\'s slug, well inside its 200 characters' );
@@ -169,6 +169,7 @@ final class OptionsTest extends TestCase {
 			'cbuild-3d__keys-fine',
 			'cbuild-3d__keys-touch',
 			'cbuild-3d__moves', // The keys' moves as buttons (D-589).
+			'cbuild-3d__back', // Back to your artwork, while the shopper previews their graphic (#376, D-3825).
 			'cbuild-3d__ar--ready', // The store's mark that the button shows.
 			'cbuild-3d__ar-says', // The note's wordings, and which is unsaid.
 			'cbuild-3d__ar-unsaid',
@@ -185,6 +186,7 @@ final class OptionsTest extends TestCase {
 			'cbuild-3d__qr-share',
 			'cbuild-3d__qr-link',
 			'cbuild-3d__qr-said',
+			'cbuild-3d__qr-styles', // The template holding the dialog's stylesheet link, which the 3D view's chunk copies (D-3979).
 		);
 		$printed = array();
 		foreach ( glob( $root . '/templates/builder/*.php' ) ?: array() as $file ) {

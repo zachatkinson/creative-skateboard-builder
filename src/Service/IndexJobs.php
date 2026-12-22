@@ -283,7 +283,7 @@ final class IndexJobs implements Reindex {
 				throw $failure;
 			}
 			$this->queue->schedule(
-				$this->clock->now()->getTimestamp() + self::RETRY_AFTER * 2 ** $attempt,
+				$this->clock->now()->getTimestamp() + RetryWait::after( self::RETRY_AFTER, $attempt ),
 				self::JOB_PART,
 				array(
 					'part'    => $id,
@@ -358,7 +358,7 @@ final class IndexJobs implements Reindex {
 				)
 			);
 			if ( $failed->isRunning() ) {
-				$this->queue->schedule( $this->clock->now()->getTimestamp() + self::RETRY_AFTER * 2 ** ( $failed->failures - 1 ), self::JOB_REINDEX );
+				$this->queue->schedule( $this->clock->now()->getTimestamp() + RetryWait::after( self::RETRY_AFTER, $failed->failures - 1 ), self::JOB_REINDEX );
 			}
 			return;
 		}

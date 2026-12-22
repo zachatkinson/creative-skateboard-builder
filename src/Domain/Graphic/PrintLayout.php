@@ -60,7 +60,7 @@ final readonly class PrintLayout {
 		}
 		$at         = $line->placement;
 		$art_width  = \max( 1, self::pixels( $at->width, $dpi ) );
-		$art_height = \max( 1, intdiv( 2 * $art_width * $art->height + $art->width, 2 * $art->width ) );
+		$art_height = \max( 1, $art->height( $art_width ) );
 		// The graphic is resized whole before what falls outside is cropped, so it is held to the same pixels (A4's
 		// audit, A-3, D-2688): one placed four decks wide is no file a host makes.
 		if ( $art_width * $art_height > self::MOST ) {
@@ -121,6 +121,6 @@ final readonly class PrintLayout {
 	private static function pixels( int $micrometres, int $dpi, int $scale = 1 ): int {
 		// round() takes a half away from zero. A quotient exactly a half is exact in a float, and one that is not is at
 		// least a 25,400,000th from it, far past a float's error, so no length rounds the wrong way.
-		return (int) round( $micrometres * $dpi / ( ArtSize::INCH * $scale ) );
+		return (int) round( PrintPixels::exact( $micrometres, $dpi, $scale ) );
 	}
 }

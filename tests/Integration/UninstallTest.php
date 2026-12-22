@@ -24,6 +24,8 @@ use CreativeBranding\SkateboardBuilder\Port\Upkeep;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadingNames;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 use CreativeBranding\SkateboardBuilder\Support\ReviewLockKey;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
@@ -148,9 +150,15 @@ final class UninstallTest extends IntegrationTestCase {
 		// at (D-1925), named by the photo they were read from: under a persistent object cache they are not in the
 		// options table, and uninstall finds them by the photo (D-2071).
 		$photo    = self::factory()->attachment->create( array( 'post_mime_type' => 'image/jpeg' ) );
-		$readings = array( 'pack_split_', 'pack_split_seen_', 'part_colour_', 'part_colour_seen_', 'wheel_face_', 'wheel_face_seen_' );
-		foreach ( $readings as $kind ) {
-			set_transient( Options::TRANSIENT_PREFIX . $kind . $photo, array( 'file' => null ), 30 * DAY_IN_SECONDS );
+		// The names are the adapter's own, from their one home, so a change to them reaches this test (W5-4, D-3911).
+		$readings = array();
+		foreach ( PhotoReadings::all() as $kind ) {
+			$readings[ $kind ]           = PhotoReadingNames::kept( $kind, $photo );
+			$readings[ $kind . 'seen_' ] = PhotoReadingNames::seen( $kind, $photo );
+		}
+		self::assertCount( 6, $readings );
+		foreach ( $readings as $name ) {
+			set_transient( $name, array( 'file' => null ), 30 * DAY_IN_SECONDS );
 		}
 		$pending  = as_schedule_single_action( 1_900_000_000, Options::JOB_MIGRATE, array(), Options::QUEUE_GROUP );
 		$complete = as_enqueue_async_action( Options::JOB_MIGRATE, array( 'a' => 1 ), Options::QUEUE_GROUP );
@@ -204,8 +212,8 @@ final class UninstallTest extends IntegrationTestCase {
 		self::assertFalse( metadata_exists( 'post', $records['product'], Options::META_RANK ), 'a part\'s rank left behind' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], PackMeta::KEY ), 'a wheel pack left behind' );
 		self::assertFalse( metadata_exists( 'post', $records['product'], '_cbuild_future' ), 'a key of a later release\'s left behind' );
-		foreach ( $readings as $kind ) {
-			self::assertFalse( get_transient( Options::TRANSIENT_PREFIX . $kind . $photo ), $kind . ' left behind' );
+		foreach ( $readings as $kind => $name ) {
+			self::assertFalse( get_transient( $name ), $kind . ' left behind' );
 		}
 		self::assertNotEmpty( get_post( $records['product'] ), 'products are never touched' );
 		$order = wc_get_order( $records['order'] );

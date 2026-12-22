@@ -405,7 +405,9 @@ read="$(wp eval-file "$here/tools/upgrade/seed.php" read "${seed#order:}" "$user
 # The specs index has lost its source columns (D-1344, D-1955) and kept its rows.
 index="$(wp eval 'global $wpdb; $t = $wpdb->prefix . "cbuild_specs"; echo implode( ",", $wpdb->get_col( "SHOW COLUMNS FROM $t" ) ), "|", (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );' | tail -n 1)"
 case "$index" in "part_id,spec,number,text,indexed_at|0" | "part_id,spec,number,text,indexed_at|") fail "after the update, the specs index is empty: $index" ;; "part_id,spec,number,text,indexed_at|"*) ;; *) fail "after the update, the specs index has the columns $index (columns|rows)" ;; esac
-case "$read" in read:*) ;; *) fail "after the update, the shop's data did not read: $read" ;; esac
+# A read that answers nothing says why: the call, its exit code and its stderr (said_nothing(); CI run 50996662641's
+# oldest leg failed here with an empty answer and no reason).
+case "$read" in read:*) ;; *) said_nothing "after the update, the shop's data did not read: $read" ;; esac
 # The brass bolts the old release read are gold, read again by this release's colour reader (#255, #259).
 if [ "$bolts" != none ]; then
 	read -r bolts_kit bolts_part _ <<< "$bolts"

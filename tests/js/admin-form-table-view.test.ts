@@ -19,7 +19,7 @@ import {
 	pressFor,
 	titleLink,
 } from '../../assets/src/admin/form/table-view';
-import { post } from '../../assets/src/admin/form/table-actions';
+import { ask as askRow } from '../../assets/src/admin/form/table-actions';
 import { mount, roots, type Element } from './support/editor';
 import { FINDINGS, FINDINGS_TABLE } from './support/findings';
 
@@ -590,14 +590,14 @@ describe( 'the row action that asks first', () => {
 
 	it( 'posts nothing where the page has no such form, or the form no such field', () => {
 		const submit = vi.fn();
-		post( asks, chart, submit );
+		askRow( asks, chart, submit );
 		document.body.innerHTML = `<div id="cbuild-chart-delete"><input name="cbuild_table"></div>`;
-		post( asks, chart, submit );
+		askRow( asks, chart, submit );
 		document.body.innerHTML = `<form id="cbuild-chart-delete"><input name="cbuild_other"></form>`;
-		post( asks, chart, submit );
+		askRow( asks, chart, submit );
 		expect( submit ).not.toHaveBeenCalled();
 		document.body.innerHTML = `<form id="cbuild-chart-delete"><input name="cbuild_table"></form>`;
-		post( asks, chart, submit );
+		askRow( asks, chart, submit );
 		expect( submit ).toHaveBeenCalledWith(
 			document.querySelector( 'form' )
 		);
@@ -608,14 +608,14 @@ describe( 'the row action that asks first', () => {
 		const submit = vi.fn();
 		const named = { ...asks, field: 'cbuild_rows["7"]' };
 		document.body.innerHTML = `<form id="cbuild-chart-delete"><input name='cbuild_rows["7"]'></form>`;
-		post( named, chart, submit );
+		askRow( named, chart, submit );
 		expect( submit ).toHaveBeenCalledExactlyOnceWith(
 			document.querySelector( 'form' )
 		);
 		expect( document.querySelector( 'input' )!.value ).toBe( '7' );
 		// A control of that name that is no field the row's id can be written into posts nothing.
 		document.body.innerHTML = `<form id="cbuild-chart-delete"><fieldset name='cbuild_rows["7"]'></fieldset></form>`;
-		post( named, chart, submit );
+		askRow( named, chart, submit );
 		expect( submit ).toHaveBeenCalledOnce();
 	} );
 

@@ -94,6 +94,8 @@
 	padding-inline: 0.875rem;
 	font-size: 1rem;
 	text-decoration: none;
+	// One word, whole: its column is as wide as the word, not a letter (#387, D-3840).
+	overflow-wrap: normal;
 }
 
 /* Narrow: the thumbnail, then the slot over the part, the price and Change beside them. */

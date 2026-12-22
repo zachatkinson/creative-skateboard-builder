@@ -12,14 +12,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use DateTimeImmutable;
 use DateTimeZone;
-use WC_Product_Simple;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -75,15 +75,9 @@ trait PlacesGraphics {
 	protected function deck( string $width ): int {
 		$deck = wc_get_product( $this->parts['deck'] );
 		self::assertNotFalse( $deck );
-		$product = new WC_Product_Simple();
-		$product->set_name( 'Another deck' );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( '70' );
-		$product->update_meta_data( Options::META_SPECS, array( 'deck_width' => $width, 'deck_length' => '31.5000', 'hole_pattern' => 'new_school' ) );
-		$product->set_category_ids( $deck->get_category_ids() );
-		$product->save();
-		$this->service( SpecIndexer::class )->index( $product->get_id() );
-		return $product->get_id();
+		$categories = $deck->get_category_ids();
+		self::assertCount( 1, $categories, 'the deck step\'s one category' );
+		return $this->part( 'Another deck', '70', array( 'deck_width' => $width, 'deck_length' => '31.5000', 'hole_pattern' => 'new_school' ), (int) $categories[0] );
 	}
 
 	/**
@@ -142,5 +136,16 @@ trait PlacesGraphics {
 		}
 		$request->set_header( 'X-CBuild-Nonce', $nonce ?? wp_create_nonce( GraphicAnswers::NONCE ) );
 		return self::dispatched( $request );
+	}
+
+	/**
+	 * The builder's view of the usual build at the review, a cart test's kit and picks.
+	 *
+	 * @return array<string, mixed>
+	 */
+	protected function review(): array {
+		$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $this->picks(), null, 'review' ), (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $shown );
+		return $shown['view'];
 	}
 }

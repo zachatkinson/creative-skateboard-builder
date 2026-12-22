@@ -14,6 +14,8 @@
 # - The clone is ~/cbuild-lanes/lane<n> in the machine, moved to this checkout's HEAD and cleaned of everything but
 #   what git ignores, so its packages stay; Composer's and npm's are installed again when a lock file changed. The tree
 #   must be clean: the clone can only stand on a commit, as verify.sh's --split's checkout (D-570).
+# - build/ is ignored too, so it is built again whenever the clone moves to a new commit: otherwise the browser site
+#   serves the script an earlier commit built.
 # - It holds the Mac's lane (tools/lane.sh): the machine's ports are forwarded to the Mac's localhost, so its sites
 #   and a Mac lane of the same number would meet. CBUILD_PORT and the lane's other ports go into the machine.
 #
@@ -29,10 +31,16 @@ lane="$1"
 case "$lane" in 1 | 2 | 3) ;; *) usage ;; esac
 shift
 
-# The lane's ports and lock first: run again inside tools/lane.sh, which sets both.
+arch="${CBUILD_LINUX_ARCH:-amd64}"
+case "$arch" in amd64 | arm64) ;; *) echo "linux-lane: CBUILD_LINUX_ARCH is amd64 or arm64, not ${arch}." >&2; exit 2 ;; esac
+machine="${CBUILD_LINUX_MACHINE:-cbuild-ci}"
+[ "$arch" = amd64 ] || machine="${machine}-${arch}"
+
+# The lane's ports and lock first: run again inside tools/lane.sh, which sets both. Its own machine's sites on the
+# lane's ports are this run's, which lane.sh lets through by the machine's name (D-4003).
 case " ${CBUILD_LANES_HELD:-} " in
 	*" $lane "*) ;;
-	*) exec bash tools/lane.sh "$lane" bash tools/linux-lane.sh "$lane" "$@" ;;
+	*) CBUILD_LINUX_LANE_RUN="$machine" exec bash tools/lane.sh "$lane" bash tools/linux-lane.sh "$lane" "$@" ;;
 esac
 
 read -r -a orb <<< "${CBUILD_ORB:-orb}"
@@ -44,10 +52,6 @@ if [ -n "$(git status --porcelain)" ]; then
 	echo "linux-lane: the tree has changes; the Linux clone can only stand on a commit. Commit first." >&2
 	exit 1
 fi
-arch="${CBUILD_LINUX_ARCH:-amd64}"
-case "$arch" in amd64 | arm64) ;; *) echo "linux-lane: CBUILD_LINUX_ARCH is amd64 or arm64, not ${arch}." >&2; exit 2 ;; esac
-machine="${CBUILD_LINUX_MACHINE:-cbuild-ci}"
-[ "$arch" = amd64 ] || machine="${machine}-${arch}"
 source_dir="$PWD"
 commit="$(git rev-parse HEAD)"
 
@@ -91,6 +95,13 @@ if [ \"\$(cat tmp/linux-lane-locks 2> /dev/null || true)\" != \"\$locks\" ]; the
 	composer install -q
 	npm ci --silent
 	mkdir -p tmp && echo \"\$locks\" > tmp/linux-lane-locks
+fi
+# build/ is ignored, so git clean keeps it: the assets are built again at each new commit, or the browser site
+# serves an earlier commit's script (the M23 reproduction of CI run 51006983417 ran a build without D-4056's steady.ts).
+if [ \"\$(cat tmp/linux-lane-built 2> /dev/null || true)\" != ${commit} ]; then
+	mkdir -p tmp
+	npm run build --silent > tmp/linux-lane-build.log 2>&1 || { tail -n 40 tmp/linux-lane-build.log; exit 1; }
+	echo ${commit} > tmp/linux-lane-built
 fi
 echo \"linux-lane ${lane}: ${machine} at ${commit:0:8}, \$(uname -m), sites on :\${CBUILD_PORT}\"
 exec ${command}"

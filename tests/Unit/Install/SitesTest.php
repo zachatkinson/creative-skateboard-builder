@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Install;
 
+use CreativeBranding\SkateboardBuilder\Install\QueueTables;
 use CreativeBranding\SkateboardBuilder\Install\Sites;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -111,6 +112,11 @@ final class SitesTest extends TestCase {
 			$GLOBALS['wpdb'] = $this->database( 'wp_3_', array_values( array_diff( $all, array( $missing ) ) ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 			self::assertFalse( Sites::hasQueueTables(), "without {$missing}" );
 		}
+	}
+
+	// The 1.13.0 whole read's W5-6 (D-3912): the one list the walk and the uninstall's SQL both read.
+	public function test_the_queue_tables_are_action_schedulers_three(): void {
+		self::assertSame( array( 'actionscheduler_actions', 'actionscheduler_groups', 'actionscheduler_logs' ), QueueTables::all() );
 	}
 
 	public function test_another_sites_queue_tables_do_not_count(): void {

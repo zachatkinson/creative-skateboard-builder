@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Admin\SlotKinds;
+use CreativeBranding\SkateboardBuilder\Admin\SpecTables\SizesField;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\BushingColour;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -32,7 +34,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Groups {
 
 	/**
-	 * The slot whose parts need each group, by the group's first spec. Sets are any part's.
+	 * The slot whose parts need each group, by the group's first spec. Sets are any part's. It reads as the inverse of
+	 * `SlotSize::SPECS` today, on purpose apart: that is the spec a shopper picks a slot by, for fit; this is the group
+	 * the panel opens, for the staff. Deriving one from the other would tie the panel's grouping to fit (the 1.13.0
+	 * release audit's ADM-4, D-3899).
 	 */
 	private const array SLOTS = array(
 		SpecKey::DeckWidth->value      => SlotKey::DECK,
@@ -163,11 +168,7 @@ final class Groups {
 		if ( SpecKind::Choice !== $key->kind() ) {
 			return null;
 		}
-		$options = array();
-		foreach ( $key->choices() as $choice ) {
-			$options[ $choice ] = Labels::choice( $choice );
-		}
-		return $options;
+		return SizesField::choices( $key );
 	}
 
 	/**
@@ -179,14 +180,15 @@ final class Groups {
 	 * @return array<string, list<SpecKey>>
 	 */
 	private static function layout(): array {
+		$kinds = SlotKinds::labels();
 		return array(
-			__( 'Deck', 'creative-skateboard-builder' )   => array( SpecKey::DeckWidth, SpecKey::DeckLength, SpecKey::Wheelbase, SpecKey::HolePattern, SpecKey::NoseLength, SpecKey::TailLength, SpecKey::ConcaveDepth, SpecKey::KickAngle ),
-			__( 'Trucks', 'creative-skateboard-builder' ) => array( SpecKey::AxleWidth, SpecKey::DeckMin, SpecKey::DeckMax, SpecKey::TruckHeight, SpecKey::HeightClass, SpecKey::MaxWheel, SpecKey::Baseplate, SpecKey::AxleDiameter ),
-			__( 'Wheels', 'creative-skateboard-builder' ) => array( SpecKey::WheelDiameter, SpecKey::WheelWidth, SpecKey::BearingsIncluded ),
-			__( 'Risers', 'creative-skateboard-builder' ) => array( SpecKey::RiserThickness ),
-			__( 'Hardware', 'creative-skateboard-builder' ) => array( SpecKey::BoltLength ),
-			__( 'Bearings', 'creative-skateboard-builder' ) => array( SpecKey::BearingBore, SpecKey::SpacersBuiltIn ),
-			__( 'Grip tape', 'creative-skateboard-builder' ) => array( SpecKey::GripWidth, SpecKey::GripLength ),
+			$kinds[ SlotKey::DECK ]     => array( SpecKey::DeckWidth, SpecKey::DeckLength, SpecKey::Wheelbase, SpecKey::HolePattern, SpecKey::NoseLength, SpecKey::TailLength, SpecKey::ConcaveDepth, SpecKey::KickAngle ),
+			$kinds[ SlotKey::TRUCKS ]   => array( SpecKey::AxleWidth, SpecKey::DeckMin, SpecKey::DeckMax, SpecKey::TruckHeight, SpecKey::HeightClass, SpecKey::MaxWheel, SpecKey::Baseplate, SpecKey::AxleDiameter ),
+			$kinds[ SlotKey::WHEELS ]   => array( SpecKey::WheelDiameter, SpecKey::WheelWidth, SpecKey::BearingsIncluded ),
+			$kinds[ SlotKey::RISERS ]   => array( SpecKey::RiserThickness ),
+			$kinds[ SlotKey::HARDWARE ] => array( SpecKey::BoltLength ),
+			$kinds[ SlotKey::BEARINGS ] => array( SpecKey::BearingBore, SpecKey::SpacersBuiltIn ),
+			$kinds[ SlotKey::GRIP ]     => array( SpecKey::GripWidth, SpecKey::GripLength ),
 			__( 'Sold in sets', 'creative-skateboard-builder' ) => array( SpecKey::SetSize ),
 		);
 	}

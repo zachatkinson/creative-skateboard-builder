@@ -704,3 +704,55 @@ if ( ! function_exists( 'remove_query_arg' ) ) {
 		return array() === $query ? $base : $base . '?' . http_build_query( $query );
 	}
 }
+
+// WordPress's image editor, as far as a display copy reads it (wp-includes/class-wp-image-editor.php): its size and its
+// resize, which a test's mock answers. For Adapter\DisplayCopy (the whole read's W3-4, D-3906).
+if ( ! class_exists( 'WP_Image_Editor' ) ) {
+	abstract class WP_Image_Editor { // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound -- A shim beside the others.
+		/**
+		 * The image's width and height.
+		 *
+		 * @return array{width: int, height: int}
+		 */
+		public function get_size() {
+			return array(
+				'width'  => 0,
+				'height' => 0,
+			);
+		}
+
+		/**
+		 * Resizes the image.
+		 *
+		 * @param int|null   $max_w The most width.
+		 * @param int|null   $max_h The most height.
+		 * @param bool|array $crop  Whether to crop.
+		 * @return true|\WP_Error
+		 */
+		abstract public function resize( $max_w, $max_h, $crop = false );
+	}
+}
+// The queried object a test sets, and a post as WordPress gives one (wp-includes/class-wp-post.php), with the fields
+// the plugin reads. For Front\QueriedKit (the 1.13.0 whole read's F6-2).
+if ( ! class_exists( 'WP_Post' ) ) {
+	final class WP_Post {
+		public function __construct( public int $ID = 0, public string $post_type = 'post' ) {}
+	}
+}
+if ( ! function_exists( 'get_queried_object' ) ) {
+	function get_queried_object(): mixed {
+		return $GLOBALS['cbuild_test_queried'] ?? null;
+	}
+}
+// An option saved, and the rewrite rules flushed, recorded for a test. For Front\EndpointsFlush (F6-10).
+if ( ! function_exists( 'update_option' ) ) {
+	function update_option( string $option, mixed $value, mixed $autoload = null ): bool {
+		$GLOBALS['cbuild_test_options'][ $option ] = $value;
+		return true;
+	}
+}
+if ( ! function_exists( 'flush_rewrite_rules' ) ) {
+	function flush_rewrite_rules( bool $hard = true ): void {
+		$GLOBALS['cbuild_test_flushed'][] = $hard;
+	}
+}

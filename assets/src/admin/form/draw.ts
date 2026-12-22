@@ -6,6 +6,7 @@
 import { DataForm } from '@wordpress/dataviews';
 import { createElement, createRoot } from '@wordpress/element';
 import { eachKit } from './each-kit';
+import { untilFrames } from './frames';
 import { listEdit } from './list';
 import { mount, type Draw } from './mount';
 import { watch } from './variations';
@@ -65,17 +66,17 @@ export function reveal(
 	if ( 0 === refused ) {
 		return;
 	}
-	const look = ( left: number ) => {
+	const look = ( last: boolean ) => {
 		const invalid = where.querySelectorAll( ':invalid' );
-		if ( invalid.length >= refused || 0 === left ) {
-			invalid.forEach( ( control ) =>
-				control.dispatchEvent( new Event( 'invalid' ) )
-			);
-			return;
+		if ( invalid.length < refused && ! last ) {
+			return false;
 		}
-		requestAnimationFrame( () => look( left - 1 ) );
+		invalid.forEach( ( control ) =>
+			control.dispatchEvent( new Event( 'invalid' ) )
+		);
+		return true;
 	};
-	requestAnimationFrame( () => look( frames ) );
+	requestAnimationFrame( () => untilFrames( look, frames ) );
 }
 
 /**

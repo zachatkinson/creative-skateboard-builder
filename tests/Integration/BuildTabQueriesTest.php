@@ -121,13 +121,7 @@ final class BuildTabQueriesTest extends BuildTabCase {
 	// one go before it draws: seven slots naming three terms each ask what one slot naming one asks.
 	public function test_the_terms_every_slot_names_are_read_together_however_many_slots_name_one(): void {
 		$this->signedInAs( 'shop_manager' );
-		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_cbuildply' ) ) {
-			unregister_taxonomy( 'pa_cbuildply' );
-			self::assertIsInt( wc_create_attribute( array( 'name' => 'Ply', 'slug' => 'cbuildply' ) ) );
-		}
-		if ( ! taxonomy_exists( 'pa_cbuildply' ) ) {
-			register_taxonomy( 'pa_cbuildply', 'product' );
-		}
+		$this->globalAttribute( 'cbuildply' );
 		$term  = static function ( string $name, string $taxonomy ): int {
 			$made = wp_insert_term( $name, $taxonomy );
 			self::assertIsArray( $made, $taxonomy . ': ' . ( $made instanceof \WP_Error ? $made->get_error_message() : '' ) );

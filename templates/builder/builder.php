@@ -6,7 +6,7 @@
  * @var string $root The root's classes, from the kit's layout (BuilderPage::root()).
  * @var array{state: \CreativeBranding\SkateboardBuilder\Service\State, answer: array<string, mixed>, view: array<string, mixed>} $shown The build as `BuilderPage::shown()` gives it: its state, the state route's answer and the view the template binds.
  * @var array{shop: string, title: string} $head The panel's head: the shop's address, and the product's name where the builder prints the page's h1, or empty.
- * @var bool|null $graphic Whether the kit offers the shopper's own graphic, so the editor's markup is drawn (#304); unset by 1.9.0's caller during an update, which draws it.
+ * @var bool|null $graphic Whether the kit offers the shopper's own graphic, so the editor's markup is drawn (#304); null, as the previous release's template declares it, which the update checks take for its caller's type (D-2584), and drawn.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -31,8 +31,19 @@ defined( 'ABSPATH' ) || exit;
 		// The stage: the board, which stays in view as the panel scrolls (spec: Desktop, Tablet, Phone). A region named
 		// by the picture's title, which is no heading, so the page's first heading is the panel's h1 (S9-12, D-1290).
 		?>
-		<section class="cbuild__stage" aria-labelledby="cbuild-picture-heading" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held">
+		<?php
+		// In the deck step's artwork state the editor holds the stage, drawn once here in the 3D view's or the board's
+		// place, a phone's first block at its full height; the picture comes back while Preview in 3D shows it, and once
+		// the state ends (#375, D-3880). Which shows is the stage's class's, the server's state or the store's preview.
+		?>
+		<section class="cbuild__stage" aria-labelledby="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::PICTURE_HEADING ); ?>" data-wp-bind--aria-labelledby="state.view.step.stage" data-wp-interactive="creative-skateboard-builder" data-wp-class--cbuild__stage--bare="!state.view.picture.captioned" data-wp-class--cbuild__stage--held="state.view.picture.held" data-wp-class--cbuild__stage--artwork="state.view.step.artwork" data-wp-class--cbuild__stage--preview="state.graphicPreview">
 			<?php require __DIR__ . '/picture.php'; ?>
+			<?php // The shopper's own graphic, outside the step's form, only for a kit that offers it (#304). ?>
+			<?php if ( $graphic ?? true ) : ?>
+				<?php require __DIR__ . '/graphic.php'; ?>
+			<?php endif; ?>
+			<?php // The stage's markup ends here: once read, the stage shows before the panel's markup is (D-4050). ?>
+			<span class="cbuild__stage-end" hidden></span>
 		</section>
 		<?php // The panel: the step, scrolling inside itself on a desktop. ?>
 		<div class="cbuild__panel">
@@ -49,18 +60,37 @@ defined( 'ABSPATH' ) || exit;
 				<p class="cbuild-graphic-gone" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.gone"><span data-wp-text="state.view.graphic.gone"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.graphic.again.url" data-wp-text="state.view.graphic.again.text"></a></p>
 				<h2 class="cbuild__heading" id="cbuild-heading" tabindex="-1" data-wp-interactive="creative-skateboard-builder"><span class="screen-reader-text" data-wp-text="state.view.count"></span> <span data-wp-text="state.view.heading"></span></h2>
 				<p class="cbuild-step__lead" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.step.hasLead" data-wp-text="state.view.step.lead"></p>
-				<?php // "Help me choose", the guided start, at the start alone, before the first step's cards (#134); none where the kit turns it off (D-409). ?>
-				<?php if ( $shown['view']['guide']['offered'] ) : ?>
+				<?php
+				// "Help me choose", the guided start, at the start alone, before the first step's cards (#134); none where the
+				// kit turns it off (D-409), and none where the page opens with it hidden, past the start, which no press
+				// brings back without a page load, so the page does not send markup it can never show (D-4002).
+				?>
+				<?php if ( true === $shown['view']['guide']['shown'] ) : ?>
 					<?php require __DIR__ . '/guide.php'; ?>
+				<?php else : ?>
+					<?php // Where it was left out, which the store reads to load the page for a view that shows it (drawn.ts). ?>
+					<template data-cbuild-left="guide"></template>
 				<?php endif; ?>
 				<?php require __DIR__ . '/swapped.php'; ?>
 				<?php require __DIR__ . '/step.php'; ?>
-				<?php // The shopper's own graphic, after the deck step's cards and outside its form (Module A, A2), only for a kit that offers it (#304). ?>
 				<?php if ( $graphic ?? true ) : ?>
-					<?php require __DIR__ . '/graphic.php'; ?>
+					<?php // Outside the editor, which a deck that takes no graphic hides: the shopper's graphic waits for one that does (D-2267), said with the cards. ?>
+					<p class="cbuild-graphic-kept" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.kept" data-wp-text="state.view.graphic.kept"></p>
+					<?php
+					// Deck-alone mode's choice, once a graphic is placed: the step's own end, in the panel (#374, D-3813; #375,
+					// D-3880), on a page opened in the mode alone: the mode is entered and left by a page load, so no other page
+					// holds a second proof or second confirmations beside the review's.
+					if ( true === ( $shown['view']['alone']['on'] ?? null ) ) {
+						require __DIR__ . '/alone.php';
+					}
+					?>
 				<?php endif; ?>
-				<?php // The ready builds after the step's question, as another way in (spec: Ways in). ?>
-				<?php require __DIR__ . '/presets.php'; ?>
+				<?php // The ready builds after the step's question, as another way in (spec: Ways in), at the start alone, as the guided start is (D-4002). ?>
+				<?php if ( true === ( $shown['view']['presets']['shown'] ?? true ) ) : ?>
+					<?php require __DIR__ . '/presets.php'; ?>
+				<?php else : ?>
+					<template data-cbuild-left="presets"></template>
+				<?php endif; ?>
 				<?php require __DIR__ . '/changes.php'; ?>
 				<?php require __DIR__ . '/review.php'; ?>
 			</div>

@@ -19,10 +19,12 @@ use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\SheetMark;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
@@ -101,16 +103,7 @@ final class ImportScreen {
 	 * @param array<string, int|string> $args Query arguments.
 	 */
 	public static function url( array $args = array() ): string {
-		return add_query_arg(
-			array_merge(
-				array(
-					'page' => BuilderHooks::PAGE,
-					'tab'  => BuilderHooks::TAB_IMPORT,
-				),
-				$args
-			),
-			admin_url( 'admin.php' )
-		);
+		return BuilderPage::url( BuilderHooks::TAB_IMPORT, $args );
 	}
 
 	/**
@@ -132,8 +125,8 @@ final class ImportScreen {
 	 * @return string|null The file's text, or null when it was not asked for.
 	 */
 	public function download(): ?string {
-		// A byte-order mark first: without it a spreadsheet reads the names' accents as another alphabet.
-		return 'export' === ImportActions::asked() ? "\xEF\xBB\xBF" . $this->export->text() : null;
+		// The mark `wp cbuild specs export` writes too: without it a spreadsheet reads the names' accents as another alphabet.
+		return 'export' === ImportActions::asked() ? SheetMark::marked( $this->export->text() ) : null;
 	}
 
 	/**
@@ -156,7 +149,7 @@ final class ImportScreen {
 	 * @since 0.3.0
 	 */
 	public function render(): void {
-		if ( ! Capability::held() ) {
+		if ( ! StaffCapability::held() ) {
 			return;
 		}
 		// An import left running with no job, by a request that died or a deactivation, gets its job back here.
@@ -207,7 +200,8 @@ final class ImportScreen {
 			return array( __( 'The file was not read. Nothing was changed.', 'creative-skateboard-builder' ), true );
 		}
 		if ( ImportState::FAILED === $status ) {
-			return array( __( 'The import stopped: a batch failed four times. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ), true );
+			/* translators: %s: how many times a batch is tried, such as 4. */
+			return array( sprintf( _n( 'The import stopped: a batch failed %s time. The parts before it were written. WooCommerce > Status > Logs has the reason.', 'The import stopped: a batch failed %s times. The parts before it were written. WooCommerce > Status > Logs has the reason.', ImportState::MAX_FAILURES, 'creative-skateboard-builder' ), number_format_i18n( ImportState::MAX_FAILURES ) ), true );
 		}
 		if ( $resumed ) {
 			return array( __( 'The import had stopped part way and has been started again from where it was.', 'creative-skateboard-builder' ), false );

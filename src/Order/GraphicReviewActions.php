@@ -18,9 +18,12 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicApproval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
+use CreativeBranding\SkateboardBuilder\Service\ReviewLine;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
+use CreativeBranding\SkateboardBuilder\Support\PostedField;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
+use CreativeBranding\SkateboardBuilder\Words\NotRefundedWords;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Order;
@@ -135,8 +138,8 @@ final class GraphicReviewActions {
 	 * @since 1.10.0
 	 */
 	public function decide(): void {
-		$order = isset( $_POST['order'] ) && is_string( $_POST['order'] ) ? absint( $_POST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the line's own nonce is checked next, and needs its IDs.
-		$item  = isset( $_POST['item'] ) && is_string( $_POST['item'] ) ? absint( $_POST['item'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
+		$order = PostedField::of( 'order' )->number(); // The line's own nonce is checked below. next, and needs its IDs.
+		$item  = PostedField::of( 'item' )->number();
 		$nonce = Posted::text( '_wpnonce' );
 		self::allowed( $order );
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
@@ -169,7 +172,7 @@ final class GraphicReviewActions {
 		if ( false === wp_verify_nonce( $nonce, self::nonce( $order, $item ) ) ) {
 			self::expired();
 		}
-		$name  = ( $this->reviews )()->lines( $order )[ $item ]['print'] ?? '';
+		$name  = ReviewLine::of( ( $this->reviews )(), $order, $item )['print'] ?? '';
 		$files = ( $this->files )();
 		$size  = '' === $name ? 0 : $files->size( $name );
 		if ( 0 === $size ) {
@@ -192,8 +195,8 @@ final class GraphicReviewActions {
 	 */
 	private static function sent(): array {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- decide() checks the line's nonce before it calls this.
-		$decision = isset( $_POST['decision'] ) && is_string( $_POST['decision'] ) ? sanitize_key( wp_unslash( $_POST['decision'] ) ) : '';
-		$key      = isset( $_POST['reason'] ) && is_string( $_POST['reason'] ) ? sanitize_key( wp_unslash( $_POST['reason'] ) ) : '';
+		$decision = PostedField::of( 'decision' )->key();
+		$key      = PostedField::of( 'reason' )->key();
 		$paid     = isset( $_POST['paid'] ) && '1' === $_POST['paid'];
 		// phpcs:enable
 		return array( $decision, $key, $paid );
@@ -217,7 +220,7 @@ final class GraphicReviewActions {
 		$approval = ( $this->approval )();
 		return match ( $decision ) {
 			ReviewForms::APPROVE => $approval->approve( $order, $item, get_current_user_id() ),
-			ReviewForms::REFUSE  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded() ),
+			ReviewForms::REFUSE  => $approval->refuse( $order, $item, $reason, $reasons, get_current_user_id(), ReviewWords::byHand(), ReviewWords::notRefunded(), NotRefundedWords::note( ... ) ),
 			ReviewForms::AGAIN   => $approval->again( $order, $item ),
 			default              => ReviewRefusal::Missing,
 		};
@@ -236,7 +239,7 @@ final class GraphicReviewActions {
 			return $decision;
 		}
 		// Refunded unless the order wasn't paid, when nothing was taken (A4's audit, F3, D-2692).
-		$review = ( ( $this->reviews )()->lines( $order )[ $item ] ?? null )['review'] ?? null;
+		$review = ReviewLine::of( ( $this->reviews )(), $order, $item )['review'] ?? null;
 		// And where the payment method can't send the refund, the shop pays it back by hand (D-2826).
 		return match ( true ) {
 			null !== $review && ! $review->refunded => 'refuse_unpaid',

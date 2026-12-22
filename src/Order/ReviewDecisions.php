@@ -12,7 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Port\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Port\ReviewTold;
+use CreativeBranding\SkateboardBuilder\Service\ReviewLine;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
+use CreativeBranding\SkateboardBuilder\Words\TakenOffWords;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -72,10 +74,12 @@ final class ReviewDecisions implements ReviewTold {
 	 */
 	public function refused( int $order, int $item, string $reason, bool $refunded ): void {
 		// Whether the shop pays the refund back by hand, read from the line as kept (D-2826).
-		$review = ( $this->reviews->lines( $order )[ $item ] ?? null )['review'] ?? null;
+		$review = ReviewLine::of( $this->reviews, $order, $item )['review'] ?? null;
 		$this->notes->note( $order, ReviewWords::refusedNote( DeckLineName::of( $order, $item ), ReviewWords::told( $reason ), $refunded, $refunded && true === $review?->byHand ), false );
 		if ( ! $refunded ) {
-			$this->notes->note( $order, ReviewWords::unpaid(), false );
+			// The deck and its tax are off the order's total by now (#386, D-3844): the note gives the total as it is.
+			$found = wc_get_order( $order );
+			$this->notes->note( $order, $found instanceof WC_Order ? TakenOffWords::note( $found->get_formatted_order_total() ) : ReviewWords::unpaid(), false );
 		}
 		/**
 		 * Fires once a shopper's own graphic is refused, its deck's line refunded where the order was paid.

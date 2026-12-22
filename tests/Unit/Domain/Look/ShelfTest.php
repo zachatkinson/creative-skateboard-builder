@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Listing;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfAsk;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfStep;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelved;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
@@ -415,6 +416,27 @@ final class ShelfTest extends TestCase {
 	}
 
 	/**
+	 * #381: All widths lists every look, each in its narrowest width in stock, or its narrowest where none is; the width
+	 * question, no width and not every one, lists none (D-3800).
+	 */
+	public function test_all_widths_lists_each_look_in_its_narrowest_width_in_stock(): void {
+		$parts   = array( self::deck( '8', 101, 'baker', false ), self::deck( '8.5', 102 ), self::deck( '8.25', 105 ), self::deck( '8', 103 ), self::deck( '8.5', 104, 'baker', false ), self::deck( '9', 106, 'baker', false ) );
+		$shelved = array(
+			101 => self::shelved( 1, 1 ),
+			102 => self::shelved( 1, 1 ),
+			105 => self::shelved( 1, 1 ),
+			103 => self::shelved( 2, 2 ),
+			104 => self::shelved( 3, 3 ),
+			106 => self::shelved( 3, 3 ),
+		);
+		$every   = self::list( SlotKey::DECK, $parts, $shelved, new ShelfAsk( every: true ), Picks::none() );
+		self::assertSame( array( '1:1:0' => 105, '2:2:0' => 103 ), self::cards( $every->looks ), 'the 8.25″, the narrowest in stock, not the sold-out 8″' );
+		self::assertSame( array( '3:3:0' => 104 ), self::cards( $every->soldOut ), 'none in stock: its narrowest' );
+		self::assertSame( array(), self::list( SlotKey::DECK, $parts, $shelved, new ShelfAsk(), Picks::none() )->looks, 'asking lists none' );
+		self::assertSame( array( '1:1:0' => 102, '2:2:0' => 103 ), self::cards( self::list( SlotKey::DECK, $parts, $shelved, new ShelfAsk( every: true ), Picks::none(), 102 )->looks ), 'the pick, in any width' );
+	}
+
+	/**
 	 * Spec (configurator): "Each chip says how many looks it leaves." On the deck step that is in the width asked: a
 	 * deck in another width is not on the step, so a brand's chip does not count it (found on the long step's page).
 	 */
@@ -512,5 +534,10 @@ final class ShelfTest extends TestCase {
 		[ $parts, $shelved ] = self::wheels();
 		unset( $shelved[304] );
 		self::assertArrayNotHasKey( '20:3:0', self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) );
+	}
+
+	// The previous release builds a step with six arguments (PreviousContainerTest): that step asks one width (#381).
+	public function test_a_step_built_as_the_previous_release_builds_it_asks_one_width(): void {
+		self::assertFalse( ( new ShelfStep( KitDocuments::kit(), SlotKey::DECK, Picks::none(), null, null, null ) )->every );
 	}
 }

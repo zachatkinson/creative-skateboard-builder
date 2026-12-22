@@ -2,29 +2,42 @@
  * The editor's upload and Remove graphic (spec: The editor (A2)): an upload is sent and placed with Fit to deck, said
  * while it is on its way past a moment; Remove graphic takes the graphic off the deck (COH-T-5, D-3104).
  */
-import type { State } from '../shape';
-import { asked, refusal, type Graphic } from './client';
-import { again, editing, placed } from './moves';
-import { say } from './said';
+import { getConfig } from '@wordpress/interactivity';
+import { NAME } from '../name';
+import { nav } from '../nav';
+import type { Config, State } from '../shape';
+import { asked, refusal, sent, type Graphic } from './client';
+import { editing, placed } from './moves';
+import { again } from './shown';
+import { hush, say } from './said';
 
 /** How long an upload is on its way before the editor says so: a quick one says nothing (D-2254). */
 export const BUSY = 300;
 
 /**
- * Upload the graphic the form holds, and place it with Fit to deck.
+ * Whether Remove graphic asked for the view since the last upload: an upload made before that view comes in drops it,
+ * and asks again where it places nothing (CI's #376 run).
+ */
+let viewAsked = false;
+
+/**
+ * Upload the graphic the form holds, or one dropped or pasted (#390, D-3826), and place it with Fit to deck.
  *
  * @param state The store's state.
  * @param form  The upload's form.
+ * @param given A file dropped or pasted, else the form's own.
  */
 export async function upload(
 	state: State,
-	form: HTMLFormElement
+	form: HTMLFormElement,
+	given?: File
 ): Promise< void > {
 	const graphic = editing( state );
 	if ( null === graphic ) {
 		return;
 	}
 	const file =
+		given ??
 		form.querySelector< HTMLInputElement >( 'input[type=file]' )
 			?.files?.[ 0 ];
 	if ( undefined === file ) {
@@ -39,21 +52,55 @@ export async function upload(
 		clear( form );
 		return;
 	}
+	// The view Remove asked for, should it come in while this upload is on its way, would put back an editor with no
+	// graphic: the new one's token would be set on the view it replaced, and its placement sent for none. It is dropped,
+	// and asked again where the upload places nothing.
+	const dropping = viewAsked;
+	viewAsked = false;
+	if ( dropping ) {
+		nav( state ).drop();
+	}
+	await sending( state, graphic, file, form );
+	// Placed, the editor and the picture hold the server's answer, and a move made since is not undone; not placed, the
+	// view Remove asked for is asked again, so the picture drops the graphic taken off.
+	if ( dropping && ! graphic.art.shown ) {
+		again( state );
+	}
+}
+
+/**
+ * Send a file the editor takes, saying it is on its way past a moment, and place it with Fit to deck.
+ *
+ * @param state   The store's state.
+ * @param graphic The editor's view.
+ * @param file    The file.
+ * @param form    The upload's form.
+ */
+async function sending(
+	state: State,
+	graphic: Graphic,
+	file: File,
+	form: HTMLFormElement
+): Promise< void > {
+	// Its name and thumbnail at once, in place of the last one's (#390, D-3826).
+	shown( graphic, file );
 	const body = new FormData();
 	body.append( 'graphic', file );
 	// The kit the shopper is building: the server takes an upload only for a kit whose switch is on (D-2220).
 	body.append( 'kit', String( graphic.kit ) );
 	graphic.said = '';
 	state.graphicSending = true;
-	// Past a moment, the editor says the image is on its way, shown and said politely (D-2254).
+	// Past a moment, the editor says the image is on its way, shown and said politely (D-2254), through say() as all
+	// it says politely, so no two writers race in the region (F2-17).
 	const busy = setTimeout( () => {
 		graphic.sending = graphic.uploading;
-		state.graphicSaid = graphic.uploading;
+		say( state, graphic.uploading );
 	}, BUSY );
 	try {
 		await uploaded( state, graphic, body, form );
 	} finally {
 		clearTimeout( busy );
+		hush( graphic.uploading );
 		graphic.sending = '';
 		state.graphicSending = false;
 		// Its own words go once the answer comes, so the next upload is said again (#302); words said since are left.
@@ -77,7 +124,24 @@ async function uploaded(
 	body: FormData,
 	form: HTMLFormElement
 ): Promise< void > {
-	const answer = await asked( graphic, graphic.routes.upload, 'POST', body );
+	let said = 0;
+	const answer = await sent(
+		graphic,
+		graphic.routes.upload,
+		body,
+		( share ) => {
+			graphic.progress = Math.round( share * 100 );
+			// Each quarter sent is said politely, once the upload is said to be on its way: a quick one says nothing.
+			const quarter = Math.floor( share * 4 );
+			if ( graphic.sending && quarter > said ) {
+				said = quarter;
+				say(
+					state,
+					graphic.percent.replace( '%s', percent( quarter ) )
+				);
+			}
+		}
+	);
 	const read = ( await answer?.json().catch( () => null ) ) as {
 		token?: unknown;
 		message?: unknown;
@@ -85,15 +149,88 @@ async function uploaded(
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
 		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
 		// the file before the plugin saw it (D-2222).
-		// Words alone: a message of another type is no refusal the editor can say (D-2644).
+		// Words alone: a message of another type is no refusal the editor can say (D-2644). A quarter still waiting to be
+		// said politely is not said after the alert (F2-17).
+		hush();
 		graphic.said =
 			'string' === typeof read?.message ? read.message : graphic.failed;
 		clear( form );
 		return;
 	}
 	graphic.art.token = read.token;
+	const alone = state.view.alone?.on;
+	if ( alone ) {
+		toPanel();
+	}
 	await placed( state, { frame: 'fit' } );
 	form.reset();
+	shown( graphic, null );
+	if ( ! alone && graphic.art.shown ) {
+		inView( form );
+	}
+}
+
+/**
+ * Once the store has drawn the placed graphic, the deck being edited brought into view: where the press left the page,
+ * the deck the markup puts first was above the screen or under its foot (the M23 walkthrough, W3, D-4041). By the
+ * page's scroll padding, which holds the bar. In deck-alone mode focus goes to the panel instead (#374).
+ *
+ * @param form The upload's form, in the editor's region.
+ */
+function inView( form: HTMLFormElement ): void {
+	window.requestAnimationFrame( () =>
+		form
+			.closest( '.cbuild-graphic' )
+			?.querySelector( '.cbuild-graphic__deck' )
+			?.scrollIntoView( { block: 'nearest' } )
+	);
+}
+
+/**
+ * In deck-alone mode, focus to the choice's heading once the view asked after the upload shows it (#374, D-3813).
+ */
+function toPanel(): void {
+	const panel = document.querySelector< HTMLElement >( '.cbuild-alone' );
+	if ( ! panel ) {
+		return;
+	}
+	const seen = new MutationObserver( () => {
+		if ( ! panel.hidden ) {
+			seen.disconnect();
+			toHeading( panel );
+		}
+	} );
+	seen.observe( panel, { attributes: true, attributeFilter: [ 'hidden' ] } );
+	// An upload whose view never shows it leaves no watch behind.
+	setTimeout( () => seen.disconnect(), 10000 );
+}
+
+/**
+ * Focus to the panel's heading, brought to the middle of the screen with the choice under it first: a browser that
+ * scrolls a focused element only as little as it must (WebKit) left it at the foot of the panel that scrolls on its
+ * own, its ring cut by the bar on a desktop (WCAG 2.4.11; D-4056). The builder's own focus keeps it clear of the bar
+ * and the stage where the middle is still under either, on a short screen (clearance.ts).
+ *
+ * @param panel The choice's panel, shown.
+ */
+function toHeading( panel: HTMLElement ): void {
+	const heading = panel.querySelector< HTMLElement >( 'h3' );
+	heading?.scrollIntoView( { block: 'center' } );
+	heading?.focus( { preventScroll: true } );
+}
+
+/**
+ * The file being sent, its name and thumbnail, or none; the last one's thumbnail let go (#390, D-3826).
+ *
+ * @param graphic The editor's view.
+ * @param file    The file, or null.
+ */
+function shown( graphic: Graphic, file: File | null ): void {
+	// An empty address lets nothing go.
+	URL.revokeObjectURL( graphic.thumb );
+	graphic.chosen = file?.name ?? '';
+	graphic.thumb = file ? URL.createObjectURL( file ) : '';
+	graphic.progress = 0;
 }
 
 /**
@@ -142,6 +279,38 @@ export async function remove(
 	graphic.said = '';
 	graphic.art.shown = false;
 	again( state );
+	viewAsked = true;
 	field?.focus();
 	say( state, graphic.removed );
+}
+
+/**
+ * The quarters sent as a percentage in the shop's language, such as "50 %" in French: the builder's locale, as WordPress
+ * names it, in the form `Intl` reads.
+ *
+ * @param quarters How many quarters have gone, 0 to 4.
+ */
+function percent( quarters: number ): string {
+	return new Intl.NumberFormat( tagged(), { style: 'percent' } ).format(
+		quarters / 4
+	);
+}
+
+/**
+ * The builder's locale as a tag `Intl` reads, or none for the browser's own. WordPress joins every subtag with an
+ * underscore, as de_DE_formal; a variant `Intl` can't read, as pt_PT_ao90's four letters, leaves the language and its
+ * region (F2-1).
+ */
+function tagged(): string | undefined {
+	// Stryker disable next-line StringLiteral: with no locale, '' and the mutant's sentence, neither of them a tag, both fail `Intl.getCanonicalLocales()` at both tries, so the browser's own locale is used either way.
+	const locale = ( getConfig( NAME ) as Partial< Config > ).locale ?? '';
+	const tag = locale.replaceAll( '_', '-' );
+	for ( const tried of [ tag, tag.split( '-' ).slice( 0, 2 ).join( '-' ) ] ) {
+		try {
+			return Intl.getCanonicalLocales( tried )[ 0 ];
+		} catch {
+			// The next, shorter tag.
+		}
+	}
+	return undefined;
 }

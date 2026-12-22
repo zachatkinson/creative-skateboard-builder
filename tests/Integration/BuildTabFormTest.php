@@ -10,12 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
@@ -31,8 +29,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
 final class BuildTabFormTest extends BuildTabCase {
 
 	public function tear_down(): void {
-		unset( $_POST[ BuildTab::FIELD ], $GLOBALS['product_object'], $GLOBALS['post'] );
-		\WC_Admin_Meta_Boxes::$meta_box_errors = array();
+		unset( $GLOBALS['post'] );
 		wp_dequeue_script( 'cbuild-admin-build-tab' );
 		wp_deregister_script( 'cbuild-admin-build-tab' );
 		set_current_screen( 'front' );
@@ -47,22 +44,6 @@ final class BuildTabFormTest extends BuildTabCase {
 	 */
 	private static function described( string $panel ): array {
 		return FormDescription::one( $panel );
-	}
-
-	/**
-	 * A field of the description.
-	 *
-	 * @param array<string, mixed> $described The description.
-	 * @param string               $id        The field's id.
-	 * @return array<string, mixed>
-	 */
-	private static function field( array $described, string $id ): array {
-		foreach ( $described['fields'] as $field ) {
-			if ( $id === $field['id'] ) {
-				return $field;
-			}
-		}
-		self::fail( "No field {$id}." );
 	}
 
 	/**
@@ -88,9 +69,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	 * @param array<string, mixed> $over The sections sent.
 	 */
 	private function sendSections( \WC_Product $kit, array $over ): void {
-		$_POST[ BuildTab::FIELD ] = wp_slash( $over + array( 'slots' => self::sentSlots(), BuildTab::END => '1' ) );
-		$this->hooks()->save( $kit );
-		$kit->save();
+		$this->send( $kit, $over + array( 'slots' => self::sentSlots() ) );
 	}
 
 	/**
@@ -100,10 +79,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	 * @return array<string, mixed>
 	 */
 	private static function settingsOf( \WC_Product $kit ): array {
-		clean_post_cache( $kit->get_id() );
-		$read = wc_get_product( $kit->get_id() );
-		self::assertInstanceOf( KitProduct::class, $read );
-		return $read->documents()[ Options::META_KIT_SETTINGS ] ?? array();
+		return self::stored( $kit->get_id() )[ Options::META_KIT_SETTINGS ] ?? array();
 	}
 
 	/**
@@ -122,7 +98,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	}
 
 	public function test_the_tab_is_a_card_a_section_slots_open_the_rest_shut_with_what_they_hold(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$panel     = $this->panel( KitFactory::kit() );
 		$described = self::described( $panel );
 
@@ -142,12 +118,12 @@ final class BuildTabFormTest extends BuildTabCase {
 			array_map( static fn( array $card ): array => array( $card['id'], $card['open'], $card['summary'] ?? null ), $described['cards'] )
 		);
 		self::assertSame( array( 'slots' ), self::card( $described, 'slots_card' )['fields'] );
-		self::assertSame( 'cbuild-kit-slots', self::field( $described, 'slots' )['drawn'], 'the slots as the server drew them, with their searches' );
-		self::assertSame( 'cbuild-kit-presets', self::field( $described, 'presets' )['drawn'] );
-		self::assertSame( '6 of 6 rules checked', self::field( $described, 'rules_said' )['value'] );
-		self::assertSame( 'The 2D picture', self::field( $described, 'layout_said' )['value'] );
-		self::assertSame( 'No 3D view', self::field( $described, 'three_said' )['value'] );
-		self::assertSame( "The builder's sizes", self::field( $described, 'wheels_said' )['value'] );
+		self::assertSame( 'cbuild-kit-slots', FormDescription::field( $described, 'slots' )['drawn'], 'the slots as the server drew them, with their searches' );
+		self::assertSame( 'cbuild-kit-presets', FormDescription::field( $described, 'presets' )['drawn'] );
+		self::assertSame( '6 of 6 rules checked', FormDescription::field( $described, 'rules_said' )['value'] );
+		self::assertSame( 'The 2D picture', FormDescription::field( $described, 'layout_said' )['value'] );
+		self::assertSame( 'No 3D view', FormDescription::field( $described, 'three_said' )['value'] );
+		self::assertSame( "The builder's sizes", FormDescription::field( $described, 'wheels_said' )['value'] );
 		self::assertStringStartsWith( 'Quantities are always checked.', self::card( $described, 'rules_card' )['description'], "the rules' card says what no switch checks" );
 
 		foreach ( $described['fields'] as $field ) {
@@ -164,16 +140,16 @@ final class BuildTabFormTest extends BuildTabCase {
 	// The fr-ca project's run on a9555f3: the board view's help was 156 characters in French, so Field::help() threw and
 	// the product editor stopped at the Build tab with a critical error (D-720). Every help, in the plugin's French.
 	public function test_the_tab_draws_in_french_with_every_help_140_characters_at_most(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit = KitFactory::kit();
 		$described = PluginFrench::during( fn(): array => self::described( $this->panel( $kit ) ) );
-		self::assertStringStartsWith( 'La vue 3D', (string) self::field( $described, 'board_view' )['description'], 'in the plugin\'s French' );
+		self::assertStringStartsWith( 'La vue 3D', (string) FormDescription::field( $described, 'board_view' )['description'], 'in the plugin\'s French' );
 		// M15's audit: each unit after a field in the plugin's French, "po" for inches, never English's "in".
-		self::assertSame( 'po', self::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );
-		self::assertSame( 'po', self::field( $described, 'r1_range' )['suffix'] ?? null, 'the deck range tolerance, in inches' );
-		self::assertSame( 'mm', self::field( $described, 'r3_low' )['suffix'] ?? null, 'a wheel limit, in millimetres' );
-		self::assertSame( 'La suggestion pour %1$s' . "\u{00A0}" . 'mm est maintenant en position %2$s sur %3$s.', self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved, named with its unit in French, a no-break space before it (A12)' );
-		$columns = array_column( self::field( $described, 'guide_rows' )['columns'] ?? array(), 'suffix', 'id' );
+		self::assertSame( 'po', FormDescription::field( $described, 'wheelbase' )['suffix'] ?? null, 'the wheelbase, in inches' );
+		self::assertSame( 'po', FormDescription::field( $described, 'r1_range' )['suffix'] ?? null, 'the deck range tolerance, in inches' );
+		self::assertSame( 'mm', FormDescription::field( $described, 'r3_low' )['suffix'] ?? null, 'a wheel limit, in millimetres' );
+		self::assertSame( 'La suggestion pour %1$s' . "\u{00A0}" . 'mm est maintenant en position %2$s sur %3$s.', FormDescription::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved, named with its unit in French, a no-break space before it (A12)' );
+		$columns = array_column( FormDescription::field( $described, 'guide_rows' )['columns'] ?? array(), 'suffix', 'id' );
 		self::assertSame( array( 'from' => 'po', 'to' => 'po' ), $columns, "the width guide's columns" );
 		foreach ( array_merge( $described['fields'], $described['cards'] ) as $part ) {
 			self::assertLessThanOrEqual( 140, mb_strlen( (string) ( $part['description'] ?? '' ) ), "{$part['id']}'s help is 140 characters at most" );
@@ -184,7 +160,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	// help longer than the kit's 140 characters. The tab is drawn with it whole: a translator's length never stops a
 	// shop's product editor (D-740). The plugin's own helps are held to the limit in CI (HelpLengthTest).
 	public function test_a_translation_over_the_help_limit_is_drawn_whole_and_the_tab_still_opens(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
 		$long   = mb_substr( str_repeat( 'Une aide traduite bien plus longue que la limite de la trousse. ', 6 ), 0, 300 );
 		$helps  = array(
@@ -201,30 +177,30 @@ final class BuildTabFormTest extends BuildTabCase {
 
 		self::assertSame( 300, mb_strlen( $long ) );
 		$described = self::described( $panel );
-		self::assertSame( $long, self::field( $described, 'board_view' )['description'], "a field's help, whole" );
+		self::assertSame( $long, FormDescription::field( $described, 'board_view' )['description'], "a field's help, whole" );
 		self::assertSame( $long, self::card( $described, 'rules_card' )['description'], "a card's help, whole" );
-		self::assertStringContainsString( 'name="' . self::field( $described, 'board_view' )['name'] . '"', $panel, 'and the tab drew its form' );
+		self::assertStringContainsString( 'name="' . FormDescription::field( $described, 'board_view' )['name'] . '"', $panel, 'and the tab drew its form' );
 	}
 
 	public function test_the_rules_are_named_by_what_they_check_and_their_settings_show_while_they_are_on(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$panel     = $this->panel( KitFactory::kit() );
 		$described = self::described( $panel );
 
 		self::assertSame(
 			array( "Truck fits the deck's width", 'Mounting holes match', 'Wheels clear the trucks', 'Bolts are long enough', 'Bearings fit the wheels', 'Grip tape covers the deck' ),
-			array_map( static fn( string $key ): string => self::field( $described, $key . '_on' )['label'], array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' ) )
+			array_map( static fn( string $key ): string => FormDescription::field( $described, $key . '_on' )['label'], array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' ) )
 		);
-		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_low' )['visibleWhen'] );
-		self::assertSame( array( 'r3_on' => array( 'true' ) ), self::field( $described, 'r3_risers' )['visibleWhen'] );
+		self::assertSame( array( 'r3_on' => array( 'true' ) ), FormDescription::field( $described, 'r3_low' )['visibleWhen'] );
+		self::assertSame( array( 'r3_on' => array( 'true' ) ), FormDescription::field( $described, 'r3_risers' )['visibleWhen'] );
 		// M16's review, A12: a move names the suggestion by its figure with its unit, through the unit's own pattern.
-		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$s of %3\$s.", self::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
+		self::assertSame( "The suggestion for %1\$s\u{a0}mm is now %2\$s of %3\$s.", FormDescription::field( $described, 'r3_risers' )['moved'] ?? null, 'a riser suggestion moved is named with its unit' );
 		self::assertDoesNotMatchRegularExpression( '/>R[1-8][.,] /', $panel, 'no rule is a number, on the page with no script either' );
 		self::assertStringContainsString( "Truck fits the deck's width", $panel );
 	}
 
 	public function test_a_refusal_opens_its_card_and_says_what_to_put_right_on_its_field(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit = KitFactory::kit();
 		$this->sendSections( $kit, array( 'settings' => array( 'lead_days' => '4-2' ) ) );
 
@@ -239,32 +215,18 @@ final class BuildTabFormTest extends BuildTabCase {
 	}
 
 	public function test_a_problem_inside_a_part_the_server_drew_opens_it_with_the_whole_sentence(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
-		$slots = array();
-		foreach ( KitDocuments::slots()['slots'] as $slot ) {
-			$slots[] = array(
-				'key'   => $slot['key'],
-				'label' => $slot['label'],
-				'units' => (string) $slot['units'],
-			);
-		}
-		$slots[2]['units']        = 'four';
-		$_POST[ BuildTab::FIELD ] = wp_slash(
-			array(
-				'slots'      => $slots,
-				BuildTab::END => '1',
-			)
-		);
-		$this->hooks()->save( $kit );
-		$kit->save();
+		$slots             = self::sentSlots();
+		$slots[2]['units'] = 'four';
+		$this->send( $kit, array( 'slots' => $slots ) );
 
 		$described = self::described( $this->panel( $kit ) );
 		self::assertSame( array( 'slots' => 'The Wheels slot, Units per build: this is not a value the field takes.' ), $described['errors'] );
 	}
 
 	public function test_a_slot_a_preset_names_says_which_and_cannot_be_ticked_to_be_removed(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit(
 			'Complete',
 			array(
@@ -296,14 +258,14 @@ final class BuildTabFormTest extends BuildTabCase {
 	}
 
 	public function test_the_trick_buttons_are_drawn_hidden_till_the_3d_view_is_on_and_shown_as_it_is_ticked(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit   = KitFactory::kit();
 		$panel = $this->panel( $kit );
 
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, 'drawn, hidden, on a kit whose 3D view is off' );
 		$described = self::described( $panel );
-		self::assertSame( array( 'follow_shop' => array( 'false' ), 'board_view' => array( '3d', 'both', 'shop' ) ), self::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the board\'s view includes 3D (D-690), the shop\'s default both among them (D-2543), while the kit sets its own (#347, D-3270)' );
-		self::assertSame( 'The 2D picture', self::field( $described, 'layout_said' )['value'] );
+		self::assertSame( array( 'follow_shop' => array( 'false' ), 'board_view' => array( '3d', 'both', 'shop' ) ), FormDescription::field( $described, 'tricks' )['visibleWhen'], 'F53: shown the moment the board\'s view includes 3D (D-690), the shop\'s default both among them (D-2543), while the kit sets its own (#347, D-3270)' );
+		self::assertSame( 'The 2D picture', FormDescription::field( $described, 'layout_said' )['value'] );
 
 		foreach ( array(
 			'3d'   => 'Opens in 3D',
@@ -312,7 +274,7 @@ final class BuildTabFormTest extends BuildTabCase {
 			$this->sendSections( $kit, array( 'settings' => array( 'board_view' => $view ) ) );
 			$panel = $this->panel( $kit );
 			self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-tricks"#s', $panel, $view . ': shown with no script once it is saved' );
-			self::assertSame( $said, self::field( self::described( $panel ), 'layout_said' )['value'], $view );
+			self::assertSame( $said, FormDescription::field( self::described( $panel ), 'layout_said' )['value'], $view );
 		}
 	}
 
@@ -320,7 +282,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	// a kit that never set it, each kept as saved and kept where a form does not send it, and where the view opens
 	// offering only the views left on.
 	public function test_the_3d_view_card_saves_each_control_and_opens_only_on_a_view_left_on(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit       = KitFactory::kit();
 		$panel     = $this->panel( $kit );
 		$described = self::described( $panel );
@@ -329,12 +291,12 @@ final class BuildTabFormTest extends BuildTabCase {
 		self::assertSame( array( 'tricks', ...array_slice( $keys, 0, 5 ), ...array_slice( $keys, 5 ), 'view_3d_opens', 'ar' ), self::card( $described, 'three_card' )['fields'] );
 		self::assertSame( '3D view', self::card( $described, 'three_card' )['label'] );
 		foreach ( $keys as $key ) {
-			self::assertSame( '1', self::field( $described, $key )['value'] ?? null, $key . ': on for a kit that never set it' );
+			self::assertSame( '1', FormDescription::field( $described, $key )['value'] ?? null, $key . ': on for a kit that never set it' );
 			// From 1.10.0 the close up is the shop's default or the kit's own, a list (D-2543).
 			$on = 'view_graphic' === $key ? '<select[^>]*id="cbuild-kit-settings-view_graphic"(?:(?!</select>).)*<option value="1"\s+selected' : 'id="cbuild-kit-settings-' . $key . '"[^>]*checked';
 			self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*' . $on . '#s', $panel, $key . ': drawn hidden and on with no script on a 2D kit' );
 		}
-		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ), 'tricks' => array( '1', 'shop' ) ), self::field( $described, 'trick_ollie' )['visibleWhen'], 'the Trick buttons on, the kit\'s own or the shop\'s (D-2543)' );
+		self::assertSame( array( 'board_view' => array( '3d', 'both', 'shop' ), 'tricks' => array( '1', 'shop' ) ), FormDescription::field( $described, 'trick_ollie' )['visibleWhen'], 'the Trick buttons on, the kit\'s own or the shop\'s (D-2543)' );
 
 		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'trick_kickflip' => '0', 'view_pan' => '0', 'view_top' => '0', 'view_3d_opens' => 'top' ) ) );
 		$stored = self::settingsOf( $kit );
@@ -349,12 +311,12 @@ final class BuildTabFormTest extends BuildTabCase {
 		$described = self::described( $panel );
 		// Every place, each offered while its button is on, so the kit lists the views left on and follows the
 		// switches as they change (#260, D-2173).
-		$places = self::field( $described, 'view_3d_opens' )['elements'];
+		$places = FormDescription::field( $described, 'view_3d_opens' )['elements'];
 		self::assertSame( array( 'build', 'graphic', 'top' ), array_column( $places, 'value' ) );
 		self::assertSame( array( 'view_top' => array( 'true' ) ), $places[2]['when'] ?? null );
-		self::assertSame( '', self::field( $described, 'view_top' )['value'] ?? null, 'only the views left on: Top is off, so the kit lists it not' );
-		self::assertSame( 'build', self::field( $described, 'view_3d_opens' )['value'] );
-		self::assertSame( '3 controls off', self::field( $described, 'three_said' )['value'] );
+		self::assertSame( '', FormDescription::field( $described, 'view_top' )['value'] ?? null, 'only the views left on: Top is off, so the kit lists it not' );
+		self::assertSame( 'build', FormDescription::field( $described, 'view_3d_opens' )['value'] );
+		self::assertSame( '3 controls off', FormDescription::field( $described, 'three_said' )['value'] );
 		self::assertMatchesRegularExpression( '#<p class="form-field">(?:(?!</p>).)*id="cbuild-kit-settings-view_pan"#s', $panel, 'shown with no script once 3D is saved' );
 		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-view_pan"[^>]*checked#', $panel, 'unticked as saved' );
 		self::assertDoesNotMatchRegularExpression( '#id="cbuild-kit-settings-view_3d_opens"(?:(?!</select>).)*value="top"#s', $panel, 'and no Top with no script' );
@@ -364,18 +326,18 @@ final class BuildTabFormTest extends BuildTabCase {
 		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'tricks' => '0' ) ) );
 		self::assertMatchesRegularExpression( '#<p class="form-field" hidden>(?:(?!</p>).)*id="cbuild-kit-settings-trick_ollie"#s', $this->panel( $kit ), 'a trick waits, with no script, for the Trick buttons' );
 		$this->sendSections( $kit, array( 'settings' => array( 'board_view' => '3d', 'view_pan' => '1', 'view_top' => '1' ) ) );
-		self::assertSame( 'top', self::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'], 'Top on again: the view opens there as stored' );
+		self::assertSame( 'top', FormDescription::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'], 'Top on again: the view opens there as stored' );
 	}
 
 	// See it at real size (1.6.0, D-909): a switch in the 3D view card right after where the 3D view opens, on for a kit
 	// that says nothing, shown the moment the board's view includes 3D, drawn hidden with no script till it is saved so,
 	// and posting what the kit has. Only a boolean is stored, and a form without it keeps the kit's.
 	public function test_see_it_at_real_size_is_a_switch_after_where_the_3d_view_opens_shown_with_3d(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit       = KitFactory::kit();
 		$panel     = $this->panel( $kit );
 		$described = self::described( $panel );
-		$field     = self::field( $described, 'ar' );
+		$field     = FormDescription::field( $described, 'ar' );
 
 		self::assertSame( 'See it at real size', $field['label'] );
 		self::assertSame( 'On phones that can, a button in the 3D view shows the board at real size. On a computer it shows a code to open it on a phone.', $field['description'] ?? null );
@@ -402,10 +364,10 @@ final class BuildTabFormTest extends BuildTabCase {
 	// Board view (1.5.0, #156, D-690): a radio group in the Layout card in place of the 3D view's switch, its three views
 	// in order, and the value the kit reads. The trick buttons and where the view opens are the 3D view card's (D-1904).
 	public function test_the_board_view_is_a_radio_group_of_three_in_place_of_the_3d_views_switch(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit       = KitFactory::kit();
 		$described = self::described( $this->panel( $kit ) );
-		$field     = self::field( $described, 'board_view' );
+		$field     = FormDescription::field( $described, 'board_view' );
 		self::assertSame( 'Board view', $field['label'] );
 		self::assertSame( 'radio', $field['control'] ?? null );
 		self::assertSame( '2d', $field['value'] ?? null, 'the 2D picture, for a kit saved before 1.4.0' );
@@ -428,17 +390,17 @@ final class BuildTabFormTest extends BuildTabCase {
 			'the 2D picture'        => array( array( 'board_view' => '2d' ), '2d' ),
 		) as $case => [ $settings, $value ] ) {
 			$this->sendSections( $kit, array( 'settings' => $settings ) );
-			self::assertSame( $value, self::field( self::described( $this->panel( $kit ) ), 'board_view' )['value'] ?? null, $case );
+			self::assertSame( $value, FormDescription::field( self::described( $this->panel( $kit ) ), 'board_view' )['value'] ?? null, $case );
 		}
 	}
 
 	// The options audit's T2 (D-660): where the 3D view opens, a choice of three after the view buttons, shown as the
 	// 3D view is ticked, and written into the server's select.
 	public function test_where_the_3d_view_opens_is_a_choice_shown_as_the_3d_view_is_ticked(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit       = KitFactory::kit();
 		$described = self::described( $this->panel( $kit ) );
-		$field     = self::field( $described, 'view_3d_opens' );
+		$field     = FormDescription::field( $described, 'view_3d_opens' );
 
 		self::assertSame( 'The 3D view opens on', $field['label'] );
 		self::assertSame( 'select', $field['control'] ?? null );
@@ -452,13 +414,13 @@ final class BuildTabFormTest extends BuildTabCase {
 		self::assertSame( array_search( 'view_graphic', $three, true ) + 1, array_search( 'view_3d_opens', $three, true ), 'after the view buttons it lists (D-1904)' );
 
 		$this->sendSections( $kit, array( 'settings' => array( 'view_3d' => '1', 'view_3d_opens' => 'top' ) ) );
-		self::assertSame( 'top', self::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'] );
+		self::assertSame( 'top', FormDescription::field( self::described( $this->panel( $kit ) ), 'view_3d_opens' )['value'] );
 	}
 
 	public function test_the_layers_are_a_list_only_moved_saved_in_the_order_it_posts(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit    = KitFactory::kit();
-		$layers = self::field( self::described( $this->panel( $kit ) ), 'layers' );
+		$layers = FormDescription::field( self::described( $this->panel( $kit ) ), 'layers' );
 
 		self::assertSame( 'rows', $layers['type'] );
 		self::assertTrue( $layers['fixed'] ?? false, 'only moved: no slot is added or taken out' );
@@ -466,7 +428,7 @@ final class BuildTabFormTest extends BuildTabCase {
 		self::assertSame( 'cbuild_kit[picture][layers]', $layers['name'] );
 		self::assertSame( array( 'deck', 'grip', 'trucks', 'wheels' ), array_column( $layers['rows'], 'slot' ) );
 		// The walkthrough of M15, finding 2: the closed card's summary names the layers in the order they are drawn.
-		self::assertSame( 'From the bottom: Deck, Grip, Trucks and Wheels', self::field( self::described( $this->panel( $kit ) ), 'picture_said' )['value'] );
+		self::assertSame( 'From the bottom: Deck, Grip, Trucks and Wheels', FormDescription::field( self::described( $this->panel( $kit ) ), 'picture_said' )['value'] );
 
 		$this->sendSections(
 			$kit,
@@ -479,7 +441,7 @@ final class BuildTabFormTest extends BuildTabCase {
 		);
 		self::assertSame( array(), array_values( \WC_Admin_Meta_Boxes::$meta_box_errors ) );
 		self::assertSame( array( 'grip', 'deck', 'wheels', 'trucks' ), self::picture( $kit->get_id() )['order'] );
-		self::assertSame( 'From the bottom: Grip, Deck, Wheels and Trucks', self::field( self::described( $this->panel( $kit ) ), 'picture_said' )['value'] );
+		self::assertSame( 'From the bottom: Grip, Deck, Wheels and Trucks', FormDescription::field( self::described( $this->panel( $kit ) ), 'picture_said' )['value'] );
 	}
 
 	/**
@@ -506,7 +468,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	 * @param list<string> $order The order they save.
 	 */
 	public function test_layers_no_form_posts_are_read_as_no_more_than_they_say( mixed $sent, array $order ): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$kit = KitFactory::kit();
 		$this->sendSections(
 			$kit,
@@ -521,7 +483,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	}
 
 	public function test_the_kit_loads_on_a_kits_screen_alone(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		$simple = new \WC_Product_Simple();
 		$simple->set_name( 'A deck' );
 		$simple->save();
@@ -544,7 +506,7 @@ final class BuildTabFormTest extends BuildTabCase {
 	// so the shop's defaults reach none of it until its Build tab says Shop default on each of twelve lists. The Layout
 	// card has one box, Use the shop's defaults, that puts every feature onto them.
 	public function test_one_box_in_the_layout_card_puts_every_feature_on_the_shops_defaults(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$this->signedInAs( 'shop_manager' );
 		// A kit as the update to 1.10.0 left it: every switch its own (D-2542), two of them off.
 		$kit = KitFactory::kit(
 			'Kit set up before 1.10.0',

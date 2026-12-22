@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -59,7 +57,7 @@ final class LayerNeeds {
 		$slots = PartSlotsOf::each( $this->kits, $parts, $kits );
 		$drawn = array();
 		foreach ( $parts as $part ) {
-			$first = array_values( array_intersect( Layout::DRAWN, $slots[ $part ] ) )[0] ?? null;
+			$first = DrawnSize::slot( $slots[ $part ] );
 			if ( null !== $first && $part > 0 ) {
 				$drawn[ $part ] = $first;
 			}
@@ -67,11 +65,7 @@ final class LayerNeeds {
 		$sizes = array();
 		foreach ( array_chunk( array_keys( $drawn ), self::RESOLVED, true ) as $chunk ) {
 			foreach ( $this->indexer->resolve( ...$chunk ) as $part => $sourced ) {
-				$texts = array();
-				foreach ( $sourced->resolution->rows() as $row ) {
-					$texts[ $row->key->value ] = $row->text;
-				}
-				$sizes[ $part ] = Layout::drawn( $drawn[ $part ], Specs::fromIndex( $texts ) );
+				$sizes[ $part ] = DrawnSize::of( $drawn[ $part ], $sourced );
 			}
 		}
 		$needs = array();

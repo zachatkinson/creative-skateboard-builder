@@ -4,9 +4,13 @@
  * (builder-callbacks.ts), not an action no template binds (COH-C-4, D-2357).
  */
 import { fit } from './bar';
-import { size } from './clearance';
+import { size } from './bar-room';
 import { root } from './root';
 import { state } from './store-state';
+
+/** The frame the screen's change is fitted in, while it waits for it. */
+let fitting = 0;
+
 export const phoneActions = {
 	/**
 	 * Open or fold the phone's filters behind their button.
@@ -15,12 +19,18 @@ export const phoneActions = {
 		state.folded = ! state.folded;
 	},
 	/**
-	 * The screen changed: fit the phone bar into the theme again (D-163).
+	 * The screen changed: fit the phone bar into the theme again (D-163), and keep its size, which the resize observer
+	 * does not hear where only the window's height crosses the third that makes the bar tall (D-3841). Once in the next
+	 * frame, however many changes came in it: iOS Safari fires `resize` as its toolbars collapse while the shopper
+	 * scrolls, and each fit reads the theme's styles and hit-tests the page (F3-6).
 	 */
 	fit(): void {
-		if ( root ) {
-			fit( root );
-			size( root );
-		}
+		window.cancelAnimationFrame( fitting );
+		fitting = window.requestAnimationFrame( () => {
+			if ( root ) {
+				fit( root );
+				size( root );
+			}
+		} );
 	},
 };

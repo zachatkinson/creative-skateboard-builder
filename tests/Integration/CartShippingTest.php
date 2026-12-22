@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
-use WC_Product_Simple;
 use WC_Shipping_Zone;
 
 /**
@@ -30,6 +29,18 @@ final class CartShippingTest extends CartTestCase {
 	 */
 	private array $rates = array();
 
+	/**
+	 * The customer's shipping address as the test found it.
+	 *
+	 * @var array{country: string, state: string, postcode: string, calculated: bool}
+	 */
+	private array $customer = array(
+		'country'    => '',
+		'state'      => '',
+		'postcode'   => '',
+		'calculated' => false,
+	);
+
 	public function set_up(): void {
 		parent::set_up();
 		$zone = new WC_Shipping_Zone( 0 );
@@ -45,6 +56,13 @@ final class CartShippingTest extends CartTestCase {
 				'cost'       => '10',
 			)
 		);
+		// The process's one customer: what it held is put back after (the 1.13.0 audit's T1-16).
+		$this->customer = array(
+			'country'    => WC()->customer->get_shipping_country(),
+			'state'      => WC()->customer->get_shipping_state(),
+			'postcode'   => WC()->customer->get_shipping_postcode(),
+			'calculated' => WC()->customer->has_calculated_shipping(),
+		);
 		WC()->customer->set_shipping_country( 'US' );
 		WC()->customer->set_shipping_state( 'CA' );
 		WC()->customer->set_shipping_postcode( '90210' );
@@ -59,6 +77,10 @@ final class CartShippingTest extends CartTestCase {
 		WC()->session->set( 'chosen_shipping_methods', null );
 		WC()->shipping()->reset_shipping();
 		remove_all_filters( 'cbuild_build_in_one_package' );
+		WC()->customer->set_shipping_country( $this->customer['country'] );
+		WC()->customer->set_shipping_state( $this->customer['state'] );
+		WC()->customer->set_shipping_postcode( $this->customer['postcode'] );
+		WC()->customer->set_calculated_shipping( $this->customer['calculated'] );
 		parent::tear_down();
 	}
 
@@ -131,13 +153,9 @@ final class CartShippingTest extends CartTestCase {
 	}
 
 	public function test_an_assembled_builds_parts_are_put_back_in_one_package_where_the_shop_splits_them(): void {
-		$wax = new WC_Product_Simple();
-		$wax->set_name( 'Wax' );
-		$wax->set_status( 'publish' );
-		$wax->set_regular_price( '3' );
-		$wax->save();
+		$wax = self::looseProduct( 'Wax', '3' );
 		$this->added( true );
-		WC()->cart->add_to_cart( $wax->get_id() );
+		WC()->cart->add_to_cart( $wax );
 		$this->split();
 		WC()->cart->calculate_totals();
 
@@ -147,7 +165,7 @@ final class CartShippingTest extends CartTestCase {
 		self::assertSame( array( 0, 6 ), array_keys( $packages ) );
 		self::assertCount( 6, $packages[0]['contents'] );
 		self::assertSame( 183.0, (float) $packages[0]['contents_cost'] );
-		self::assertSame( array( $wax->get_id() ), array_column( $packages[6]['contents'], 'product_id' ) );
+		self::assertSame( array( $wax ), array_column( $packages[6]['contents'], 'product_id' ) );
 
 		$asked = array();
 		add_filter(

@@ -148,10 +148,11 @@ final class HeldSentences {
 			$products[] = $lines[ $key ]->part ?? 0;
 		}
 		$names = ( $this->names )()->names( ...$products );
+		$kits  = BuildCount::lines( $lines );
 		$held  = array();
 		foreach ( $refused as $key => $verdict ) {
 			$line   = $lines[ $key ] ?? null;
-			$held[] = array( $verdict, Build::read( $line?->build )->kit ?? 0, $names[ $line->part ?? 0 ] ?? '' );
+			$held[] = BuildCount::refused( $verdict, $kits, $key, $names[ $line->part ?? 0 ] ?? '' );
 		}
 		return $held;
 	}

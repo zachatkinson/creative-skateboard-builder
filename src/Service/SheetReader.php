@@ -53,9 +53,7 @@ final class SheetReader {
 		if ( 1 !== preg_match( '//u', $text ) ) {
 			return array( SpecImport::FILE_NOT_UTF );
 		}
-		if ( str_starts_with( $text, "\xEF\xBB\xBF" ) ) {
-			$text = substr( $text, 3 );
-		}
+		$text = SheetMark::strip( $text );
 		// The heading, the most rows a file may have, and one more to know it has too many.
 		$rows   = Csv::parse( $text, Csv::delimiter( $text ), SpecImport::MAX_ROWS + 2 );
 		$header = array_shift( $rows );

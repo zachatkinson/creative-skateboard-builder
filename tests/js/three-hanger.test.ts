@@ -10,7 +10,7 @@ import {
 	rim,
 	section,
 	signed,
-	stations,
+	sections,
 	type HangerSizes,
 } from '../../assets/src/builder/three/hanger';
 import { smooth } from '../../assets/src/builder/three/shapes';
@@ -114,9 +114,9 @@ describe( 'rim', () => {
 	} );
 } );
 
-describe( 'stations', () => {
+describe( 'sections', () => {
 	it( 'run from one end to the other through the middle, the body’s steps, the housing’s run and the chamfered end', () => {
-		const all = stations();
+		const all = sections();
 		expect( all ).toHaveLength( 2 * ( HANGER.body + 2 ) + 1 );
 		expect( all[ 0 ] ).toEqual( [ -1, HANGER.end ] );
 		expect( all[ 1 ] ).toEqual( [ -HANGER.chamfer, 1 ] );
@@ -153,12 +153,12 @@ describe( 'hangerGeometry', () => {
 
 	it( 'is a ring of points at each station and a fan at each end, every face looking out', () => {
 		const count =
-			stations().length * HANGER.sides + 2 * ( HANGER.sides + 1 );
+			sections().length * HANGER.sides + 2 * ( HANGER.sides + 1 );
 		expect( made.getAttribute( 'position' ).count ).toBe( count );
 		// No texture is drawn on it, so it has no texture places.
 		expect( made.getAttribute( 'uv' ) ).toBeUndefined();
 		expect( made.getIndex()!.count / 3 ).toBe(
-			( stations().length - 1 ) * HANGER.sides * 2 + 2 * HANGER.sides
+			( sections().length - 1 ) * HANGER.sides * 2 + 2 * HANGER.sides
 		);
 		expect( inwardByRay( made ) ).toHaveLength( 0 );
 	} );
@@ -185,7 +185,7 @@ describe( 'hangerGeometry', () => {
 		// Each fan's middle is on the axle's line, at its end.
 		const middle = ( at: number ) =>
 			new Vector3().fromBufferAttribute( position, at ).toArray();
-		const fanAt = stations().length * HANGER.sides;
+		const fanAt = sections().length * HANGER.sides;
 		[
 			[ fanAt + HANGER.sides, -70 ],
 			[ fanAt + 2 * HANGER.sides + 1, 70 ],
@@ -196,7 +196,7 @@ describe( 'hangerGeometry', () => {
 			expect( z ).toBeCloseTo( size.axle, 4 );
 		} );
 		// The fan's own points look straight out of each end.
-		const fan = stations().length * HANGER.sides;
+		const fan = sections().length * HANGER.sides;
 		expect( normal.getY( fan ) ).toBeCloseTo( -1, 4 );
 		expect( normal.getY( fan + HANGER.sides + 1 ) ).toBeCloseTo( 1, 4 );
 		expect( normal.getY( fan + HANGER.sides ) ).toBeCloseTo( -1, 4 );

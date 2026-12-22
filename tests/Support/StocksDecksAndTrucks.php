@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
+use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use PHPUnit\Framework\Assert;
 use WC_Product_Simple;
 
 /**
@@ -100,5 +102,21 @@ trait StocksDecksAndTrucks {
 		$slots['slots'][0]['sources'] = array( 'categories' => array( $decks ) );
 		$slots['slots'][1]['sources'] = array( 'categories' => array( $trucks ) );
 		return $slots;
+	}
+
+	/**
+	 * Two decks of the category, indexed: an 8.25 in blank that takes the shopper's graphic, and a plain 8.5 in.
+	 *
+	 * @param int $decks The decks' category.
+	 * @return array{int, int} The blank's ID and the plain deck's.
+	 */
+	private function takingAndPlain( int $decks ): array {
+		$taking = $this->part( 'Blank deck 8.25', '50', array( 'deck_width' => '8.2500' ), $decks );
+		$plain  = $this->part( 'Deck 8.5', '50', array( 'deck_width' => '8.5000' ), $decks );
+		$deck   = wc_get_product( $taking );
+		Assert::assertNotFalse( $deck );
+		$deck->update_meta_data( GraphicKeys::DECK, 'yes' );
+		$deck->save();
+		return array( $taking, $plain );
 	}
 }

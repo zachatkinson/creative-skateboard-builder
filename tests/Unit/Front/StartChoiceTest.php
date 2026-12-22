@@ -130,6 +130,13 @@ final class StartChoiceTest extends TestCase {
 		$chosen = StartChoice::chosen( $button, $kits );
 		self::assertSame( array( SlotKey::DECK, 10 ), array( $chosen['slot']->key ?? null, $chosen['priority'] ?? null ), 'its first slot, at 10' );
 		self::assertSame( SlotKey::DECK, StartChoice::chosen( array( 'slot' => 'tail' ) + $button, $kits )['slot']->key ?? null, 'a slot the kit lacks' );
+		self::assertFalse( $chosen['alone'] ?? null, 'no deck-alone mode unless asked' );
+		self::assertTrue( StartChoice::chosen( array( 'alone' => true ) + $button, $kits )['alone'] ?? null, 'deck-alone mode, as Add artwork to this board asks (#374)' );
+		self::assertFalse( StartChoice::chosen( array( 'alone' => '1' ) + $button, $kits )['alone'] ?? null, 'only a true' );
+		// From 1.13.0 the step it opens on, a slot of the kit's, or none (#373, D-3808).
+		self::assertSame( '', StartChoice::chosen( $button, $kits )['step'] ?? null, 'no step said' );
+		self::assertSame( SlotKey::DECK, StartChoice::chosen( array( 'step' => SlotKey::DECK ) + $button, $kits )['step'] ?? null );
+		self::assertSame( '', StartChoice::chosen( array( 'step' => 'tail' ) + $button, $kits )['step'] ?? null, 'a step the kit lacks' );
 	}
 
 	public function test_a_button_with_no_kit_a_visitor_sees_no_part_no_words_or_no_hook_is_none(): void {
@@ -166,5 +173,10 @@ final class StartChoiceTest extends TestCase {
 		);
 		self::assertStringContainsString( '102', StartChoice::variations( $kits, array( 102 ), 9, $slot, $read, $base )[102] ?? '' );
 		self::assertSame( array( 102, 103 ), array_keys( StartChoice::variations( $kits, array( 103, 102 ), 9, $slot, $read, $base ) ), 'each, in the slot\'s order' );
+		// The step the filter names, as the simple deck's button gives it, byte for byte (the 1.13.0 whole read's F6-5).
+		self::assertSame(
+			array( 102 => ( new BuildLink() )->pick( SlotKey::DECK, 102 )->at( SlotKey::DECK )->address( $base, $read->slots ) ),
+			StartChoice::variations( $kits, array( 102 ), 9, $slot, $read, $base, SlotKey::DECK )
+		);
 	}
 }

@@ -76,7 +76,7 @@ final class SpecIndexRepository implements SpecIndex {
 		$args   = array( Tables::specs() );
 		$kept   = array( Tables::specs(), $partId );
 		foreach ( $rows as $row ) {
-			$values[] = SpecKind::Choice === $row->key->kind() ? '(%d, %s, NULL, %s, %s)' : '(%d, %s, %s, NULL, %s)';
+			$values[] = self::inText( $row->key->kind() ) ? '(%d, %s, NULL, %s, %s)' : '(%d, %s, %s, NULL, %s)';
 			array_push( $args, $partId, $row->key->value, $row->text, $when );
 			$kept[] = $row->key->value;
 		}
@@ -174,7 +174,7 @@ final class SpecIndexRepository implements SpecIndex {
 			return null;
 		}
 		$kind  = $key->kind();
-		$value = $row[ SpecKind::Choice === $kind ? 'text' : 'number' ] ?? null;
+		$value = $row[ self::inText( $kind ) ? 'text' : 'number' ] ?? null;
 		if ( ! is_string( $value ) ) {
 			return null;
 		}
@@ -189,5 +189,14 @@ final class SpecIndexRepository implements SpecIndex {
 	 */
 	private static function ids( array $column ): array {
 		return array_map( static fn( mixed $id ): int => is_numeric( $id ) ? (int) $id : 0, array_values( $column ) );
+	}
+
+	/**
+	 * Whether a kind's value is kept in the text column, where the number column keeps the rest.
+	 *
+	 * @param SpecKind $kind The kind.
+	 */
+	private static function inText( SpecKind $kind ): bool {
+		return SpecKind::Choice === $kind;
 	}
 }

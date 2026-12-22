@@ -16,8 +16,8 @@
  * @var string                                                               $when  When the findings shown were made, as a sentence, or ''.
  * @var bool                                                                 $stale Whether they are the last run's and the catalogue changed since (D-790).
  * @var int                                                                  $others How many of the table's rows its Kind filter leaves out as it opens.
- * @var string|null                                                          $result What the run found, as `Check\RunResult::of()` says it; null as 1.9.0's template declared it, which the update checks take for its caller's type (D-2057, D-2311, D-2584).
- * @var string|int|null                                                      $offered What this request's press of "Offer in the builder again" did, in words, or ''; the count and null as 1.9.0's template declared them, which the update checks take for its caller's types (D-2057, D-2311, D-2584).
+ * @var string|null                                                          $result What the run found, as `Check\RunResult::of()` says it; null, as the previous release's template declares it, which the update checks take for its caller's type (D-2057, D-2311, D-2584).
+ * @var string|int|null                                                      $offered What this request's press of "Offer in the builder again" did, in words, or ''; the count and null, as the previous release's template declares them, which the update checks take for its caller's types (D-2057, D-2311, D-2584).
  * @var string                                                               $elsewhere The other host the 3D view's images are on, or ''.
  * @var string                                                               $offer The id of the button that offers the parts picked again.
  * @var \CreativeBranding\SkateboardBuilder\Admin\Form\Table|null             $table The kit's table of every finding, or null with none.
@@ -63,9 +63,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	<?php endif; ?>
 	<?php
-	// The `@var` keeps the count and null 1.9.0's template declared, which `PreviousTemplateScopesTest` takes for its
-	// caller's types (`reaches.json`), so it narrows only once the fixture reads the caller's own (D-2311, D-2584);
-	// 1.9.0's CheckScreen and this release's give words, and either of the others says nothing.
+	// The `@var` keeps the count and null the previous release's template declares, which `PreviousTemplateScopesTest`
+	// takes for its caller's types (`reaches.json`), so it narrows only once the fixture reads the caller's own (D-2311,
+	// D-2584); the screen gives words, and either of the others says nothing.
 	$cbuild_offered = is_string( $offered ) ? $offered : '';
 	?>
 	<?php if ( '' !== $cbuild_offered ) : ?>
@@ -83,36 +83,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// The admin styling research's Should 1 (D-1063): one notice, the result with when it ran and, where the catalogue
 	// changed since, the stale run's sentence, not a notice each.
 	if ( $ran ) {
-		// What the run found is the screen's to say; null, which 1.9.0's template declared, is worked out from the lists
-		// by the screen's own rule, every part kept out on purpose left out of the notes, listed or not (D-2311, the
-		// 1.11.0 release audit's ALL-K2-4).
-		$cbuild_ran = $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult::of( $count, $others, $lists );
-		if ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTHING === $cbuild_ran ) {
-			$cbuild_kind   = 'success';
-			$cbuild_result = \CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::nothing();
-		} elseif ( \CreativeBranding\SkateboardBuilder\Admin\Check\RunResult::NOTES === $cbuild_ran ) {
-			$cbuild_kind   = 'success';
-			$cbuild_result = __( 'Nothing the check found keeps a part out of the builder.', 'creative-skateboard-builder' );
-		} else {
-			$cbuild_kind   = 'warning';
-			$cbuild_result = \CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::found( $count );
-			if ( $others > 0 ) {
-				$cbuild_result = \CreativeBranding\SkateboardBuilder\Words\ListWords::sentences(
-					$cbuild_result,
-					sprintf(
-						/* translators: %s: a number of findings. */
-						_n( 'It also found %s note that keeps no part out, such as a part with no layer image.', 'It also found %s notes that keep no part out, such as parts with no layer image.', $others, 'creative-skateboard-builder' ),
-						number_format_i18n( $others )
-					)
-				);
-			}
-		}
-		$cbuild_said = array( $cbuild_result, $when );
-		if ( $stale ) {
-			$cbuild_said[] = __( 'The catalogue has changed since this run, so some of what it found may be fixed, or new. Run the check again to see it as it is now.', 'creative-skateboard-builder' );
-		}
-		echo '<div class="notice notice-' . esc_attr( $cbuild_kind ) . ' inline" role="status">';
-		foreach ( array_filter( $cbuild_said, static fn( string $said ): bool => '' !== $said ) as $cbuild_line ) {
+		// What the run found is the screen's to say; null, as the previous release's template declares it (D-2584), is
+		// worked out from the lists by the screen's own rule, every part kept out on purpose left out of the notes, listed
+		// or not (D-2311, the 1.11.0 release audit's ALL-K2-4). The notice's kind and words are RunNotice's (F7-5).
+		$cbuild_notice = \CreativeBranding\SkateboardBuilder\Admin\Check\RunNotice::of( $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult::of( $count, $others, $lists ), $count, $others, $when, $stale );
+		echo '<div class="notice notice-' . esc_attr( $cbuild_notice['kind'] ) . ' inline" role="status">';
+		foreach ( $cbuild_notice['lines'] as $cbuild_line ) {
 			echo '<p>' . esc_html( $cbuild_line ) . '</p>';
 		}
 		echo '</div>';

@@ -10,14 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicPrints;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStems;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\LocalDisk;
-use DirectoryIterator;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -114,9 +112,12 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 		if ( null !== $found ) {
 			return $found;
 		}
-		$key = GraphicNameKey::made();
-		// The folder keeps the mark of the key its first file is stored under, so another key is told (F2, D-2705).
-		if ( null !== $key && ! is_file( $folder . '/' . GraphicNameKey::MARK ) && ! $disk->put_contents( $folder . '/' . GraphicNameKey::MARK, GraphicStem::mark( $key ), 0644 ) ) {
+		$key  = GraphicNameKey::made();
+		$mark = $folder . '/' . GraphicNameKey::MARK;
+		// The folder keeps the mark of the key its first file is stored under, so another key is told (F2, D-2705),
+		// written as Site Health's "Use this site's key" writes it (the whole read's W3-14). Where the site has no key,
+		// no mark, and the file goes under its token.
+		if ( null !== $key && ! is_file( $mark ) && ! $this->key->adopt( $mark ) ) {
 			return null;
 		}
 		// Under the stem its record keeps, where it keeps one, so a graphic's files share a name whatever the key since
@@ -205,19 +206,16 @@ final class GraphicFolder implements GraphicFiles, GraphicPrints, GraphicStems {
 	 * @return list<string>
 	 */
 	public function older( int $before, int $most ): array {
-		$folder = $this->names->folder();
-		$names  = array();
-		if ( null === $folder || ! is_dir( $folder ) || $most < 1 ) {
-			return $names;
-		}
-		foreach ( new DirectoryIterator( $folder ) as $entry ) {
-			if ( OldGraphicFile::is( $entry, $before ) ) {
-				$names[] = $entry->getFilename();
-				if ( count( $names ) >= $most ) {
-					break;
-				}
+		// The walk's first batch: the folder walked one way (the whole read's W3-13).
+		$names = array();
+		( new GraphicFolderWalk( $this->names ) )->each(
+			$before,
+			$most,
+			static function ( array $batch ) use ( &$names ): bool {
+				$names = $batch;
+				return false;
 			}
-		}
+		);
 		return $names;
 	}
 

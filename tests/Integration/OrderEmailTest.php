@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Email;
 use WC_Order;
@@ -27,21 +28,11 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
  */
 final class OrderEmailTest extends CartTestCase {
 
+	use ChequeCheckout;
+
 	public function set_up(): void {
 		parent::set_up();
-		$kit = wc_get_product( $this->kit );
-		KitDocuments::write(
-			$kit,
-			Options::META_KIT_ASSEMBLY,
-			array(
-				'schema_version' => 1,
-				'default_on'     => false,
-				'fee'            => '15',
-				'lead_time'      => 'Assembled builds ship in 3 days.',
-				'returns_notice' => 'An assembled board comes back as a whole.',
-			)
-		);
-		$kit->save();
+		$this->leadTime( 'Assembled builds ship in 3 days.' );
 		$this->service( CustomerOrderHooks::class )->register();
 		// WooCommerce makes its mailer once, and hooks the order's details on in its constructor
 		// (includes/class-wc-emails.php:239, :246);
@@ -50,9 +41,7 @@ final class OrderEmailTest extends CartTestCase {
 		// The 1.10.0 audit's ALL-P-10 (D-3278): the suite's one way to make it again, where its constructor was called on
 		// the instance and added its hooks twice where they were not lost.
 		self::freshMailer();
-		update_option( 'woocommerce_ship_to_countries', 'disabled' );
-		update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes' ) );
-		WC()->payment_gateways()->init();
+		$this->chequesOn();
 	}
 
 	public function tear_down(): void {
@@ -61,9 +50,7 @@ final class OrderEmailTest extends CartTestCase {
 			wp_delete_file( (string) $file );
 		}
 		delete_option( 'woocommerce_feature_email_improvements_enabled' );
-		delete_option( 'woocommerce_ship_to_countries' );
-		delete_option( 'woocommerce_cheque_settings' );
-		WC()->payment_gateways()->init();
+		$this->stopCheques();
 		WC()->session->set( 'order_awaiting_payment', null );
 		parent::tear_down();
 	}
@@ -83,18 +70,7 @@ final class OrderEmailTest extends CartTestCase {
 			)
 		);
 		self::assertSame( 201, $response->get_status() );
-		$id = WC()->checkout()->create_order(
-			array(
-				'billing_first_name' => 'Sam',
-				'billing_last_name'  => 'Shopper',
-				'billing_email'      => 'shopper+1@example.com',
-				'payment_method'     => 'cheque',
-			)
-		);
-		self::assertIsInt( $id );
-		$order = wc_get_order( $id );
-		self::assertInstanceOf( WC_Order::class, $order );
-		return $order;
+		return $this->classic();
 	}
 
 	/**
@@ -160,13 +136,7 @@ final class OrderEmailTest extends CartTestCase {
 			}
 		}
 		self::assertNotNull( $kit );
-		// A deck with a layer image, so there is a board to draw (as CartPictureTest).
-		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
-		$deck->save();
-		$pictures = $this->service( ComposedPictures::class );
-		$picks    = $this->picks();
-		self::assertGreaterThan( 0, $pictures->compose( $this->kit, $picks ), 'GD draws the picture here' );
+		self::assertGreaterThan( 0, $this->drawPicture(), 'GD draws the picture here' );
 		foreach ( array( 'no', 'yes' ) as $improved ) {
 			update_option( 'woocommerce_feature_email_improvements_enabled', $improved );
 			$html = self::email( $order, false );
@@ -238,10 +208,7 @@ final class OrderEmailTest extends CartTestCase {
 	// once, as every page asks (D-252).
 	public function test_two_emails_in_one_request_ask_once_for_the_picture(): void {
 		$order = $this->order( false );
-		// A deck with a layer image, so there is a board to draw (as above).
-		$deck = wc_get_product( $this->parts['deck'] );
-		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
-		$deck->save();
+		$this->layered();
 		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE );
 		self::email( $order, false );
 		self::assertNotSame( array(), self::waiting( ComposedPictures::JOB ), 'the first email asks' );
@@ -369,12 +336,20 @@ final class OrderEmailTest extends CartTestCase {
 	}
 
 	/**
-	 * Give the deck a layer image and draw the build's picture, as the job does once an order is placed.
+	 * Give the deck a layer image, so there is a board to draw (as CartPictureTest).
 	 */
-	private function drawPicture(): void {
+	private function layered(): void {
 		$deck = wc_get_product( $this->parts['deck'] );
 		$deck->update_meta_data( Options::META_LAYER, (string) LayerFiles::attachment( 420, 1626 ) );
 		$deck->save();
-		$this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
+	}
+
+	/**
+	 * Give the deck a layer image and draw the build's picture, as the job does once an order is placed. What the
+	 * compose answered.
+	 */
+	private function drawPicture(): int {
+		$this->layered();
+		return $this->service( ComposedPictures::class )->compose( $this->kit, $this->picks() );
 	}
 }

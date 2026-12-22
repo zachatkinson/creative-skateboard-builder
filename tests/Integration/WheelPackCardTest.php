@@ -10,13 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
-use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\LayerImages;
-use CreativeBranding\SkateboardBuilder\Port\SpecTables;
-use CreativeBranding\SkateboardBuilder\Port\WheelPacks;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormDescription;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -32,8 +25,7 @@ final class WheelPackCardTest extends IntegrationTestCase {
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 
 	private function hooks(): PartSpecsHooks {
-		$panel = ( new PartSpecsPanel( $this->service( SpecWriter::class ), $this->service( SpecIndexer::class ), $this->service( SpecTables::class ), $this->service( Kits::class ) ) )->withImages( $this->service( LayerImages::class ) )->withPacks( $this->service( WheelPacks::class ) );
-		return new PartSpecsHooks( static fn(): PartSpecsPanel => $panel );
+		return $this->freshHooks( true );
 	}
 
 	/**

@@ -9,7 +9,7 @@ import { MOVE } from '../../assets/src/builder/three/director';
 import { KEYS } from '../../assets/src/builder/three/steps';
 import { type Needs } from '../../assets/src/builder/three/needs';
 import { scene } from './support/scene';
-import { frame, open, resized } from './support/stage';
+import { frame, open, resized, sized } from './support/stage';
 
 describe( 'stage', () => {
 	it( 'fits the camera to a new shape, unless the shopper has moved it', () => {
@@ -17,14 +17,7 @@ describe( 'stage', () => {
 		shown.show( scene(), false );
 		frame();
 		const square = camera().length();
-		Object.defineProperty( renderer.domElement, 'clientWidth', {
-			configurable: true,
-			value: 300,
-		} );
-		Object.defineProperty( renderer.domElement, 'clientHeight', {
-			configurable: true,
-			value: 600,
-		} );
+		sized( renderer.domElement, 300, 600 );
 		resized!();
 		frame();
 		// A tall canvas is narrow: the camera stands back to fit the deck across it.
@@ -35,10 +28,7 @@ describe( 'stage', () => {
 		);
 		frame();
 		const zoomed = camera();
-		Object.defineProperty( renderer.domElement, 'clientWidth', {
-			configurable: true,
-			value: 600,
-		} );
+		sized( renderer.domElement, 600, 600 );
 		resized!();
 		frame();
 		expect( camera().distanceTo( zoomed ) ).toBeLessThan( 1e-6 );
@@ -47,10 +37,7 @@ describe( 'stage', () => {
 		frame();
 		frame();
 		const top = camera();
-		Object.defineProperty( renderer.domElement, 'clientWidth', {
-			configurable: true,
-			value: 300,
-		} );
+		sized( renderer.domElement, 300, 600 );
 		resized!();
 		frame();
 		expect( camera().y ).toBeGreaterThan( 0 );

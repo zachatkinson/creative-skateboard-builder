@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicFile;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRefused;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadRefusal;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
-use CreativeBranding\SkateboardBuilder\Rest\GraphicBody;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
@@ -28,6 +27,8 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ServesGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StoredGraphics;
 use Imagick;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 use WP_Image_Editor_GD;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -95,7 +96,7 @@ final class GraphicDisplayTest extends CartTestCase {
 		self::assertStringContainsString( 'graphics%2F' . $graphic->token . '&size=view&', (string) $view['src'], 'the editor, the layer and the 3D underside all show it' );
 		$read = $this->read( $graphic->token, true );
 		self::assertSame( 'image/webp', $read->get_headers()['Content-Type'] ?? null );
-		$bytes = $this->streamed( $read );
+		$bytes = $this->streamed( $read, $graphic->token );
 		self::assertLessThan( self::VIEW_CEILING, strlen( $bytes ) );
 		self::assertSame( (string) file_get_contents( $copy ), $bytes ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- The test's own file.
 		$print = $this->read( $graphic->token, false );
@@ -281,13 +282,22 @@ final class GraphicDisplayTest extends CartTestCase {
 			$colour = (int) imagecolorallocate( $image, (int) ( 255 * $y / $height ), 120, (int) ( 255 - 255 * $y / $height ) );
 			imagefilledrectangle( $image, 0, $y, $width - 1, $y + 3, $colour );
 		}
+		$random = self::seeded();
 		for ( $dot = 0; $dot < intdiv( $width * $height, 50 ); ++$dot ) {
-			imagesetpixel( $image, wp_rand( 0, $width - 1 ), wp_rand( 0, $height - 1 ), (int) imagecolorallocate( $image, wp_rand( 0, 255 ), wp_rand( 0, 255 ), wp_rand( 0, 255 ) ) );
+			imagesetpixel( $image, $random->getInt( 0, $width - 1 ), $random->getInt( 0, $height - 1 ), (int) imagecolorallocate( $image, $random->getInt( 0, 255 ), $random->getInt( 0, 255 ), $random->getInt( 0, 255 ) ) );
 		}
 		$path = (string) wp_tempnam( 'photo.jpg' );
 		imagejpeg( $image, $path, $quality );
 		$this->made[] = $path;
 		return $path;
+	}
+
+	/**
+	 * The same numbers every run, so a size asserted on a made image can be made again (the 1.13.0 audit's T2-14, as
+	 * CartInvariantTest seeds its own).
+	 */
+	private static function seeded(): Randomizer {
+		return new Randomizer( new Mt19937( 1301 ) );
 	}
 
 	/**
@@ -300,9 +310,10 @@ final class GraphicDisplayTest extends CartTestCase {
 	private function noise( int $width, int $height, int $quality ): string {
 		$image = imagecreatetruecolor( $width, $height );
 		self::assertNotFalse( $image );
+		$random = self::seeded();
 		for ( $y = 0; $y < $height; ++$y ) {
 			for ( $x = 0; $x < $width; ++$x ) {
-				imagesetpixel( $image, $x, $y, wp_rand( 0, 0xffffff ) );
+				imagesetpixel( $image, $x, $y, $random->getInt( 0, 0xffffff ) );
 			}
 		}
 		$path = (string) wp_tempnam( 'noise.jpg' );
@@ -339,22 +350,6 @@ final class GraphicDisplayTest extends CartTestCase {
 		$read = self::dispatched( $request );
 		self::assertSame( 200, $read->get_status() );
 		return $read;
-	}
-
-	/**
-	 * What the REST server writes for a read's answer, through the route's own `serve()`.
-	 *
-	 * @param WP_REST_Response $read The read's answer.
-	 */
-	private function streamed( WP_REST_Response $read ): string {
-		$body = $read->get_data();
-		self::assertInstanceOf( GraphicBody::class, $body );
-		ob_start();
-		$served = $this->service( GraphicRoute::class )->serve( false, $read, new WP_REST_Request( 'GET', '/cbuild/v1/graphics/' . $body->graphic->token ), rest_get_server() );
-		$bytes  = (string) ob_get_clean();
-		self::assertTrue( $served );
-		self::assertSame( (string) strlen( $bytes ), $read->get_headers()['Content-Length'] ?? null );
-		return $bytes;
 	}
 
 	/**

@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use WC_Order;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -32,8 +30,7 @@ final class DeckLineName {
 	 * @param int $item  The line's ID.
 	 */
 	public static function of( int $order, int $item ): string {
-		$found = wc_get_order( $order );
-		$line  = $found instanceof WC_Order ? $found->get_item( $item ) : false;
-		return false === $line ? '' : $line->get_name();
+		$pair = OrderItemOf::of( $order, $item );
+		return null === $pair ? '' : $pair[1]->get_name();
 	}
 }

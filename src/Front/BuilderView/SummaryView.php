@@ -57,6 +57,7 @@ final class SummaryView {
 		[ $said, $assembly ] = self::assembly( $state, $on, $fee );
 		$arrival             = Cast::str( $delivery['arrival'] ?? null );
 		$ships               = Cast::str( $delivery['line'] ?? null );
+		$estimate            = Cast::str( Cast::map( $total['estimate'] ?? null )['text'] ?? null );
 		return array(
 			'heading'        => __( 'Your build', 'creative-skateboard-builder' ),
 			'rows'           => $rows,
@@ -80,8 +81,8 @@ final class SummaryView {
 			// estimate under the total, which counts what was picked (D-213).
 			'hasEstimate'    => null !== ( $total['estimate'] ?? null ),
 			/* translators: %s: an amount of money, such as $184.00. */
-			'estimate'       => sprintf( __( 'A complete board from about %s', 'creative-skateboard-builder' ), Cast::str( Cast::map( $total['estimate'] ?? null )['text'] ?? null ) ),
-			'estimateAmount' => Cast::str( Cast::map( $total['estimate'] ?? null )['text'] ?? null ),
+			'estimate'       => sprintf( __( 'A complete board from about %s', 'creative-skateboard-builder' ), $estimate ),
+			'estimateAmount' => $estimate,
 			'hasArrival'     => '' !== $arrival,
 			'arrival'        => $arrival,
 			'hasShips'       => '' !== $ships,

@@ -2,8 +2,8 @@
  * The editor's chunk (spec: The editor (A2)): the upload is sent, placed with Fit to deck, and refused in the server's words.
  */
 import { describe, expect, it, vi } from 'vitest';
-import './support/nav-mock';
-import { BUSY, upload } from '../../assets/src/builder/graphic/index';
+import { navigator } from './support/nav-mock';
+import { BUSY } from '../../assets/src/builder/graphic/files';
 import {
 	BUSY_WORDS,
 	FAILED,
@@ -17,6 +17,7 @@ import {
 	resetEditor,
 	sent,
 	state,
+	upload,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -66,6 +67,10 @@ describe( 'the upload', () => {
 		} );
 		expect( editor( shop ).art.shown ).toBe( true );
 		expect( editor( shop ).said ).toBe( '' );
+		expect(
+			navigator.drop,
+			'no view asked by Remove graphic to drop'
+		).not.toHaveBeenCalled();
 	} );
 
 	it( 'empties the form once placed', async () => {
@@ -178,6 +183,8 @@ describe( 'the upload', () => {
 		expect( editor( shop ).sending ).toBe( '' );
 		await vi.advanceTimersByTimeAsync( 1 );
 		expect( editor( shop ).sending ).toBe( UPLOADING );
+		// Said politely as all the editor says, through say(), its turn the next moment (F2-17).
+		await vi.advanceTimersByTimeAsync( 1 );
 		expect( shop.graphicSaid ).toBe( UPLOADING );
 		await upload( shop, sentForm );
 		expect( sent, 'a second press sends nothing' ).toHaveBeenCalledTimes(
@@ -264,7 +271,7 @@ describe( 'the upload', () => {
 			shop,
 			form( new File( [ 'gif' ], 'deck.gif' ) )
 		);
-		await vi.advanceTimersByTimeAsync( BUSY );
+		await vi.advanceTimersByTimeAsync( BUSY + 1 );
 		expect( shop.graphicSaid ).toBe( UPLOADING );
 		answered( answer( 415, { message: 'Not a JPEG or PNG.' } ) );
 		await refused;
@@ -279,6 +286,33 @@ describe( 'the upload', () => {
 		expect( shop.graphicSaid, 'words said since are left' ).toBe(
 			'said since'
 		);
+	} );
+
+	// F2-17 (D-3946): an answer that comes as the busy words are about to be said leaves them unsaid, where the
+	// placement after it is refused and says nothing politely of its own.
+	it( 'leaves the busy words unsaid once the answer has come', async () => {
+		const shop = state( false );
+		sent.mockImplementationOnce(
+			() =>
+				new Promise( ( resolve ) => {
+					setTimeout(
+						() =>
+							resolve(
+								answer( 201, { token: 'b'.repeat( 32 ) } )
+							),
+						BUSY
+					);
+				} )
+		).mockResolvedValueOnce( answer( 422, { message: 'Not kept.' } ) );
+		const sending = upload(
+			shop,
+			form( new File( [ 'png' ], 'deck.png' ) )
+		);
+		await vi.advanceTimersByTimeAsync( BUSY );
+		await sending;
+		expect( editor( shop ).said ).toBe( 'Not kept.' );
+		await vi.advanceTimersByTimeAsync( 2 * BUSY );
+		expect( shop.graphicSaid ).toBe( '' );
 	} );
 
 	// The refusal above the form is for the file before: it goes as the next one is sent, not once its answer comes.
@@ -296,6 +330,83 @@ describe( 'the upload', () => {
 		answered( answer( 413, { message: 'Still too large.' } ) );
 		await first;
 		expect( editor( shop ).said ).toBe( 'Still too large.' );
+	} );
+
+	// The M23 walkthrough, W3 (D-4041): where the press left the page, the placed deck was above the screen or under its
+	// foot. Once the store has drawn it, the deck is brought into view, by the page's scroll padding, which holds the bar.
+	it( 'brings the placed deck into view once it is drawn', async () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => frames.push( drawn )
+		);
+		const draw = () =>
+			frames.splice( 0 ).forEach( ( drawn ) => drawn( 0 ) );
+		const placing = () =>
+			sent
+				.mockResolvedValueOnce(
+					answer( 201, { token: 'b'.repeat( 32 ) } )
+				)
+				.mockResolvedValueOnce( answer( 200, art() ) );
+		const file = new File( [ 'png' ], 'deck.png' );
+		const region = document.createElement( 'section' );
+		region.className = 'cbuild-graphic';
+		const deck = document.createElement( 'div' );
+		deck.className = 'cbuild-graphic__deck';
+		const brought = vi.fn();
+		deck.scrollIntoView = brought;
+		const sentForm = form( file );
+		region.append( deck, sentForm );
+		document.body.append( region );
+		placing();
+		const shop = state( false );
+		await upload( shop, sentForm );
+		expect( brought, 'not before it is drawn' ).not.toHaveBeenCalled();
+		draw();
+		expect( brought ).toHaveBeenCalledTimes( 1 );
+		expect( brought ).toHaveBeenCalledWith( { block: 'nearest' } );
+		// In deck-alone mode focus goes to the panel's heading instead (#374).
+		const alone = state( false );
+		( alone.view as { alone?: { on: boolean } } ).alone = { on: true };
+		placing();
+		await upload( alone, sentForm );
+		draw();
+		expect( brought, 'not in deck-alone mode' ).toHaveBeenCalledTimes( 1 );
+		// A placement refused leaves no deck to show.
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: 'b'.repeat( 32 ) } )
+		).mockResolvedValueOnce(
+			answer( 403, { message: 'This page has been open too long.' } )
+		);
+		await upload( state( false ), sentForm );
+		draw();
+		expect( brought, 'no graphic placed' ).toHaveBeenCalledTimes( 1 );
+		region.remove();
+	} );
+
+	it( 'brings nothing into view where the form is outside the editor, or the editor has no deck', async () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( drawn: FrameRequestCallback ) => frames.push( drawn )
+		);
+		for ( const inside of [ false, true ] ) {
+			const sentForm = form( new File( [ 'png' ], 'deck.png' ) );
+			if ( inside ) {
+				const region = document.createElement( 'section' );
+				region.className = 'cbuild-graphic';
+				region.append( sentForm );
+				document.body.append( region );
+			}
+			sent.mockResolvedValueOnce(
+				answer( 201, { token: 'b'.repeat( 32 ) } )
+			).mockResolvedValueOnce( answer( 200, art() ) );
+			await upload( state( false ), sentForm );
+			expect( frames ).toHaveLength( 1 );
+			expect( () =>
+				frames.splice( 0 ).forEach( ( drawn ) => drawn( 0 ) )
+			).not.toThrow();
+		}
 	} );
 
 	it( 'asks for a file where none is chosen', async () => {

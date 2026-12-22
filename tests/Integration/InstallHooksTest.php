@@ -102,8 +102,9 @@ final class InstallHooksTest extends IntegrationTestCase {
 	}
 
 	public function test_after_a_failure_no_request_queues_or_runs_anything_until_the_wait_has_passed(): void {
+		$now = $this->now();
 		delete_option( Options::DB_VERSION );
-		$retryAt = time() + 300; // phpcs:ignore -- the test's own clock
+		$retryAt = $now + 300;
 		update_option( Options::MIGRATIONS, array( 'schema_1' => ( new MigrationState( 'schema_1', MigrationStatus::Pending, Cursor::start() ) )->started( 1 )->failed( 'no', $retryAt )->toArray() ), false );
 
 		$this->hooks->queueWhenBehind();
@@ -117,7 +118,7 @@ final class InstallHooksTest extends IntegrationTestCase {
 		self::assertSame( 1, $state['schema_1']['attempts'], 'no new attempt' );
 
 		// The wait over: the next front-end request queues the job again.
-		$state['schema_1']['retry_at'] = time() - 1; // phpcs:ignore -- the test's own clock
+		$state['schema_1']['retry_at'] = $now - 1;
 		update_option( Options::MIGRATIONS, $state, false );
 		set_current_screen( 'front' );
 		wp_set_current_user( 0 );
@@ -222,7 +223,7 @@ final class InstallHooksTest extends IntegrationTestCase {
 				// The 1.10.0 audit's ALL-P-8 (D-3278): the table is put back whatever fails here, since its DROP is
 				// committed and a later test's TRUNCATE would fail on it and bury this test's failure.
 				try {
-					$before = time(); // phpcs:ignore -- the test's own clock
+					$before = $this->now();
 					\ActionScheduler_QueueRunner::instance()->process_action( $job[0], 'test' );
 					$wpdb->suppress_errors( false );
 					remove_filter( 'query', $refuse );
