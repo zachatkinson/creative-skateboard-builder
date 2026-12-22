@@ -167,6 +167,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4056 · A view that moves focus keeps the scroll its focus made, and the deck-alone heading comes to the middle · 2026-12-22](D-4056.md)
 - [D-4057 · A deck page's shipping line is the shop's, and reads the graphic's lead from the public setting · 2026-12-22](D-4057.md)
 - [D-4058 · The editor is brought to the top of the screen as the artwork state gives it focus · 2026-12-22](D-4058.md)
+- [D-4059 · A form's answer is waited on until WooCommerce's second focus on its notice · 2026-12-22](D-4059.md)
 
 ## 1.12.0
 

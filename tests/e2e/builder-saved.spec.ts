@@ -15,7 +15,6 @@ import {
 	answered,
 	Page,
 	inLocale,
-	noticeFocusDone,
 	WAIT_POLLING,
 } from './support/test';
 import { type TestInfo } from '@playwright/test';
@@ -197,10 +196,8 @@ test.describe( 'Saved builds', () => {
 					`${ info.project.name }: My builds, Undo offered`,
 					'.woocommerce-MyAccount-content'
 				);
-				// WooCommerce puts focus on its notice as the page loads and again 500 ms later. Focus taken before the
-				// second was moved under the press, and Enter fell on the notice (CI runs 44289674928, 44307517356): the
-				// shopper reaches Undo after both.
-				await noticeFocusDone( page );
+				// WooCommerce puts focus on its notice as the page loads and again 500 ms later; answered() waited for the
+				// second (CI runs 44289674928, 44307517356, 51035513845; D-4059), so the shopper reaches Undo after both.
 				await expect(
 					page
 						.locator( '[role="alert"]' )

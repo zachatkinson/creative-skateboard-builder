@@ -497,6 +497,16 @@ export async function answered( page: Page, send: () => Promise< void > ) {
 	] );
 	// The page that answered, with the store running on it where it runs at all.
 	await builderReady( page );
+	// WooCommerce puts focus on the answer's notice again 500 ms after the page is ready, which can scroll the page to
+	// it: a press measured before then and made after lands on whatever the scroll brought under the pointer. Delete
+	// under My builds, measured with the page scrolled down to it, was pressed on blank space once the page was back at
+	// the notice, and sent nothing (CI run 51035513845, firefox-phone, storefront; D-4059). Only where its script marked
+	// a notice, so where it runs.
+	if (
+		( await page.locator( '[role="alert"][tabindex="-1"]' ).count() ) > 0
+	) {
+		await noticeFocusDone( page );
+	}
 }
 
 /**
