@@ -54,6 +54,10 @@ check "without --diff every file is mutated" "run && [ \"\$(cat '$CBUILD_STUB_LO
 check "--incremental still passes through" "run --incremental && [ \"\$(cat '$CBUILD_STUB_LOG')\" = 'run stryker.config.mjs --incremental' ]"
 rm assets/src/admin/new.ts
 check "with no TypeScript line changed it runs nothing and passes" "run --diff HEAD && [ ! -s '$CBUILD_STUB_LOG' ] && grep -q 'nothing to mutate' '$work/out'"
+mkdir -p tests/js && echo "import { a1 } from '../e2e/support/net';" > tests/js/net.test.ts
+check "with no TypeScript line changed but a test added, StrykerJS's initial run is made alone" "run --diff HEAD && [ \"\$(cat '$CBUILD_STUB_LOG')\" = 'run stryker.config.mjs --dryRunOnly' ] && grep -q 'initial run alone' '$work/out'"
+git add tests/js/net.test.ts && git commit -qm 'a test'
+check "and so for a test committed since the base" "run --diff HEAD~1 && [ \"\$(cat '$CBUILD_STUB_LOG')\" = 'run stryker.config.mjs --dryRunOnly' ]"
 check "a base that is not a commit is a usage error" "! run --diff no-such-ref && [ ! -s '$CBUILD_STUB_LOG' ] && grep -q 'no-such-ref is not a commit' '$work/out'"
 check "--diff with no base is a usage error" "! run --diff && [ ! -s '$CBUILD_STUB_LOG' ]"
 
