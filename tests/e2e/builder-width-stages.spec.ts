@@ -193,12 +193,14 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		).toBeVisible();
 
 		// The M23 walkthrough's W1 (D-4032): Ponies is made in 8″ alone, so 8.25″ clears it, as the line says, and a
-		// reload keeps it cleared. The width's line takes focus from the button, as after any width.
+		// reload keeps it cleared. The width's line takes focus from the button, as after any width: pressed from the
+		// keyboard, as WebKit gives a clicked button no focus to hand on.
 		await page
 			.locator( '.cbuild-width__option', {
 				hasText: inLocale( info.project.name, '8.25″' ),
 			} )
-			.click();
+			.focus();
+		await page.keyboard.press( 'Enter' );
 		// Without the script the address is the form's own, which the server reads the same way again at a reload.
 		if ( javaScriptEnabled ) {
 			await expect( page ).not.toHaveURL( /cbuild%5Bdeck%5D/ );
