@@ -625,6 +625,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3946 · The editor's polite region has one writer, say(), and hush() leaves unsaid what a refusal or an answer makes stale · 2026-12-21](decisions/D-3946.md)
 - [D-3970 · The stage is named by what holds it, and no two regions share a name · 2026-12-21](decisions/D-3970.md)
 - [D-4034 · Choose a different deck puts focus on the picked deck's card · 2026-12-21](decisions/D-4034.md)
+- [D-4038 · The blank start's axe check reads the builder at its end, where the bar covers nothing · 2026-12-22](decisions/D-4038.md)
 
 ### Motion
 
@@ -749,6 +750,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3934 · The mounting bolt's sizes, `BOLT`, stay in `parts.ts` beside `bolts()` · 2026-12-21](decisions/D-3934.md)
 - [D-3952 · The print tips' title is "Tips for a sharp print" · 2026-12-21](decisions/D-3952.md)
 - [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
+- [D-4030 · An upload made after Remove cancels the view Remove asked for · 2026-12-21](decisions/D-4030.md)
+- [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
 
 ### Cart, checkout and orders
 
@@ -2610,5 +2613,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3992 to D-3999
 - D-4005 to D-4009
 - D-4019
-- D-4021 to D-4031
-- D-4038 to D-4039
+- D-4021 to D-4029
+- D-4039
