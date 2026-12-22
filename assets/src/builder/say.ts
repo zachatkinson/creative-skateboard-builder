@@ -33,18 +33,29 @@ function first( view: Shown ): string {
 		return '.cbuild-changes__heading';
 	}
 	// The deck step's artwork state: its one task is the editor on the stage, a phone's first block (#375, D-3881).
-	return view.step.artwork ? '#cbuild-graphic' : '.cbuild__heading';
+	return view.step.artwork ? EDITOR : '.cbuild__heading';
 }
+
+/** The editor on the stage, by its anchor. */
+const EDITOR = '#cbuild-graphic';
 
 /**
  * Focus what the template's selector finds once the page shows the new view, as the Interactivity API renders it
- * before the next frame.
+ * before the next frame. The editor is brought to the top first and focused unscrolled: focus alone left the scroll
+ * to the browser, and WebKit, finding it partly on the screen, did not move it; it then grew above the cards, and the
+ * browser's scroll anchoring kept the card in place, the editor pushed off the top (CI run 51006983417; D-4058).
  *
  * @param target The selector.
  */
 function focusOn( target: string ): void {
 	window.requestAnimationFrame( () => {
-		root?.querySelector< HTMLElement >( target )?.focus();
+		const found = root?.querySelector< HTMLElement >( target );
+		if ( EDITOR !== target ) {
+			found?.focus();
+			return;
+		}
+		found?.scrollIntoView( { block: 'start' } );
+		found?.focus( { preventScroll: true } );
 	} );
 }
 

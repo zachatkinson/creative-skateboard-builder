@@ -55,6 +55,9 @@ function page(): ReturnType< typeof form > {
 		'afterbegin',
 		'<section id="cbuild-graphic" tabindex="-1"><h3 role="none">Your own graphic</h3></section>'
 	);
+	// jsdom lays nothing out, and has no scrollIntoView: the editor's own, as a browser's, which the store calls (D-4058).
+	document.querySelector< HTMLElement >( '#cbuild-graphic' )!.scrollIntoView =
+		vi.fn();
 	rooted( wrapped() );
 	setElement( made.form );
 	return made;
@@ -147,6 +150,40 @@ describe( 'the artwork state on the stage', () => {
 		vi.advanceTimersToNextFrame();
 		vi.advanceTimersToNextFrame();
 		expect( builderDocument().activeElement?.id ).toBe( 'cbuild-graphic' );
+	} );
+
+	// D-4058: focus alone left the scroll to the browser, and WebKit, finding the editor partly on the screen, did not
+	// move it; the editor then grew above the cards, and the browser's scroll anchoring kept the card in place, the
+	// editor pushed off the top (CI run 51006983417, webkit-phone). It is brought to the top, then focused unscrolled.
+	it( 'brings the editor to the top of the screen as it takes focus, whichever way the artwork state begins', async () => {
+		for ( const entrance of [ 'pick', 'step' ] as const ) {
+			state.view = 'pick' === entrance ? deck( false ) : NEXT;
+			const { radio, next } = page();
+			const editorSection =
+				document.querySelector< HTMLElement >( '#cbuild-graphic' )!;
+			const scrolled = vi.mocked( editorSection.scrollIntoView );
+			const focused = vi.spyOn( editorSection, 'focus' );
+			route.reply = () => answer( deck( true ) );
+			if ( 'pick' === entrance ) {
+				radio.focus();
+				await picked( radio );
+			} else {
+				pressNext( next );
+				await settle();
+				vi.advanceTimersToNextFrame();
+				vi.advanceTimersToNextFrame();
+			}
+			expect( scrolled.mock.calls, entrance ).toContainEqual( [
+				{ block: 'start' },
+			] );
+			expect( focused.mock.calls, entrance ).toContainEqual( [
+				{ preventScroll: true },
+			] );
+			expect(
+				scrolled.mock.invocationCallOrder[ 0 ],
+				`${ entrance }: the scroll before the focus`
+			).toBeLessThan( focused.mock.invocationCallOrder[ 0 ]! );
+		}
 	} );
 
 	// The M23 walkthrough's W6 (D-4034): Choose a different deck left focus on the page's body, the link gone with the

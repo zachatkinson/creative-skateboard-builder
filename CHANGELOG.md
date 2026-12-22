@@ -115,6 +115,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Once your graphic is placed, the deck you are editing is on the screen: it comes first in the editor, the help for the first upload gives way, and the page brings it into view, where it was below the screen at 1280 by 900 pixels and on a phone.
 - On a phone, at the end of the review, the bar no longer covers the picture's Underside and Top buttons.
 - When every deck of an order is refused, the last refusal email no longer says the rest of the order goes ahead.
+- Following a deck's Upload your graphic link brings the editor to the top of the screen as it takes focus. On a phone, the editor could end up focused but above the screen (D-4058).
 
 ### Security
 
