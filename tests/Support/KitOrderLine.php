@@ -23,7 +23,7 @@ trait KitOrderLine {
 	 *
 	 * @param WC_Order $order The order.
 	 */
-	private static function kitLine( WC_Order $order ): WC_Order_Item_Product {
+	private static function orderKitLine( WC_Order $order ): WC_Order_Item_Product {
 		foreach ( $order->get_items() as $item ) {
 			if ( $item instanceof WC_Order_Item_Product && Options::ROLE_KIT === $item->get_meta( Options::ORDER_ROLE ) ) {
 				return $item;
