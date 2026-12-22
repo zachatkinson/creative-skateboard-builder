@@ -28,10 +28,12 @@ parameters:
         - tools/integration/vendor/yoast/phpunit-polyfills/src
     ignoreErrors:
         # The builder's admin scripts' asset files exist only after `npm run build`, which the static job runs after
-        # the gates; the tests that read them run in the integration site, where the build is.
+        # the gates; the tests that read them run in the integration site, where the build is. A checkout with a build
+        # finds the files, so the pattern may match nothing there.
         -
             identifier: require.fileNotFound
             path: tests/Integration/*
+            reportUnmatched: false
         # Yoast SEO is put in the integration site only for `composer test:integration:yoast` (tools/yoast.sh, D-102),
         # and these two tests skip without it.
         -
