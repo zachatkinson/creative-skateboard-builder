@@ -186,6 +186,18 @@ describe( 'the artwork state on the stage', () => {
 		}
 	} );
 
+	// A theme or another plugin that takes the editor off the page leaves the artwork state with nothing to bring up:
+	// focus stays where it was, and nothing throws in the frame (D-4058).
+	it( 'leaves focus where it is where the artwork state begins with no editor on the page', async () => {
+		state.view = deck( false );
+		const { radio } = page();
+		document.querySelector( '#cbuild-graphic' )!.remove();
+		radio.focus();
+		route.reply = () => answer( deck( true ) );
+		await picked( radio );
+		expect( builderDocument().activeElement ).toBe( radio );
+	} );
+
 	// The M23 walkthrough's W6 (D-4034): Choose a different deck left focus on the page's body, the link gone with the
 	// artwork state. The cards come back with the picked deck's card ticked, and focus goes to it, as the design says.
 	it( 'puts focus on the picked deck’s card where Choose a different deck ends the artwork state', async () => {
