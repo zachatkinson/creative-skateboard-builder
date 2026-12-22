@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
+use WC_Product;
 use WP_REST_Request;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,7 +34,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * kit that offers it, judged by the complete's own rule (`GraphicCheckout::refusal()`: on this deck, a resolution the
  * shop takes, the proof checked, the rights confirmed). The add says which kit under `cbuild[alone]`. Its line is one
  * deck and carries the graphic as a complete's deck line does, so the order's graphic code reads it unchanged. A
- * complete added later with the same graphic takes that line over, so the cart never holds a second printed deck.
+ * complete added later with the same graphic takes that line over, so the cart never holds a second printed deck: once
+ * the add has passed every check, so a refused add leaves the line (D-4016).
  *
  * @since 1.13.0
  */
@@ -66,6 +68,8 @@ final class DeckAloneHooks implements Hookable {
 		add_filter( 'woocommerce_add_to_cart_quantity', array( $this, 'quantity' ), 20, 3 );
 		// includes/class-wc-cart.php:1483, after CartHooks (10) has added the build's parts.
 		add_action( 'woocommerce_add_to_cart', array( $this, 'added' ), 30, 6 );
+		// src/StoreApi/Utilities/CartController.php:403, the Store API's last check before it adds: late, after a shop's own.
+		add_action( 'woocommerce_store_api_validate_add_to_cart', array( $this, 'validated' ), 100, 2 );
 		// One deck after the add too (the 1.13.0 audit's SEC-1, D-3873): src/StoreApi/Utilities/QuantityLimits.php:281
 		// for the Store API's carts, and includes/class-wc-form-handler.php:1129 for the classic cart's Update cart.
 		add_filter( 'woocommerce_store_api_product_quantity_editable', array( $this, 'editable' ), 20, 3 );
@@ -163,7 +167,27 @@ final class DeckAloneHooks implements Hookable {
 	}
 
 	/**
-	 * A complete's deck line added with a graphic takes over the line of a deck bought alone with the same graphic.
+	 * The Store API's add of a deck alone again with the same graphic, once every check has passed: the earlier line
+	 * goes, so the route adds the deck as a line of its own, one deck, and does not count it twice (the M23 audit's F7,
+	 * D-4016). Taken out sooner, a check refusing the add left neither line.
+	 *
+	 * @since 1.13.0
+	 *
+	 * @param mixed $product The product, or the variation, being added.
+	 * @param mixed $request The add's request.
+	 */
+	public function validated( mixed $product, mixed $request = null ): void {
+		unset( $request );
+		$line = $product instanceof WC_Product ? ( $this->lines )()->of( $product->get_id() ) : null;
+		foreach ( null === $line ? array() : DeckAloneTakeOver::again( $line ) as $again ) {
+			( $this->cart )()->remove( $again );
+		}
+	}
+
+	/**
+	 * A line just added with a graphic takes over the lines of decks bought alone with the same graphic: a complete's
+	 * deck line, or the plain form's deck alone again, which a line WooCommerce added to holds once, one deck (the M23
+	 * audit's F7, D-4016).
 	 *
 	 * @since 1.13.0
 	 *
@@ -178,6 +202,9 @@ final class DeckAloneHooks implements Hookable {
 		unset( $product, $quantity, $variation, $chosen );
 		foreach ( DeckAloneTakeOver::over( Cast::str( $key ), $item ) as $over ) {
 			( $this->cart )()->remove( $over );
+		}
+		if ( null !== AloneLine::graphic( $item ) ) {
+			( $this->cart )()->setQuantity( Cast::str( $key ), 1 );
 		}
 	}
 
@@ -223,16 +250,14 @@ final class DeckAloneHooks implements Hookable {
 	}
 
 	/**
-	 * Keep what the deck carries, in place of a line the cart holds already with the same graphic alone.
+	 * Keep what the deck carries for its line. A line the cart holds already with the same graphic alone is taken over
+	 * once the add has passed every check, never while it is judged (`validated()`, `added()`).
 	 *
 	 * @param int         $part The deck's product or variation ID.
 	 * @param GraphicLine $line What it carries.
 	 */
 	private function keep( int $part, GraphicLine $line ): void {
 		( $this->lines )()->keep( $part, $line );
-		foreach ( DeckAloneTakeOver::again( $line ) as $again ) {
-			( $this->cart )()->remove( $again );
-		}
 	}
 
 	/**

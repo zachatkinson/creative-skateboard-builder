@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * #381 part 2 (D-3887): "I don't know their size" names the shop's most common adult width, the kit's setting
+ * #381 part 2 (D-3887): "I don't know the size" names the shop's most common adult width, the kit's setting
  * `common_width`, never one written in the code: 8.25″ by default, the deck buying guide's most popular width.
  */
 final class CommonWidthTest extends TestCase {

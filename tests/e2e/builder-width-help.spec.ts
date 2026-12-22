@@ -1,5 +1,5 @@
 /**
- * "Not sure? Help me pick a width" (#381, D-3885 to D-3889): a shoe size, a height or "I don't know their size" is a
+ * "Not sure? Help me pick a width" (#381, D-3885 to D-3889): a shoe size, a height or "I don't know the size" is a
  * button of the step's form, and the server answers with the width, one line saying why, and where none is in stock
  * the nearest widths that have decks. The kit's decks come in 8″ (6 decks) and 8.25″.
  */
@@ -110,7 +110,7 @@ test.describe( 'Help me pick a width (#381)', () => {
 		);
 	} );
 
-	test( 'I don’t know their size names the kit’s most common width, 8.25″ unless the shop sets another', async ( {
+	test( 'I don’t know the size names the kit’s most common width, 8.25″ unless the shop sets another', async ( {
 		page,
 	}, info ) => {
 		await deckFor( page, 'first' );

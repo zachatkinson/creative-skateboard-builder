@@ -913,7 +913,7 @@ Each is on a kit product, as JSON text, and is the document its schema describes
 - Each is read with the shop's value and written with it, so 1.9.0, which passes the list over, reads what the shop set; a kit made from 1.10.0 lists all twelve, and a kit saved before 1.10.0 lists none.
 - The schema holds the list to keys (`^[a-z][a-z0-9_]{0,31}$`, up to 64, each once) and not to these twelve: a key in the list this release does not know, such as a switch a later release adds, is passed over where the kit is read and dropped by the next Build tab save, so a rollback from that release still reads the kit (D-2900).
 - A save writes none but these twelve.
-- **@since 1.13.0** `common_width` (#381, D-3887), the shop's most common adult deck width, which "I don't know their size" names under the deck step's width question: inches, 5 to 12, as a decimal, 8.25 where it is left out or empty. A key of its own at the top, never in `width_guide`, which lets nothing through, so a rollback to 1.12.0 still reads the kit.
+- **@since 1.13.0** `common_width` (#381, D-3887), the shop's most common adult deck width, which "I don't know the size" names under the deck step's width question: inches, 5 to 12, as a decimal, 8.25 where it is left out or empty. A key of its own at the top, never in `width_guide`, which lets nothing through, so a rollback to 1.12.0 still reads the kit.
 - In the rest of the document a key this release does not know is kept and passed over.
 - A kit may have none, and has the defaults.
 
@@ -1382,6 +1382,9 @@ Keys that start with an underscore are the builder's own forms' and are not part
 - from 1.3.0, `_undo` (the picks before a smart swap, slot key to part ID, which the swap's Undo puts back; on a swap's own link alone, D-397).
 - from 1.13.0, `_cart` (`1` on the cart's Edit build link alone: the graphic of the build `_replace` names goes back on the deck as it opens, #384, D-3842).
 - from 1.13.0, `_alone` (`1`: deck-alone mode, from a deck's page's Add artwork to this board; the deck step alone, then the deck on its own or a complete built with it. Every link the page makes keeps it but Build a complete with it, #374, D-3812).
+- from 1.13.0, `_for` (who the board is for, as "Who's this board for?" was answered: `skate`, `first`, `gift` or `skip`, and `ask` from the bar's Change, which asks again. Every link the visit makes keeps it but the shared link, #380, D-3803, D-4010).
+- from 1.13.0, `_choose` (the picked deck's ID, from Choose a different deck: the deck step shows its cards in place of the deck's artwork summary. Its cards' form keeps it, #375, D-3804).
+- from 1.13.0, `_fit` (the help asked of "Not sure? Help me pick a width": `shoe-<row>`, `height-<row>` or `common`. Only the request that sent it holds it, #381, D-3885).
 
 A slot's key starts with a letter, so none can be one.
 
