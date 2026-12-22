@@ -8,6 +8,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4065 · The admin gains an Overview tab and a collapsed card for kits' own features; no settings tabs, no wizard · 2026-12-22](D-4065.md)
 - [D-4066 · WooCommerce Home's "Things to do next" gains the builder's setup, amending D-4065 · 2026-12-22](D-4066.md)
 - [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](D-4080.md)
+- [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](D-4081.md)
 
 ## 1.13.0
 
