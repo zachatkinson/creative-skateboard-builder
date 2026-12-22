@@ -35,16 +35,18 @@ test.describe( 'Fills in the accent on a classic theme', () => {
 				"axe runs as a script in the page; the colours are the stylesheet's, the same with JavaScript."
 			);
 			await withLook( context, { theme, scheme } );
-			// The colours are the same at every width. The bar sticks over the screen's foot, and whatever the first
-			// screen leaves under it, "Back to the shop" under Storefront's tall header, axe reads as a covered target;
-			// the bar's own tests hold focus clear of it (D-160). So a desktop, scrolled to the panel's head.
+			// The colours are the same at every width. The bar sticks over the screen's foot, and whatever the screen
+			// leaves under it axe reads as a covered target: "Back to the shop" under Storefront's tall header, and from
+			// 1.13.0 the width guide's link under the chips (D-4000), whose 44 px row ran 20 px under the bar's total.
+			// The bar's own tests hold focus clear of it (D-160). So a desktop, scrolled to the builder's end, where the
+			// bar rests in its own place over nothing.
 			await page.setViewportSize( { width: 1280, height: 900 } );
 			await page.goto( fixture().page );
 			await expect( page.locator( '.cbuild-step__lead' ) ).toBeVisible();
 			await page
-				.locator( '.cbuild__back' )
-				.evaluate( ( link ) =>
-					link.scrollIntoView( { block: 'center' } )
+				.locator( '.cbuild' )
+				.evaluate( ( builder ) =>
+					builder.scrollIntoView( { block: 'end' } )
 				);
 			await axe(
 				page,
