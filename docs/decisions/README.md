@@ -139,6 +139,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](D-4012.md)
 - [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](D-4013.md)
 - [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](D-4014.md)
+- [D-4018 · The net's own cases assert its verdict on a context of their own; none is built to fail · 2026-12-21](D-4018.md)
 
 ## 1.12.0
 
