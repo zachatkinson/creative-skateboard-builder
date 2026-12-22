@@ -271,8 +271,5 @@ final class RowsTest extends TestCase {
 		self::assertSame( array(), $list->toArray()['rows'] );
 		self::assertArrayNotHasKey( 'carried', $list->toArray() );
 		self::assertFalse( $list->toArray()['ordered'] );
-		$field = Field::rows( 'guide', 'cbuild[guide]', 'Guide', FormFields::columns(), 3 );
-		$field->listed( array( array( 'size' => '9' ) ) );
-		self::assertSame( array(), $field->toArray()['rows'], 'a list\'s field, too' );
 	}
 }

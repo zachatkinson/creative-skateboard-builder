@@ -1,6 +1,6 @@
 <?php
 /**
- * A list made a field through the calls 1.6.0's Field takes.
+ * A list made a field, as 1.6.0's list calls on Field made it.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -21,9 +21,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A request that began on 1.6.0 may hold that release's Field: this release's screens make a list's field with
- * `RowsField::of()`, which calls only what 1.6.0's Field has, and 1.6.0's screens call 1.6.0's list methods on this
- * release's Field, which keeps them (D-208, D-1614).
+ * This release's screens make a list's field with `RowsField::of()` (D-208, D-1614). `Field`'s thirteen list methods,
+ * which 1.6.0's screens called, went in 1.14.0, once no previous release's code called them (ADM-12, D-3899); the field
+ * they made is kept as 1.13.0's `Field` made it, in `tests/Fixtures/rows-field-list-calls.json`, and `RowsField` still
+ * makes that field.
  */
 #[CoversClass( RowsField::class )]
 #[CoversClass( Field::class )]
@@ -55,41 +56,35 @@ final class RowsFieldTest extends TestCase {
 		);
 	}
 
-	public function test_a_list_made_from_its_rows_is_the_list_1_6_0s_calls_make(): void {
+	/**
+	 * The field 1.13.0's `Field` made through 1.6.0's list calls, by case, from the fixture.
+	 *
+	 * @param string $case The case: `listed` or `ordered`.
+	 * @return array<mixed>
+	 */
+	private static function then( string $case ): array {
+		$then = json_decode( (string) file_get_contents( __DIR__ . '/../../../Fixtures/rows-field-list-calls.json' ), true );
+		self::assertIsArray( $then );
+		self::assertIsArray( $then[ $case ] ?? null );
+		return $then[ $case ];
+	}
+
+	public function test_a_list_made_from_its_rows_is_the_list_1_6_0s_calls_made(): void {
 		$rows = Rows::of( 'sizes', self::columns(), 10 )
 			->carries( array( 'note' ) )
 			->range( 'span', 'Span', 'from', 'to', 'Ends before it starts.', FormFields::spans(), ',' )
 			->editedBy( RowEdits::of()->words( 'Add', 'Edit', 'None yet.', 'Full.' )->distinct( array( 'size' ), 'Twice.' )->fixed( 'Moved.' ) )
 			->drawnBy( RowsTable::of()->titled( 'size' )->headed( array( 'size' => 'Size' ) )->figures( array( 'span' ) )->linking( array( 'size' ) )->compact()->narrow( 'size', array( 'span' ) ) )
 			->listed( self::listed() );
-		$then = Field::rows( 'sizes', 'cbuild_rows', 'Sizes', self::columns(), 10 )
-			->carries( array( 'note' ) )
-			->range( 'span', 'Span', 'from', 'to', 'Ends before it starts.', FormFields::spans(), ',' )
-			->words( 'Add', 'Edit', 'None yet.', 'Full.' )
-			->distinct( array( 'size' ), 'Twice.' )
-			->fixed( 'Moved.' )
-			->titled( 'size' )
-			->headed( array( 'size' => 'Size' ) )
-			->figures( array( 'span' ) )
-			->linking( array( 'size' ) )
-			->compact()
-			->narrow( 'size', array( 'span' ) )
-			->listed( self::listed() );
-		self::assertSame( $then->toArray(), RowsField::of( $rows, 'cbuild_rows', 'Sizes' )->toArray() );
-		self::assertSame( 'rows', $then->type );
+		$field = RowsField::of( $rows, 'cbuild_rows', 'Sizes' );
+		self::assertSame( self::then( 'listed' ), $field->toArray() );
+		self::assertSame( 'rows', $field->type );
 	}
 
-	public function test_an_ordered_list_with_no_rows_is_the_list_1_6_0s_calls_make(): void {
+	public function test_an_ordered_list_with_no_rows_is_the_list_1_6_0s_calls_made(): void {
 		$rows = Rows::of( 'guide', self::columns(), 3 )->editedBy( RowEdits::of()->ordered( 'Moved.' )->words( '', '', 'None.', '' ) );
-		$then = Field::rows( 'guide', 'cbuild[guide]', 'Guide', self::columns(), 3 )->ordered( 'Moved.' )->words( '', '', 'None.', '' );
-		self::assertSame( $then->toArray(), RowsField::of( $rows, 'cbuild[guide]', 'Guide' )->toArray() );
+		self::assertSame( self::then( 'ordered' ), RowsField::of( $rows, 'cbuild[guide]', 'Guide' )->toArray() );
 		self::assertFalse( Field::rows( 'guide', 'g', 'Guide', self::columns(), 3 )->toArray()['ordered'], 'a list is in no set order until it says so' );
-	}
-
-	public function test_1_6_0s_list_calls_refuse_a_field_that_is_no_list_as_1_6_0_did(): void {
-		$this->expectException( InvalidArgumentException::class );
-		$this->expectExceptionMessage( 'is not a list, so it takes no rows.' );
-		Field::of( 'size', 'size', 'Size', 'text' )->listed( array() );
 	}
 
 	public function test_a_list_holds_the_lists_rows_at_most(): void {
@@ -117,19 +112,9 @@ final class RowsFieldTest extends TestCase {
 	}
 
 	/**
-	 * TEST-1 (D-2140): each of a list's steps changes a copy, so a field described once is drawn again as it was.
-	 */
-	public function test_a_lists_step_leaves_the_field_it_was_called_on_as_it_was(): void {
-		$bare = Field::rows( 'sizes', 'cbuild_rows', 'Sizes', self::columns(), 10 );
-		$was  = $bare->toArray();
-		self::assertNotSame( $was, $bare->words( 'Add', 'Edit', 'None yet.', 'Full.' )->toArray(), 'the copy says its words' );
-		self::assertSame( $was, $bare->toArray(), 'the field it was called on does not' );
-	}
-
-	/**
-	 * The 1.13.0 release audit's ADM-12 (D-3899): this release's `RowsField` hands `Field::rows()` the list whole and
-	 * calls none of 1.6.0's thirteen list methods, so 1.14.0, whose previous release is this one, can remove them.
-	 * The cases above hold that the field it makes is the one those calls made.
+	 * The 1.13.0 release audit's ADM-12 (D-3899): `RowsField` hands `Field::rows()` the list whole and calls none of
+	 * 1.6.0's thirteen list methods, which 1.14.0 removed. The cases above hold that the field it makes is the one
+	 * those calls made.
 	 */
 	public function test_this_releases_rows_field_calls_none_of_the_list_methods(): void {
 		$code = SourceCode::code( 'src/Admin/Form/RowsField.php' );
