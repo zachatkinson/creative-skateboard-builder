@@ -566,6 +566,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4041 · Once a graphic is placed, the deck comes first, the first upload's help gives way, and the deck is brought into view · 2026-12-21](decisions/D-4041.md)
 - [D-4042 · Stacked, the stage that sticks on top stops above the bar's place at the builder's foot · 2026-12-21](decisions/D-4042.md)
 - [D-4055 · The builder is a flex column, so the rail takes back the stage's room for the bar whole · 2026-12-21](decisions/D-4055.md)
+- [D-4056 · A view that moves focus keeps the scroll its focus made, and the deck-alone heading comes to the middle · 2026-12-22](decisions/D-4056.md)
 
 ### Accessibility
 

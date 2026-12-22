@@ -197,12 +197,26 @@ function toPanel(): void {
 	const seen = new MutationObserver( () => {
 		if ( ! panel.hidden ) {
 			seen.disconnect();
-			panel.querySelector< HTMLElement >( 'h3' )?.focus();
+			toHeading( panel );
 		}
 	} );
 	seen.observe( panel, { attributes: true, attributeFilter: [ 'hidden' ] } );
 	// An upload whose view never shows it leaves no watch behind.
 	setTimeout( () => seen.disconnect(), 10000 );
+}
+
+/**
+ * Focus to the panel's heading, brought to the middle of the screen with the choice under it first: a browser that
+ * scrolls a focused element only as little as it must (WebKit) left it at the foot of the panel that scrolls on its
+ * own, its ring cut by the bar on a desktop (WCAG 2.4.11; D-4056). The builder's own focus keeps it clear of the bar
+ * and the stage where the middle is still under either, on a short screen (clearance.ts).
+ *
+ * @param panel The choice's panel, shown.
+ */
+function toHeading( panel: HTMLElement ): void {
+	const heading = panel.querySelector< HTMLElement >( 'h3' );
+	heading?.scrollIntoView( { block: 'center' } );
+	heading?.focus( { preventScroll: true } );
 }
 
 /**

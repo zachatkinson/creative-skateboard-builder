@@ -116,6 +116,59 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await expect( panel ).toBeHidden();
 	} );
 
+	// The M23 walkthrough: at 390 by 844 the heading was given focus 834 to 854 px down, under the phone bar, and once
+	// scrolled to, under the stage that sticks on top (WCAG 2.4.11, 2.4.3).
+	for ( const size of [
+		{ width: 390, height: 844 },
+		{ width: 1280, height: 800 },
+	] ) {
+		test( `at ${ size.width } px the heading given focus after the upload is in view, clear of the bar and the stage`, async ( {
+			page,
+			javaScriptEnabled,
+		} ) => {
+			await page.setViewportSize( size );
+			await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
+			await page.locator( '.cbuild-start__link' ).click();
+			await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
+			await builderReady( page );
+			await upload( page, false !== javaScriptEnabled );
+			const heading = page.locator( '#cbuild-alone-heading' );
+			await expect( heading ).toBeFocused();
+			await expect
+				.poll( () =>
+					heading.evaluate( ( focused ) => {
+						const box = focused.getBoundingClientRect();
+						if (
+							box.top < 0 ||
+							box.left < 0 ||
+							box.bottom > innerHeight ||
+							box.right > innerWidth
+						) {
+							return `off the screen: ${ Math.round(
+								box.top
+							) } to ${ Math.round( box.bottom ) } of ${ innerHeight }`;
+						}
+						// Each corner, a pixel in: the heading itself, not the bar or the stage over it.
+						const corners: Array< [ number, number ] > = [
+							[ box.left + 1, box.top + 1 ],
+							[ box.right - 1, box.top + 1 ],
+							[ box.left + 1, box.bottom - 1 ],
+							[ box.right - 1, box.bottom - 1 ],
+						];
+						const over = corners
+							.map( ( [ x, y ] ) =>
+								document.elementFromPoint( x, y )
+							)
+							.find( ( at ) => ! at || ! focused.contains( at ) );
+						return undefined === over
+							? 'clear'
+							: `under ${ over?.className ?? 'nothing' }`;
+					} )
+				)
+				.toBe( 'clear' );
+		} );
+	}
+
 	test( 'Add this deck to cart puts the one deck with its artwork in the cart (D-3810)', async ( {
 		page,
 		javaScriptEnabled,

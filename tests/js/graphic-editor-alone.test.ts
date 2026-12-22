@@ -53,6 +53,12 @@ function page( titled = true ): HTMLFormElement {
 	Object.defineProperty( form.querySelector( 'input' ), 'files', {
 		value: [ new File( [ 'png' ], 'deck.png', { type: 'image/png' } ) ],
 	} );
+	// jsdom lays nothing out, and has no scroll to bring an element into view by.
+	const titledHeading = heading();
+	if ( titledHeading ) {
+		titledHeading.scrollIntoView = vi.fn();
+		vi.spyOn( titledHeading, 'focus' );
+	}
 	return form;
 }
 
@@ -123,6 +129,19 @@ describe( 'deck-alone mode in the editor', () => {
 		panel().hidden = false;
 		await observed();
 		expect( focused() ).toBe( heading() );
+		// Brought to the middle first, and focused without a scroll of the browser's own (D-4056).
+		const shown = heading() as HTMLElement;
+		expect( shown.scrollIntoView ).toHaveBeenCalledExactlyOnceWith( {
+			block: 'center',
+		} );
+		expect( shown.focus ).toHaveBeenCalledExactlyOnceWith( {
+			preventScroll: true,
+		} );
+		expect(
+			vi.mocked( shown.scrollIntoView ).mock.invocationCallOrder[ 0 ]
+		).toBeLessThan(
+			vi.mocked( shown.focus ).mock.invocationCallOrder[ 0 ] ?? 0
+		);
 		( document.getElementById( 'elsewhere' ) as HTMLElement ).focus();
 		panel().hidden = true;
 		await observed();

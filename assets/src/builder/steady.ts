@@ -51,9 +51,31 @@ export function steady( change: () => void ): void {
 	if ( ! anchor ) {
 		return;
 	}
-	window.requestAnimationFrame( () =>
-		hold( builder, anchor, anchor === focused, before )
-	);
+	window.requestAnimationFrame( () => {
+		// Focus the view moved to something new was brought into view as it came, and stays where that put it: the
+		// deck-alone panel's heading, given focus as the upload's view shows it, was scrolled back under the phone bar
+		// (WCAG 2.4.11, 2.4.3; D-4056).
+		if ( focusMoved( builder.ownerDocument, focused, anchor ) ) {
+			return;
+		}
+		hold( builder, anchor, anchor === focused, before );
+	} );
+}
+
+/**
+ * Whether the view moved focus to a control of its own: not the one that had it, nor the control held, nor the page.
+ *
+ * @param page    The builder's document.
+ * @param focused What had focus before the view changed.
+ * @param anchor  The control held.
+ */
+function focusMoved(
+	page: Document,
+	focused: Element | null,
+	anchor: HTMLElement
+): boolean {
+	const now = page.activeElement;
+	return now !== focused && now !== anchor && now !== page.body;
 }
 
 /**
