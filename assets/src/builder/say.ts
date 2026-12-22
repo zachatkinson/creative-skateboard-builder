@@ -180,8 +180,8 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	}
 	// The width guide's link, followed, gives way to the guide open, which takes focus at its summary (D-4000). Read
 	// before the view is drawn, while the link still has it.
-	// Stryker disable next-line OptionalChaining: a page with a body always has an active element.
-	if ( document.activeElement?.matches( '.cbuild-width__ask a' ) ) {
+	const ask = root?.querySelector( '.cbuild-width__ask a' );
+	if ( ask && ask === ask.ownerDocument.activeElement ) {
 		focusOn( '.cbuild-width__guide > summary' );
 	}
 }

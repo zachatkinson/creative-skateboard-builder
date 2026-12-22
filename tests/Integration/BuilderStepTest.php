@@ -339,6 +339,9 @@ final class BuilderStepTest extends IntegrationTestCase {
 		$past = $this->kitPage( array( 'deck' => (string) $this->parts['deck 8.5'] ) );
 		self::assertStringNotContainsString( 'cbuild-guide', $past, 'no guided start past the start' );
 		self::assertStringNotContainsString( 'cbuild-presets', $past, 'no ready builds past the start' );
+		self::assertStringContainsString( '<template data-cbuild-left="guide"></template>', $past, 'its place marked, for the store' );
+		self::assertStringContainsString( '<template data-cbuild-left="presets"></template>', $past );
+		self::assertStringNotContainsString( 'data-cbuild-left="guide"', $this->kitPage( array() ), 'nothing left out at the start' );
 	}
 
 	/**
