@@ -1382,6 +1382,9 @@ Keys that start with an underscore are the builder's own forms' and are not part
 - from 1.3.0, `_undo` (the picks before a smart swap, slot key to part ID, which the swap's Undo puts back; on a swap's own link alone, D-397).
 - from 1.13.0, `_cart` (`1` on the cart's Edit build link alone: the graphic of the build `_replace` names goes back on the deck as it opens, #384, D-3842).
 - from 1.13.0, `_alone` (`1`: deck-alone mode, from a deck's page's Add artwork to this board; the deck step alone, then the deck on its own or a complete built with it. Every link the page makes keeps it but Build a complete with it, #374, D-3812).
+- from 1.13.0, `_for` (who the board is for, as "Who's this board for?" was answered: `skate`, `first`, `gift` or `skip`, and `ask` from the bar's Change, which asks again. Every link the visit makes keeps it but the shared link, #380, D-3803, D-4010).
+- from 1.13.0, `_choose` (the picked deck's ID, from Choose a different deck: the deck step shows its cards in place of the deck's artwork summary. Its cards' form keeps it, #375, D-3804).
+- from 1.13.0, `_fit` (the help asked of "Not sure? Help me pick a width": `shoe-<row>`, `height-<row>` or `common`. Only the request that sent it holds it, #381, D-3885).
 
 A slot's key starts with a letter, so none can be one.
 
