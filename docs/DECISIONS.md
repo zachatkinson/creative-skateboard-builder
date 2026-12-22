@@ -824,6 +824,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3903 · A refused deck taken off an order with a coupon leaves the coupon as WooCommerce's own Delete item does · 2026-12-21](decisions/D-3903.md)
 - [D-3910 · The taken-off note says only what came off, as the refused note before it says nothing was taken · 2026-12-21](decisions/D-3910.md)
 - [D-3953 · A saved build keeps no answer to "Who's this board for?" · 2026-12-21](decisions/D-3953.md)
+- [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](decisions/D-4013.md)
 
 ### Saved builds and privacy
 
