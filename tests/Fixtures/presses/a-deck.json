@@ -747,7 +747,7 @@
             },
             "shelf": {
                 "width": {
-                    "clears": "A new width clears your deck, and your other parts are checked again for fit.",
+                    "clears": "A new width clears your deck where it is not made in that width, and your other parts are checked again for fit.",
                     "shown": true,
                     "asking": false,
                     "legend": "Width",

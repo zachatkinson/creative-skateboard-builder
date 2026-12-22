@@ -37,7 +37,7 @@ final class WidthChange {
 	public static function onto( array $shelf, bool $decked ): array {
 		$width          = Cast::map( $shelf['width'] ?? null );
 		$said           = $decked && true === ( $width['shown'] ?? null ) && true !== ( $width['asking'] ?? null );
-		$shelf['width'] = array( 'clears' => $said ? __( 'A new width clears your deck, and your other parts are checked again for fit.', 'creative-skateboard-builder' ) : '' ) + $width;
+		$shelf['width'] = array( 'clears' => $said ? __( 'A new width clears your deck where it is not made in that width, and your other parts are checked again for fit.', 'creative-skateboard-builder' ) : '' ) + $width;
 		return $shelf;
 	}
 

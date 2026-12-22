@@ -145,7 +145,8 @@ test.describe( 'The width first, then its decks (#381)', () => {
 	// picks checked again for fit, and with none they say nothing more.
 	test( 'Change on the width says the deck will be cleared where one is picked, and nothing where none is (#381)', async ( {
 		page,
-	} ) => {
+		javaScriptEnabled,
+	}, info ) => {
 		const ponies = shelf().decks[ 51 ] ?? 0;
 		const clears = page.locator( '.cbuild-width__clears' );
 		const change = page.locator( '.cbuild-width__chosen' );
@@ -167,11 +168,42 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		await expect( clears, 'folded with the summary' ).toBeHidden();
 		await change.click();
 		await expect( clears ).toHaveText(
-			'A new width clears your deck, and your other parts are checked again for fit.'
+			/^(A new width clears your deck where it is not made in that width, and your other parts are checked again for fit\.|Une nouvelle largeur retire votre planche si elle n’existe pas dans cette largeur, et vos autres pièces sont vérifiées de nouveau\.)$/
 		);
 		await expect(
 			page.locator( '.cbuild-width__option' ).first()
 		).toBeVisible();
+
+		// The M23 walkthrough's W1 (D-4032): Ponies is made in 8″ alone, so 8.25″ clears it, as the line says, and a
+		// reload keeps it cleared. The width's line takes focus from the button, as after any width.
+		await page
+			.locator( '.cbuild-width__option', {
+				hasText: inLocale( info.project.name, '8.25″' ),
+			} )
+			.click();
+		// Without the script the address is the form's own, which the server reads the same way again at a reload.
+		if ( javaScriptEnabled ) {
+			await expect( page ).not.toHaveURL( /cbuild%5Bdeck%5D/ );
+		}
+		await expect( page ).toHaveURL( /cbuild%5B_width%5D=8\.25in/ );
+		await expect(
+			page.locator( '.cbuild-card__control:checked' )
+		).toHaveCount( 0 );
+		// The status region speaks an answer the script shows; a page drawn without it starts with the region empty.
+		if ( javaScriptEnabled ) {
+			await expect( page.locator( '.cbuild__status' ) ).toContainText(
+				/Ponies (is not made in 8[.,]25″, so it is cleared\.|n’existe pas en 8,25″, donc la planche est retirée\.)/
+			);
+			await expect(
+				page.locator( '.cbuild-bar__next' ).first()
+			).toHaveAttribute( 'aria-disabled', 'true' );
+			await expect( change ).toBeFocused();
+		}
+		await page.reload();
+		await builderReady( page );
+		await expect(
+			page.locator( '.cbuild-card__control:checked' )
+		).toHaveCount( 0 );
 	} );
 
 	test( 'keeps a picked deck that takes a graphic as the summary, the rest away, and Choose a different deck brings them back (#375)', async ( {
