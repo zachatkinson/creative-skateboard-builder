@@ -189,7 +189,16 @@ test.describe( 'A hostile theme', () => {
 				).toBeLessThanOrEqual( LIMIT );
 			}
 			if ( javaScriptEnabled ) {
-				// axe runs in the page, which a browser with JavaScript off does not allow.
+				// axe runs in the page, which a browser with JavaScript off does not allow. It reads a target the sticky
+				// bar half covers as obscured, and which target sits at the screen's foot moves with every line above
+				// it: from 1.13.0 the width's Change on a phone under this theme (D-4000). So the builder's end, where
+				// the bar rests in its own place over nothing, as the accent's axe run reads it; the bar's own tests
+				// hold focus clear of it (D-160).
+				await page
+					.locator( '.cbuild' )
+					.evaluate( ( builder ) =>
+						builder.scrollIntoView( { block: 'end' } )
+					);
 				await axe(
 					page,
 					`${ name } under the hostile theme`,
