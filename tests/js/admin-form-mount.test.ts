@@ -347,6 +347,7 @@ describe( 'a list in the form', () => {
 		moveDown: 'Move down',
 		moveUpNamed: 'Move up %s',
 		moveDownNamed: 'Move down %s',
+		moves: 'Actions',
 		removed: 'Row removed.',
 		undo: 'Undo',
 		cancel: 'Cancel',

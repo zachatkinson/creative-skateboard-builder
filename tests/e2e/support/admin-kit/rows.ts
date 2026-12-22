@@ -2,9 +2,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { answered } from '../test';
 
 /**
- * A fixed set's row moved by its own arrow button, which it shows in place of a menu (Should 2, D-1063). At a phone's
- * width DataViews puts every action of a row in its menu, the arrows with them. The Build tab and the Builder
- * settings each moved their rows so.
+ * A fixed set's row moved by its own arrow button, which it shows in place of a menu at every width (Should 2, D-1063;
+ * #400, D-4080). The Build tab and the Builder settings each moved their rows so.
  *
  * @param page   The page.
  * @param scope  What holds the list: the page, or the kit's tab.
@@ -25,14 +24,8 @@ export async function moveRow(
 		.filter( {
 			has: page.getByRole( 'cell', { name: first, exact: true } ),
 		} );
-	const menu = row.getByRole( 'button', { name: `Actions for ${ first }` } );
-	if ( ( page.viewportSize()?.width ?? 0 ) < 768 ) {
-		await menu.click();
-		await page.getByRole( 'menuitem', { name: action } ).click();
-		return;
-	}
 	await expect(
-		menu,
+		row.getByRole( 'button', { name: `Actions for ${ first }` } ),
 		'a fixed set has no menu: its moves are its buttons'
 	).toHaveCount( 0 );
 	// Each arrow names its row, so the tab's buttons tell the rows apart (S9-7).

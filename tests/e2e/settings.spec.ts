@@ -138,6 +138,72 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		).toEqual( [ 'attribute', 'table', 'field' ] );
 	} );
 
+	// #400: DataViews 22 draws a row action's label as its text and never its icon, so each move read "Move down The
+	// maker's chart" in the row. Each is an arrow alone, named by its row for a screen reader and in its tooltip, at
+	// every width, in English and in the plugin's French (D-4080).
+	test( "the sources' moves are arrows alone, named by their row and shown in a tooltip", async ( {
+		page,
+	}, info ) => {
+		const french = 'fr-ca' === info.project.name;
+		if ( french ) {
+			await page.setExtraHTTPHeaders( {
+				'x-cbuild-e2e-locale': 'fr_CA',
+				'x-cbuild-e2e-translated': '1',
+			} );
+		}
+		const said = french
+			? {
+					list: 'Quelle source l’emporte',
+					first: 'Le tableau du fabricant',
+					down: 'Descendre Le tableau du fabricant',
+					up: 'Monter Un attribut associé',
+				}
+			: {
+					list: 'Which source wins',
+					first: "The maker's chart",
+					down: "Move down The maker's chart",
+					up: 'Move up A mapped attribute',
+				};
+		await login( page );
+		await page.goto( TAB );
+		const group = page.getByRole( 'group', { name: said.list } );
+		const row = group.getByRole( 'row' ).filter( {
+			has: page.getByRole( 'cell', { name: said.first, exact: true } ),
+		} );
+		const arrow = row.getByRole( 'button', {
+			name: said.down,
+			exact: true,
+		} );
+		await expect( arrow ).toHaveAccessibleName( said.down );
+		await expect(
+			arrow.locator( 'svg[data-icon="arrow-down"]' )
+		).toBeVisible();
+		// Nothing but the arrow shows: no button of the list's rows has words of its own.
+		const buttons = group.locator( 'tbody' ).getByRole( 'button' );
+		await expect( buttons ).toHaveCount( 4 );
+		for ( const button of await buttons.all() ) {
+			expect( ( await button.innerText() ).trim() ).toBe( '' );
+		}
+		await expect(
+			group
+				.locator( 'tbody' )
+				.getByRole( 'button', { name: said.up, exact: true } )
+		).toHaveCount( 1 );
+		// The name shown on hover, and on focus from the keyboard, and Escape puts it away (WCAG 1.4.13, 2.5.3).
+		await arrow.hover();
+		const tip = page.getByRole( 'tooltip' );
+		await expect( tip ).toHaveText( said.down );
+		await page.keyboard.press( 'Escape' );
+		await expect( tip ).toBeHidden();
+		await page.mouse.move( 0, 0 );
+		await arrow.focus();
+		await page.keyboard.press( 'Shift+Tab' );
+		await page.keyboard.press( 'Tab' );
+		await expect( arrow ).toBeFocused();
+		await expect( tip ).toHaveText( said.down );
+		await axe( page, 'the sources and their arrows', '#mainform' );
+	} );
+
 	test( "the rare settings wait in shut cards, and the server's refusal opens its card and is named on its field", async ( {
 		page,
 	} ) => {

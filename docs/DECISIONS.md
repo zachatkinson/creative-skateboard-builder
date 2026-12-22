@@ -634,6 +634,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3970 · The stage is named by what holds it, and no two regions share a name · 2026-12-21](decisions/D-3970.md)
 - [D-4034 · Choose a different deck puts focus on the picked deck's card · 2026-12-21](decisions/D-4034.md)
 - [D-4038 · The blank start's axe check reads the builder at its end, where the bar covers nothing · 2026-12-22](decisions/D-4038.md)
+- [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](decisions/D-4080.md)
 
 ### Motion
 

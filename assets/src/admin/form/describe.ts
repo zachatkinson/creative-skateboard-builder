@@ -112,6 +112,8 @@ export type KitWords = {
 	/** From S9-7: a fixed set's arrow, with `%s` for its row's first cell. */
 	moveUpNamed: string;
 	moveDownNamed: string;
+	/** From #400: the heading of a fixed set's column of arrows (D-4080). */
+	moves: string;
 	removed: string;
 	undo: string;
 	cancel: string;

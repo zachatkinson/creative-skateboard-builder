@@ -17,7 +17,8 @@
  *   Focus goes to the Add button, which is always there.
  * - **Each row's menu is named by its row,** "Actions for 8", where DataViews names every one "Actions": the mount
  *   names them as DataViews draws the rows (mount.ts, D-801).
- * - **A fixed set** (D-608) is only moved: its menu holds Move up and Move down, and it has no Add.
+ * - **A fixed set** (D-608) is only moved: each row has its own arrows, Move up and Move down, and no menu, and the
+ *   list has no Add (list-moves.ts, D-1063, D-4080).
  * - **A move is said** to a screen reader, as the Build tab's Slots say theirs: the row, named by what its first column
  *   shows, and its new place, in the list's own words from the server (Field::ordered(), #203).
  * - **A column shown by another** shows in the modal only while that column holds one of its values, and is emptied
@@ -45,7 +46,14 @@ import type {
 	Row,
 } from './describe';
 import { afterFrames } from './frames';
-import { KEY, rowActions, type Acts, type Item } from './list-actions';
+import {
+	KEY,
+	rowActions,
+	rowArrows,
+	type Acts,
+	type Item,
+} from './list-actions';
+import { movesColumn, withMoves } from './list-moves';
 import { columnsOf, shapedOf, type Column } from './list-columns';
 import { checked, listModal, type Editing } from './list-modal';
 import { laidOut, listView } from './list-layout';
@@ -209,12 +217,14 @@ function undoing( words: KitWords, closed: () => void, undone: () => void ) {
 }
 
 /**
- * The list's rows as DataViews' table, at a phone's width with the columns the list names for it (D-792).
+ * The list's rows as DataViews' table, at a phone's width with the columns the list names for it (D-792): an edited
+ * list's moves in each row's menu, a fixed set's arrows in a column of their own (list-moves.ts, #400, D-4080).
  *
  * @param list         The list.
+ * @param words        The kit's own words.
  * @param shaped       Its columns as the table shows them.
  * @param items        The rows, each with its key.
- * @param actions      The rows' actions.
+ * @param acts         What the rows' actions do.
  * @param shown        The view, and what keeps a change to it.
  * @param shown.view   The view.
  * @param shown.narrow Whether the screen is a phone's width.
@@ -222,22 +232,32 @@ function undoing( words: KitWords, closed: () => void, undone: () => void ) {
  */
 function table(
 	list: ListDescription,
+	words: KitWords,
 	shaped: Column[],
 	items: Item[],
-	actions: ReturnType< typeof rowActions >,
+	acts: Acts,
 	shown: { view: View; narrow: boolean; set: ( view: View ) => void }
 ) {
 	const { view, narrow, set } = shown;
+	const viewed = shownView( list.narrow, view, narrow );
 	return createElement(
 		DataViews< Item >,
 		{
-			view: shownView( list.narrow, view, narrow ),
+			view: list.fixed ? withMoves( viewed ) : viewed,
 			onChangeView: ( next: View ) =>
 				set( keptView( list.narrow, view, next, narrow ) ),
-			fields: shaped as never,
+			fields: ( list.fixed
+				? [
+						...shaped,
+						movesColumn(
+							words.moves,
+							rowArrows( list, words, acts )
+						),
+					]
+				: shaped ) as never,
 			data: items,
 			getItemId: ( item: Item ) => item[ KEY ],
-			actions: actions as never,
+			actions: rowActions( list, words, acts ) as never,
 			search: false,
 			paginationInfo: { totalItems: items.length, totalPages: 1 },
 			defaultLayouts: { table: {} },
@@ -434,17 +454,11 @@ function control(
 				tabIndex: -1,
 			},
 			...labelled( list ),
-			table(
-				list,
-				drawn.shaped,
-				items,
-				rowActions( list, words, actsOf( list, state ) ),
-				{
-					view: state.view,
-					narrow: state.narrow,
-					set: state.setView,
-				}
-			),
+			table( list, words, drawn.shaped, items, actsOf( list, state ), {
+				view: state.view,
+				narrow: state.narrow,
+				set: state.setView,
+			} ),
 			undefined !== message && erred( list, message ),
 			! list.fixed &&
 				adding( list, rows.length >= list.max, state.add, () =>

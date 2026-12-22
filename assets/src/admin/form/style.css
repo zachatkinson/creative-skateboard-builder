@@ -58,6 +58,18 @@
 	padding-inline: 0;
 }
 
+/* A fixed set's arrows (list-moves.ts, #400): up in the first place and down in the second, on every row, so the
+   arrows line up where a row at either end has one. */
+.cbuild-form__moves {
+	display: inline-grid;
+	grid-template-columns: repeat(2, 32px);
+	gap: 4px;
+}
+
+.cbuild-form__move-down {
+	grid-column: 2;
+}
+
 .cbuild-form__list-buttons {
 	display: flex;
 	justify-content: flex-end;

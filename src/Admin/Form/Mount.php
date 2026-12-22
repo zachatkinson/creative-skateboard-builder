@@ -49,7 +49,7 @@ final class Mount {
 	 * @since 1.5.0
 	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
 	 *
-	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, moveUpNamed: string, moveDownNamed: string, removed: string, undo: string, cancel: string, done: string}
+	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, moveUpNamed: string, moveDownNamed: string, moves: string, removed: string, undo: string, cancel: string, done: string}
 	 */
 	public static function words(): array {
 		return KitWords::list();
