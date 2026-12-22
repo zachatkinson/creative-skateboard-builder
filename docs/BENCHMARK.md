@@ -1013,19 +1013,71 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on 
 
 ## v1.13.0
 
-Milestone 23. The release's measurements are taken at its audit and written here then; none is taken yet. The builder's script and styles stand close to their budgets after the editor's handles (lane B); a budget that must move for the deck step's states is moved with its decision and its bytes (Zach, 20 Dec).
+Milestone 23. Two budgets moved, each by Zach's call of 20 Dec with its decision: the builder's script to 15,584 B (D-3829) and its styles to 10,512 B (D-3805). Every measure below is CI's, from the full run 50983657307 on 7a4be9a28, whose tree is the release's code; a runner's times are scaled by its calibration (D-3778), and each leg's runner is named with its ratio.
 
 ### The builder's files
 
-`npm run budget` is run at the release audit, on the release's tree, and its sizes written here then.
+`npm run budget` in that run's standards job, after its build. Sizes are Brotli 11 unless said:
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the builder's script | 14,967 B | 15,584 B |
+| `build/builder/index.js` | 1,521 B | 15,360 B |
+| `build/builder/graphic.js`, the editor | 3,725 B | 5,120 B |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| `build/builder/qr-dialog.css` | 260 B | 10,240 B |
+| `build/builder/style-index.css` | 10,473 B | 10,512 B |
+| `build/builder/style-index-rtl.css` | 10,460 B | 10,512 B |
+| `build/builder/three.js`, gzip | 163,130 B (134,324 B with Brotli) | 204,800 B |
+| `build/admin/kit.js`, the heaviest admin script | 131,667 B | 174,080 B |
+
+The builder's script has 617 B left and the styles 39 B. Lane B's upload took the script to 15,425 B and the styles to 10,326 B (D-3827, D-3829), and lane A's press-time rules took the styles to 10,396 B on the merged tree (D-3805). Two moves gave some back: AR's opening went into the 3D view's chunk, 883 B off the script (D-3940), and the QR dialog's styles load with the 3D view, 92 B off the first paint's stylesheet into a file of their own (D-3979). The editor's chunk grew by 1,460 B for its handles and the artwork state, and stays in its own lazy chunk. The next change to the styles must pay for what it adds.
 
 ### Lighthouse on the builder page
 
-CI's Lighthouse job on the release's tree, its medians written here at the release audit, with each page's SEO score:
+CI's Lighthouse job (newest) in the same run, mobile profile, five runs each, medians (`tools/lhci-summary.php`):
 
 | Page | LCP | TBT | CLS | SEO | Held to |
 | --- | --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,254 ms | 0 ms | 0.000 | 0.92 | LCP 2.5 s, TBT 200 ms, CLS 0.1, SEO 0.9 |
+| A kit that opens in 3D, Kadence | 2,225 ms | 0 ms | 0.000 | 0.92 | The same |
+| A build link's review, Kadence | 2,340 ms | 15 ms | 0.000 | 0.61 | The same; SEO not asserted, as the page says noindex (D-147) |
+| The builder page, Twenty Twenty-Five | 2,410 ms | 0 ms | 0.012 | 0.92 | LCP, TBT and SEO the same; CLS a warning (D-165) |
+
+A build link's review read 2,463 ms at 1.12.0, and 2,454 to 2,572 ms in wave 3's full runs before the stage was shown ahead of the rest of the builder (D-4050); it reads 2,340 ms here, 123 ms under 1.12.0's and 160 ms from the gate. D-4050's alternating pairs put the change at 89 ms on that page and no worse on Twenty Twenty-Five's, which reads 2,410 ms, 14 ms under 1.12.0's.
+
+### The benchmarks at 2,000 parts
+
+The leg without a persistent cache, on a runner at 1.5 times the calibration; the state route's 80 ms budget scaled with it. Each cell gives the p95 and the most queries:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 89.8 ms (35) | 73.3 ms (11) |
+| A move | 93.3 ms (35) | 77.0 ms (11) |
+| A search with a chip and a sort | 89.4 ms (35) | 68.2 ms (11) |
+| The review with six slots picked and their swaps | 80.3 ms (39) | 68.4 ms (12) |
+| The wheels step with a pack of four listed wheels | 93.8 ms (44) | 74.1 ms (11) |
+| The deck step with the shopper's graphic placed | 121.6 ms (41) | 86.4 ms (9) |
+| The first request after one part moves | 82.3 ms (35) | |
+
+- The first request after two idle hours: 921.4 ms, 49 queries. With nothing kept: 925.2 ms, 54 queries.
+- Adding a 7-part build to the cart by the Store API: p95 58.3 ms, 33 queries. The reindex of 2,000 parts: 1.44 s in 22 batches. The import of 1,800 parts: 23.14 s in 20 jobs.
+- A print file at 300 DPI with GD and the memory it asks: 3,888 ms, PHP's memory up 241.1 MB; at 600 DPI, 11,572 ms and 768.0 MB.
 
 ### With Redis
 
-Taken at the release audit, by the CI leg under Redis.
+Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on a runner at 1.8 times the calibration, against 1.2 at 1.12.0. "Cold" is a request that starts with its own memory empty and finds Redis as the last request left it; "emptied" flushes Redis first, which a site meets only after a flush (D-3745):
+
+| Request | Cold, Redis | Warm, Redis | Emptied, Redis |
+| --- | --- | --- | --- |
+| The step | 93.5 ms (1) | 75.2 ms (1) | 124.5 ms (29) |
+| A move | 100.1 ms (1) | 83.8 ms (1) | 130.3 ms (29) |
+| A search with a chip and a sort | 91.2 ms (1) | 79.4 ms (1) | 128.3 ms (29) |
+| The review with six slots picked and their swaps | 74.2 ms (3) | 71.8 ms (3) | 102.3 ms (40) |
+| The wheels step with a pack of four listed wheels | 109.1 ms (1) | 93.7 ms (1) | 160.2 ms (41) |
+| The deck step with the shopper's graphic placed | 127.6 ms (1) | 106.7 ms (1) | 175.9 ms (37) |
+| The first request after one part moves | 114.0 ms (29) | | |
+
+- Under Redis the plugin's own reads are a query or three; the rest of each request is WordPress's and WooCommerce's.
+- The first request after two idle hours: 1,863.3 ms, 50 queries; with nothing kept, 2,003.0 ms, 50. Both are slower than without the cache, each miss a round trip to Redis, as at 1.11.0 (O21).
+- The first graphic placement with every cache empty: median 16.8 ms, 27 queries at most, inside its cap of 29 under a persistent cache (D-3644); a drag's placements 1 query each, p95 6.7 ms.
