@@ -232,6 +232,58 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 		} );
 	}
 
+	// The M23 walkthrough, W4 (D-4042): at 390 px with the page at its end, the bar lay over the picture's Underside and
+	// Top, the last controls of the stage that sticks on top: the builder's foot rose to the bar's, and the stage, held
+	// in the builder, stood over the bar's place. Its controls stay clear of the bar wherever the page is scrolled to.
+	for ( const screen of [ SCREENS[ 1 ], SCREENS[ 3 ] ] ) {
+		test( `leaves the picture's controls clear of the bar at the page's end at ${ screen.width } px`, async ( {
+			page,
+			javaScriptEnabled,
+		} ) => {
+			test.skip(
+				! javaScriptEnabled,
+				'Without the script the picture has no Underside and Top.'
+			);
+			await open(
+				page,
+				linkTo( { ...fullBuild(), step: 'review' } ),
+				screen,
+				true
+			);
+			const sides = page.locator( '.cbuild-picture__sides button' );
+			await expect( sides.first() ).toBeVisible();
+			const under = await page.evaluate( async () => {
+				const scroller = document.scrollingElement!;
+				scroller.scrollTop = scroller.scrollHeight;
+				await new Promise( ( done ) =>
+					requestAnimationFrame( () => requestAnimationFrame( done ) )
+				);
+				const bar = document
+					.querySelector( '.cbuild-bar' )!
+					.getBoundingClientRect();
+				return Array.from(
+					document.querySelectorAll< HTMLElement >(
+						'.cbuild-picture__controls button'
+					)
+				)
+					.filter( ( button ) => button.offsetHeight > 0 )
+					.map( ( button ) => {
+						const box = button.getBoundingClientRect();
+						const across =
+							box.left < bar.right && box.right > bar.left;
+						return {
+							button: button.textContent?.trim() ?? '',
+							under: across
+								? Math.round( box.bottom - bar.top )
+								: 0,
+						};
+					} )
+					.filter( ( read ) => read.under > 0 );
+			} );
+			expect( under ).toEqual( [] );
+		} );
+	}
+
 	// What a press of the dimmed Next says sits over the bar, and covers what is under it as the bar does (D-383).
 	for ( const screen of [ SCREENS[ 1 ], SCREENS[ 4 ] ] ) {
 		test( `leaves the end clear of what the bar says over itself at ${ screen.width } px`, async ( {
