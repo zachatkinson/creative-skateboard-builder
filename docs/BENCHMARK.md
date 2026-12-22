@@ -1013,7 +1013,7 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on 
 
 ## v1.13.0
 
-Milestone 23. Two budgets moved, each by Zach's call of 20 Dec with its decision: the builder's script to 15,584 B (D-3829) and its styles to 10,512 B (D-3805). Every measure below is CI's, from the full run 50983657307 on 7a4be9a28, whose tree is the release's code; a runner's times are scaled by its calibration (D-3778), and each leg's runner is named with its ratio.
+Milestone 23. Two budgets moved, each by Zach's call of 20 Dec with its decision: the builder's script to 15,584 B (D-3829) and its styles to 10,512 B (D-3805). Every measure below is CI's, from the full run 50983657307 on 7a4be9a28, whose tree is the release's code but for the deck-alone heading's focus (D-4056), a change to the builder's script whose sizes are read again on the release's tree below; a runner's times are scaled by its calibration (D-3778), and each leg's runner is named with its ratio.
 
 ### The builder's files
 
@@ -1021,9 +1021,9 @@ Milestone 23. Two budgets moved, each by Zach's call of 20 Dec with its decision
 
 | File | Result | Budget |
 | --- | --- | --- |
-| `build/builder/view.js`, the builder's script | 14,967 B | 15,584 B |
+| `build/builder/view.js`, the builder's script | 14,994 B | 15,584 B |
 | `build/builder/index.js` | 1,521 B | 15,360 B |
-| `build/builder/graphic.js`, the editor | 3,725 B | 5,120 B |
+| `build/builder/graphic.js`, the editor | 3,752 B | 5,120 B |
 | `build/builder/qr.js` | 3,750 B | 15,360 B |
 | `build/builder/qr-dialog.css` | 260 B | 10,240 B |
 | `build/builder/style-index.css` | 10,473 B | 10,512 B |
@@ -1031,7 +1031,7 @@ Milestone 23. Two budgets moved, each by Zach's call of 20 Dec with its decision
 | `build/builder/three.js`, gzip | 163,130 B (134,324 B with Brotli) | 204,800 B |
 | `build/admin/kit.js`, the heaviest admin script | 131,667 B | 174,080 B |
 
-The builder's script has 617 B left and the styles 39 B. Lane B's upload took the script to 15,425 B and the styles to 10,326 B (D-3827, D-3829), and lane A's press-time rules took the styles to 10,396 B on the merged tree (D-3805). Two moves gave some back: AR's opening went into the 3D view's chunk, 883 B off the script (D-3940), and the QR dialog's styles load with the 3D view, 92 B off the first paint's stylesheet into a file of their own (D-3979). The editor's chunk grew by 1,460 B for its handles and the artwork state, and stays in its own lazy chunk. The next change to the styles must pay for what it adds.
+The builder's script and the editor's chunk read on the release's tree, after D-4056 (27 B each). The builder's script has 590 B left and the styles 39 B. Lane B's upload took the script to 15,425 B and the styles to 10,326 B (D-3827, D-3829), and lane A's press-time rules took the styles to 10,396 B on the merged tree (D-3805). Two moves gave some back: AR's opening went into the 3D view's chunk, 883 B off the script (D-3940), and the QR dialog's styles load with the 3D view, 92 B off the first paint's stylesheet into a file of their own (D-3979). The editor's chunk grew by 1,487 B for its handles and the artwork state, and stays in its own lazy chunk. The next change to the styles must pay for what it adds.
 
 ### Lighthouse on the builder page
 
