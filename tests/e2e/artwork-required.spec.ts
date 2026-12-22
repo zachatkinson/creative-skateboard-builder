@@ -78,6 +78,19 @@ test.describe( 'Artwork required (#373)', () => {
 			} ),
 			'nothing sticky covers it'
 		).toBe( true );
+		// Stacked, the stage in the artwork state is the page's first block at its full height (D-3880). In deck-alone
+		// mode, whose Next is named for the artwork state's key, it was the band that sticks, its overflow hidden, and the
+		// editor cut off at a third of the screen where no one could scroll to it (CI run 51071670521; #399, D-4063).
+		expect(
+			await page
+				.locator( '.cbuild__stage' )
+				.evaluate( ( stage ) =>
+					'hidden' === getComputedStyle( stage ).overflowY
+						? stage.scrollHeight - stage.clientHeight
+						: 0
+				),
+			'nothing of the editor cut off where the stage does not scroll'
+		).toBeLessThanOrEqual( 1 );
 	} );
 
 	test( 'the review names the artwork as missing, linked to the deck step, and holds Add to cart', async ( {

@@ -569,6 +569,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4055 · The builder is a flex column, so the rail takes back the stage's room for the bar whole · 2026-12-21](decisions/D-4055.md)
 - [D-4056 · A view that moves focus keeps the scroll its focus made, and the deck-alone heading comes to the middle · 2026-12-22](decisions/D-4056.md)
 - [D-4058 · The editor is brought to the top of the screen as the artwork state gives it focus · 2026-12-22](decisions/D-4058.md)
+- [D-4063 · Deck-alone mode's stage on a phone is the artwork state's full block, not the band that sticks · 2026-12-22](decisions/D-4063.md)
 
 ### Accessibility
 

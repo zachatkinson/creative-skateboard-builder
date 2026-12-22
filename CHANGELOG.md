@@ -116,6 +116,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - On a phone, at the end of the review, the bar no longer covers the picture's Underside and Top buttons.
 - When every deck of an order is refused, the last refusal email no longer says the rest of the order goes ahead.
 - Following a deck's Upload your graphic link brings the editor to the top of the screen as it takes focus. On a phone, the editor could end up focused but above the screen (D-4058).
+- On a phone, a deck bought alone from its page shows the whole artwork editor. It was cut off at a third of the screen, the upload sometimes under its edge, with no way to scroll to the rest (D-4063).
 
 ### Security
 
