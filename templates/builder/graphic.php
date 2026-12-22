@@ -66,7 +66,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 		<p class="cbuild-graphic__chosen" hidden data-wp-bind--hidden="!state.view.graphic.chosen">
 			<img class="cbuild-graphic__thumb" alt="" data-wp-bind--src="state.view.graphic.thumb">
 			<span data-wp-text="state.view.graphic.chosen"></span>
-			<progress max="100" aria-label="<?php esc_attr_e( 'Sent', 'creative-skateboard-builder' ); ?>" data-wp-bind--hidden="!state.graphicSending" data-wp-bind--value="state.view.graphic.progress"></progress>
+			<progress max="100" aria-label="<?php esc_attr_e( 'Upload progress', 'creative-skateboard-builder' ); ?>" data-wp-bind--hidden="!state.graphicSending" data-wp-bind--value="state.view.graphic.progress"></progress>
 		</p>
 		<?php // With the script a file is sent as it is chosen, focus kept on the field, and Upload is the plain form's alone (D-2749). ?>
 		<button class="cbuild-chip cbuild-graphic__send" type="submit" data-wp-bind--hidden="state.live"><?php esc_html_e( 'Upload', 'creative-skateboard-builder' ); ?></button>
