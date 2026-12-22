@@ -126,6 +126,24 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await builderReady( page );
 		// One that prints sharp: the fixtures are too small, and the cart refuses them (D-3300).
 		const editor = page.locator( '#cbuild-graphic' );
+		// The upload answered, and with the script placed by Fit to deck, before the panel is looked for: the server
+		// reads 13 megapixels, longer than an expectation's 5 s on a slow runner, while the editor says it is uploading.
+		const answered = page.waitForResponse(
+			( answer ) =>
+				'POST' === answer.request().method() &&
+				( /\/graphics(\?|$)/.test( answer.url() ) ||
+					answer.request().isNavigationRequest() )
+		);
+		const fitted =
+			false === javaScriptEnabled
+				? null
+				: page.waitForResponse(
+						( answer ) =>
+							answer.url().includes( '/placement' ) &&
+							( answer.request().postData() ?? '' ).includes(
+								'"frame":"fit"'
+							)
+					);
 		await editor.locator( 'input[type=file]' ).setInputFiles( {
 			name: 'sharp.png',
 			mimeType: 'image/png',
@@ -136,6 +154,8 @@ test.describe( 'A deck bought alone (#374)', () => {
 				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
 				.click();
 		}
+		await answered;
+		await fitted;
 		const form = page.locator( '.cbuild-alone form.cbuild-alone__form' );
 		await expect( form ).toBeVisible();
 		for ( const check of await form
@@ -143,8 +163,11 @@ test.describe( 'A deck bought alone (#374)', () => {
 			.all() ) {
 			await check.check();
 		}
+		// The page the add answers with, loaded: the server has added the deck before it answers. The load state alone
+		// was the page's own, already loaded, where the engine had not yet begun the form's navigation (WebKit).
+		const left = page.url();
 		await form.locator( 'button[type="submit"]' ).click();
-		await page.waitForLoadState();
+		await page.waitForURL( ( url ) => url.href !== left );
 		const cart = ( await (
 			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
 		).json() ) as { items: Array< { id: number; quantity: number } > };

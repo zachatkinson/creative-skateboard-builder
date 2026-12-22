@@ -121,6 +121,20 @@ async function previewDeck(
 		.getByRole( 'button', { name: /^(Preview in 3D|Aperçu en 3D)$/ } )
 		.click();
 	await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
+	// The preview's draw first: the view open from the last preview shows its canvas, and is still, before the store's
+	// watch, which runs after the next frame, hands it the scene. Read then, no scene had been drawn yet.
+	await expect
+		.poll(
+			() =>
+				page.evaluate(
+					() =>
+						undefined !==
+						( window as Window & { cbuildDeck?: unknown } )
+							.cbuildDeck
+				),
+			{ message: 'Preview in 3D draws a scene' }
+		)
+		.toBe( true );
 	await still( page );
 	const deck = await page.evaluate(
 		() =>
