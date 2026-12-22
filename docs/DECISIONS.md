@@ -828,6 +828,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4013 · Artwork required's start button and form are `Front\ArtworkStartAnswer`'s; the hooks act on its answer · 2026-12-21](decisions/D-4013.md)
 - [D-4015 · A simple deck sold only with artwork fires the action before WooCommerce's form as well as the one after · 2026-12-21](decisions/D-4015.md)
 - [D-4016 · A deck bought alone again takes the earlier line over only once its add has passed every check · 2026-12-21](decisions/D-4016.md)
+- [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](decisions/D-4017.md)
 
 ### Saved builds and privacy
 
@@ -2595,4 +2596,3 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-3971 to D-3978
 - D-3983 to D-3989
 - D-3992 to D-4009
-- D-4017
