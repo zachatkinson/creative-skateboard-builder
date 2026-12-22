@@ -8,7 +8,15 @@ import { kitSettings } from './kit-settings';
 import { signedIn } from './login';
 import { php } from './php';
 import { STATE, answerDrawn } from './state';
-import { test, expect, answered, inLocale, Page, type Locator } from './test';
+import {
+	test,
+	expect,
+	answered,
+	builderReady,
+	inLocale,
+	Page,
+	type Locator,
+} from './test';
 import { randomUUID } from 'node:crypto';
 
 export const fixture = builderFixture;
@@ -109,7 +117,16 @@ export async function ride( page: Page, width: string ) {
 	if ( await chosen.isVisible() ) {
 		await chosen.click();
 	}
-	await button.click();
+	// A width that clears the deck brings the build back to the start, which a page opened past it does not hold, so the
+	// store sends the form and the page loads (D-4002, D-4032). The marks below are then the new page's before its
+	// store is ready, and a pick in that gap was put back as it hydrated (CI run 51058633745; D-4061): the press waits
+	// for its view drawn in place, or for the page it loads to be ready.
+	if ( scripted() ) {
+		await answerDrawn( page, () => button.click() );
+		await builderReady( page );
+	} else {
+		await button.click();
+	}
 	await expect( button ).toHaveAttribute( 'aria-pressed', 'true' );
 	// The store folds the question at the press (D-356) and keeps its mark until the answer is in. Without JavaScript
 	// the page is the server's, with neither the mark nor aria-busy.

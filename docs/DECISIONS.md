@@ -1574,6 +1574,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4043 · Each integration test starts with no Interactivity API state, as a request does · 2026-12-21](decisions/D-4043.md)
 - [D-4059 · A form's answer is waited on until WooCommerce's second focus on its notice · 2026-12-22](decisions/D-4059.md)
 - [D-4060 · The placement benchmark times 100 placements, so its p95 is not the second slowest · 2026-12-22](decisions/D-4060.md)
+- [D-4061 · A width's press in the tests waits for the page it loads to be ready · 2026-12-22](decisions/D-4061.md)
 
 ### Releases and the repository
 
