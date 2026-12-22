@@ -74,8 +74,8 @@ final class SavedBuildForms {
 	 * Which of the plugin's forms was sent, or empty where none was.
 	 */
 	private static function sent(): string {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Each form's nonce is checked in answer(), by its own action.
-		return isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST[ SavedBuildHooks::FIELD ] ) && is_string( $_POST[ SavedBuildHooks::FIELD ] ) ? sanitize_key( wp_unslash( $_POST[ SavedBuildHooks::FIELD ] ) ) : '';
+		// Each form's nonce is checked in answer(), by its own action.
+		return isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ? PostedField::of( SavedBuildHooks::FIELD )->key() : '';
 	}
 
 	/**

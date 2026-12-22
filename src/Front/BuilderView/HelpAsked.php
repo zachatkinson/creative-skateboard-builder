@@ -39,8 +39,10 @@ final readonly class HelpAsked {
 	 *
 	 * @param string       $fit    What was asked, a `WidthHelp` value, or empty.
 	 * @param Measure|null $common The kit's most common adult width, or null for the default.
+	 * @param string       $open   The address of the guide open, where its closed summary's link goes, or empty
+	 *                             (D-4000).
 	 */
-	public function __construct( public string $fit = '', ?Measure $common = null ) {
+	public function __construct( public string $fit = '', ?Measure $common = null, public string $open = '' ) {
 		$this->common = $common ?? Measure::inches( CommonWidth::DEFAULT );
 	}
 
@@ -52,8 +54,9 @@ final readonly class HelpAsked {
 	 * @param string      $fit      What was asked, a `WidthHelp` value, or empty.
 	 * @param KitSettings $settings The kit's settings. A request begun on 1.12.0 holds that release's `KitSettings`,
 	 *                              with no `commonWidth`, which has the default (D-3807).
+	 * @param string      $open     The address of the guide open, or empty (D-4000).
 	 */
-	public static function of( string $fit, KitSettings $settings ): self {
-		return new self( $fit, array_key_exists( 'commonWidth', get_object_vars( $settings ) ) ? Measure::inches( $settings->commonWidth ) : null );
+	public static function of( string $fit, KitSettings $settings, string $open = '' ): self {
+		return new self( $fit, array_key_exists( 'commonWidth', get_object_vars( $settings ) ) ? Measure::inches( $settings->commonWidth ) : null, $open );
 	}
 }

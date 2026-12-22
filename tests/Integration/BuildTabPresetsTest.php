@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -135,6 +137,15 @@ final class BuildTabPresetsTest extends BuildTabCase {
 		self::assertMatchesRegularExpression( '/id="cbuild-kit-presets-1-image-preview"><img alt="" width="60" height="60" src="" hidden/', $panel, 'an empty row has no preview' );
 		// Each named for its preset, so six buttons are not six of one name (the auditor's M10 review, 14).
 		self::assertStringContainsString( 'aria-label="Choose a photo for Preset 2"', $panel );
+		self::assertStringContainsString( 'data-cbuild-layer="cbuild-kit-presets-0-image" data-cbuild-title="Choose a photo" aria-label="Choose a photo for Street" data-cbuild-types="image/jpeg,image/png,image/webp,image/avif"', $panel, 'the modal\'s filter, from the field' );
+	}
+
+	// The 1.13.0 whole read's F7-6 (D-4004): the modal's filter for a preset's photo is the field description's, as a
+	// layer image's is, not a list only the template holds.
+	public function test_a_presets_photo_field_names_the_types_its_modal_offers(): void {
+		$groups = ( new Presets( new Fields() ) )->groups( array(), array(), array() );
+		$photo  = array_values( array_filter( $groups[1]['fields'], static fn( array $field ): bool => 'cbuild-kit-presets-0-image' === $field['id'] ) );
+		self::assertSame( array( 'image/jpeg', 'image/png', 'image/webp', 'image/avif' ), $photo[0]['choose']['types'] ?? null );
 	}
 
 	/**

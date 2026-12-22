@@ -58,9 +58,16 @@ defined( 'ABSPATH' ) || exit;
 				<p class="cbuild-graphic-gone" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.gone"><span data-wp-text="state.view.graphic.gone"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.graphic.again.url" data-wp-text="state.view.graphic.again.text"></a></p>
 				<h2 class="cbuild__heading" id="cbuild-heading" tabindex="-1" data-wp-interactive="creative-skateboard-builder"><span class="screen-reader-text" data-wp-text="state.view.count"></span> <span data-wp-text="state.view.heading"></span></h2>
 				<p class="cbuild-step__lead" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.step.hasLead" data-wp-text="state.view.step.lead"></p>
-				<?php // "Help me choose", the guided start, at the start alone, before the first step's cards (#134); none where the kit turns it off (D-409). ?>
-				<?php if ( $shown['view']['guide']['offered'] ) : ?>
+				<?php
+				// "Help me choose", the guided start, at the start alone, before the first step's cards (#134); none where the
+				// kit turns it off (D-409), and none where the page opens with it hidden, past the start, which no press
+				// brings back without a page load, so the page does not send markup it can never show (D-4002).
+				?>
+				<?php if ( true === $shown['view']['guide']['shown'] ) : ?>
 					<?php require __DIR__ . '/guide.php'; ?>
+				<?php else : ?>
+					<?php // Where it was left out, which the store reads to load the page for a view that shows it (drawn.ts). ?>
+					<template data-cbuild-left="guide"></template>
 				<?php endif; ?>
 				<?php require __DIR__ . '/swapped.php'; ?>
 				<?php require __DIR__ . '/step.php'; ?>
@@ -76,8 +83,12 @@ defined( 'ABSPATH' ) || exit;
 					}
 					?>
 				<?php endif; ?>
-				<?php // The ready builds after the step's question, as another way in (spec: Ways in). ?>
-				<?php require __DIR__ . '/presets.php'; ?>
+				<?php // The ready builds after the step's question, as another way in (spec: Ways in), at the start alone, as the guided start is (D-4002). ?>
+				<?php if ( true === ( $shown['view']['presets']['shown'] ?? true ) ) : ?>
+					<?php require __DIR__ . '/presets.php'; ?>
+				<?php else : ?>
+					<template data-cbuild-left="presets"></template>
+				<?php endif; ?>
 				<?php require __DIR__ . '/changes.php'; ?>
 				<?php require __DIR__ . '/review.php'; ?>
 			</div>

@@ -831,10 +831,18 @@ export interface CbuildState {
 					};
 					guide: {
 						/**
-						 * Whether the guide is open: a first board or a gift (1.13.0, #380).
+						 * Whether the guide is open: a first board or a gift (1.13.0, #380), once the help is asked, or by its link (D-4000). Its table and help are drawn only open.
 						 */
 						open: boolean;
 						shown: boolean;
+						/**
+						 * The closed guide's summary, a link to the guide open, which the store follows in place (1.13.0, D-4000). Not shown, and no address, while it is open or not shown.
+						 */
+						ask: {
+							shown: boolean;
+							url: string;
+							[k: string]: unknown;
+						};
 						summary: string;
 						caption: string;
 						shoe: string;

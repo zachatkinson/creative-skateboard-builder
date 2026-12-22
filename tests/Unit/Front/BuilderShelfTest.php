@@ -92,6 +92,13 @@ final class BuilderShelfTest extends TestCase {
 	}
 
 	/**
+	 * The deck step's link with the width guide open, which draws its table and words (D-4000).
+	 */
+	private static function opened(): BuildLink {
+		return BuildLink::read( array( '_fit' => 'open' ) );
+	}
+
+	/**
 	 * What the builder shows for a link.
 	 *
 	 * @return array{state: mixed, answer: array<string, mixed>, view: array<string, mixed>}
@@ -173,7 +180,7 @@ final class BuilderShelfTest extends TestCase {
 	// Spec (configurator): The deck's width first, "Not sure? Help me pick a width" (#381), a guide by shoe size from Skate
 	// Warehouse's deck buying guide, in the plugin's own words; `cbuild_width_guide` gives a shop's own rows.
 	public function test_the_width_question_has_a_guide_by_shoe_size_that_a_shop_can_replace(): void {
-		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
 		self::assertSame( 'Not sure? Help me pick a width', $guide['summary'] );
 		self::assertSame( array( 'Shoe size (US)', 'Deck width' ), array( $guide['shoe'], $guide['width'] ) );
@@ -200,7 +207,7 @@ final class BuilderShelfTest extends TestCase {
 			);
 		};
 		try {
-			$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+			$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		} finally {
 			unset( $GLOBALS['cbuild_test_filters']['cbuild_width_guide'] );
 		}
@@ -216,7 +223,7 @@ final class BuilderShelfTest extends TestCase {
 
 		$GLOBALS['cbuild_test_filters']['cbuild_width_guide'] = static fn(): array => array();
 		try {
-			self::assertFalse( $this->step( new BuildLink() )['shelf']['width']['guide']['shown'], 'no rows, no guide' );
+			self::assertFalse( $this->step( self::opened() )['shelf']['width']['guide']['shown'], 'no rows, no guide' );
 		} finally {
 			unset( $GLOBALS['cbuild_test_filters']['cbuild_width_guide'] );
 		}
@@ -227,17 +234,21 @@ final class BuilderShelfTest extends TestCase {
 	public function test_a_kits_width_guide_shows_its_own_rows_or_is_gone_from_the_view(): void {
 		$kit = static fn( array $guide ): Kit => KitDocuments::kit( settings: array( 'schema_version' => 1, 'width_guide' => $guide ) );
 		$this->kits->add( self::KIT, $kit( array( 'rows' => array( array( 'shoe' => 'EU 38 to 40', 'from' => '7.75', 'to' => '8' ) ) ) ), Shop::parts() );
-		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
 		self::assertSame( array( 'Shoe size', 'Deck width' ), array( $guide['shoe'], $guide['width'] ) );
 		self::assertSame( array( array( 'shoe' => 'EU 38 to 40', 'width' => '7.75″ to 8″' ) ), $guide['rows'] );
 
 		$this->kits->add( self::KIT, $kit( array( 'shown' => false, 'rows' => array( array( 'shoe' => 'EU 38 to 40', 'from' => '7.75' ) ) ) ), Shop::parts() );
-		$guide = $this->step( new BuildLink() )['shelf']['width']['guide'];
+		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertSame(
 			array(
 				'open'    => false,
 				'shown'   => false,
+				'ask'     => array(
+					'shown' => false,
+					'url'   => '',
+				),
 				'summary' => '',
 				'caption' => '',
 				'shoe'    => '',
@@ -251,7 +262,7 @@ final class BuilderShelfTest extends TestCase {
 		);
 
 		$this->kits->add( self::KIT, $kit( array( 'shown' => true ) ), Shop::parts() );
-		self::assertSame( 'Shoe size (US)', $this->step( new BuildLink() )['shelf']['width']['guide']['shoe'], 'the plugin\'s rows are US sizes' );
+		self::assertSame( 'Shoe size (US)', $this->step( self::opened() )['shelf']['width']['guide']['shoe'], 'the plugin\'s rows are US sizes' );
 	}
 
 	// Spec (configurator): The deck's width first, "A signed-in customer's width comes from their most recent saved

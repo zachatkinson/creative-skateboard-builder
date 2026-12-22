@@ -11,6 +11,8 @@ set -euo pipefail
 source "$(dirname "$0")/lib/selftest.sh"
 export CBUILD_LOCK_DIR="$work"
 export CBUILD_DOCKER=true
+# And no OrbStack machine, whose containers lane.sh also reads (D-4003).
+export CBUILD_LANE_ORB=false
 unset CBUILD_LANES_HELD
 # The fake notes each call with the port it ran under and whether the lane's lock was held, and fails a site's call when
 # $work/fail-<site> exists.

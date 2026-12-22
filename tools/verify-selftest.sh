@@ -21,6 +21,8 @@ source "$(dirname "$0")/lib/selftest.sh"
 # Docker answering with no containers: lane.sh's check of its ports (D-2600) would otherwise read the real lanes'
 # sites, which this test has nothing to do with.
 export CBUILD_DOCKER=true
+# And no OrbStack machine, whose containers lane.sh also reads (D-4003).
+export CBUILD_LANE_ORB=false
 
 # A browser map of its own, so the cases hold whatever the measured map says (W5-cov): the 3D view and AR map to their
 # specs, as nav.ts does to one test by its title; view.ts is a shared root, run whole; bar.ts is in neither list.

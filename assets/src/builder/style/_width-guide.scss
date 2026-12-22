@@ -7,11 +7,12 @@
 @use "tokens" as *;
 
 /* The width guide, under the width question: a small disclosure with a plain table. */
-:where(.cbuild-width__guide) {
+:where(.cbuild-width__guide, .cbuild-width__ask) {
 	font-size: var(--cbuild-small);
 }
 
-:where(.cbuild-width__guide > summary) {
+/* Closed, the summary is a link to the guide open (D-4000), and looks as the summary does. */
+:where(.cbuild-width__guide > summary, .cbuild-width__ask > a) {
 	display: inline-flex;
 	align-items: center;
 	min-block-size: var(--cbuild-target);
