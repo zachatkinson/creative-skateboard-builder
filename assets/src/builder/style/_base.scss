@@ -81,6 +81,12 @@
 	.cbuild:not(:has(.cbuild__end)) {
 		visibility: hidden;
 	}
+
+	/* The stage once its own markup is whole, before the panel's (D-4050): what places it comes before it, so the board,
+	   the page's largest paint, shows while the rest is read. */
+	.cbuild:not(:has(.cbuild__end)) .cbuild__stage:has(> .cbuild__stage-end) {
+		visibility: visible;
+	}
 }
 
 :where(.cbuild) {
