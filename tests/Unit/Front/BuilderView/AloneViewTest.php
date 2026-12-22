@@ -125,6 +125,57 @@ final class AloneViewTest extends TestCase {
 		self::assertFalse( AloneView::onto( $cards, $this->state( SlotKey::DECK ), array(), $alone, self::BASE )['alone']['upload'], 'not in the cards' );
 	}
 
+	// The M23 walkthrough's W2 (D-4033): the bar's total was the build's, $75.00 with the kit's assembly, beside a parts
+	// list of the $60.00 deck alone, which Add this deck to cart adds at $60.00.
+	public function test_the_bar_the_summary_and_the_status_say_the_decks_own_total_in_the_mode(): void {
+		$alone  = new BuildLink( array( 'deck' => self::DECK ), array( 'deck' => self::DECK ), 'deck', alone: true );
+		$answer = array(
+			'total'   => array(
+				'total'    => array( 'text' => '$75.00' ),
+				'lines'    => array(
+					array(
+						'slot'  => 'trucks',
+						'total' => array( 'text' => '$1.00' ),
+					),
+					array(
+						'slot'  => 'deck',
+						'total' => array( 'text' => '$60.00' ),
+					),
+					array( 'slot' => 'wheels' ),
+				),
+				'estimate' => array( 'text' => '$184.00' ),
+			),
+			'picture' => array( 'description' => 'An 8″ deck.' ),
+		);
+		$view            = self::view();
+		$view['bar']    += array(
+			'amount' => '$75.00',
+			'total'  => 'Total: $75.00',
+		);
+		$view['summary'] = array(
+			'total'       => '$75.00',
+			'hasAssembly' => true,
+			'rows'        => array( 'kept' ),
+		);
+		$view['status']  = 'An 8″ deck. Total: $75.00. A complete board from about $184.00.';
+		$out             = AloneView::onto( $view, $this->state( SlotKey::DECK ), $answer, $alone, self::BASE );
+		self::assertSame( array( '$60.00', 'Total: $60.00' ), array( $out['bar']['amount'], $out['bar']['total'] ) );
+		self::assertSame(
+			array(
+				'total'       => '$60.00',
+				'hasAssembly' => false,
+				'rows'        => array( 'kept' ),
+			),
+			$out['summary']
+		);
+		self::assertSame( 'An 8″ deck. Total: $60.00. A complete board from about $184.00.', $out['status'] );
+
+		self::assertSame( '$75.00', AloneView::onto( $view, $this->state( SlotKey::DECK ), $answer, new BuildLink( array( 'deck' => self::DECK ), null, 'deck' ), self::BASE )['bar']['amount'], 'out of the mode, the build\'s' );
+		self::assertSame( '$75.00', AloneView::onto( $view, $this->state( SlotKey::TRUCKS ), $answer, $alone, self::BASE )['bar']['amount'], 'past the deck step, the build\'s' );
+		$plain = AloneView::onto( $view, $this->state( SlotKey::DECK ), array( 'total' => array( 'lines' => array( array( 'slot' => 'trucks' ) ) ) ) + $answer, $alone, self::BASE );
+		self::assertSame( array( '$75.00', $view['status'] ), array( $plain['bar']['amount'], $plain['status'] ), 'no deck line: nothing to say instead' );
+	}
+
 	public function test_the_choice_is_woocommerces_to_draw_and_its_complete_and_least_are_the_views(): void {
 		$alone = new BuildLink( array( 'deck' => self::DECK ), null, 'deck', true, boardFor: 'kid', alone: true );
 		self::assertSame( self::none( true ), AloneView::onto( self::view(), $this->state( SlotKey::DECK ), array(), $alone, self::BASE )['alone'], 'no product: nothing to add' );

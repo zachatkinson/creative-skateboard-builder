@@ -66,7 +66,8 @@ final class AloneView {
 			$view['alone'] = self::none( false );
 			return $view;
 		}
-		$view          = self::stepAlone( $view );
+		// The deck bought alone, at its own price: the build's total holds the kit's assembly (W2, D-4033).
+		$view          = AloneTotal::onto( self::stepAlone( $view ), $answer, $link );
 		$artwork       = true === ( Cast::map( $view['step'] ?? null )['artwork'] ?? null );
 		$shown         = $artwork && true === ( Cast::map( $view['proof'] ?? null )['shown'] ?? null );
 		$view['alone'] = $shown ? AloneChoice::of( $state, $answer, $link, $base ) : self::none( true, $artwork && self::open( $view ) );
