@@ -163,6 +163,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4042 · Stacked, the stage that sticks on top stops above the bar's place at the builder's foot · 2026-12-21](D-4042.md)
 - [D-4043 · Each integration test starts with no Interactivity API state, as a request does · 2026-12-21](D-4043.md)
 - [D-4050 · The stage shows once its own markup is read, before the panel's, and the board's layer is not preloaded · 2026-12-21](D-4050.md)
+- [D-4055 · The builder is a flex column, so the rail takes back the stage's room for the bar whole · 2026-12-21](D-4055.md)
 
 ## 1.12.0
 

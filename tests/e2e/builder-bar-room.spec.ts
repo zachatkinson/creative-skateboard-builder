@@ -284,6 +284,47 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 		} );
 	}
 
+	// The stage's room for the bar is the sticky box's alone and moves nothing in the flow (D-4055): the rail starts at
+	// the stage's foot and the step at the rail's. In the builder's grid the rail's row, shorter than the room, kept
+	// what it could not take back, 47 px under the rail at 768 px, which put the deck cards under a theme's header
+	// below the first view (shelf-deck-cards.spec.ts, F31).
+	for ( const screen of [ SCREENS[ 0 ], SCREENS[ 1 ], SCREENS[ 2 ] ] ) {
+		test( `keeps the rail at the stage's foot and the step at the rail's at ${ screen.width } px`, async ( {
+			page,
+			javaScriptEnabled,
+		} ) => {
+			await open( page, fixture().page, screen, javaScriptEnabled );
+			const gaps = await page.evaluate( () => {
+				const box = ( selector: string ): DOMRect =>
+					document.querySelector( selector )!.getBoundingClientRect();
+				const stage = box( '.cbuild__stage' );
+				const rail = box( '.cbuild > .cbuild-progress' );
+				const steps = box( '.cbuild-progress__list' );
+				const panel = box( '.cbuild__panel' );
+				// The rail's own foot: its padding and its rule under the steps, as the rail is drawn with no room.
+				const style = getComputedStyle(
+					document.querySelector( '.cbuild > .cbuild-progress' )!
+				);
+				const foot =
+					parseFloat( style.paddingBlockEnd ) +
+					parseFloat( style.borderBlockEndWidth );
+				// Whole pixels, a fraction under nothing as nothing: Firefox's -0.2 rounds to -0.
+				const px = ( value: number ): number =>
+					Math.round( value ) || 0;
+				return {
+					railUnderStage: px( rail.top - stage.bottom ),
+					stepUnderRail: px( panel.top - rail.bottom ),
+					railPastSteps: px( rail.bottom - steps.bottom - foot ),
+				};
+			} );
+			expect( gaps ).toEqual( {
+				railUnderStage: 0,
+				stepUnderRail: 0,
+				railPastSteps: 0,
+			} );
+		} );
+	}
+
 	// What a press of the dimmed Next says sits over the bar, and covers what is under it as the bar does (D-383).
 	for ( const screen of [ SCREENS[ 1 ], SCREENS[ 4 ] ] ) {
 		test( `leaves the end clear of what the bar says over itself at ${ screen.width } px`, async ( {
