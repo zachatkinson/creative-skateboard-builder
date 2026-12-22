@@ -9104,3 +9104,187 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+msgid "Overview"
+msgstr "Aperçu"
+
+msgctxt "a Site Health result"
+msgid "Critical"
+msgstr "Critique"
+
+msgctxt "a Site Health result"
+msgid "Should be improved"
+msgstr "À améliorer"
+
+msgctxt "a Site Health result"
+msgid "Good"
+msgstr "Bon"
+
+msgid "Graphics to approve"
+msgstr "Images à approuver"
+
+msgid "Make a kit"
+msgstr "Créer un ensemble"
+
+msgid "Add a product"
+msgstr "Ajouter un produit"
+
+msgid "Give each slot its parts"
+msgstr "Donner ses pièces à chaque emplacement"
+
+msgid "See what the check found"
+msgstr "Voir ce que la vérification a trouvé"
+
+msgid "Choose the decks that take a shopper's graphic"
+msgstr "Choisir les planches qui acceptent l’image d’un client"
+
+msgid "Open the products"
+msgstr "Ouvrir les produits"
+
+msgid "Set the print lead time"
+msgstr "Régler le délai d’impression"
+
+msgid "Open the setting"
+msgstr "Ouvrir le réglage"
+
+msgid "Put the builder on a page"
+msgstr "Mettre le configurateur sur une page"
+
+msgid "Open the kits"
+msgstr "Ouvrir les ensembles"
+
+msgid "Open the check"
+msgstr "Ouvrir la vérification"
+
+#, php-format
+msgid "%1$s of %2$s step done"
+msgid_plural "%1$s of %2$s steps done"
+msgstr[0] "%1$s étape sur %2$s faite"
+msgstr[1] "%1$s étapes sur %2$s faites"
+
+msgid "Set up the skateboard builder"
+msgstr "Configurer le configurateur de planches"
+
+msgid "Make a kit, give each slot its parts and put the builder on a page. The builder's Overview ticks off each step as the shop does it."
+msgstr "Créez un ensemble, donnez ses pièces à chaque emplacement et mettez le configurateur sur une page. L’aperçu du configurateur coche chaque étape à mesure que la boutique la fait."
+
+msgid "30 minutes"
+msgstr "30 minutes"
+
+msgid "Open the Overview"
+msgstr "Ouvrir l’aperçu"
+
+msgid "order waits for your review"
+msgid_plural "orders wait for your review"
+msgstr[0] "commande attend votre examen"
+msgstr[1] "commandes attendent votre examen"
+
+msgid "Review them"
+msgstr "Les examiner"
+
+msgid "Run it"
+msgstr "La lancer"
+
+msgid "Open it"
+msgstr "L’ouvrir"
+
+msgid "Kits"
+msgstr "Ensembles"
+
+msgid "Each follows the shop's features"
+msgstr "Chacun suit les fonctions de la boutique"
+
+#, php-format
+msgid "%s sets its own features"
+msgid_plural "%s set their own features"
+msgstr[0] "%s règle ses propres fonctions"
+msgstr[1] "%s règlent leurs propres fonctions"
+
+msgid "List them"
+msgstr "Les lister"
+
+msgid "Decks that take a graphic"
+msgstr "Planches qui acceptent une image"
+
+msgid "deck takes a shopper's own graphic"
+msgid_plural "decks take a shopper's own graphic"
+msgstr[0] "planche accepte l’image d’un client"
+msgstr[1] "planches acceptent l’image d’un client"
+
+msgid "Not run yet"
+msgstr "Pas encore lancée"
+
+msgid "Things to fix, from a run the shop has changed since"
+msgstr "Points à corriger, d’un passage que la boutique a changé depuis"
+
+msgid "Things to fix"
+msgstr "Points à corriger"
+
+#, php-format
+msgid "Things to fix, run on %s"
+msgstr "Points à corriger, lancée le %s"
+
+#, php-format
+msgid "See the %s order in the Orders list"
+msgid_plural "See all %s orders in the Orders list"
+msgstr[0] "Voir la commande %s dans la liste des commandes"
+msgstr[1] "Voir les %s commandes dans la liste des commandes"
+
+#, php-format
+msgctxt "a kit feature and its value"
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
+#, php-format
+msgid "%s kit differs from the shop's defaults"
+msgid_plural "%s kits differ from the shop's defaults"
+msgstr[0] "%s ensemble diffère des valeurs par défaut de la boutique"
+msgstr[1] "%s ensembles diffèrent des valeurs par défaut de la boutique"
+
+msgid "What needs you, and how the builder stands."
+msgstr "Ce qui vous attend, et où en est le configurateur."
+
+msgid "Add a kit"
+msgstr "Ajouter un ensemble"
+
+msgid "Set up the builder"
+msgstr "Configurer le configurateur"
+
+msgid "Not done yet"
+msgstr "Pas encore fait"
+
+msgid "Hide this list"
+msgstr "Masquer cette liste"
+
+msgid "Graphics waiting for your review"
+msgstr "Images qui attendent votre examen"
+
+msgid "No graphic is waiting. An order with a shopper's own graphic shows here until staff approve or refuse it."
+msgstr "Aucune image n’attend. Une commande avec l’image d’un client s’affiche ici jusqu’à ce que le personnel l’approuve ou la refuse."
+
+msgid "Decks"
+msgstr "Planches"
+
+msgid "Placed"
+msgstr "Passée"
+
+#, php-format
+msgid "Order #%s"
+msgstr "Commande nº %s"
+
+msgid "Site Health"
+msgstr "Santé du site"
+
+#, php-format
+msgctxt "a Site Health result and its label"
+msgid "%1$s: %2$s"
+msgstr "%1$s : %2$s"
+
+msgid "Open Site Health for every test"
+msgstr "Ouvrir la Santé du site pour chaque test"
+
+msgid "Show the setup list"
+msgstr "Afficher la liste de configuration"
+
+msgid "Differs from the shop's defaults"
+msgstr "Diffère des valeurs par défaut de la boutique"
