@@ -328,7 +328,9 @@ run_step() { # <number> <command> <when>
 	echo "== $2"
 	start="$(date +%s)"
 	code=0
-	command_of "$2" > "$log" 2>&1 || code=$?
+	# No standard input: group() reads the step list there, and a step that reads it (a Playwright or wp-env run under
+	# /verify) took the steps after it, CI's among them, so a red run handed back green.
+	command_of "$2" < /dev/null > "$log" 2>&1 || code=$?
 	took="$(($(date +%s) - start))"
 	took="$((took / 60))m$(printf '%02d' $((took % 60)))s"
 	printf '%s\t%s\t%s\t%s\n' "$2" "$([ "$code" -eq 0 ] && echo ok || echo FAILED)" "$(($(date +%s) - start))" "$log" \

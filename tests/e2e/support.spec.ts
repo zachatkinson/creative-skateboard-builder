@@ -418,7 +418,9 @@ test.describe( 'The scripts the site serves (D-3769)', () => {
 		page,
 	} ) => {
 		await login( page );
-		await page.goto( `${ SITE }/wp-admin/admin.php?page=cbuild` );
+		await page.goto(
+			`${ SITE }/wp-admin/admin.php?page=cbuild&tab=tables`
+		);
 		await expect
 			.poll( () => page.evaluate( () => 'React' in window ) )
 			.toBe( true );

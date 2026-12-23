@@ -72,6 +72,9 @@ final class WooGraphicReviews implements GraphicReviews {
 		if ( null !== $line ) {
 			$line->update_meta_data( GraphicLineKeys::REVIEW, $review->toArray() );
 			$line->save();
+			// From 1.14.0 the order's flag follows its lines, so the Overview and the Orders list read the decision (#391,
+			// D-4070): every decision, staff's approval and refusal alike, is written here.
+			( new WooGraphicsToApprove() )->mark( $order );
 		}
 	}
 

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
+use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -34,6 +35,7 @@ final class AdminStylesTest extends IntegrationTestCase {
 			'Catalogue check' => array( CheckScreen::class, '.cbuild-scroll{overflow-x:auto' ),
 			'Import'          => array( ImportScreen::class, '.cbuild-scroll{overflow-x:auto' ),
 			'Spec tables'     => array( SpecTablesScreen::class, '.cbuild-field{display:inline-block;' ),
+			'Overview'        => array( OverviewScreen::class, '.cbuild-overview__tiles{display:grid;' ),
 			'Build tab'       => array( BuildTab::class, '.cbuild-kit .cbuild-kit-group{margin:0 12px 12px;' ),
 			'Part specs'      => array( PartSpecsPanel::class, '.cbuild-part-specs summary{padding:8px 12px;' ),
 		);

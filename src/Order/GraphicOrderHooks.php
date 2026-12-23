@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
@@ -89,6 +90,28 @@ final class GraphicOrderHooks implements Hookable {
 	}
 
 	/**
+	 * Writes an order's flag for a graphic waiting for staff, from 1.14.0, given by the container through
+	 * `withApprove()` (#391, D-4070). Without it an order placed is not marked, and the update's migration marks it.
+	 *
+	 * @var (Closure(): GraphicsToApprove)|null
+	 */
+	private ?Closure $approve = null;
+
+	/**
+	 * These hooks, with an order whose lines carry a graphic marked as it is placed, so the Overview and the Orders
+	 * list find it (#391, D-4070). Here, as the order's holding its graphics is, and inside the boot's ceiling (D-2498).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param Closure(): GraphicsToApprove $approve Writes the order's flag, asked only as an order is placed.
+	 */
+	public function withApprove( Closure $approve ): self {
+		$hooks          = clone $this;
+		$hooks->approve = $approve;
+		return $hooks;
+	}
+
+	/**
 	 * Attach hooks.
 	 *
 	 * @since 1.10.0
@@ -159,15 +182,20 @@ final class GraphicOrderHooks implements Hookable {
 	}
 
 	/**
-	 * The order holds each graphic its lines carry.
+	 * The order holds each graphic its lines carry, and from 1.14.0 is marked while one waits for staff.
 	 *
 	 * @since 1.10.0
+	 * @since 1.14.0 Marked (#391, D-4070).
 	 *
 	 * @param mixed $order The order.
 	 */
 	public function hold( mixed $order ): void {
 		if ( $order instanceof WC_Order ) {
-			( $this->taken )()->by( $order->get_id(), GraphicOrderLine::tokens( $order ) );
+			$tokens = GraphicOrderLine::tokens( $order );
+			( $this->taken )()->by( $order->get_id(), $tokens );
+			if ( null !== $this->approve && array() !== $tokens ) {
+				( $this->approve )()->mark( $order->get_id() );
+			}
 		}
 	}
 }

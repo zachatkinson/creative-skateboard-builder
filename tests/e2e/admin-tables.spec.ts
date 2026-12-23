@@ -16,7 +16,7 @@ import { editProduct } from './support/product-editor';
 
 const CHECK = '/wp-admin/admin.php?page=cbuild&tab=check';
 const IMPORT = '/wp-admin/admin.php?page=cbuild&tab=import';
-const TABLES = '/wp-admin/admin.php?page=cbuild';
+const TABLES = '/wp-admin/admin.php?page=cbuild&tab=tables';
 const SKU = 'smoke-test-deck';
 const WIDTHS = [
 	{ width: 1440, height: 900 },

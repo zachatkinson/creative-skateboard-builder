@@ -1,0 +1,152 @@
+<?php
+/**
+ * The order's flag for a graphic waiting for staff, and the orders it lists.
+ *
+ * @package CreativeBranding\SkateboardBuilder\Tests
+ */
+
+declare( strict_types=1 );
+
+namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
+
+use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
+use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\ToApproveMigration;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
+use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use WC_Order;
+
+/**
+ * #391 (D-4065, D-4070): the review sets and clears `_cbuild_graphic_to_approve`, read through `wc_get_orders()` with
+ * HPOS on, and off in the `hpos-off` variant.
+ */
+final class GraphicsToApproveTest extends IntegrationTestCase {
+
+	use GraphicReviewFixture;
+
+	/**
+	 * The order's flag, read afresh.
+	 *
+	 * @param int $order The order's ID.
+	 */
+	private static function flag( int $order ): string {
+		$found = wc_get_order( $order );
+		self::assertInstanceOf( WC_Order::class, $found );
+		return (string) $found->get_meta( ToApproveKeys::META );
+	}
+
+	private function port(): GraphicsToApprove {
+		return $this->service( GraphicsToApprove::class );
+	}
+
+	public function test_a_placed_order_is_marked_at_checkout_and_listed(): void {
+		$id = $this->order->get_id();
+		self::assertSame( '1', self::flag( $id ), 'the checkout\'s hook marked it' );
+		self::assertSame( 1, $this->port()->count() );
+		$listed = $this->port()->orders( 20 );
+		self::assertCount( 1, $listed );
+		self::assertSame( array( $id, $this->order->get_order_number(), array( 'Deck to print' ) ), array( $listed[0]['order'], $listed[0]['number'], $listed[0]['decks'] ) );
+		self::assertSame( $this->order->get_edit_order_url(), $listed[0]['edit'] );
+		self::assertEqualsWithDelta( $this->now(), $listed[0]['placed']?->getTimestamp(), 2, 'when it was paid' );
+	}
+
+	public function test_approval_clears_the_flag(): void {
+		$this->sent( 'approve' );
+		self::assertSame( '', self::flag( $this->order->get_id() ) );
+		self::assertSame( 0, $this->port()->count() );
+		self::assertSame( array(), $this->port()->orders( 20 ) );
+	}
+
+	public function test_refusal_clears_the_flag(): void {
+		$this->sent( 'refuse', 0 );
+		self::assertSame( 'refused', $this->review()['state'] );
+		self::assertSame( '', self::flag( $this->order->get_id() ) );
+		self::assertSame( 0, $this->port()->count() );
+	}
+
+	public function test_an_order_waiting_for_payment_or_ended_is_marked_but_not_listed(): void {
+		$placed = $this->order->get_id();
+		$this->ordered( 'cheque', false, false );
+		$unpaid = $this->order->get_id();
+		self::assertSame( '1', self::flag( $unpaid ), 'marked: its line waits' );
+		self::assertSame( 1, $this->port()->count(), 'the placed one alone' );
+		self::assertSame( array( $placed ), array_column( $this->port()->orders( 20 ), 'order' ) );
+		$this->order->set_status( 'processing' );
+		$this->order->save();
+		self::assertSame( 2, $this->port()->count(), 'once paid' );
+		self::assertSame( array( $placed, $unpaid ), array_column( $this->port()->orders( 20 ), 'order' ), 'the oldest first' );
+		self::assertSame( array( $placed ), array_column( $this->port()->orders( 1 ), 'order' ), 'as many as asked' );
+		$this->order->set_status( 'cancelled' );
+		$this->order->save();
+		self::assertSame( 1, $this->port()->count(), 'an ended order can\'t be decided' );
+	}
+
+	public function test_a_flag_no_line_bears_out_is_cleared_as_the_list_is_read(): void {
+		$id   = $this->order->get_id();
+		$item = $this->order->get_item( $this->item );
+		self::assertNotFalse( $item );
+		$item->delete_meta_data( GraphicLineKeys::REVIEW );
+		$item->save();
+		self::assertSame( 1, $this->port()->count(), 'the flag alone is counted' );
+		self::assertSame( array(), $this->port()->orders( 20 ) );
+		self::assertSame( '', self::flag( $id ), 'and cleared' );
+		self::assertSame( 0, $this->port()->count() );
+	}
+
+	public function test_the_update_marks_an_order_placed_before_it_and_run_again_writes_nothing(): void {
+		$id    = $this->order->get_id();
+		$order = wc_get_order( $id );
+		self::assertInstanceOf( WC_Order::class, $order );
+		$order->delete_meta_data( ToApproveKeys::META );
+		$order->save_meta_data();
+		self::assertSame( 0, $this->port()->count(), 'as 1.13.0 placed it' );
+		$migration = $this->service( ToApproveMigration::class );
+		self::assertTrue( $migration->run( Cursor::start() )->done );
+		self::assertSame( '1', self::flag( $id ) );
+		self::assertSame( 1, $this->port()->count() );
+		$saves = did_action( 'woocommerce_update_order' );
+		self::assertTrue( $migration->run( Cursor::start() )->done );
+		self::assertSame( $saves, did_action( 'woocommerce_update_order' ), 'nothing saved again' );
+		self::assertSame( '1', self::flag( $id ) );
+	}
+
+	public function test_the_orders_list_gains_a_view_of_them_and_its_query_keeps_to_them_where_asked(): void {
+		$links = $this->service( Links::class );
+		$views = $links->views( array( 'all' => '<a href="x" class="current" aria-current="page">All</a>' ) );
+		self::assertIsArray( $views );
+		self::assertStringContainsString( '>Graphics to approve <span class="count">(1)</span></a>', (string) $views[ ToApproveKeys::PARAM ] );
+		self::assertStringContainsString( 'href="' . esc_url( Links::ordersUrl() ) . '"', (string) $views[ ToApproveKeys::PARAM ] );
+		self::assertSame( array( 'status' => array( 'wc-processing' ) ), $links->orders( array( 'status' => array( 'wc-processing' ) ) ), 'not asked' );
+		$_GET[ ToApproveKeys::PARAM ] = '1';
+		try {
+			$views = $links->views( array( 'all' => '<a href="x" class="current" aria-current="page">All</a>' ) );
+			self::assertIsArray( $views );
+			self::assertSame( '<a href="x">All</a>', $views['all'], 'the view shown is the one marked' );
+			self::assertStringContainsString( 'class="current" aria-current="page"', (string) $views[ ToApproveKeys::PARAM ] );
+			$args = $links->orders( array( 'limit' => 20 ) );
+			self::assertIsArray( $args );
+			self::assertSame( array( ToApproveKeys::META, '1' ), array( $args['meta_key'] ?? null, $args['meta_value'] ?? null ) );
+			$found = wc_get_orders( $args + array( 'return' => 'ids' ) );
+			self::assertSame( array( $this->order->get_id() ), $found, 'as the HPOS list asks wc_get_orders()' );
+		} finally {
+			unset( $_GET[ ToApproveKeys::PARAM ] );
+		}
+		$this->sent( 'approve' );
+		self::assertSame( array( 'all' => 'x' ), $links->views( array( 'all' => 'x' ) ), 'no view while none waits' );
+	}
+
+	public function test_the_overview_lists_the_order_with_its_deck(): void {
+		$page = $this->service( OverviewScreen::class );
+		ob_start();
+		$page->render();
+		$html = (string) ob_get_clean();
+		self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>Graphics to approve</h2>\s*<span class="cbuild-overview__figure">1</span>\s*<p class="cbuild-overview__line">order waits for your review</p>#', $html );
+		self::assertStringContainsString( '<a href="' . esc_url( $this->order->get_edit_order_url() ) . '">', $html );
+		self::assertStringContainsString( 'Order #' . $this->order->get_order_number(), $html );
+		self::assertStringContainsString( '<td>Deck to print</td>', $html );
+	}
+}

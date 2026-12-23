@@ -351,6 +351,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4037 · No age chart, checked again against the guide: D-3886 stands · 2026-12-21](decisions/D-4037.md)
 - [D-4065 · The admin gains an Overview tab and a collapsed card for kits' own features; no settings tabs, no wizard · 2026-12-22](decisions/D-4065.md)
 - [D-4066 · WooCommerce Home's "Things to do next" gains the builder's setup, amending D-4065 · 2026-12-22](decisions/D-4066.md)
+- [D-4071 · The Overview's setup list: six steps ticked from the shop's state, read once by `SetupState` · 2026-12-22](decisions/D-4071.md)
+- [D-4072 · The setup list is hidden for the site, in the option `cbuild_setup_hidden` · 2026-12-22](decisions/D-4072.md)
+- [D-4073 · WooCommerce > Builder opens on the Overview; Spec tables moves to `tab=tables` · 2026-12-22](decisions/D-4073.md)
+- [D-4074 · The Overview lists the plugin's direct Site Health tests, run as Site Health runs them · 2026-12-22](decisions/D-4074.md)
+- [D-4075 · Kits that set their own features: a card shut until opened, listing only each kit's differences · 2026-12-22](decisions/D-4075.md)
 
 ### The state route and the public API
 
@@ -850,6 +855,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4016 · A deck bought alone again takes the earlier line over only once its add has passed every check · 2026-12-21](decisions/D-4016.md)
 - [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](decisions/D-4017.md)
 - [D-4040 · A refusal email says the rest of the order goes ahead only where a line not refused goes ahead · 2026-12-21](decisions/D-4040.md)
+- [D-4070 · An order with a graphic waiting for staff carries `_cbuild_graphic_to_approve`, set from its lines' reviews · 2026-12-22](decisions/D-4070.md)
 
 ### Saved builds and privacy
 

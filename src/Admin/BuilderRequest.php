@@ -29,24 +29,33 @@ final class BuilderRequest {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Closure(): SpecTablesScreen $tables Builds the Spec tables screen.
-	 * @param Closure(): ImportScreen     $import Builds the Import and export screen.
-	 * @param Closure(): CheckScreen      $check  Builds the Catalogue check's screen.
+	 * @param Closure(): SpecTablesScreen      $tables Builds the Spec tables screen.
+	 * @param Closure(): ImportScreen          $import Builds the Import and export screen.
+	 * @param Closure(): CheckScreen           $check  Builds the Catalogue check's screen.
+	 * @param (Closure(): OverviewScreen)|null $overview @since 1.14.0. Builds the Overview, the page's own address (#391,
+	 *                                                  D-4073); null where 1.13.0's container built the hooks, which
+	 *                                                  open on Spec tables as before.
 	 */
-	public function __construct( private Closure $tables, private Closure $import, private Closure $check ) {}
+	public function __construct( private Closure $tables, private Closure $import, private Closure $check, private ?Closure $overview = null ) {}
 
 	/**
-	 * The screen the address asks for: Spec tables unless its tab is another.
+	 * The screen the address asks for: from 1.14.0 the Overview unless its tab is another, Spec tables at `tab=tables`
+	 * and at an address 1.13.0 made for a chart, with `table` and no tab, so a link kept from it still opens the chart.
 	 *
 	 * @since 1.7.0
+	 * @since 1.14.0 The Overview (D-4073).
 	 */
-	public function screen(): SpecTablesScreen|ImportScreen|CheckScreen {
+	public function screen(): SpecTablesScreen|ImportScreen|CheckScreen|OverviewScreen {
 		// Chooses what is shown and changes nothing.
 		$tab = Queried::key( 'tab' );
 		if ( BuilderHooks::TAB_CHECK === $tab ) {
 			return ( $this->check )();
 		}
-		return BuilderHooks::TAB_IMPORT === $tab ? ( $this->import )() : ( $this->tables )();
+		if ( BuilderHooks::TAB_IMPORT === $tab ) {
+			return ( $this->import )();
+		}
+		$overview = BuilderTabs::OVERVIEW === $tab && 0 === Queried::number( 'table' ) ? $this->overview : null;
+		return null === $overview ? ( $this->tables )() : $overview();
 	}
 
 	/**

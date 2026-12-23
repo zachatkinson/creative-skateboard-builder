@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuilderHooks;
+use CreativeBranding\SkateboardBuilder\Admin\BuilderTabs;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
+use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Tests\Support\WordPressAddress;
@@ -32,9 +34,11 @@ final class BuilderPageTest extends TestCase {
 		$page = WordPressAddress::HOME . '/wp-admin/admin.php?page=' . BuilderHooks::PAGE;
 		self::assertSame( $page . '&tab=' . BuilderHooks::TAB_CHECK, CheckScreen::url() );
 		self::assertSame( $page . '&tab=' . BuilderHooks::TAB_IMPORT . '&notice=started', ImportScreen::url( array( 'notice' => 'started' ) ) );
-		self::assertSame( $page . '&table=7', SpecTablesScreen::url( array( 'table' => 7 ) ) );
+		// From 1.14.0 the page's own address is the Overview's, and Spec tables moves to its tab (#391, D-4073).
+		self::assertSame( $page . '&tab=' . BuilderTabs::TABLES . '&table=7', SpecTablesScreen::url( array( 'table' => 7 ) ) );
+		self::assertSame( $page, OverviewScreen::url() );
 		self::assertSame(
-			array( $page, $page . '&tab=' . BuilderHooks::TAB_IMPORT, $page . '&tab=' . BuilderHooks::TAB_CHECK ),
+			array( $page, $page . '&tab=' . BuilderTabs::TABLES, $page . '&tab=' . BuilderHooks::TAB_IMPORT, $page . '&tab=' . BuilderHooks::TAB_CHECK ),
 			array_column( BuilderHooks::tabs( '' ), 'url' )
 		);
 	}
