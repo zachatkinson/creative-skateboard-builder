@@ -17,6 +17,7 @@ import { graphicsRemoved } from './support/uploads';
 import { png } from './support/png';
 import { tab } from './support/keys';
 import { php, phpValue } from './support/php';
+import { addedToCart } from './support/cart';
 
 clearUploads();
 
@@ -299,6 +300,81 @@ test.describe( 'A deck bought alone (#374)', () => {
 				) }, true ); null === $was ? delete_option( 'cbuild_settings' ) : update_option( 'cbuild_settings', $was );`
 			);
 		}
+	} );
+
+	// #415 (D-4077): a complete added with the graphic of a deck bought alone takes that deck's line over (D-3810), and
+	// nothing said so: the shopper could think the deck lost, or charged twice. The cart's notices say it, and with the
+	// script the builder's status says it as the add is done.
+	test( 'a complete built with the deck bought alone says the deck is now part of it (#415)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		// The plugin's French where the project asks for it (french.spec.ts, D-234), its English otherwise.
+		const taken =
+			/The deck already in your cart is now part of this build\.|La planche déjà dans votre panier fait maintenant partie de ce montage\./;
+		await addedAlone( page, javaScriptEnabled );
+		const { graphic, parts } = fixture();
+		const review = new URL( graphic.page );
+		for ( const [ slot, sku ] of Object.entries( {
+			deck: DECK,
+			trucks: 'builder-test-trucks-139',
+			wheels: 'builder-test-wheels-52',
+			bearings: 'builder-test-bearings',
+			hardware: 'builder-test-bolts-1',
+			grip: 'builder-test-grip',
+		} ) ) {
+			review.searchParams.set(
+				`cbuild[${ slot }]`,
+				String( parts[ sku ] )
+			);
+		}
+		review.searchParams.set( 'cbuild[step]', 'review' );
+		await page.goto( review.toString() );
+		for ( const box of await page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' )
+			.all() ) {
+			await box.check();
+		}
+		const add = page.locator( '.cbuild' ).getByRole( 'button', {
+			name: /^(Add to cart|Ajouter au panier)$/,
+		} );
+		if ( false === javaScriptEnabled ) {
+			// The form posts to the page it is on: its answer, loaded, is the page the add answers with.
+			const answered = page.waitForResponse(
+				( answer ) =>
+					'POST' === answer.request().method() &&
+					answer.request().isNavigationRequest()
+			);
+			await add.click();
+			await answered;
+			await page.waitForLoadState();
+		} else {
+			await addedToCart( page, () => add.click() );
+			await expect(
+				page.locator( '.cbuild-review__added' ),
+				"the builder's status"
+			).toContainText( taken );
+		}
+		// The Cart block is drawn by its script; the classic cart is the server's.
+		await page.goto(
+			false === javaScriptEnabled ? '/cart-test-classic-cart/' : '/cart/'
+		);
+		// WooCommerce's information notice, a status message (WCAG 4.1.3), once.
+		await expect(
+			page.getByRole( 'status' ).filter( { hasText: taken } ),
+			"among the cart's notices"
+		).toHaveCount( 1 );
+		await expect(
+			page.getByRole( 'status' ).filter( { hasText: taken } )
+		).toBeVisible();
+		const cart = ( await (
+			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
+		).json() ) as { items: Array< { id: number } > };
+		expect(
+			cart.items.filter( ( item ) => item.id === parts[ DECK ] ),
+			"one deck, the build's"
+		).toHaveLength( 1 );
 	} );
 
 	test( 'opened any other way, the deck step goes on as before', async ( {

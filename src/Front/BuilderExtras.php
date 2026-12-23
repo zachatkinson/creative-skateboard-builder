@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Cart\AloneHeld;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\AloneView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
@@ -17,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicHeld;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\TakeOverSaid;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -126,7 +128,9 @@ final readonly class BuilderExtras {
 		$editor          = $this->graphic->of( $state, Cast::str( $view['url'] ?? null ), $art );
 		$view['graphic'] = $editor;
 		$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
-		$view['step']    = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
+		// The review says a takeover of the deck bought alone once the add is done (#415, D-4077).
+		$view         = TakeOverSaid::onto( $view, $state, $art, AloneHeld::of( ... ) );
+		$view['step'] = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
 		// The deck step's artwork state: the picked deck a summary, the cards away (#375, D-3804).
 		$view['step'] = ArtworkState::onto( $view['step'], $choosing, $link, static fn( BuildLink $to ): string => $to->address( $base, $state->kit->slots ) );
 		// Where the picked deck's upload is, said after the build on the deck's pick (#295, D-2736, D-2743).

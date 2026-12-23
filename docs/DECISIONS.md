@@ -857,6 +857,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4017 · In the shop's lists, a deck sold only with artwork says Add artwork to this board and goes to its page · 2026-12-21](decisions/D-4017.md)
 - [D-4040 · A refusal email says the rest of the order goes ahead only where a line not refused goes ahead · 2026-12-21](decisions/D-4040.md)
 - [D-4070 · An order with a graphic waiting for staff carries `_cbuild_graphic_to_approve`, set from its lines' reviews · 2026-12-22](decisions/D-4070.md)
+- [D-4077 · A complete that takes over the deck bought alone says so, in the cart's notices and the builder's status · 2026-12-22](decisions/D-4077.md)
 
 ### Saved builds and privacy
 
@@ -2643,4 +2644,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4044 to D-4049
 - D-4051 to D-4054
 - D-4067 to D-4069
-- D-4077 to D-4079
+- D-4078 to D-4079

@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
+use CreativeBranding\SkateboardBuilder\Words\TakeOverWords;
 use WC_Product;
 use WP_REST_Request;
 
@@ -187,9 +188,10 @@ final class DeckAloneHooks implements Hookable {
 	/**
 	 * A line just added with a graphic takes over the lines of decks bought alone with the same graphic: a complete's
 	 * deck line, or the plain form's deck alone again, which a line WooCommerce added to holds once, one deck (the M23
-	 * audit's F7, D-4016).
+	 * audit's F7, D-4016). From 1.14.0 a complete's says so in the shop's notices (#415, D-4077).
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 A complete's takeover adds a notice.
 	 *
 	 * @param mixed $key       The line's cart key.
 	 * @param mixed $product   The product's ID.
@@ -200,8 +202,13 @@ final class DeckAloneHooks implements Hookable {
 	 */
 	public function added( mixed $key, mixed $product = 0, mixed $quantity = 1, mixed $variation = 0, mixed $chosen = array(), mixed $item = array() ): void {
 		unset( $product, $quantity, $variation, $chosen );
-		foreach ( DeckAloneTakeOver::over( Cast::str( $key ), $item ) as $over ) {
-			( $this->cart )()->remove( $over );
+		$over = DeckAloneTakeOver::over( Cast::str( $key ), $item );
+		foreach ( $over as $line ) {
+			( $this->cart )()->remove( $line );
+		}
+		// A complete's deck line says so, once, in the shop's notices; a deck alone again is the same deck (#415, D-4077).
+		if ( array() !== $over && null === AloneLine::graphic( $item ) ) {
+			wc_add_notice( esc_html( TakeOverWords::notice() ), 'notice' );
 		}
 		if ( null !== AloneLine::graphic( $item ) ) {
 			( $this->cart )()->setQuantity( Cast::str( $key ), 1 );
