@@ -20,6 +20,9 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](D-4080.md)
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](D-4081.md)
 - [D-4082 · The builder breaks a word only where its box can't hold it, and at 200 % text the review's rows flow as lines · 2026-12-22](D-4082.md)
+- [D-4083 · Two builds of one kit are named apart in the carts' names, Edit build and remove · 2026-12-23](D-4083.md)
+- [D-4084 · The review's heading is the step's h2 alone, and the proof's heading sits under it as an h3 · 2026-12-23](D-4084.md)
+- [D-4085 · Where focus goes after a press is read after a keyboard press, on every engine · 2026-12-23](D-4085.md)
 
 ## 1.13.0
 

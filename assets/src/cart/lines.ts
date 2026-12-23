@@ -2,7 +2,8 @@
  * The Cart and Checkout blocks' line filters (spec: Cart, checkout and orders, Showing it). The server says what
  * each line is of a build, under the plugin's namespace in the Store API's `extensions`; these give WooCommerce's
  * filters that answer and decide nothing. A part's row gets a class and its slot's label before its name, and
- * loses its remove link: the kit's line removes the build, and the server removes all of it whichever line goes.
+ * loses its remove link. A kit's row among several builds of its kit is named with its place, "Complete (1 of 2)",
+ * which the row's remove button says too (#412): the kit's line removes the build, and the server removes all of it whichever line goes.
  * A build removed is said once, by its kit's name, in the server's words, in place of a notice for each part.
  */
 export const SPACE = 'creative-skateboard-builder';
@@ -35,7 +36,9 @@ export const filters: Filters = {
 	},
 	itemName( value, extensions ) {
 		const { role, name } = told( extensions );
-		return role === 'part' && typeof name === 'string' && name !== ''
+		return ( role === 'part' || role === 'kit' ) &&
+			typeof name === 'string' &&
+			name !== ''
 			? name
 			: value;
 	},

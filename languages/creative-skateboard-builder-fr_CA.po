@@ -3784,8 +3784,8 @@ msgid "For a part, the key of the slot it fills."
 msgstr "Pour une pièce, la clé de l’emplacement qu’elle occupe."
 
 #: src/Cart/CartLineExtension.php:106
-msgid "For a part, its name with its slot's label."
-msgstr "Pour une pièce, son nom avec le libellé de son emplacement."
+msgid "For a part, its name with its slot's label. For a kit among several builds of it, its name with its place."
+msgstr "Pour une pièce, son nom avec le libellé de son emplacement. Pour un ensemble parmi plusieurs montages du même ensemble, son nom avec son rang."
 
 #: src/Cart/CartLineExtension.php:107
 msgid "For a part, what the cart says when its build is removed."

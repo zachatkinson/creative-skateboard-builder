@@ -3,7 +3,7 @@
  * button of the step's form, and the server answers with the width, one line saying why, and where none is in stock
  * the nearest widths that have decks. The kit's decks come in 8″ (6 decks) and 8.25″.
  */
-import { type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 import { axe } from './support/axe';
 import { overflows } from './support/builder-layout';
 import { builderReady, expect, inLocale, test } from './support/test';
@@ -35,6 +35,18 @@ async function press( page: Page, value: string ) {
 		.click();
 }
 
+/**
+ * Follows a control by the keyboard: focus on it, then Enter, as a shopper who reached it by Tab does. Where focus
+ * goes after a press is a keyboard user's outcome: a pointer's press focuses no button or link in Safari on macOS, so
+ * a test that clicked and then read focus failed on the Mac's WebKit and passed on Linux's (#417).
+ *
+ * @param control The button or link.
+ */
+async function enter( control: Locator ) {
+	await control.focus();
+	await control.press( 'Enter' );
+}
+
 test.describe( 'Help me pick a width (#381)', () => {
 	test( 'opens for a first board, and a shoe size is answered with the width and why, said and focused', async ( {
 		page,
@@ -50,8 +62,9 @@ test.describe( 'Help me pick a width (#381)', () => {
 		).toHaveCount( 4 );
 		await expect( guide.locator( '.cbuild-width__said' ) ).toBeHidden();
 
-		// 8.5 to 9 rides 8″ to 8.25″: both are in stock, the narrower as near the middle.
-		await press( page, 'shoe-2' );
+		// 8.5 to 9 rides 8″ to 8.25″: both are in stock, the narrower as near the middle. Pressed by the keyboard, so
+		// focus is read where a keyboard user has it on every engine (#417).
+		await enter( guide.locator( 'button[value="shoe-2"]' ) );
 		const why = guide.locator( '.cbuild-width__why' );
 		await expect( why ).toBeVisible();
 		await expect( why ).toContainText(
@@ -145,7 +158,8 @@ test.describe( 'Help me pick a width (#381)', () => {
 		await page.evaluate( () => {
 			document.documentElement.dataset.cbuildKept = '1';
 		} );
-		await page.locator( '.cbuild-width__ask a' ).click();
+		// By the keyboard, whose focus the guide takes from the link on every engine (#417).
+		await enter( page.locator( '.cbuild-width__ask a' ) );
 		const guide = page.locator( '.cbuild-width__guide' );
 		await expect( guide ).toHaveAttribute( 'open', '' );
 		await expect( guide.locator( '.cbuild-width__help' ) ).toHaveCount( 2 );

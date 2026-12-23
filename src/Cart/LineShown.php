@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Words\BuildCountWords;
 use CreativeBranding\SkateboardBuilder\Words\LineWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,9 +38,14 @@ final class LineShown {
 	 *
 	 * @since 1.9.0
 	 *
-	 * @param Closure(array<array-key, mixed>): (Told|null) $told What a cart item is of a build.
+	 * @since 1.14.0 `$place`.
+	 *
+	 * @param Closure(array<array-key, mixed>): (Told|null)                  $told  What a cart item is of a build.
+	 * @param (Closure(array<array-key, mixed>): array{0: int, 1: int})|null $place A kit's line's place among its kit's
+	 *                                                                              builds in the cart, and how many;
+	 *                                                                              none, one of one.
 	 */
-	public function __construct( private Closure $told ) {}
+	public function __construct( private Closure $told, private ?Closure $place = null ) {}
 
 	/**
 	 * A kit's line has no price of its own: its parts' lines carry it.
@@ -54,9 +60,11 @@ final class LineShown {
 	}
 
 	/**
-	 * A part's name, after its slot's label.
+	 * A part's name, after its slot's label; a kit's, with its place among its kit's builds where the cart holds more
+	 * than one, "Complete skateboard (1 of 2)", which the remove link's name says too (#412).
 	 *
 	 * @since 1.9.0
+	 * @since 1.14.0 A kit's name with its place.
 	 *
 	 * @param mixed $name The line's name, which may be a link.
 	 * @param mixed $item The cart item.
@@ -66,8 +74,11 @@ final class LineShown {
 			return $name;
 		}
 		$told = ( $this->told )( $item );
-		if ( null === $told || Options::ROLE_PART !== $told['role'] ) {
+		if ( null === $told ) {
 			return $name;
+		}
+		if ( Options::ROLE_KIT === $told['role'] ) {
+			return null === $this->place ? $name : BuildCountWords::named( $name, ...( $this->place )( $item ) );
 		}
 		return LineWords::named( esc_html( $told['label'] ), $name );
 	}
@@ -174,9 +185,12 @@ final class LineShown {
 	}
 
 	/**
-	 * The Store API's fields of a line, each empty where the line is of no build.
+	 * The Store API's fields of a line, each empty where the line is of no build. A part's name is its slot's label and
+	 * its own; a kit's, where the cart holds more than one build of the kit, its own with its place, which the Cart
+	 * block's line and remove button say (#412). Else the kit's is empty, and the block keeps the product's.
 	 *
 	 * @since 1.9.0
+	 * @since 1.14.0 A kit's name with its place.
 	 *
 	 * @param mixed       $item  The cart item.
 	 * @param string|null $title The line's product's title, or null where it has no product.
@@ -190,10 +204,29 @@ final class LineShown {
 			'build'   => $told['build'] ?? '',
 			'parent'  => $told['parent'] ?? '',
 			'slot'    => $told['slot'] ?? '',
-			'name'    => $part && null !== $title ? wp_kses_post( LineWords::named( esc_html( $told['label'] ?? '' ), $title ) ) : '',
+			'name'    => null === $told || null === $title || ! is_array( $item ) ? '' : $this->said( $item, $told, $title ),
 			/* translators: %s: the kit's name, such as Street complete. */
 			'removed' => $part && '' !== ( $told['kit'] ?? '' ) ? sprintf( __( '%s was removed from your cart.', 'creative-skateboard-builder' ), $told['kit'] ?? '' ) : '',
 		);
+	}
+
+	/**
+	 * A line's name in the Store API's fields: a part's, after its slot's label; a kit's, with its place where the cart
+	 * holds more than one build of the kit, else empty.
+	 *
+	 * @param array<array-key, mixed> $item  The cart item.
+	 * @param Told                    $told  What the item is of a build.
+	 * @param string                  $title The line's product's title.
+	 */
+	private function said( array $item, array $told, string $title ): string {
+		if ( Options::ROLE_PART === $told['role'] ) {
+			return wp_kses_post( LineWords::named( esc_html( $told['label'] ), $title ) );
+		}
+		if ( null === $this->place ) {
+			return '';
+		}
+		[ $place, $of ] = ( $this->place )( $item );
+		return $of > 1 ? wp_kses_post( BuildCountWords::named( $title, $place, $of ) ) : '';
 	}
 
 	/**

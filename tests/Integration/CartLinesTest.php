@@ -273,10 +273,32 @@ final class CartLinesTest extends CartTestCase {
 		self::assertCount( 1, $said, implode( ' | ', $said ) );
 		self::assertStringStartsWith( 'Complete (1 of 2) cannot be bought as it is now.', $said[0] );
 		self::assertStringContainsString( ' Complete (2 of 2) cannot be bought as it is now.', $said[0] );
-		foreach ( array( $first => '1 of 2', $second => '2 of 2' ) as $key => $place ) {
-			$data = apply_filters( 'woocommerce_get_item_data', array(), WC()->cart->get_cart()[ $key ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
-			self::assertContains( array( 'Build', $place ), array_map( static fn( array $entry ): array => array( $entry['key'] ?? '', $entry['value'] ?? '' ), $data ), $place );
+		// From 1.14.0 each line's name says its place, and no entry under Build says it again (#412, D-4083).
+		foreach ( array( $first => 'Complete (1 of 2)', $second => 'Complete (2 of 2)' ) as $key => $named ) {
+			$item = WC()->cart->get_cart()[ $key ];
+			self::assertSame( $named, apply_filters( 'woocommerce_cart_item_name', 'Complete', $item, $key ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			$data = apply_filters( 'woocommerce_get_item_data', array(), $item ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+			self::assertNotContains( 'Build', array_column( $data, 'key' ), $named );
 		}
+	}
+
+	// #412 (D-4083): two builds of one kit gave the classic cart and the Cart block the same names, "Edit build:
+	// Complete" twice and the remove links alike. Each kit line's name, its Edit build's and the Store API's name, which
+	// the Cart block's remove button says, carry its place; one build of a kit is named as before.
+	public function test_two_builds_of_one_kit_are_named_apart_in_both_carts(): void {
+		$keys = array( $this->kitLine(), $this->kitLine() );
+		$said = array_column( $this->cart( 'GET', '' )->get_data()['items'], null, 'key' );
+		foreach ( $keys as $at => $key ) {
+			$named = sprintf( 'Complete (%d of 2)', $at + 1 );
+			$item  = WC()->cart->get_cart()[ $key ];
+			self::assertSame( $named, apply_filters( 'woocommerce_cart_item_name', 'Complete', $item, $key ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			$data = apply_filters( 'woocommerce_get_item_data', array(), $item ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+			self::assertStringContainsString( 'aria-label="Edit build: ' . $named . '"', implode( ' ', array_column( $data, 'display' ) ) );
+			self::assertSame( $named, ( (array) $said[ $key ]['extensions']->{'creative-skateboard-builder'} )['name'] ?? null );
+		}
+		WC()->cart->remove_cart_item( $keys[1] );
+		$item = WC()->cart->get_cart()[ $keys[0] ];
+		self::assertSame( 'Complete', apply_filters( 'woocommerce_cart_item_name', 'Complete', $item, $keys[0] ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
 	}
 
 	public function test_one_build_of_a_kit_carries_no_place(): void {

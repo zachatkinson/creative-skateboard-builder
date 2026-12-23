@@ -99,6 +99,6 @@ final class ClassicLines {
 	 * What the carts show of a line, from what BuildLine says it is.
 	 */
 	private function shown(): LineShown {
-		return new LineShown( $this->line->told( ... ) );
+		return new LineShown( $this->line->told( ... ), static fn( array $item ): array => KitPlace::of( $item ) );
 	}
 }

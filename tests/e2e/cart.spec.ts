@@ -148,11 +148,45 @@ async function groupedUnder( kit: Locator, part: Locator ) {
 	await editable( kit, part );
 }
 
+/**
+ * Two builds of one kit, each kit line's Edit build and remove named by its place among them, as the cart's notices
+ * name them (#412, D-3845), so a screen reader's list of links tells them apart. Neither is named alone.
+ *
+ * @param kits   The two kit lines, in the cart's order.
+ * @param remove The selector of a line's remove control.
+ */
+async function toldApart( kits: Locator, remove: string ) {
+	await expect( kits ).toHaveCount( 2 );
+	for ( const at of [ 1, 2 ] ) {
+		const kit = kits.nth( at - 1 );
+		const named = `Cart test kit (${ at } of 2)`;
+		await expect( kit.locator( 'a.cbuild-edit' ) ).toHaveAccessibleName(
+			`Edit build: ${ named }`
+		);
+		await expect( kit.locator( remove ) ).toHaveAccessibleName(
+			`Remove ${ named } from cart`
+		);
+	}
+}
+
 test.describe( 'A build in the Cart block', () => {
 	test.beforeEach( ( {}, info ) => {
 		test.skip(
 			info.project.name === JS_OFF,
 			'The Cart block is drawn by its script.'
+		);
+	} );
+
+	// #412: two builds of one kit, each kit line's links named apart.
+	test( 'names each of two builds of one kit apart, in Edit build and remove', async ( {
+		page,
+	} ) => {
+		await add( page );
+		await add( page );
+		await page.goto( '/cart/' );
+		await toldApart(
+			page.locator( '.wc-block-cart-items__row.cbuild-kit' ),
+			'.wc-block-cart-item__remove-link'
 		);
 	} );
 
@@ -557,6 +591,16 @@ test.describe( 'A build in a classic cart and checkout', () => {
 
 	test.beforeEach( async ( { context } ) => {
 		await withLook( context, { classic: '1' } );
+	} );
+
+	// #412: two builds of one kit, each kit line's links named apart, with the script and without it.
+	test( 'names each of two builds of one kit apart, in Edit build and remove', async ( {
+		page,
+	} ) => {
+		await add( page );
+		await add( page );
+		await page.goto( '/cart-test-classic-cart/' );
+		await toldApart( page.locator( 'tr.cbuild-kit' ), 'a.remove' );
 	} );
 
 	test( 'is grouped and locked, and is placed as an order with an offline method', async ( {

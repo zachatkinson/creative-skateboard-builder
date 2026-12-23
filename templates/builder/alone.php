@@ -17,9 +17,10 @@ defined( 'ABSPATH' ) || exit;
 <section class="cbuild-alone" aria-labelledby="cbuild-alone-heading" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.alone.shown">
 	<h3 class="cbuild-alone__heading" id="cbuild-alone-heading" tabindex="-1" data-wp-bind--autofocus="state.view.alone.shown"><?php esc_html_e( 'Your deck', 'creative-skateboard-builder' ); ?></h3>
 	<?php
-	$cbuild_proof_id = 'cbuild-alone-proof';
+	$cbuild_proof_id    = 'cbuild-alone-proof';
+	$cbuild_proof_level = 4;
 	require __DIR__ . '/proof.php';
-	unset( $cbuild_proof_id );
+	unset( $cbuild_proof_id, $cbuild_proof_level );
 	?>
 	<p class="cbuild-alone__deck"><span data-wp-text="state.view.alone.name"></span> <span data-wp-text="state.view.alone.price"></span></p>
 	<?php // A page post with or without the script: the server adds the deck as its own line, or says why not (D-3814). ?>

@@ -645,6 +645,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4038 · The blank start's axe check reads the builder at its end, where the bar covers nothing · 2026-12-22](decisions/D-4038.md)
 - [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](decisions/D-4080.md)
 - [D-4082 · The builder breaks a word only where its box can't hold it, and at 200 % text the review's rows flow as lines · 2026-12-22](decisions/D-4082.md)
+- [D-4083 · Two builds of one kit are named apart in the carts' names, Edit build and remove · 2026-12-23](decisions/D-4083.md)
+- [D-4084 · The review's heading is the step's h2 alone, and the proof's heading sits under it as an h3 · 2026-12-23](decisions/D-4084.md)
 
 ### Motion
 
@@ -1592,6 +1594,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4060 · The placement benchmark times 100 placements, so its p95 is not the second slowest · 2026-12-22](decisions/D-4060.md)
 - [D-4061 · A width's press in the tests waits for the page it loads to be ready · 2026-12-22](decisions/D-4061.md)
 - [D-4062 · The visual shots take the builder on a whole pixel, its bar out of its sticky layer · 2026-12-22](decisions/D-4062.md)
+- [D-4085 · Where focus goes after a press is read after a keyboard press, on every engine · 2026-12-23](decisions/D-4085.md)
 
 ### Releases and the repository
 
@@ -2648,4 +2651,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4044 to D-4049
 - D-4051 to D-4054
 - D-4067 to D-4069
-- D-4083 to D-4084
+- D-4086 to D-4089

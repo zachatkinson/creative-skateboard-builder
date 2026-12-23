@@ -87,7 +87,7 @@ final class CartLineExtension {
 	 */
 	public function extension( mixed $item = null ): array {
 		$product = is_array( $item ) ? ( $item['data'] ?? null ) : null;
-		return ( new LineShown( $this->line->told( ... ) ) )->extension( $item, $product instanceof WC_Product ? $product->get_title() : null );
+		return ( new LineShown( $this->line->told( ... ), static fn( array $item ): array => KitPlace::of( $item ) ) )->extension( $item, $product instanceof WC_Product ? $product->get_title() : null );
 	}
 
 	/**
@@ -103,7 +103,7 @@ final class CartLineExtension {
 			'build'   => __( 'The build\'s identifier.', 'creative-skateboard-builder' ),
 			'parent'  => __( 'For a part, its kit\'s cart item key.', 'creative-skateboard-builder' ),
 			'slot'    => __( 'For a part, the key of the slot it fills.', 'creative-skateboard-builder' ),
-			'name'    => __( 'For a part, its name with its slot\'s label.', 'creative-skateboard-builder' ),
+			'name'    => __( 'For a part, its name with its slot\'s label. For a kit among several builds of it, its name with its place.', 'creative-skateboard-builder' ),
 			'removed' => __( 'For a part, what the cart says when its build is removed.', 'creative-skateboard-builder' ),
 		);
 		$schema    = array();
