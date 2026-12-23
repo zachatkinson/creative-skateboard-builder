@@ -440,6 +440,8 @@ case " $* " in
 		exit 0 ;;
 esac
 [ -z "${CBUILD_STUB_UNMAPPED:-}" ] || echo "Not run: a change above can'"'"'t be mapped to some of the tests. Run the full /verify."
+# Reads what it was given on its standard input, as a Playwright or wp-env run under /verify may.
+[ -z "${CBUILD_STUB_READS:-}" ] || cat > /dev/null
 [ focused != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub verify 'echo "verify $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE} ${CBUILD_VERIFY_BROWSER:+browser=$CBUILD_VERIFY_BROWSER}" | sed "s/  */ /g; s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
@@ -594,6 +596,10 @@ check "a green run that is not the full set (no marker of HEAD's code) fails it"
 hb_run "$hb_head" completed failure 'Browser shard (newest, chromium-desktop, 1 of 3):The shard'"'"'s spec files'
 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-red.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a red run fails it, naming the failed job" "[ '$hb_code' = 1 ] && grep -qF 'run 7 ended failure: Browser shard (newest, chromium-desktop, 1 of 3)' '$work/hb-ci-red.out'"
+# A step that reads its standard input took the steps listed after it, CI's among them, and a red run handed back
+# "Handback: green." (m24-a, 22 Dec): no step reads the list.
+CBUILD_STUB_READS=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-stdin.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a step that reads its standard input leaves the steps after it to run: the red run still fails it" "[ '$hb_code' = 1 ] && grep -qE \"^  FAILED +CI's full set \" '$work/hb-ci-stdin.out'"
 # A lane commits its .po alone (D-922), so CI's strict i18n check is red on a lane's branch that changed a string, and
 # the steps after it in its job do not run. The browser shards are the step handed over: green, they pass it, and the
 # handback's own i18n check, on the POT made as the landing makes it, still runs.
