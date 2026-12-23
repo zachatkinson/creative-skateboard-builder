@@ -262,12 +262,16 @@ test.describe( "The builder's styles", () => {
 										right: name.right,
 									}
 								: null,
-							// The step shown, where its name sits under its pill and not at either end of the row.
+							// The step shown, where its name sits under its pill and not at either end of the row: a step before
+							// it and after it, not the list's template, which the server's markup has before the first step
+							// (#403).
 							under:
 								name &&
 								pill &&
 								name.top >= pill.bottom - 1 &&
-								current?.previousElementSibling &&
+								current?.previousElementSibling?.matches(
+									'li'
+								) &&
 								current.nextElementSibling
 									? {
 											name:

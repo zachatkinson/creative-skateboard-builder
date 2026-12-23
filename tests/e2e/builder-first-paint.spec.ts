@@ -183,63 +183,27 @@ test.describe( 'The builder on a page read in part (#370)', () => {
 
 /**
  * In the page: where each element of the builder is seen, in the page's own coordinates, keyed by its tag and classes and
- * which of those it is, in a document given, or the page's own. Given the markup, it draws it first in a frame the size
- * of the page, as the browser lays it out before any script runs, its styles read and its fonts loaded.
- *
- * @param html The page's markup, its scripts taken out; none for the page itself.
+ * which of those it is.
  */
-async function placesSeen(
-	html?: string
-): Promise< Record< string, string > > {
-	let read = document;
-	let view: Window = window;
+function placesSeen(): Record< string, string > {
 	// The page at its top, as served, so what sticks is where it is at the first paint.
 	window.scrollTo( 0, 0 );
-	if ( undefined !== html ) {
-		const frame = document.createElement( 'iframe' );
-		frame.style.cssText =
-			'position: fixed; inset: 0; inline-size: 100%; block-size: 100%; border: 0';
-		document.body.append( frame );
-		read = frame.contentDocument!;
-		view = frame.contentWindow!;
-		read.open();
-		read.write( html );
-		read.close();
-		await Promise.all(
-			[
-				...read.querySelectorAll< HTMLLinkElement >(
-					'link[rel=stylesheet]'
-				),
-			]
-				.filter( ( link ) => ! link.sheet )
-				.map(
-					( link ) =>
-						new Promise( ( done ) => {
-							link.addEventListener( 'load', done );
-							link.addEventListener( 'error', done );
-						} )
-				)
-		);
-		await Promise.all(
-			[ ...read.fonts ].map( ( face ) => face.load().catch( () => face ) )
-		);
-	}
 	const places: Record< string, string > = {};
 	const counts: Record< string, number > = {};
-	for ( const element of read.querySelectorAll( '.cbuild *' ) ) {
+	for ( const element of document.querySelectorAll( '.cbuild *' ) ) {
 		const box = element.getBoundingClientRect();
 		if (
 			box.width > 0 &&
 			box.height > 0 &&
-			'visible' === view.getComputedStyle( element ).visibility
+			'visible' === getComputedStyle( element ).visibility
 		) {
 			const name = `${ element.tagName.toLowerCase() }.${ [
 				...element.classList,
 			].join( '.' ) }`;
 			counts[ name ] = ( counts[ name ] ?? 0 ) + 1;
 			places[ `${ name } #${ counts[ name ] }` ] = [
-				box.x + view.scrollX,
-				box.y + view.scrollY,
+				box.x + window.scrollX,
+				box.y + window.scrollY,
 			]
 				.map( Math.round )
 				.join( ',' );
@@ -281,10 +245,16 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 					).text(),
 					'script'
 				);
-				await page.setContent(
-					'<!doctype html><title>As served</title>'
+				// Drawn in a page of its own at the same address, which is loaded once its styles are read; its fonts loaded too.
+				const still = await page.context().newPage();
+				await still.setViewportSize( size );
+				await still.route( target.toString(), ( route ) =>
+					route.fulfill( { body: served, contentType: 'text/html' } )
 				);
-				const first = await page.evaluate( placesSeen, served );
+				await still.goto( target.toString() );
+				await still.evaluate( () => document.fonts.ready );
+				const first = await still.evaluate( placesSeen );
+				await still.close();
 				// Where the engine reports layout shifts (Chromium), the page's CLS from its load, its script held back as a
 				// slow line holds it, so the page is painted before the script runs: 0.243 at 390 px, 0.300 at 320 px and
 				// 0.539 bought alone on the demo before (#403).
@@ -292,10 +262,10 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 				await page.route(
 					/\/build\/builder\/view\.js/,
 					async ( route ) => {
-						// Fixed wait: the time a slow line takes to bring the builder's script, past the page's first paint.
-						await new Promise( ( done ) =>
-							setTimeout( done, 1000 )
-						);
+						await new Promise( ( done ) => {
+							// Fixed wait: the time a slow line takes to bring the builder's script, past the page's first paint.
+							setTimeout( done, 1000 );
+						} );
 						await route.continue();
 					}
 				);
@@ -313,7 +283,7 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 				await expect(
 					page.locator( '.cbuild-graphic__controls' )
 				).toBeVisible();
-				const live = await page.evaluate( placesSeen, undefined );
+				const live = await page.evaluate( placesSeen );
 				expect(
 					Object.keys( live ).filter( ( which ) =>
 						which.startsWith( 'ul.cbuild-graphic__legend' )
