@@ -656,6 +656,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4083 · Two builds of one kit are named apart in the carts' names, Edit build and remove · 2026-12-23](decisions/D-4083.md)
 - [D-4084 · The review's heading is the step's h2 alone, and the proof's heading sits under it as an h3 · 2026-12-23](decisions/D-4084.md)
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](decisions/D-4101.md)
+- [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
 
 ### Motion
 

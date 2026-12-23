@@ -39,19 +39,23 @@ final class PlaceWords {
 	 *
 	 * @param Placement $at   The placement, as kept.
 	 * @param DeckSize  $deck The deck it is on.
+	 * @param ArtSize   $art  The graphic's size, whose proportion gives its turned box.
 	 */
-	public static function of( Placement $at, DeckSize $deck ): string {
-		return ListWords::sentencesOf( array( self::size( $at, $deck ), ...self::where( $at ) ) );
+	public static function of( Placement $at, DeckSize $deck, ArtSize $art ): string {
+		return ListWords::sentencesOf( array( self::size( $at, $deck, $art ), ...self::where( $at ) ) );
 	}
 
 	/**
-	 * Its width as a share of the deck's, and its turn.
+	 * What it covers across the deck as a share of the deck's width, and its turn. Turned, that is its turned box's
+	 * width, as Fit to deck and Fill to edges measure it, not its own width along its turned sides: turned a quarter and
+	 * fitted, it spans the deck and is said so (W1 of the M24 walkthrough, D-4106).
 	 *
 	 * @param Placement $at   The placement.
 	 * @param DeckSize  $deck The deck.
+	 * @param ArtSize   $art  The graphic's size.
 	 */
-	private static function size( Placement $at, DeckSize $deck ): string {
-		$share = PlainNumber::of( (int) round( 100 * $at->width / max( 1, $deck->width ) ) );
+	private static function size( Placement $at, DeckSize $deck, ArtSize $art ): string {
+		$share = PlainNumber::of( (int) round( 100 * 2 * $art->box( $at )[0] / max( 1, $deck->width ) ) );
 		if ( 0 === $at->turn ) {
 			/* translators: %s: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228). */
 			return sprintf( __( 'Your graphic is %s %% of the deck\'s width, not turned.', 'creative-skateboard-builder' ), $share );
