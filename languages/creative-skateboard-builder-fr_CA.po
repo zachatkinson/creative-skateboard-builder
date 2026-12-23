@@ -6629,6 +6629,12 @@ msgstr "Demandez à votre hébergeur d’activer l’extension Imagick ou GD de 
 msgid "Needs %s risers with your trucks"
 msgstr "Demande des risers de %s avec vos trucks"
 
+#. translators: %s: the riser's thickness the wheels need, such as ¼″.
+#: src/Words/FindingWords.php:70
+#, php-format
+msgid "Too thin for your wheels, which need %s"
+msgstr "Trop mince pour vos roues, qui demandent %s"
+
 #. translators: 1: the wheels' diameter, such as 56 mm. 2: a riser's thickness, such as ½″.
 #: src/Words/FindingWords.php:69
 #, php-format
