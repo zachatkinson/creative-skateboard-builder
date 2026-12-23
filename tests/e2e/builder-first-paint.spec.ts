@@ -269,6 +269,10 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 						await route.continue();
 					}
 				);
+				// A shopper arriving, at the page's top: Chromium takes a visit to the address it shows as a reload, which
+				// puts the page back where the upload left it, and there the theme's own font, arriving after the first
+				// paint on CI's runner, moved the editor 70 px as its words were drawn (CI run 51212562845, 0.1103).
+				await page.goto( 'about:blank' );
 				await page.goto( target.toString() );
 				await builderReady( page );
 				const shifts = await shiftsOf( page );
