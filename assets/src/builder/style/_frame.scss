@@ -43,11 +43,23 @@ $-panel-min: 23.75rem;
 	// First in the builder's column, as the layout's comment above has it.
 	order: -1;
 	position: sticky;
-	inset-block-start: var(--cbuild-top, 0px);
+	// Where 12rem of the page's own text is more than the stage's height, as at 200 % text on a 640 px phone, the stage
+	// is at least 16rem and scrolls with the page, so its words and the board are whole (WCAG 1.4.4, 1.4.10): a sticky
+	// box set that difference times 999 above the screen never sticks. A media query reads the browser's first text
+	// size, not the page's, so the stage's own lengths decide. A screen wider than it is tall by more than 12rem, a
+	// phone held sideways, keeps its strip with the words beside the board (W3 of the M24 walkthrough, D-4108).
+	inset-block-start: min(
+		var(--cbuild-top, 0px),
+		(12rem - max(var(--cbuild-stage-height, 34svh), 100vw - 100svh)) * -999
+	);
 	z-index: 2;
 	display: grid;
 	box-sizing: border-box;
 	block-size: var(--cbuild-stage-height, 34svh);
+	min-block-size: min(
+		16rem,
+		(12rem - max(var(--cbuild-stage-height, 34svh), 100vw - 100svh)) * 999
+	);
 	padding: var(--cbuild-gap-small) var(--cbuild-gap-small) 0;
 	overflow: hidden;
 	background: var(--cbuild-ground);
