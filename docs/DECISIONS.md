@@ -587,6 +587,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4093 · The builder's styles held to 10,520 B, for #406's press-time rule · 2026-12-23](decisions/D-4093.md)
 - [D-4094 · The view the editor asks for again keeps what the shopper did while it was on its way · 2026-12-23](decisions/D-4094.md)
 - [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](decisions/D-4100.md)
+- [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](decisions/D-4105.md)
 
 ### Accessibility
 
@@ -2660,6 +2661,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4044 to D-4049
 - D-4051 to D-4054
 - D-4067 to D-4069
-- D-4085 to D-4094
+- D-4086 to D-4089
 - D-4097 to D-4099
 - D-4102 to D-4104

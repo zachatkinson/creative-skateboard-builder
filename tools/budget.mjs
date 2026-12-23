@@ -22,8 +22,8 @@
  * From 1.13.0 the builder's styles, build/builder/style-index.css and its right-to-left copy, have 10,512 B (D-3805),
  * and its script, build/builder/view.js, 15,584 B, Zach's call on 20 Dec (D-3827, D-3829): M23's lanes took the
  * styles to 10,390 B and the script to 15,456 B on the merged tree; each line is that and about 1 %, rounded up to
- * 16 B. From 1.14.0 the styles have 10,520 B, Zach's call on 23 Dec (D-4093): #406's press-time rule needed 3 B and
- * no dead rule was found to pay for it. Every other stylesheet keeps 10 kB, and every other script 15 kB.
+ * 16 B. In 1.14.0 the styles kept 10,512 B (D-4105): the 10,520 B Zach allowed for #406 (D-4093) was not needed once
+ * #408 took 13 B away. Every other stylesheet keeps 10 kB, and every other script 15 kB.
  *
  * DataViews' parts that no screen draws as it loads are chunks of their own, loaded once drawn (tools/admin-chunks.cjs,
  * D-680): the date controls, the layouts but the table, and a filter's search. Each is held to the screens' line on
@@ -52,7 +52,7 @@ const BUILDER = {
 	...Object.fromEntries(
 		[ 'style-index.css', 'style-index-rtl.css' ].map( ( file ) => [
 			join( 'build', 'builder', file ),
-			10520,
+			10512,
 		] )
 	),
 	[ join( 'build', 'builder', 'view.js' ) ]: 15584,
