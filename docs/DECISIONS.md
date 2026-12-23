@@ -649,6 +649,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4082 · The builder breaks a word only where its box can't hold it, and at 200 % text the review's rows flow as lines · 2026-12-22](decisions/D-4082.md)
 - [D-4083 · Two builds of one kit are named apart in the carts' names, Edit build and remove · 2026-12-23](decisions/D-4083.md)
 - [D-4084 · The review's heading is the step's h2 alone, and the proof's heading sits under it as an h3 · 2026-12-23](decisions/D-4084.md)
+- [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](decisions/D-4101.md)
 
 ### Motion
 
@@ -2656,4 +2657,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4067 to D-4069
 - D-4086 to D-4094
 - D-4097 to D-4099
-- D-4101 to D-4104
+- D-4102 to D-4104

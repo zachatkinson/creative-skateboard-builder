@@ -853,4 +853,73 @@ test.describe( 'the graphic editor', () => {
 			'its top on the deck'
 		).toBe( true );
 	} );
+
+	// #411 (D-4101): a move, a scale, a turn or a fit changed the graphic with nothing said. Each placed change says where
+	// the graphic is now, once, in the polite region: keys held down are one change, said at the pause.
+	test( 'says where the graphic is after each move, scale, turn and fit, once each', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'The controls need the script.'
+		);
+		await upload( page );
+		const said = page.locator( '#cbuild-graphic [aria-live="polite"]' );
+		// Each change of the region's words counted on the region itself.
+		await said.evaluate( ( region: HTMLElement ) => {
+			region.dataset.changes = '0';
+			new MutationObserver( () => {
+				region.dataset.changes = String(
+					Number( region.dataset.changes ) + 1
+				);
+			} ).observe( region, {
+				childList: true,
+				characterData: true,
+				subtree: true,
+			} );
+		} );
+		await adjust( page );
+		const button = ( name: RegExp ) => page.getByRole( 'button', { name } );
+		const right = button(
+			/^(Move graphic right|Déplacer l’image à droite)$/
+		);
+		await right.click();
+		await expect( said ).toHaveText(
+			/^(Your graphic is \d+\s% of the deck's width, not turned\. It is ⅛″ right of centre\.|Votre image fait \d+\s% de la largeur de la planche, sans rotation\. Elle est à ⅛\spo à droite du centre\.)/
+		);
+		// Five presses as fast as keys repeat: one placement, said once.
+		const before = Number( await said.getAttribute( 'data-changes' ) );
+		await right.focus();
+		for ( let press = 0; press < 5; press++ ) {
+			await page.keyboard.press( 'ArrowRight' );
+		}
+		await expect( said ).toHaveText(
+			/(¾″ right of centre|¾\spo à droite du centre)/
+		);
+		// Fixed wait: past the editor's pause and its second between sayings, so a second saying would have come.
+		await page.waitForTimeout( 1500 );
+		expect( Number( await said.getAttribute( 'data-changes' ) ) ).toBe(
+			before + 1
+		);
+		const share = async () =>
+			Number(
+				/(\d+)\s%/.exec( ( await said.textContent() ) ?? '' )?.[ 1 ]
+			);
+		const was = await share();
+		await button( /^(Larger|Plus grand)$/ ).click();
+		await expect.poll( share ).toBeGreaterThan( was );
+		await button( /^(Turn right 90°|Tourner à droite de 90°)$/ ).click();
+		await expect( said ).toHaveText(
+			/(turned 90° clockwise|tournée de 90° dans le sens horaire)/
+		);
+		await button( /^(Fit to deck|Ajuster à la planche)$/ ).click();
+		await expect( said ).toHaveText(
+			/(It is centred on the deck\.|Elle est centrée sur la planche\.)/
+		);
+		// The deck's picture keeps its short name.
+		await expect(
+			page.locator( '#cbuild-graphic .cbuild-graphic__deck' )
+		).not.toHaveAccessibleName( /%/ );
+	} );
 } );

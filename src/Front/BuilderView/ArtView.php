@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
 use CreativeBranding\SkateboardBuilder\Words\BareWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PlaceWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -109,7 +110,7 @@ final class ArtView {
 	 * What the editor says of a placed graphic: its resolution and the advice that would help, and of the deck's edges,
 	 * those past the safe area, those it may be cut off at and those it leaves bare; and from 1.11.0 what the editor says
 	 * aloud once a move is placed, those sentences put together here, not by the script (the 1.11.0 release audit's U-1,
-	 * D-3545).
+	 * D-3545), from 1.14.0 after where the graphic now sits (#411, D-4101).
 	 *
 	 * @param PlacedGraphic $placed The graphic on its deck.
 	 * @param ArtSize       $art    Its size.
@@ -119,6 +120,8 @@ final class ArtView {
 		$at    = $placed->placed->placement;
 		$bare  = Covering::bare( $placed->size, $art, $at );
 		$words = array(
+			// From 1.14.0 where it is, first, so each placement changes what is said and is said once (#411, D-4101).
+			'place'      => PlaceWords::of( $at, $placed->size ),
 			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297), by the rule the review's
 			// summary asks too (#364, D-3710).
 			'resolution' => ArtWords::resolution( $placed->placed, FitAdvice::sharpens( $placed->size, $art, $at ) ),
