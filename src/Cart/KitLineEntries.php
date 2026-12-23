@@ -40,7 +40,8 @@ final class KitLineEntries {
 	 * @param array<mixed, mixed> $item    The cart item.
 	 * @param Kits                $kits    The shop's kits.
 	 * @param BuilderAddress|null $address Where each kit's builder is, or none.
-	 * @param string              $name    The line's product's name.
+	 * @param string              $name    The line's product's name, with its place among its kit's builds where the
+	 *                                     cart holds more than one (#412).
 	 * @param bool                $priced  Whether the line's product costs anything.
 	 * @param string              $fee     What the line charges in the cart, as HTML.
 	 * @return array<mixed>
