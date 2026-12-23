@@ -97,3 +97,46 @@ export async function axe(
 		) }`
 	).toEqual( [] );
 }
+
+/**
+ * A region's headings as a screen reader lists them (#413): in order with no level skipped, by axe's heading-order
+ * where the page runs a script, and no heading saying what another says, as the review's hidden h3 said the step's
+ * h2 again. A heading hidden from everyone is left out, as a screen reader leaves it.
+ *
+ * @param page    The page.
+ * @param name    What is being checked, for the message.
+ * @param include The CSS selector of the region.
+ * @param script  Whether the page runs a script, which axe runs as.
+ */
+export async function headingOutline(
+	page: Page,
+	name: string,
+	include: string,
+	script: boolean
+) {
+	const said = (
+		await page.locator( include ).getByRole( 'heading' ).allTextContents()
+	).map( ( text ) => text.replace( /\s+/g, ' ' ).trim() );
+	const twice = said.filter( ( text, at ) =>
+		said.some(
+			( other, where ) =>
+				where !== at && '' !== text && other.includes( text )
+		)
+	);
+	expect( twice, `${ name }: ${ JSON.stringify( said ) }` ).toEqual( [] );
+	if ( ! script ) {
+		return;
+	}
+	const firefox =
+		'firefox' === page.context().browser()?.browserType().name();
+	const results = await new AxeBuilder(
+		firefox ? { page, axeSource: FIREFOX_AXE } : { page }
+	)
+		.withRules( [ 'heading-order' ] )
+		.include( include )
+		.analyze();
+	expect(
+		results.violations.flatMap( ( v ) => v.nodes.map( ( n ) => n.html ) ),
+		`${ name }: heading-order`
+	).toEqual( [] );
+}

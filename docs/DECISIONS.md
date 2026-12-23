@@ -643,6 +643,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4038 · The blank start's axe check reads the builder at its end, where the bar covers nothing · 2026-12-22](decisions/D-4038.md)
 - [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](decisions/D-4080.md)
 - [D-4082 · The builder breaks a word only where its box can't hold it, and at 200 % text the review's rows flow as lines · 2026-12-22](decisions/D-4082.md)
+- [D-4084 · The review's heading is the step's h2 alone, and the proof's heading sits under it as an h3 · 2026-12-23](decisions/D-4084.md)
 
 ### Motion
 
@@ -2647,4 +2648,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4051 to D-4054
 - D-4067 to D-4069
 - D-4078 to D-4079
-- D-4083 to D-4084
+- D-4083

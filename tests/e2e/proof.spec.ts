@@ -8,7 +8,7 @@ import { builderFixture } from './support/fixture';
 import { withLook } from './support/look';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { axe } from './support/axe';
+import { axe, headingOutline } from './support/axe';
 import { addedToCart } from './support/cart';
 import { expectGuidesShow, guideTones } from './support/guides';
 import { wp } from './support/cli';
@@ -288,6 +288,13 @@ test.describe( 'the proof at the review', () => {
 		if ( javaScriptEnabled ) {
 			await axe( page, 'the review with the proof', '.cbuild' );
 		}
+		// #413: the proof's heading sits under the step's, with no level between them.
+		await headingOutline(
+			page,
+			'the review with the proof',
+			'.cbuild',
+			javaScriptEnabled
+		);
 	} );
 
 	// #288 and the walkthrough's D-1 (D-2815): once confirmed, the Cart block's kit line and deck line show the graphic,
