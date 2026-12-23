@@ -35,5 +35,8 @@ final class FindingMessagesTest extends TestCase {
 		// W6 (D-4107): a finding other than R3's riser one has no short label on a riser's card either.
 		$missing = new Finding( RuleId::R1, Severity::Block, MessageCode::SpecMissing, Source::Maker, array( 'risers' ), array( 'spec' => 'riser_thickness' ) );
 		self::assertSame( '', FindingMessages::of( array( $missing ), 'risers' )[0]['short'] );
+		// And R3's, should it come with no riser's thickness, says nothing rather than a sentence with a gap in it.
+		$bare = new Finding( RuleId::R3, Severity::Warn, MessageCode::WheelNeedsRiser, Source::Maker, array( 'risers' ), array() );
+		self::assertSame( '', FindingMessages::of( array( $bare ), 'risers' )[0]['short'] );
 	}
 }

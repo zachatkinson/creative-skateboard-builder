@@ -54,23 +54,6 @@ final class FindingWords {
 	}
 
 	/**
-	 * A riser card's short label for R3's finding, or empty: a riser too thin for the wheels says so, and what they need.
-	 * The wheels' own label names the riser they need, which on a riser's card reads as if it named a different riser
-	 * (W6 of the M24 walkthrough, D-4107).
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param Finding $finding The finding.
-	 */
-	public static function riserShort( Finding $finding ): string {
-		if ( MessageCode::WheelNeedsRiser !== $finding->code ) {
-			return '';
-		}
-		/* translators: %s: the riser's thickness the wheels need, such as ¼″. */
-		return sprintf( __( 'Too thin for your wheels, which need %s', 'creative-skateboard-builder' ), self::value( $finding, 'riser' ) );
-	}
-
-	/**
 	 * Why the risers step appeared, from R3's finding on the wheels picked (spec: Risers, "It opens on the riser that
 	 * clears them, with the reason"), or empty for any other finding.
 	 *

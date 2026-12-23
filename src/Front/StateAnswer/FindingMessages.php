@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Words\RiserWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,7 +42,7 @@ final class FindingMessages {
 				'code'     => $finding->code->value,
 				'severity' => $finding->severity->value,
 				'text'     => FindingWords::finding( $finding ),
-				'short'    => SlotKey::RISERS === $slot ? FindingWords::riserShort( $finding ) : FindingWords::short( $finding ),
+				'short'    => SlotKey::RISERS === $slot ? RiserWords::short( $finding ) : FindingWords::short( $finding ),
 			);
 		}
 		return $messages;
