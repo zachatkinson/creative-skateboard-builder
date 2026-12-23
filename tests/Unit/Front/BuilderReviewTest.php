@@ -67,6 +67,12 @@ final class BuilderReviewTest extends BuilderTestCase {
 					'link'  => 'Search decks',
 					'url'   => '',
 				),
+				// From 1.14.0 the nearest widths for a width with none in stock (#414, D-4092): none.
+				'nearest' => array(
+					'shown'   => false,
+					'nearest' => '',
+					'widths'  => array(),
+				),
 				// A guide not shown has no words either, from 1.2.0 (#114).
 				'guide'   => array(
 					'open'    => false,

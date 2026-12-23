@@ -8,6 +8,8 @@ import { axe } from './support/axe';
 import { overflows } from './support/builder-layout';
 import { builderReady, expect, inLocale, test } from './support/test';
 import { shelf } from './support/shelf';
+import { builderFixture } from './support/fixture';
+import { runPhp } from './support/builder';
 
 /**
  * The deck step, its question answered.
@@ -53,6 +55,12 @@ test.describe( 'Help me pick a width (#381)', () => {
 		javaScriptEnabled,
 	}, info ) => {
 		await deckFor( page, 'first' );
+		// A first board's shopper does not ride yet (#407, D-4091): the question asks which width suits them.
+		await expect(
+			page.locator( '.cbuild-width > .cbuild-width__legend' )
+		).toHaveText(
+			/^(Which width suits you\?|Quelle largeur vous convient\u00a0\?)$/
+		);
 		const guide = page.locator( '.cbuild-width__guide' );
 		await expect( guide ).toHaveAttribute( 'open', '' );
 		await expect( guide.locator( '.cbuild-width__help' ) ).toHaveCount( 2 );
@@ -193,4 +201,44 @@ test.describe( 'Help me pick a width (#381)', () => {
 		).toHaveCount( 1 );
 		expect( await overflows( page ) ).toEqual( [] );
 	} );
+} );
+
+// #414 (D-4092): a width with no deck in stock, reached by a link, gets the width help's answer for an empty width, from
+// the same server code: the nearest widths that have decks, with their counts, as the width question's buttons. The
+// kit of many widths has 8″ and 8.125″, six decks each; the test adds a sold-out deck at 8.06″ between them, its own for
+// each project, as the projects run side by side.
+test( 'a width with no deck in stock, reached by a link, offers the nearest widths that have decks (#414)', async ( {
+	page,
+}, info ) => {
+	const sku = `nearest-test-deck-${ info.project.name }`;
+	const gone = `$i = wc_get_product_id_by_sku( '${ sku }' ); if ( $i ) { wc_get_product( $i )->delete( true ); }`;
+	runPhp(
+		`${ gone } $p = new WC_Product_Simple(); $p->set_name( 'Nearest test deck' ); $p->set_sku( '${ sku }' ); $p->set_regular_price( '60' ); $p->set_status( 'publish' ); $p->set_stock_status( 'outofstock' ); $p->set_category_ids( array( get_term_by( 'slug', 'widths-test-deck', 'product_cat' )->term_id ) ); $p->update_meta_data( '_cbuild_specs', array( 'deck_width' => '8.0600', 'deck_length' => '32.0000', 'hole_pattern' => 'new_school' ) ); $cbuild_index( $p );`
+	);
+	try {
+		const url = new URL( builderFixture().widths.page );
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		url.searchParams.set( 'cbuild[_width]', '8.06in' );
+		await page.goto( url.toString() );
+		await builderReady( page );
+		await expect( page.locator( '.cbuild-step__empty' ) ).toContainText(
+			inLocale( info.project.name, '8.06″' )
+		);
+		const nearest = page.locator( '.cbuild-step__nearest' );
+		await expect( nearest ).toBeVisible();
+		const widths = nearest.locator( '.cbuild-width__option' );
+		await expect( widths ).toHaveCount( 2 );
+		await expect( widths.nth( 0 ) ).toHaveAttribute( 'value', '8in' );
+		await expect( widths.nth( 1 ) ).toHaveAttribute( 'value', '8.125in' );
+		await expect( widths.nth( 1 ) ).toContainText( '6' );
+		// A button of the step's form, as the width help's are: it lists that width's decks.
+		await widths.nth( 1 ).click();
+		await expect( page ).toHaveURL( /cbuild%5B_width%5D=8\.125in/ );
+		await expect( page.locator( '.cbuild-width__chosen' ) ).toContainText(
+			inLocale( info.project.name, '8.125″' )
+		);
+		await expect( nearest ).toBeHidden();
+	} finally {
+		runPhp( gone );
+	}
 } );

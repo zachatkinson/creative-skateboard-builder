@@ -9360,3 +9360,7 @@ msgstr "Elle est à %s vers le nez."
 #, php-format
 msgid "It is %s toward the tail."
 msgstr "Elle est à %s vers la queue."
+
+#: src/Words/WidthHelpWords.php:41
+msgid "Which width suits you?"
+msgstr "Quelle largeur vous convient ?"

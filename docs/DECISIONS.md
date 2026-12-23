@@ -581,6 +581,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4076 · In deck-alone mode the deck is said at its own price, as the add charges it, and its cards say no change · 2026-12-22](decisions/D-4076.md)
 - [D-4078 · The graphic editor says a refusal's words only where the plugin wrote them · 2026-12-23](decisions/D-4078.md)
 - [D-4079 · The graphic's round trips: the shopper's later choice wins · 2026-12-23](decisions/D-4079.md)
+- [D-4090 · The artwork state hides the list's count, Show more and Show sold out with its cards · 2026-12-23](decisions/D-4090.md)
+- [D-4091 · A first board's width question asks which width suits them · 2026-12-23](decisions/D-4091.md)
+- [D-4092 · A width with none in stock, reached by a link, offers the nearest widths that have decks · 2026-12-23](decisions/D-4092.md)
+- [D-4093 · The builder's styles held to 10,520 B, for #406's press-time rule · 2026-12-23](decisions/D-4093.md)
+- [D-4094 · The view the editor asks for again keeps what the shopper did while it was on its way · 2026-12-23](decisions/D-4094.md)
 - [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](decisions/D-4100.md)
 
 ### Accessibility
@@ -2655,6 +2660,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4044 to D-4049
 - D-4051 to D-4054
 - D-4067 to D-4069
-- D-4086 to D-4094
+- D-4085 to D-4094
 - D-4097 to D-4099
 - D-4102 to D-4104

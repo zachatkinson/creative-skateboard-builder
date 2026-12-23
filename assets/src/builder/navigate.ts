@@ -52,6 +52,11 @@ export interface Move {
 	 * pick waited is no pick's (#228, D-2213).
 	 */
 	picked?: boolean;
+	/**
+	 * What the page keeps of its own since the move was asked, written on its own answer before it is shown: the
+	 * graphic editor's words and placement, where the shopper acted while the view was on its way (#418, D-4094).
+	 */
+	kept?: ( view: View ) => void;
 }
 
 /**
@@ -253,6 +258,7 @@ export class Navigator {
 				move.fallback();
 				return;
 			}
+			move.kept?.( view );
 			const history = this.deps.show(
 				view,
 				move.history,

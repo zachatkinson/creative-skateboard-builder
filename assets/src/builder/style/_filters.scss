@@ -402,8 +402,16 @@ $-settle: 4s;
 }
 
 /* #375 (D-3804): at the press of a deck that takes the shopper's graphic, the width, the search, the brands and Sort give way from the press, before
-   the answer, as its summary will have them, so the answer moves nothing (CLS leaves out the 500 ms after a press). */
+   the answer, as its summary will have them, so the answer moves nothing (CLS leaves out the 500 ms after a press); and from
+   1.14.0 the list's count, Show more and Show sold out, with its cards (#406, D-4090). */
 #{$artwork-picked}
-	:is(.cbuild-width, .cbuild-search, .cbuild-chips, .cbuild-step__bar) {
+	:is(
+		.cbuild-width,
+		.cbuild-search,
+		.cbuild-chips,
+		.cbuild-step__bar,
+		.cbuild-step__more,
+		.cbuild-sold-out
+	) {
 	display: none;
 }

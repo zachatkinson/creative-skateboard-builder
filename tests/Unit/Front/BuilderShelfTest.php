@@ -572,6 +572,13 @@ final class BuilderShelfTest extends TestCase {
 		self::assertSame( array(), $step['options'] );
 		self::assertTrue( $step['empty'] );
 		self::assertSame( 'No 8.25″ deck is in stock right now.', $step['emptyText'] );
+		// #414 (D-4092): reached by a link, it offers the nearest widths that have decks, as the width help does (D-3888).
+		$nearest = $step['shelf']['width']['nearest'];
+		self::assertSame( array( true, 'The nearest widths in stock:' ), array( $nearest['shown'], $nearest['nearest'] ) );
+		self::assertSame( array( '8in', '8.5in' ), array_column( $nearest['widths'], 'value' ) );
+		self::assertSame( array( '1 deck', '1 deck' ), array_column( $nearest['widths'], 'count' ), 'each with its count' );
+		self::assertFalse( $this->step( BuildLink::read( array( '_width' => '8in' ) ) )['shelf']['width']['nearest']['shown'], 'a width in stock offers none' );
+		self::assertFalse( $this->step( BuildLink::read( array() ) )['shelf']['width']['nearest']['shown'], 'nor the width asked' );
 	}
 
 	public function test_a_width_lists_its_decks_and_travels_with_the_build(): void {
