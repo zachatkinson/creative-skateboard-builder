@@ -1592,6 +1592,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4060 · The placement benchmark times 100 placements, so its p95 is not the second slowest · 2026-12-22](decisions/D-4060.md)
 - [D-4061 · A width's press in the tests waits for the page it loads to be ready · 2026-12-22](decisions/D-4061.md)
 - [D-4062 · The visual shots take the builder on a whole pixel, its bar out of its sticky layer · 2026-12-22](decisions/D-4062.md)
+- [D-4085 · Where focus goes after a press is read after a keyboard press, on every engine · 2026-12-23](decisions/D-4085.md)
 
 ### Releases and the repository
 
@@ -2649,3 +2650,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4051 to D-4054
 - D-4067 to D-4069
 - D-4078 to D-4079
+- D-4086 to D-4089
