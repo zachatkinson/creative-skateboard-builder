@@ -106,7 +106,12 @@
 		-webkit-text-fill-color: currentcolor;
 	}
 
-	:where(.cbuild-progress__step--current:first-child .cbuild-progress__label)
+	// Of its type: the server's markup has the list's template before the first step, which `:first-child` missed until
+	// the script ran, so the first step's name moved 6 px as it did (#403).
+	:where(
+			.cbuild-progress__step--current:first-of-type
+				.cbuild-progress__label
+		)
 		> [aria-hidden="true"] {
 		inset-inline: 0 auto;
 		transform: none;
@@ -134,7 +139,7 @@
 	:where(.cbuild-progress__step--current .cbuild-progress__label)
 		> [aria-hidden="true"],
 	:where(
-			.cbuild-progress__step--current:is(:first-child, :last-child)
+			.cbuild-progress__step--current:is(:first-of-type, :last-child)
 				.cbuild-progress__label
 		)
 		> [aria-hidden="true"] {

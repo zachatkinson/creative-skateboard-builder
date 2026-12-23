@@ -79,6 +79,7 @@
 /* Each answer a whole row of target height, so a thumb can press its words as well as its circle. */
 :where(.cbuild-guide__choice) {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
 	min-block-size: var(--cbuild-target);

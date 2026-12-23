@@ -9,7 +9,15 @@ import { createServer } from 'node:http';
 import { type AddressInfo } from 'node:net';
 import { without } from './support/html';
 import { build, fixture } from './support/three-d';
-import { expect, test } from './support/test';
+import { clearUploads, deckStep, upload } from './support/graphic-editor';
+import { graphicsRemoved } from './support/uploads';
+import {
+	movedSaid,
+	recordShifts,
+	shiftsOf,
+	shiftTotal,
+} from './support/shifts';
+import { builderReady, expect, test } from './support/test';
 
 /**
  * In the page: the markup written into a frame the size of the page a cut at a time, through the browser's own parser,
@@ -168,6 +176,156 @@ test.describe( 'The builder on a page read in part (#370)', () => {
 						'the board seen before the builder is whole'
 					).toBe( true );
 				}
+			} );
+		}
+	}
+} );
+
+/**
+ * In the page: where each element of the builder is seen, in the page's own coordinates, keyed by its tag and classes and
+ * which of those it is.
+ */
+function placesSeen(): Record< string, string > {
+	// The page at its top, as served, so what sticks is where it is at the first paint.
+	window.scrollTo( 0, 0 );
+	const places: Record< string, string > = {};
+	const counts: Record< string, number > = {};
+	for ( const element of document.querySelectorAll( '.cbuild *' ) ) {
+		const box = element.getBoundingClientRect();
+		if (
+			box.width > 0 &&
+			box.height > 0 &&
+			'visible' === getComputedStyle( element ).visibility
+		) {
+			const name = `${ element.tagName.toLowerCase() }.${ [
+				...element.classList,
+			].join( '.' ) }`;
+			counts[ name ] = ( counts[ name ] ?? 0 ) + 1;
+			places[ `${ name } #${ counts[ name ] }` ] = [
+				box.x + window.scrollX,
+				box.y + window.scrollY,
+			]
+				.map( Math.round )
+				.join( ',' );
+		}
+	}
+	return places;
+}
+
+/**
+ * In the page: the time of the second frame after each face the page loads, into `window.cbuildFontsDrawn`, the
+ * last's; a font's words are redrawn by then. Given to `page.addInitScript()`.
+ */
+function fontsDrawn(): void {
+	document.fonts.addEventListener( 'loadingdone', () =>
+		requestAnimationFrame( () =>
+			requestAnimationFrame( ( at ) => {
+				( window as { cbuildFontsDrawn?: number } ).cbuildFontsDrawn =
+					at;
+			} )
+		)
+	);
+}
+
+test.describe( 'The editor with a graphic placed, from the first paint (#403)', () => {
+	test.skip(
+		( { javaScriptEnabled } ) => false === javaScriptEnabled,
+		'Without the script the page as served is the page as seen.'
+	);
+
+	clearUploads();
+
+	test.afterEach( () => graphicsRemoved() );
+
+	for ( const [ name, size ] of [
+		[ '390 px wide', { width: 390, height: 844 } ],
+		[ '320 px wide', { width: 320, height: 640 } ],
+	] as const ) {
+		for ( const alone of [ false, true ] ) {
+			test( `keeps the editor's room at ${ name } on ${
+				alone ? 'the deck bought alone' : 'the deck step'
+			}, so the script moves nothing seen`, async ( { page }, info ) => {
+				await page.setViewportSize( size );
+				const target = new URL( deckStep() );
+				if ( alone ) {
+					target.searchParams.set( 'cbuild[_alone]', '1' );
+				}
+				await page.goto( target.toString() );
+				await builderReady( page );
+				await upload( page );
+				// The page as served with the graphic placed, as the browser lays it out before its script runs.
+				const served = without(
+					await (
+						await page.request.get( target.toString() )
+					).text(),
+					'script'
+				);
+				// Drawn in a page of its own at the same address, which is loaded once its styles are read; its fonts loaded too.
+				const still = await page.context().newPage();
+				await still.setViewportSize( size );
+				await still.route( target.toString(), ( route ) =>
+					route.fulfill( { body: served, contentType: 'text/html' } )
+				);
+				await still.goto( target.toString() );
+				await still.evaluate( () => document.fonts.ready );
+				const first = await still.evaluate( placesSeen );
+				await still.close();
+				// Where the engine reports layout shifts (Chromium), the page's CLS from its load, its script held back as a
+				// slow line holds it, so the page is painted before the script runs: 0.243 at 390 px, 0.300 at 320 px and
+				// 0.539 bought alone on the demo before (#403).
+				await page.addInitScript( recordShifts, [ '.cbuild' ] );
+				await page.route(
+					/\/build\/builder\/view\.js/,
+					async ( route ) => {
+						await new Promise( ( done ) => {
+							// Fixed wait: the time a slow line takes to bring the builder's script, past the page's first paint.
+							setTimeout( done, 1000 );
+						} );
+						await route.continue();
+					}
+				);
+				// The shifts from once the theme's fonts are drawn, as the first paint above reads them loaded (#370): the page
+				// opens at the step's heading, and on CI's Linux runner the theme's font, fetched after the first paint, redrew
+				// the words above it from a wider fallback face, moving the editor 70 px a second before the script ran
+				// (CI run 51212562845, 0.1103).
+				await page.addInitScript( fontsDrawn );
+				await page.goto( target.toString() );
+				await builderReady( page );
+				const shifts = await shiftsOf( page, {
+					since: await page.evaluate(
+						() =>
+							( window as { cbuildFontsDrawn?: number } )
+								.cbuildFontsDrawn ?? -Infinity
+					),
+				} );
+				info.annotations.push( {
+					type: 'CLS',
+					description: shiftTotal( shifts ).toFixed( 3 ),
+				} );
+				expect(
+					shiftTotal( shifts ),
+					`the layout shifts: ${ movedSaid( shifts ) }`
+				).toBeLessThan( 0.1 );
+				await expect(
+					page.locator( '.cbuild-graphic__controls' )
+				).toBeVisible();
+				const live = await page.evaluate( placesSeen );
+				expect(
+					Object.keys( live ).filter( ( which ) =>
+						which.startsWith( 'ul.cbuild-graphic__legend' )
+					),
+					'the editor drawn whole'
+				).toHaveLength( 1 );
+				const moved = Object.entries( first )
+					.filter(
+						( [ which, place ] ) =>
+							which in live && live[ which ] !== place
+					)
+					.map(
+						( [ which, place ] ) =>
+							`${ which } at ${ place }, then ${ live[ which ] }`
+					);
+				expect( moved, 'seen as served, then moved' ).toEqual( [] );
 			} );
 		}
 	}

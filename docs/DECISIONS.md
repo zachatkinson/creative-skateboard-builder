@@ -642,6 +642,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4034 · Choose a different deck puts focus on the picked deck's card · 2026-12-21](decisions/D-4034.md)
 - [D-4038 · The blank start's axe check reads the builder at its end, where the bar covers nothing · 2026-12-22](decisions/D-4038.md)
 - [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](decisions/D-4080.md)
+- [D-4082 · The builder breaks a word only where its box can't hold it, and at 200 % text the review's rows flow as lines · 2026-12-22](decisions/D-4082.md)
 
 ### Motion
 
@@ -1068,6 +1069,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4001 · "Who's this board for?" draws its four buttons by place, with no list template · 2026-12-21](decisions/D-4001.md)
 - [D-4002 · Past the start the page draws neither the guided start nor the ready builds, and the store loads the page for a view that shows one · 2026-12-21](decisions/D-4002.md)
 - [D-4050 · The stage shows once its own markup is read, before the panel's, and the board's layer is not preloaded · 2026-12-21](decisions/D-4050.md)
+- [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](decisions/D-4081.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -2645,3 +2647,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4051 to D-4054
 - D-4067 to D-4069
 - D-4078 to D-4079
+- D-4083 to D-4084

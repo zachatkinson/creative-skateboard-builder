@@ -72,8 +72,9 @@
 	display: none;
 }
 
-/* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. Adjust's too (#377). */
-:where(.cbuild-graphic__controls:not([hidden]), .cbuild-graphic__adjust[open]) {
+/* The controls' rows, apart as the editor's other pieces are, their room kept from the first paint (#403); `.cbuild
+   [hidden]` hides them until the script runs. Adjust's too (#377). */
+:where(.cbuild-graphic__controls, .cbuild-graphic__adjust[open]) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
 }
@@ -227,6 +228,30 @@
    it (#390, D-3826). */
 :where(.cbuild-graphic__zone) {
 	@include cbuild-tile;
+}
+
+/* A page that will run the script keeps, from its first paint, the room of what the script shows: the controls and the
+   drop line held unseen, the drop zone's tile drawn and Upload out of the flow, so the store's showing them moves nothing under them. They were
+   451 to 475 px tall on a phone, and the print line, the legend and Remove graphic moved down by as much (#403).
+   Without the script, scripting is none and none of it is drawn. */
+@media (scripting: enabled) {
+	.cbuild:not([data-ready])
+		:is(.cbuild-graphic__controls, .cbuild-graphic__drop)[hidden] {
+		display: grid;
+		visibility: hidden;
+	}
+
+	.cbuild:not([data-ready]) .cbuild-graphic__upload {
+		@include cbuild-tile;
+	}
+
+	/* Upload, which the store hides, out of the flow and unseen, and back after 4 s should the script never come, as
+	   the other no-script submits are (#107, _filters.scss). */
+	.cbuild:not([data-ready]) .cbuild-graphic__send {
+		position: absolute;
+		visibility: hidden;
+		animation: cbuild-submit-back 0s 4s forwards;
+	}
 }
 
 :where(.cbuild-graphic__over) {
