@@ -182,8 +182,7 @@ export async function placed(
 	if ( ! graphic?.art.token ) {
 		return false;
 	}
-	// The shopper's last move, drawn on an editor a view has replaced since, is drawn on this one, and sent. Drawn again
-	// on the editor it was drawn on, it is where it is.
+	// The shopper's last move, drawn on an editor a view has replaced since, is drawn on this one, and sent.
 	if ( undefined === sent && null !== last ) {
 		drawn( graphic.art, last.place );
 	}
@@ -199,8 +198,7 @@ export async function placed(
 		} ),
 		{ 'Content-Type': 'application/json' }
 	);
-	// A move made since is drawn already and sent once the shopper pauses: its own answer is the one drawn. The server
-	// kept this placement all the same where it said so (#405).
+	// A move made since is drawn and sent at the pause, its answer drawn: the server kept this one where it says so.
 	if ( made !== moves ) {
 		return true === answer?.ok;
 	}
