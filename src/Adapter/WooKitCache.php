@@ -70,6 +70,7 @@ final class WooKitCache implements KitCache {
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function warm( int ...$ids ): void {
+		self::unread( ...$ids );
 		// The parts' posts read together, not a query a part as each one's parent is asked (the 1.9.0 audit's ALL-E4).
 		Primed::posts( array_values( array_unique( $ids ) ), false, false );
 		$owners = array();
@@ -77,6 +78,7 @@ final class WooKitCache implements KitCache {
 			$parent                                = Cast::int( wp_get_post_parent_id( $id ) );
 			$owners[ $parent > 0 ? $parent : $id ] = true;
 		}
+		self::unread( ...array_diff( array_keys( $owners ), $ids ) );
 		$wanted = array();
 		foreach ( ( $this->kits )() as $read ) {
 			foreach ( $read['kit']->slots->all() as $slot ) {
@@ -96,6 +98,21 @@ final class WooKitCache implements KitCache {
 		// first, so each part forgotten or aged is read; one a request has read again since is fresh, and kept.
 		$now = $this->clock->now()->getTimestamp();
 		$this->kept->fresh( $this->prices->key(), $now, $wanted, fn( array $ids ): array => $this->offers->says( $now, ...$ids ) );
+	}
+
+	/**
+	 * Drop what this request holds of these posts, so they are read from the shop as it is now (#416). Action Scheduler
+	 * runs a batch of jobs in one request and empties WordPress's runtime cache only once the batch is done, so what an
+	 * earlier job read of a part can be older than another request's change, and older than the forget that change
+	 * made, which `fresh()` would then not see. The posts and their meta are all a part's row reads that moves.
+	 *
+	 * @param int ...$ids Posts' IDs.
+	 */
+	private static function unread( int ...$ids ): void {
+		foreach ( $ids as $id ) {
+			wp_cache_delete( $id, 'posts' );
+			wp_cache_delete( $id, 'post_meta' );
+		}
 	}
 
 	/**

@@ -158,6 +158,28 @@ final class PartsTableTest extends IntegrationTestCase {
 		self::assertSame( 6500, $this->rows( $this->deck )[ $this->deck ]->price );
 	}
 
+	// #416: Action Scheduler runs a batch of jobs in one request and empties WordPress's runtime cache only after it.
+	// A job that read a part early in the batch, and one that indexes it after another request put it back in stock
+	// and forgot its row, kept the part sold out from the cache, newer than the forget, and every visitor believed it.
+	public function test_a_job_keeps_the_part_as_the_shop_has_it_now_not_as_an_earlier_job_in_its_batch_read_it(): void {
+		global $wpdb;
+		$product = wc_get_product( $this->deck );
+		$product->set_stock_status( 'outofstock' );
+		$product->save();
+		self::assertFalse( $this->decks()[ $this->deck ]->inStock );
+		// An earlier job in the batch reads the part: its post and meta are in this request's cache.
+		self::assertSame( 'outofstock', wc_get_product( $this->deck )->get_stock_status() );
+
+		// Another request puts it back in stock and forgets its row, as a save there does.
+		$wpdb->update( $wpdb->postmeta, array( 'meta_value' => 'instock' ), array( 'post_id' => $this->deck, 'meta_key' => '_stock_status' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery -- Another request's write, which this one's cache does not see.
+		$this->service( PartFacts::class )->forget( $this->deck );
+
+		$this->service( IndexJobs::class )->indexPart( $this->deck );
+		self::assertTrue( $this->rows( $this->deck )[ $this->deck ]->inStock, 'the job keeps what the shop says now' );
+		wp_cache_flush_runtime();
+		self::assertTrue( $this->decks()[ $this->deck ]->inStock, 'and the next visitor is offered the part' );
+	}
+
 	public function test_a_part_is_a_row_once_a_builds_state_has_asked_for_it(): void {
 		self::assertSame( array(), $this->rows( $this->deck ) );
 		$before = $this->now();
