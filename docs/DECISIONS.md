@@ -359,6 +359,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4075 · Kits that set their own features: a card shut until opened, listing only each kit's differences · 2026-12-22](decisions/D-4075.md)
 - [D-4111 · WooCommerce Home's task is added at once where the builder's admin hooks are built after `init`, amending D-4073 · 2026-12-23](decisions/D-4111.md)
 - [D-4112 · The Products list names its view of the decks that take a graphic, as the Orders list does · 2026-12-23](decisions/D-4112.md)
+- [D-4113 · Kits that set their own features is drawn as the shut cards above it, amending D-4075 · 2026-12-23](decisions/D-4113.md)
 
 ### The state route and the public API
 

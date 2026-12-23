@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<summary>
 		<h2 id="cbuild-kits-own-title"><?php esc_html_e( 'Kits that set their own features', 'creative-skateboard-builder' ); ?></h2>
 		<span class="cbuild-kits-own__summary"><?php echo esc_html( $summary ); ?></span>
+		<svg class="cbuild-kits-own__chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 11L12 15L17 11" /></svg>
 	</summary>
 	<div class="cbuild-kits-own__body">
 		<?php require __DIR__ . '/settings-kits-own-note.php'; ?>
