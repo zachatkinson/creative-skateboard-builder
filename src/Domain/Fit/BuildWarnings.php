@@ -38,9 +38,9 @@ final readonly class BuildWarnings {
 		foreach ( array_reverse( $validation->build ) as $slot => $option ) {
 			$warned = array();
 			foreach ( $option->findings as $finding ) {
-				if ( Severity::Warn === $finding->severity && ! isset( $said[ $finding->code->value ] ) ) {
-					$said[ $finding->code->value ] = true;
-					$warned[]                      = $finding;
+				if ( Severity::Warn === $finding->severity && ! in_array( $finding->code, $said, true ) ) {
+					$said[]   = $finding->code;
+					$warned[] = $finding;
 				}
 			}
 			if ( array() !== $warned ) {
