@@ -155,7 +155,8 @@ final class ArtworkState {
 	}
 
 	/**
-	 * The shelf's tools away while the picked card is the summary: the width, the search, the chips and Sort.
+	 * The shelf's tools away while the picked card is the summary: the width, the search, the chips and Sort; and the
+	 * list's own controls, the count, Show more and Show sold out, which go with its cards (#406, D-4090).
 	 *
 	 * @param array<string, mixed> $step The step's view.
 	 * @return array<string, mixed>
@@ -167,7 +168,11 @@ final class ArtworkState {
 				$shelf[ $tool ] = array( 'shown' => false ) + Cast::map( $shelf[ $tool ] );
 			}
 		}
+		if ( isset( $shelf['soldOut'] ) ) {
+			$shelf['soldOut'] = array( 'shown' => false ) + Cast::map( $shelf['soldOut'] );
+		}
 		$step['shelf'] = $shelf;
+		$step['more']  = ShowMore::none();
 		return $step;
 	}
 

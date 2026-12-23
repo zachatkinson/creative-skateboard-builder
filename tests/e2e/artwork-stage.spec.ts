@@ -57,6 +57,9 @@ test.describe( 'the artwork state on the stage (#375)', () => {
 		await expect(
 			page.locator( '.cbuild-bar__next:visible' )
 		).toBeVisible();
+		// The list's own controls give way with its cards (#406): no count, Show more or Show sold out under the summary.
+		await expect( panel.locator( '.cbuild-step__more' ) ).toBeHidden();
+		await expect( panel.locator( '.cbuild-sold-out' ) ).toBeHidden();
 		// Without the script, the editor's plain form, in the stage.
 		if ( false === javaScriptEnabled ) {
 			await expect(
@@ -71,6 +74,8 @@ test.describe( 'the artwork state on the stage (#375)', () => {
 		await expect( held ).not.toHaveClass( /cbuild__stage--artwork/ );
 		await expect( editor ).toBeHidden();
 		await expect( picture ).toBeVisible();
+		// And the list's count is back with them (#406).
+		await expect( panel.locator( '.cbuild-step__count' ) ).toBeVisible();
 		info.annotations.push( {
 			type: 'stage',
 			description: 'the editor in the stage, the picture with the cards',

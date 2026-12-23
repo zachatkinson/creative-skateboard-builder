@@ -53,11 +53,24 @@ final class ArtworkStateTest extends TestCase {
 					'input'   => 'cbuild-deck-102',
 				),
 			),
+			'more'    => array(
+				'shown' => true,
+				'name'  => 'cbuild[_more]',
+				'value' => '60',
+				'text'  => 'Show 24 more',
+				'count' => 'Showing 60 of 84',
+				'added' => '',
+			),
 			'shelf'   => array(
-				'width'  => array( 'shown' => true ),
-				'search' => array( 'shown' => true ),
-				'chips'  => array( 'shown' => true ),
-				'sort'   => array( 'shown' => true ),
+				'width'   => array( 'shown' => true ),
+				'search'  => array( 'shown' => true ),
+				'chips'   => array( 'shown' => true ),
+				'sort'    => array( 'shown' => true ),
+				'soldOut' => array(
+					'shown'   => true,
+					'summary' => 'Show 36 sold out',
+					'options' => array(),
+				),
 			),
 		);
 	}
@@ -109,6 +122,11 @@ final class ArtworkStateTest extends TestCase {
 		foreach ( array( 'width', 'search', 'chips', 'sort' ) as $tool ) {
 			self::assertFalse( $step['shelf'][ $tool ]['shown'], $tool . ' gives way' );
 		}
+		// #406: the count, Show more and Show sold out are the list's, so they give way with its cards.
+		self::assertFalse( $step['more']['shown'], 'Show more gives way' );
+		self::assertSame( '', $step['more']['count'], 'the count gives way' );
+		self::assertSame( '', $step['more']['added'], 'and says nothing in the status region' );
+		self::assertFalse( $step['shelf']['soldOut']['shown'], 'Show sold out gives way' );
 		self::assertSame( self::step()['tail'], $step['tail'], 'the form asks no cards' );
 	}
 
@@ -140,6 +158,8 @@ final class ArtworkStateTest extends TestCase {
 			'every card, as it was, saying it has no Choose'
 		);
 		self::assertTrue( $step['shelf']['width']['shown'] );
+		self::assertSame( self::step()['more'], $step['more'], 'the count and Show more are back with the cards (#406)' );
+		self::assertTrue( $step['shelf']['soldOut']['shown'], 'and Show sold out' );
 		self::assertSame(
 			array(
 				'name'  => 'cbuild[_choose]',
