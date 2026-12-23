@@ -30,4 +30,10 @@ final class FindingMessagesTest extends TestCase {
 		$named = array_map( static fn( string $pair ): string => trim( explode( ':', $pair )[0] ), explode( ',', $shape[1] ) );
 		self::assertSame( array_keys( $message ), $named );
 	}
+
+	public function test_a_riser_card_s_short_label_is_its_own_only_for_r3_s_riser_finding(): void {
+		// W6 (D-4107): a finding other than R3's riser one has no short label on a riser's card either.
+		$missing = new Finding( RuleId::R1, Severity::Block, MessageCode::SpecMissing, Source::Maker, array( 'risers' ), array( 'spec' => 'riser_thickness' ) );
+		self::assertSame( '', FindingMessages::of( array( $missing ), 'risers' )[0]['short'] );
+	}
 }

@@ -588,6 +588,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4094 · The view the editor asks for again keeps what the shopper did while it was on its way · 2026-12-23](decisions/D-4094.md)
 - [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](decisions/D-4100.md)
 - [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](decisions/D-4105.md)
+- [D-4107 · A riser card says whether it is enough for the wheels · 2026-12-23](decisions/D-4107.md)
 
 ### Accessibility
 

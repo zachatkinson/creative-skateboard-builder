@@ -34,6 +34,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](D-4101.md)
 - [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](D-4105.md)
 - [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](D-4106.md)
+- [D-4107 · A riser card says whether it is enough for the wheels · 2026-12-23](D-4107.md)
 
 ## 1.13.0
 
