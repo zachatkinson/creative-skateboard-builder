@@ -357,6 +357,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4073 · WooCommerce > Builder opens on the Overview; Spec tables moves to `tab=tables` · 2026-12-22](decisions/D-4073.md)
 - [D-4074 · The Overview lists the plugin's direct Site Health tests, run as Site Health runs them · 2026-12-22](decisions/D-4074.md)
 - [D-4075 · Kits that set their own features: a card shut until opened, listing only each kit's differences · 2026-12-22](decisions/D-4075.md)
+- [D-4111 · WooCommerce Home's task is added at once where the builder's admin hooks are built after `init`, amending D-4073 · 2026-12-23](decisions/D-4111.md)
+- [D-4112 · The Products list names its view of the decks that take a graphic, as the Orders list does · 2026-12-23](decisions/D-4112.md)
 
 ### The state route and the public API
 
@@ -2664,3 +2666,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4086 to D-4089
 - D-4097 to D-4099
 - D-4102 to D-4104
+- D-4106 to D-4110
+- D-4114 to D-4115

@@ -14,8 +14,10 @@ use Automattic\WooCommerce\Admin\Features\OnboardingTasks\Task;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
 use Automattic\WooCommerce\Utilities\OrderUtil;
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ToApprove;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
+use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -31,7 +33,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * #391 (D-4065, D-4066, D-4070): the Orders list gains a view, "Graphics to approve", at `cbuild_to_approve=1`, which
  * lists what the Overview's tile counts, with HPOS on (its own list's query) or off (WordPress's posts list); the
- * Products list, at the same parameter's twin `cbuild_takes_graphic=1`, lists the decks that take a shopper's graphic.
+ * Products list, at the same parameter's twin `cbuild_takes_graphic=1`, lists the decks that take a shopper's graphic,
+ * named by a view of its own, "Decks that take a graphic", as the Orders list's is (D-4112).
  * WooCommerce Home's "Things to do next" gains "Set up the skateboard builder", done as the Overview's list is, from
  * `SetupState`, the one read both ask.
  *
@@ -56,10 +59,11 @@ final class Links {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param GraphicsToApprove $approve The orders with a graphic to approve.
-	 * @param SetupState        $setup   How far the shop has set the builder up.
+	 * @param GraphicsToApprove $approve  The orders with a graphic to approve.
+	 * @param SetupState        $setup    How far the shop has set the builder up.
+	 * @param ShopStanding      $standing The decks that take a graphic, counted.
 	 */
-	public function __construct( private GraphicsToApprove $approve, private SetupState $setup ) {}
+	public function __construct( private GraphicsToApprove $approve, private SetupState $setup, private ShopStanding $standing ) {}
 
 	/**
 	 * The Orders list's address, its view of the graphics to approve, with HPOS on or off.
@@ -89,7 +93,8 @@ final class Links {
 	}
 
 	/**
-	 * The views, with the graphics to approve where an order waits, marked current where it is the one shown.
+	 * The Orders list's views, with the graphics to approve where an order waits, marked current where it is the one
+	 * shown.
 	 *
 	 * @since 1.14.0
 	 *
@@ -97,24 +102,20 @@ final class Links {
 	 * @return mixed
 	 */
 	public function views( mixed $views ): mixed {
-		$count = $this->approve->count();
-		if ( ! is_array( $views ) || 0 === $count ) {
-			return $views;
-		}
-		$current = self::asked( ToApproveKeys::PARAM );
-		if ( $current ) {
-			foreach ( $views as $key => $view ) {
-				$views[ $key ] = is_string( $view ) ? str_replace( array( ' class="current"', ' aria-current="page"' ), '', $view ) : $view;
-			}
-		}
-		$views[ ToApproveKeys::PARAM ] = sprintf(
-			'<a href="%1$s"%2$s>%3$s <span class="count">(%4$s)</span></a>',
-			esc_url( self::ordersUrl() ),
-			$current ? ' class="current" aria-current="page"' : '',
-			esc_html__( 'Graphics to approve', 'creative-skateboard-builder' ),
-			esc_html( PlainNumber::of( $count ) )
-		);
-		return $views;
+		return self::view( $views, ToApproveKeys::PARAM, self::ordersUrl( ... ), __( 'Graphics to approve', 'creative-skateboard-builder' ), $this->approve->count() );
+	}
+
+	/**
+	 * The Products list's views, with the decks that take a graphic where a deck does, marked current where it is the
+	 * one shown, so the list names the filter the Overview's tile opens it at (D-4112).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param mixed $views The list's views, by key.
+	 * @return mixed
+	 */
+	public function decks( mixed $views ): mixed {
+		return self::view( $views, self::DECKS, self::decksUrl( ... ), __( 'Decks that take a graphic', 'creative-skateboard-builder' ), $this->standing->decks() );
 	}
 
 	/**
@@ -189,6 +190,37 @@ final class Links {
 		if ( $list instanceof TaskList && true === $list->visible && ! $list->is_hidden() && null === TaskLists::get_task( SetupTask::ID ) ) {
 			TaskLists::add_task( self::LIST, new SetupTask( $list, $this->setup ) );
 		}
+	}
+
+	/**
+	 * A list's views with one of the builder's added, its count beside it, as WordPress writes its own: shown where it
+	 * lists something or is the one asked for, and then current in place of the view that was.
+	 *
+	 * @param mixed             $views The list's views, by key.
+	 * @param string            $param The view's query parameter, its key too.
+	 * @param Closure(): string $url The view's address, made only where the view is shown.
+	 * @param string            $label The view's name.
+	 * @param int               $count How many it lists.
+	 * @return mixed
+	 */
+	private static function view( mixed $views, string $param, Closure $url, string $label, int $count ): mixed {
+		$current = self::asked( $param );
+		if ( ! is_array( $views ) || ( 0 === $count && ! $current ) ) {
+			return $views;
+		}
+		if ( $current ) {
+			foreach ( $views as $key => $view ) {
+				$views[ $key ] = is_string( $view ) ? str_replace( array( ' class="current"', ' aria-current="page"' ), '', $view ) : $view;
+			}
+		}
+		$views[ $param ] = sprintf(
+			'<a href="%1$s"%2$s>%3$s <span class="count">(%4$s)</span></a>',
+			esc_url( $url() ),
+			$current ? ' class="current" aria-current="page"' : '',
+			esc_html( $label ),
+			esc_html( PlainNumber::of( $count ) )
+		);
+		return $views;
 	}
 
 	/**

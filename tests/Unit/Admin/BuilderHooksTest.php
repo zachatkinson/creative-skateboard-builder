@@ -45,14 +45,15 @@ final class BuilderHooksTest extends TestCase {
 			throw new \LogicException( 'No screen is drawn here.' );
 		};
 		$setup = new SetupState( $this->createStub( Kits::class ), $this->createStub( GraphicDecks::class ), $this->createStub( CheckRuns::class ), $this->createStub( ShopStanding::class ) );
+		$standing = $this->createStub( ShopStanding::class );
 		return new BuilderHooks(
 			$never,
 			$never,
 			$never,
 			null,
-			static function () use ( &$built, $setup ): Links {
+			static function () use ( &$built, $setup, $standing ): Links {
 				++$built;
-				return new Links( new MarkedOrders(), $setup );
+				return new Links( new MarkedOrders(), $setup, $standing );
 			}
 		);
 	}
@@ -80,6 +81,7 @@ final class BuilderHooksTest extends TestCase {
 		}
 		self::assertSame( array( array( 'orders', 20, 1 ) ), self::added( 'woocommerce_shop_order_list_table_prepare_items_query_args' ) );
 		self::assertSame( array( array( 'request', 20, 1 ) ), self::added( 'request' ) );
+		self::assertSame( array( array( 'decks', 20, 1 ) ), self::added( 'views_edit-product' ) );
 		self::assertSame( array( array( 'task', 20, 0 ) ), self::added( 'init' ) );
 		self::assertSame( 0, $built, 'the lists are built only when a hook runs' );
 
@@ -91,6 +93,23 @@ final class BuilderHooksTest extends TestCase {
 		self::assertSame( array(), $GLOBALS['cbuild_test_added_filters'] ?? array() );
 		self::assertSame( array(), self::added( 'init' ) );
 		self::assertNotSame( array(), self::added( 'admin_menu' ), 'the page itself, as before' );
+	}
+
+	/**
+	 * D-4111: on a REST request the hooks are built at `rest_api_init`, once `init` has run, so the task is added at
+	 * once, before WooCommerce's tasks route reads the lists, not on an `init` that will not come again.
+	 */
+	public function test_built_after_init_the_task_is_added_at_once(): void {
+		$GLOBALS['cbuild_test_did']['init'] = 1;
+		try {
+			$built = 0;
+			$this->withLists( $built )->register();
+			self::assertSame( array(), self::added( 'init' ) );
+			self::assertSame( 1, $built, 'the lists asked for the task straight away' );
+			self::assertSame( array( array( 'decks', 20, 1 ) ), self::added( 'views_edit-product' ), 'the lists\' filters as before' );
+		} finally {
+			unset( $GLOBALS['cbuild_test_did'], $GLOBALS['cbuild_test_actions'], $GLOBALS['cbuild_test_added_filters'] );
+		}
 	}
 
 	public function test_each_list_hook_hands_its_value_to_the_lists_once_and_passes_it_on_where_there_are_none(): void {
@@ -106,6 +125,8 @@ final class BuilderHooksTest extends TestCase {
 		self::assertSame( 3, $built );
 		$hooks->task();
 		self::assertSame( 4, $built );
+		self::assertSame( array( 'all' => 'All' ), $hooks->decks( array( 'all' => 'All' ) ), 'no deck takes a graphic' );
+		self::assertSame( 5, $built );
 
 		$never = static function (): never {
 			throw new \LogicException( 'No screen is drawn here.' );

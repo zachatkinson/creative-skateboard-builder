@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
+use CreativeBranding\SkateboardBuilder\Admin\BuilderHooks;
 use CreativeBranding\SkateboardBuilder\Admin\BuilderRequest;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
@@ -35,6 +36,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
 use DomainException;
 use WC_Product_Simple;
+use WP_REST_Request;
 
 /**
  * #391 (D-4065, D-4066, D-4070, D-4072 to D-4075).
@@ -226,6 +228,25 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertSame( 'wc-on-hold', $links->request( array( 'post_status' => 'wc-on-hold' ) )['post_status'] ?? null, 'a status asked for is kept' );
 	}
 
+	public function test_the_products_list_names_its_view_of_the_decks_that_take_a_graphic_current_where_asked(): void {
+		$deck = new WC_Product_Simple();
+		$deck->set_name( 'Deck that takes a graphic' );
+		$deck->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
+		$deck->save();
+		$this->service( BuilderHooks::class )->register();
+		$all   = '<a href="edit.php?post_type=product" class="current" aria-current="page">All <span class="count">(2)</span></a>';
+		$views = apply_filters( 'views_edit-product', array( 'all' => $all ) );
+		self::assertIsArray( $views );
+		self::assertSame( $all, $views['all'] ?? null, 'not asked: All stays current' );
+		self::assertSame( '<a href="' . esc_url( Links::decksUrl() ) . '">Decks that take a graphic <span class="count">(1)</span></a>', $views[ Links::DECKS ] ?? null );
+
+		$_GET[ Links::DECKS ] = '1';
+		$views                = apply_filters( 'views_edit-product', array( 'all' => $all ) );
+		self::assertIsArray( $views );
+		self::assertSame( '<a href="edit.php?post_type=product">All <span class="count">(2)</span></a>', $views['all'] ?? null );
+		self::assertSame( '<a href="' . esc_url( Links::decksUrl() ) . '" class="current" aria-current="page">Decks that take a graphic <span class="count">(1)</span></a>', $views[ Links::DECKS ] ?? null, 'the filter named, and current' );
+	}
+
 	public function test_woocommerce_homes_task_is_added_once_opens_the_overview_and_is_done_as_the_list_is(): void {
 		if ( null === TaskLists::get_list( 'extended' ) ) {
 			TaskLists::init();
@@ -248,6 +269,27 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		update_option( TaskList::HIDDEN_OPTION, array( 'extended' ) );
 		$links->task();
 		self::assertNull( TaskLists::get_task( SetupTask::ID ) );
+	}
+
+	public function test_on_a_rest_request_the_tasks_route_that_woocommerce_home_reads_lists_the_builders_task(): void {
+		if ( null === TaskLists::get_list( 'extended' ) ) {
+			TaskLists::init();
+		}
+		$list = TaskLists::get_list( 'extended' );
+		self::assertInstanceOf( TaskList::class, $list );
+		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
+		// A REST request builds the page's hooks at `rest_api_init` (Plugin.php:175), once `init` has run, as here.
+		self::assertGreaterThan( 0, did_action( 'init' ) );
+		$this->service( BuilderHooks::class )->register();
+		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wc-admin/onboarding/tasks' ) );
+		self::assertSame( 200, $answer->get_status() );
+		$ids = array();
+		foreach ( (array) $answer->get_data() as $one ) {
+			if ( is_array( $one ) && 'extended' === ( $one['id'] ?? null ) ) {
+				$ids = array_column( (array) ( $one['tasks'] ?? array() ), 'id' );
+			}
+		}
+		self::assertContains( SetupTask::ID, $ids, 'WooCommerce Home\'s "Things to do next", over REST' );
 	}
 
 	public function test_the_settings_card_lists_only_how_each_kit_differs_from_the_shops_defaults(): void {
