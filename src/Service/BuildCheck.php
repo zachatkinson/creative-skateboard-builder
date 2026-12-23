@@ -10,17 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
-use CreativeBranding\SkateboardBuilder\Domain\Fit\Validation;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotPicks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
@@ -167,7 +163,7 @@ final class BuildCheck {
 	 *         The problems; each slot's part; how many of it one build takes; the build's options.
 	 */
 	private function examine( Kit $kit, array $asked, int $more, array $leaving = array() ): array {
-		[ $problems, $validation ] = $this->validated( $kit, $asked );
+		[ $problems, $validation ] = ( new PicksValidation( $this->kits, $this->fit ) )->of( $kit, $asked );
 		[ $ids, $quantities ]      = self::taken( $validation->build );
 		$needed                    = $this->needed( $ids, $quantities, $more, $leaving );
 		foreach ( $ids as $slot => $part ) {
@@ -178,32 +174,6 @@ final class BuildCheck {
 			}
 		}
 		return array( $problems, $ids, $quantities, $validation->build );
-	}
-
-	/**
-	 * The picks checked as the shop is now: a slot the kit has not, or a part not in its slot, is a problem; the rest
-	 * go to the validator.
-	 *
-	 * @param Kit                $kit   The kit.
-	 * @param array<string, int> $asked The picks: slot key to part ID, 0 where what was sent is no ID.
-	 * @return array{list<BuildProblem>, Validation}
-	 */
-	private function validated( Kit $kit, array $asked ): array {
-		$picks    = Picks::none();
-		$found    = array();
-		$problems = array();
-		$parts    = $this->kits->picked( SlotPicks::asked( $kit->slots, array_filter( $asked, static fn( int $part ): bool => 0 !== $part ) ) );
-		foreach ( $asked as $key => $part ) {
-			$read = $parts[ $key ] ?? null;
-			if ( null === $read ) {
-				$problems[] = UnfoundPick::problem( null !== $kit->slots->get( $key ), $key, 0 === $part ? null : $part );
-				continue;
-			}
-			$picks         = $picks->with( $key, $read );
-			$found[ $key ] = array( $part );
-		}
-		$validation = ( new BuildValidator( $this->fit->engine ) )->validate( $kit, $picks, $found );
-		return array( array( ...$problems, ...$validation->problems ), $validation );
 	}
 
 	/**

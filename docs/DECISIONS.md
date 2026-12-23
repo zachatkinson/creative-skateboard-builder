@@ -193,6 +193,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2370 · A swap's own slot has no problem after it, so a sold-out pick is never swapped for another sold-out part · 2026-12-08](decisions/D-2370.md)
 - [D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08](decisions/D-2371.md)
 - [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](decisions/D-3967.md)
+- [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](decisions/D-4095.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -2651,4 +2652,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4044 to D-4049
 - D-4051 to D-4054
 - D-4067 to D-4069
-- D-4086 to D-4089
+- D-4086 to D-4094

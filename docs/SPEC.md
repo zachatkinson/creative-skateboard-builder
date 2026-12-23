@@ -491,6 +491,7 @@ The board as it's built (P6). It heads every step and the review, and is redrawn
 ### Review and add to cart
 
 - The review lists the build by slot, each part with a fit tick and a Change link (P7).
+- From 1.14.0 a part the engine warns of says the warning where the tick would be, in its card's words ("Needs ¼″ risers with your trucks"), and wheels that need risers link to the risers step. The cart's kit line says the same, a line a warned part, with the same link. A warning never keeps the build from the cart (#410, D-4095).
 - It also shows assembly on or off with its fee and lead time, the arrival date, the total, and the returns notice the owner writes, all before Add to cart.
 - The build then goes into the cart as one line with its parts under it (P10).
 - Copy link makes a build link, shareable without an account (P12). Save build keeps it under My builds for a signed-in customer.

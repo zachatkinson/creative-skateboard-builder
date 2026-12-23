@@ -9,12 +9,16 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildWarnings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
+use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Words\NameWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,28 +52,63 @@ final class ReviewRows {
 			$problem                                      = Cast::map( $problem );
 			$wrong[ Cast::str( $problem['slot'] ?? '' ) ] = Cast::str( $problem['message'] ?? null );
 		}
+		$warned     = BuildWarnings::of( $state->validation );
 		$included   = StateBearings::included( $state );
 		$thumbnails = self::thumbnails( Cast::map( $answer['picture'] ?? null ) );
 		$items      = array();
 		foreach ( $state->kit->slots->keys() as $slot ) {
 			if ( in_array( $slot, $steps, true ) ) {
 				[ $classes, $photo ] = self::photo( $state->id, $slot, $counted[ $slot ] ?? null, isset( $wrong[ $slot ] ), $thumbnails );
+				[ $note, $links ]    = self::warned( $warned[ $slot ][0] ?? null, $link, $url, $steps );
+				$controls            = array( ...$links, ...( $swaps[ $slot ] ?? array() ) );
 				$items[]             = array( 'key' => $slot ) + $classes + array(
 					'label'  => $label( $slot ),
 					'name'   => isset( $counted[ $slot ] ) ? Cast::str( $lines[ $slot ]['name'] ?? null ) : __( 'None', 'creative-skateboard-builder' ),
 					'fits'   => ! isset( $wrong[ $slot ] ),
-					'fit'    => $wrong[ $slot ] ?? ( isset( $counted[ $slot ] ) ? __( 'Fits', 'creative-skateboard-builder' ) : '' ),
+					'fit'    => $wrong[ $slot ] ?? ( isset( $counted[ $slot ] ) ? ( $note ?? __( 'Fits', 'creative-skateboard-builder' ) ) : '' ),
 					'amount' => isset( $counted[ $slot ] ) ? Cast::str( $lines[ $slot ]['amount'] ?? null ) : '',
 				) + self::change( $url( $link->at( $slot ) ), $label( $slot ) ) + array(
-					// The slot's smart swaps, under its row (#135, D-397).
-					'swaps'    => $swaps[ $slot ] ?? array(),
-					'hasSwaps' => array() !== ( $swaps[ $slot ] ?? array() ),
+					// The slot's smart swaps, under its row (#135, D-397), after the step a warning names (#410).
+					'swaps'    => $controls,
+					'hasSwaps' => array() !== $controls,
 				) + $photo;
 			} elseif ( SlotKey::BEARINGS === $slot && $included ) {
 				$items[] = self::included( $link, $url, $label );
 			}
 		}
 		return $items;
+	}
+
+	/**
+	 * What a row says of the engine's warning on its part, the step's own words (#410, D-4095): the card's short label,
+	 * "Needs ¼″ risers with your trucks", or the finding's sentence where it has none, in place of "Fits". Wheels that
+	 * need risers link to the risers step, under the row where its swaps go, when the kit's risers are a step.
+	 *
+	 * @param Finding|null                $finding The first warning on the row's part, or null.
+	 * @param BuildLink                   $link    The address of what is shown.
+	 * @param callable(BuildLink): string $url     Makes an address.
+	 * @param list<string>                $steps   The slots that are steps.
+	 * @return array{0: string|null, 1: list<array{id: string, url: string, text: string}>} The words, or null; the links.
+	 */
+	private static function warned( ?Finding $finding, BuildLink $link, callable $url, array $steps ): array {
+		if ( null === $finding ) {
+			return array( null, array() );
+		}
+		$short = FindingWords::short( $finding );
+		$note  = '' === $short ? FindingWords::finding( $finding ) : $short;
+		if ( MessageCode::WheelNeedsRiser !== $finding->code || ! in_array( SlotKey::RISERS, $steps, true ) ) {
+			return array( $note, array() );
+		}
+		return array(
+			$note,
+			array(
+				array(
+					'id'   => 'cbuild-review-risers',
+					'url'  => $url( $link->at( SlotKey::RISERS ) ),
+					'text' => __( 'Choose risers', 'creative-skateboard-builder' ),
+				),
+			),
+		);
 	}
 
 	/**

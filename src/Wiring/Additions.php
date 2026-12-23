@@ -116,7 +116,8 @@ final class Additions {
 	 */
 	private static function cart(): array {
 		return array_merge(
-			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
+			// 1.14.0: a kit's line says the engine's warnings (#410, D-4095).
+			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) )->withBuilds( $c->lazy( Service\CartWarnings::class ) ) ),
 			self::adds( Cart\GraphicCartHooks::class, static fn( Cart\GraphicCartHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
 			// 1.11.0: Mark as paid back on a refusal the shop pays back by hand (#330, #331, D-3252).
 			self::adds( Order\GraphicReviewActions::class, static fn( Order\GraphicReviewActions $actions, Container $c ): object => $actions->withPayBack( $c->lazy( Service\GraphicPayBack::class ) ) ),

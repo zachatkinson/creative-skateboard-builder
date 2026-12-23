@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Cart;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Service\CartWarnings;
 use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 use WC_Product;
 
@@ -38,11 +39,13 @@ final class KitLineData {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Closure(): Kits     $kits    The shop's kits.
-	 * @param BuilderAddress|null $address Where each kit's builder is; none in a copy an earlier release's container
-	 *                                     built, which asks `BuilderUrl::of()` as 1.1.0 did (D-208).
+	 * @param Closure(): Kits                $kits    The shop's kits.
+	 * @param BuilderAddress|null            $address Where each kit's builder is; none in a copy an earlier release's
+	 *                                                container built, which asks `BuilderUrl::of()` as 1.1.0 did (D-208).
+	 * @param (Closure(): CartWarnings)|null $builds  The cart's builds, for the engine's warnings on the line (1.14.0,
+	 *                                             #410); none in a copy an earlier release's container built.
 	 */
-	public function __construct( private Closure $kits, private ?BuilderAddress $address = null ) {}
+	public function __construct( private Closure $kits, private ?BuilderAddress $address = null, private ?Closure $builds = null ) {}
 
 	/**
 	 * A kit's line's item data with its assembly and Edit build. The Cart and Checkout blocks and the Mini-Cart print
@@ -59,6 +62,14 @@ final class KitLineData {
 		$line    = $item['data'] ?? null;
 		$product = $line instanceof WC_Product ? $line : null;
 		$name    = KitPlace::named( (string) $product?->get_name(), $item );
-		return KitLineEntries::of( $data, $item, ( $this->kits )(), $this->address, $name, (float) $product?->get_price() > 0, null === $product ? '' : (string) ShopCart::held()?->get_product_price( $product ) );
+		$kits    = ( $this->kits )();
+		$entries = KitLineEntries::of( $data, $item, $kits, $this->address, $name, (float) $product?->get_price() > 0, null === $product ? '' : (string) ShopCart::held()?->get_product_price( $product ) );
+		$build   = LineRoles::build( $item );
+		$kit     = null === $build ? null : $kits->kit( $build->kit );
+		if ( null === $this->builds || null === $build || null === $kit ) {
+			return $entries;
+		}
+		// What the engine warns of, as the step and the review say it (#410, D-4095).
+		return array_merge( $entries, KitLineFits::of( $build, $kit, $this->address, ( $this->builds )()->of( $build ) ) );
 	}
 }
