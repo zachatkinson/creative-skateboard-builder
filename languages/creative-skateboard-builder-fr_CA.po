@@ -4603,6 +4603,14 @@ msgstr "Votre panier contient le montage modifié."
 msgid "The build is in your cart."
 msgstr "Le montage est dans votre panier."
 
+#: src/Words/TakeOverWords.php:30
+msgid "The deck already in your cart is now part of this build."
+msgstr "La planche déjà dans votre panier fait maintenant partie de ce montage."
+
+#: src/Words/TakeOverWords.php:39
+msgid "The build is in your cart. The deck already in your cart is now part of this build."
+msgstr "Le montage est dans votre panier. La planche déjà dans votre panier fait maintenant partie de ce montage."
+
 #: src/Front/BuilderView/ReviewView.php:179
 #: templates/builder/three-ar.php:50
 msgid "Copy link"
