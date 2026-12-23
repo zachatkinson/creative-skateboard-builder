@@ -8066,6 +8066,10 @@ msgstr[1] "%s images à approuver"
 msgid "What width do they ride?"
 msgstr "Quelle largeur cette personne roule-t-elle ?"
 
+#: src/Words/WidthHelpWords.php:41
+msgid "Which width suits you?"
+msgstr "Quelle largeur vous convient ?"
+
 #: src/Words/WidthHelpWords.php:36
 msgid "What width do you ride?"
 msgstr "Quelle largeur roulez-vous ?"
