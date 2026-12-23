@@ -30,6 +30,10 @@ final class ShopCart {
 	 * @since 1.7.0
 	 */
 	public static function held(): ?WC_Cart {
+		// No cart where WooCommerce is not loaded, as in the unit tests a builder's review reaches it from (#415).
+		if ( ! function_exists( 'WC' ) ) {
+			return null;
+		}
 		$cart = get_object_vars( WC() )['cart'] ?? null;
 		return $cart instanceof WC_Cart ? $cart : null;
 	}
