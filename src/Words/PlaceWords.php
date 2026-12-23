@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Words;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,7 +51,7 @@ final class PlaceWords {
 	 * @param DeckSize  $deck The deck.
 	 */
 	private static function size( Placement $at, DeckSize $deck ): string {
-		$share = PlainNumber::of( Rounding::halfUp( 100 * $at->width, max( 1, $deck->width ) ) );
+		$share = PlainNumber::of( (int) round( 100 * $at->width / max( 1, $deck->width ) ) );
 		if ( 0 === $at->turn ) {
 			/* translators: %s: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228). */
 			return sprintf( __( 'Your graphic is %s %% of the deck\'s width, not turned.', 'creative-skateboard-builder' ), $share );
@@ -77,52 +76,46 @@ final class PlaceWords {
 		if ( 0 === $across && 0 === $along ) {
 			return array( __( 'It is centred on the deck.', 'creative-skateboard-builder' ) );
 		}
-		return array( self::across( $at->x < 0, $across ), self::along( $at->y < 0, $along ) );
+		return array( self::across( $across ), self::along( $along ) );
 	}
 
 	/**
 	 * Across the deck: left or right of centre.
 	 *
-	 * @param bool $left    Whether it is to the left.
-	 * @param int  $eighths How far, in eighths of an inch.
+	 * @param int $eighths How far to the right, in eighths of an inch; to the left where less than nought.
 	 */
-	private static function across( bool $left, int $eighths ): string {
-		if ( 0 === $eighths ) {
-			return __( 'It is centred across the deck.', 'creative-skateboard-builder' );
-		}
-		if ( $left ) {
+	private static function across( int $eighths ): string {
+		return match ( $eighths <=> 0 ) {
 			/* translators: %s: a length, such as 1¼″. */
-			return sprintf( __( 'It is %s left of centre.', 'creative-skateboard-builder' ), self::length( $eighths ) );
-		}
-		/* translators: %s: a length, such as 1¼″. */
-		return sprintf( __( 'It is %s right of centre.', 'creative-skateboard-builder' ), self::length( $eighths ) );
+			-1      => sprintf( __( 'It is %s left of centre.', 'creative-skateboard-builder' ), self::length( -$eighths ) ),
+			/* translators: %s: a length, such as 1¼″. */
+			1       => sprintf( __( 'It is %s right of centre.', 'creative-skateboard-builder' ), self::length( $eighths ) ),
+			default => __( 'It is centred across the deck.', 'creative-skateboard-builder' ),
+		};
 	}
 
 	/**
 	 * Along the deck: toward the nose or the tail.
 	 *
-	 * @param bool $nose    Whether it is toward the nose.
-	 * @param int  $eighths How far, in eighths of an inch.
+	 * @param int $eighths How far toward the tail, in eighths of an inch; toward the nose where less than nought.
 	 */
-	private static function along( bool $nose, int $eighths ): string {
-		if ( 0 === $eighths ) {
-			return __( 'It is centred along the deck.', 'creative-skateboard-builder' );
-		}
-		if ( $nose ) {
+	private static function along( int $eighths ): string {
+		return match ( $eighths <=> 0 ) {
 			/* translators: %s: a length, such as 1¼″. */
-			return sprintf( __( 'It is %s toward the nose.', 'creative-skateboard-builder' ), self::length( $eighths ) );
-		}
-		/* translators: %s: a length, such as 1¼″. */
-		return sprintf( __( 'It is %s toward the tail.', 'creative-skateboard-builder' ), self::length( $eighths ) );
+			-1      => sprintf( __( 'It is %s toward the nose.', 'creative-skateboard-builder' ), self::length( -$eighths ) ),
+			/* translators: %s: a length, such as 1¼″. */
+			1       => sprintf( __( 'It is %s toward the tail.', 'creative-skateboard-builder' ), self::length( $eighths ) ),
+			default => __( 'It is centred along the deck.', 'creative-skateboard-builder' ),
+		};
 	}
 
 	/**
-	 * An offset in whole eighths of an inch, rounded half up.
+	 * An offset in whole eighths of an inch, either way, rounded half away from nought.
 	 *
-	 * @param int $offset The offset in micrometres, either way.
+	 * @param int $offset The offset in micrometres.
 	 */
 	private static function eighths( int $offset ): int {
-		return Rounding::halfUp( abs( $offset ), self::EIGHTH );
+		return (int) round( $offset / self::EIGHTH );
 	}
 
 	/**

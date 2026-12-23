@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Words\PlaceWords;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,7 +35,7 @@ final class PlaceWordsTest extends TestCase {
 		$deck = new DeckSize( 203200, 812800, array() );
 		self::assertSame(
 			'Your graphic is 25 % of the deck\'s width, turned 15° clockwise. It is ⅛″ left of centre. It is 1¼″ toward the nose.',
-			PlaceWords::of( new Placement( -self::EIGHTH, -10 * self::EIGHTH, 50800, 15 ), $deck )
+			PlaceWords::of( new Placement( -self::EIGHTH, -10 * self::EIGHTH, 50900, 15 ), $deck )
 		);
 		self::assertSame(
 			'Your graphic is 50 % of the deck\'s width, not turned. It is 2″ right of centre. It is centred along the deck.',
@@ -46,7 +47,15 @@ final class PlaceWordsTest extends TestCase {
 		);
 	}
 
+	public function test_an_eighth_either_way_is_said_as_an_eighth(): void {
+		$deck = new DeckSize( 203200, 812800, array() );
+		self::assertStringEndsWith( 'It is ⅛″ right of centre. It is ⅛″ toward the tail.', PlaceWords::of( new Placement( self::EIGHTH - 1587, self::EIGHTH + 1587, 101600, 0 ), $deck ) );
+		self::assertStringEndsWith( 'It is ⅛″ left of centre. It is ⅛″ toward the nose.', PlaceWords::of( new Placement( -1588, -self::EIGHTH, 101600, 0 ), $deck ) );
+		self::assertStringEndsWith( 'It is centred across the deck. It is ⅛″ toward the nose.', PlaceWords::of( new Placement( -1587, -1588, 101600, 0 ), $deck ) );
+	}
+
 	public function test_a_deck_with_no_width_is_not_divided_by(): void {
-		self::assertStringStartsWith( 'Your graphic is ', PlaceWords::of( new Placement( 0, 0, 6350, 0 ), new DeckSize( 0, 0, array() ) ) );
+		// Against a deck of one micrometre: 1/4 in is 635,000 % of it.
+		self::assertStringStartsWith( 'Your graphic is ' . PlainNumber::of( 635000 ) . "\u{00A0}% ", PlaceWords::of( new Placement( 0, 0, 6350, 0 ), new DeckSize( 0, 0, array() ) ) );
 	}
 }
