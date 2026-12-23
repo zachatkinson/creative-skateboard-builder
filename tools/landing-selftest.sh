@@ -512,7 +512,7 @@ check "a docs change skips the domain's coverage, Infection, StrykerJS, the budg
 )
 : > "$hb_log"
 handback main > "$work/hb-code.out" 2>&1 && hb_code=0 || hb_code=$?
-check "a change to src/Domain runs the domain's coverage" "[ '$hb_code' = 0 ] && grep -qx 'composer test:coverage' '$hb_log'"
+check "a change to src/Domain runs the domain's coverage, its path step picked by the change since the lane's merge base, not since its upstream, which a pushed lane has already reached (#410's CI)" "[ '$hb_code' = 0 ] && grep -qx 'composer test:coverage base=$hb_base' '$hb_log'"
 check "Infection runs CI's diff run (composer infection:diff) on the lines changed since the lane's merge base, not the base's tip" "grep -qx 'composer infection:diff base=$hb_base' '$hb_log'"
 check "StrykerJS runs CI's diff run on the same lines" "grep -qx 'npm run mutate:js -- --diff $hb_base' '$hb_log'"
 check "a change to a workflow runs the workflows' lint, as CI's scope job does (CI-3)" "grep -qx 'workflow-lint' '$hb_log'"

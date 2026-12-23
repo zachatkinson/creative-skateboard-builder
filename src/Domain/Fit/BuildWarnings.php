@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 
+use function in_array;
+
 /**
  * The warnings in a validated build, by slot, in step order: what the step's cards, the review and the cart all say, so
  * none of them says a part fits that another says needs care (#410, D-4095). A rule's finding reads more than one slot,
