@@ -217,9 +217,11 @@ test.describe( 'The builder in French', () => {
 			name: /^Étape \d+ sur \d+\s:/,
 		} );
 		await expect( heading ).toHaveText( /^Étape 1 sur 7\s:\s/ );
-		await expect(
-			page.getByText( 'Votre montage' ).first()
-		).toBeAttached();
+		// Where the steps stand, in French. "Votre montage" was read here until 1.14.0, which only the review's hidden
+		// heading, "Vérifiez votre montage", said on this step (#413, D-4084).
+		await expect( page.locator( '.cbuild-progress' ) ).toContainText(
+			'étape en cours'
+		);
 		// The width first (D-241), in the shop's French.
 		await expect(
 			page.getByRole( 'group', {
