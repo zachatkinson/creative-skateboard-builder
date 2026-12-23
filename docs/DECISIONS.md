@@ -581,6 +581,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4076 · In deck-alone mode the deck is said at its own price, as the add charges it, and its cards say no change · 2026-12-22](decisions/D-4076.md)
 - [D-4078 · The graphic editor says a refusal's words only where the plugin wrote them · 2026-12-23](decisions/D-4078.md)
 - [D-4079 · The graphic's round trips: the shopper's later choice wins · 2026-12-23](decisions/D-4079.md)
+- [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](decisions/D-4100.md)
 
 ### Accessibility
 
@@ -2655,3 +2656,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4067 to D-4069
 - D-4086 to D-4094
 - D-4097 to D-4099
+- D-4101 to D-4104

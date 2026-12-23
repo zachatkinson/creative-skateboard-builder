@@ -417,4 +417,22 @@ test.describe( 'the graphic editor', () => {
 			);
 		} );
 	}
+
+	// #408 (D-4100): the deck the graphic leaves bare was the page's own surface, near black on a dark theme beside "The
+	// rest of the deck stays bare maple". It is the proof's maple, whatever the theme.
+	for ( const look of [
+		{ theme: 'twentytwentyfive' },
+		{ theme: 'kadence', scheme: 'demo-dark' },
+	] ) {
+		test( `draws the bare deck in the proof's maple on ${ look.theme }${
+			look.scheme ? `, ${ look.scheme }` : ''
+		}`, async ( { page, context, javaScriptEnabled } ) => {
+			await withLook( context, look );
+			await page.goto( deckStep() );
+			await upload( page, false !== javaScriptEnabled );
+			await expect(
+				page.locator( '#cbuild-graphic .cbuild-graphic__bleed' )
+			).toHaveCSS( 'background-color', 'rgb(227, 199, 154)' );
+		} );
+	}
 } );
