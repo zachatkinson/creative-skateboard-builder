@@ -193,15 +193,39 @@ async function uploaded(
 		shown( graphic, null );
 		return false;
 	}
+	return fitting( state, graphic, form, read.token );
+}
+
+/**
+ * Place an upload the server kept with Fit to deck, and show what it changed.
+ *
+ * @param state   The store's state.
+ * @param graphic The editor's view the upload was sent from.
+ * @param form    The upload's form.
+ * @param token   The upload's token.
+ * @return Whether the graphic was placed.
+ */
+async function fitting(
+	state: State,
+	graphic: Graphic,
+	form: HTMLFormElement,
+	token: string
+): Promise< boolean > {
 	// The token goes to the editor the page shows now, which a view shown meanwhile may have replaced: a placement is
 	// never sent for an editor with none (#402).
-	( editing( state ) ?? graphic ).art.token = read.token;
+	( editing( state ) ?? graphic ).art.token = token;
 	const alone = state.view.alone?.on;
 	if ( alone ) {
 		toPanel();
 	}
 	const fitted = await placed( state, { frame: 'fit' } );
 	shown( graphic, null );
+	// In a complete's flow the view is asked again, as deck-alone mode's is after any placement (#374): the bar's
+	// arrival counts the graphic's days, and the status no longer asks for an upload, as the server draws them (#405).
+	// A move made meanwhile is drawn and sent as ever; its answer goes to the editor the view brings.
+	if ( fitted && ! alone ) {
+		again( state );
+	}
 	if ( ! alone && editing( state )?.art.shown ) {
 		inView( form );
 	}

@@ -112,8 +112,8 @@ describe( 'Remove graphic', () => {
 		expect( editor( shop ).art.token ).toBe( token );
 		expect(
 			navigator.go,
-			'placed: the editor and the picture hold the answer, and no view is asked'
-		).toHaveBeenCalledTimes( 1 );
+			'placed: the editor and the picture hold the answer, and the view is asked once more for the bar and the status (#405)'
+		).toHaveBeenCalledTimes( 2 );
 		// The next upload has no view of Remove's to drop.
 		sent.mockResolvedValueOnce(
 			answer( 201, { token } )
@@ -132,7 +132,7 @@ describe( 'Remove graphic', () => {
 		await upload( shop, form );
 		expect( navigator.drop ).toHaveBeenCalledTimes( 2 );
 		expect( editor( shop ).art.shown ).toBe( false );
-		expect( navigator.go ).toHaveBeenCalledTimes( 3 );
+		expect( navigator.go ).toHaveBeenCalledTimes( 5 );
 		document.body.innerHTML = '';
 	} );
 } );

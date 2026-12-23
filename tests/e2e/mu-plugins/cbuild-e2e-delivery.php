@@ -15,4 +15,5 @@ if ( ! isset( $_COOKIE['cbuild_e2e_delivery'] ) ) {
 }
 
 add_filter( 'cbuild_delivery_line', static fn() => 'This build ships free to Ontario.' );
-add_filter( 'cbuild_arrival_estimate', static fn() => 'Arrives Tue, Dec 1' );
+// The shopper's own graphic adds its days, as Creative Checkout's answer does (#405).
+add_filter( 'cbuild_arrival_estimate', static fn( string $estimate, array $context ) => ( $context['graphic_lead_days'] ?? 0 ) > 0 ? 'Arrives Tue, Dec 22' : 'Arrives Tue, Dec 1', 10, 2 );

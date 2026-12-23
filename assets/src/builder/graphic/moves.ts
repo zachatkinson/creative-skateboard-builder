@@ -38,6 +38,12 @@ let due = false;
 let removing = false;
 
 /**
+ * The placement the shopper drew last, and the graphic it was drawn on, until the server answers for it: a view shown
+ * meanwhile, as the one asked after an upload (#405), brings an editor of its own, which the placement is sent from.
+ */
+let last: { art: Art; place: Place } | null = null;
+
+/**
  * A new choice, an upload or Remove graphic, wins over the moves before it (#402, D-4079): a placement waiting for the
  * shopper's pause is not sent, and the answer of one on its way is not drawn, as it is the old graphic's.
  */
@@ -47,6 +53,7 @@ export function superseded(): void {
 	clearTimeout( sending );
 	due = false;
 	kept = null;
+	last = null;
 }
 
 /**
@@ -92,6 +99,7 @@ export function current( art: Art ): Place {
  */
 export function drawn( art: Art, place: Place ): void {
 	kept ??= current( art );
+	last = { art, place };
 	const shown = styles(
 		framed( art.box ),
 		{
@@ -174,6 +182,10 @@ export async function placed(
 	if ( ! graphic?.art.token ) {
 		return false;
 	}
+	// The shopper's last move, drawn on an editor a view has replaced since, is drawn on this one, and sent.
+	if ( undefined === sent && last && last.art !== graphic.art ) {
+		drawn( graphic.art, last.place );
+	}
 	const made = moves;
 	const answer = await asked(
 		graphic,
@@ -194,22 +206,24 @@ export async function placed(
 	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no graphic, as null is.
 	const body = answer?.ok ? await answer.json().catch( () => null ) : null;
 	const art = artOf( body );
+	// The editor the page shows now: a view asked since, as the one after an upload (#405), replaced the one asked with.
+	const now = editing( state ) ?? graphic;
 	if ( null === art ) {
 		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
 		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
-		graphic.said = answer?.ok
-			? graphic.unsaved
-			: await refusal( graphic, answer );
+		now.said = answer?.ok ? now.unsaved : await refusal( now, answer );
 		if ( null !== kept ) {
 			const back = kept;
-			drawn( graphic.art, back );
+			drawn( now.art, back );
 		}
 		kept = null;
+		last = null;
 		return false;
 	}
 	kept = null;
-	graphic.said = '';
-	graphic.art = art;
+	last = null;
+	now.said = '';
+	now.art = art;
 	pictured( state, art );
 	// Deck-alone mode's panel holds the server's proof of the placement, so the view is asked again (#374, D-3813).
 	if ( state.view.alone?.on ) {

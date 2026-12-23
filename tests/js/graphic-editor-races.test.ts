@@ -171,7 +171,8 @@ describe( 'Remove graphic, then a new image before it is answered', () => {
 		] );
 		expect( editor( shop ).art.token ).toBe( TOKEN );
 		expect( editor( shop ).art.shown ).toBe( true );
-		expect( navigator.go ).not.toHaveBeenCalled();
+		// The upload's own view alone, for the bar and the status (#405).
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
 		field.remove();
 	} );
 
@@ -321,6 +322,53 @@ describe( 'a move, a turn or a framing', () => {
 		expect( asked() ).toHaveLength( 3 );
 		expect( editor( shop ).art.token ).toBe( TOKEN );
 		expect( editor( shop ).art.at ).toBe( '0,0,100000,0' );
+	} );
+
+	// #405: the view an upload asks for may come in while a move is answered; the answer goes to the editor it brings.
+	it( 'answered after a view replaced the editor, is drawn in the editor the page shows', async () => {
+		const shop = state();
+		const placing = held();
+		sent.mockReturnValueOnce( placing.answer );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		shop.view = {
+			...shop.view,
+			graphic: {
+				...editor( shop ),
+				art: { ...editor( shop ).art, at: '0,0,215900,0' },
+			},
+		};
+		placing.release( answer( 200, art( '0,-3175,215900,0' ) ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
+		sent.mockResolvedValueOnce(
+			answer( 403, { code: 'cbuild_graphic_nonce', message: 'Stale.' } )
+		);
+		const before = editor( shop );
+		const framing = frame( shop, 'fill' );
+		shop.view = { ...shop.view, graphic: { ...before, said: '' } };
+		await framing;
+		expect( editor( shop ).said ).toBe( 'Stale.' );
+	} );
+
+	// #405: the view an upload asks for may come in between a move and its pause; the move is sent all the same.
+	it( 'drawn before a view replaced the editor, is drawn on the new one and sent', async () => {
+		const shop = state();
+		sent.mockResolvedValueOnce( answer( 200, art( '0,-3175,215900,0' ) ) );
+		move( shop, 'up' );
+		shop.view = {
+			...shop.view,
+			graphic: {
+				...editor( shop ),
+				art: { ...editor( shop ).art, at: '0,0,215900,0' },
+			},
+		};
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		const [ , init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
+		expect( JSON.parse( String( init.body ) ).at ).toBe(
+			'0,-3175,215900,0'
+		);
+		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
 	} );
 
 	it( 'is never sent for a graphic with no token', async () => {
