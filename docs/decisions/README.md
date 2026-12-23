@@ -23,6 +23,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4090 · The artwork state hides the list's count, Show more and Show sold out with its cards · 2026-12-23](D-4090.md)
 - [D-4091 · A first board's width question asks which width suits them · 2026-12-23](D-4091.md)
 - [D-4092 · A width with none in stock, reached by a link, offers the nearest widths that have decks · 2026-12-23](D-4092.md)
+- [D-4093 · The builder's styles held to 10,520 B, for #406's press-time rule · 2026-12-23](D-4093.md)
 
 ## 1.13.0
 

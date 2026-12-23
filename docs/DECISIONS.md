@@ -583,6 +583,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4090 · The artwork state hides the list's count, Show more and Show sold out with its cards · 2026-12-23](decisions/D-4090.md)
 - [D-4091 · A first board's width question asks which width suits them · 2026-12-23](decisions/D-4091.md)
 - [D-4092 · A width with none in stock, reached by a link, offers the nearest widths that have decks · 2026-12-23](decisions/D-4092.md)
+- [D-4093 · The builder's styles held to 10,520 B, for #406's press-time rule · 2026-12-23](decisions/D-4093.md)
 
 ### Accessibility
 
