@@ -212,6 +212,21 @@ function placesSeen(): Record< string, string > {
 	return places;
 }
 
+/**
+ * In the page: the time of the second frame after each face the page loads, into `window.cbuildFontsDrawn`, the
+ * last's; a font's words are redrawn by then. Given to `page.addInitScript()`.
+ */
+function fontsDrawn(): void {
+	document.fonts.addEventListener( 'loadingdone', () =>
+		requestAnimationFrame( () =>
+			requestAnimationFrame( ( at ) => {
+				( window as { cbuildFontsDrawn?: number } ).cbuildFontsDrawn =
+					at;
+			} )
+		)
+	);
+}
+
 test.describe( 'The editor with a graphic placed, from the first paint (#403)', () => {
 	test.skip(
 		( { javaScriptEnabled } ) => false === javaScriptEnabled,
@@ -269,13 +284,20 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 						await route.continue();
 					}
 				);
-				// A shopper arriving, at the page's top: Chromium takes a visit to the address it shows as a reload, which
-				// puts the page back where the upload left it, and there the theme's own font, arriving after the first
-				// paint on CI's runner, moved the editor 70 px as its words were drawn (CI run 51212562845, 0.1103).
-				await page.goto( 'about:blank' );
+				// The shifts from once the theme's fonts are drawn, as the first paint above reads them loaded (#370): the page
+				// opens at the step's heading, and on CI's Linux runner the theme's font, fetched after the first paint, redrew
+				// the words above it from a wider fallback face, moving the editor 70 px a second before the script ran
+				// (CI run 51212562845, 0.1103).
+				await page.addInitScript( fontsDrawn );
 				await page.goto( target.toString() );
 				await builderReady( page );
-				const shifts = await shiftsOf( page );
+				const shifts = await shiftsOf( page, {
+					since: await page.evaluate(
+						() =>
+							( window as { cbuildFontsDrawn?: number } )
+								.cbuildFontsDrawn ?? -Infinity
+					),
+				} );
 				info.annotations.push( {
 					type: 'CLS',
 					description: shiftTotal( shifts ).toFixed( 3 ),
