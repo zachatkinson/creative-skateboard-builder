@@ -286,7 +286,7 @@ $-deck-block: 7rem;
 }
 
 :where(.cbuild-cards--compact) :where(.cbuild-card__body) {
-	grid-template-columns: 3.5rem minmax(0, 1fr);
+	grid-template-columns: minmax(0, 3.5rem) minmax(min-content, 1fr);
 	column-gap: var(--cbuild-gap);
 	padding-inline-end: 1.75rem;
 }

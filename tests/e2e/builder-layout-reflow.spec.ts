@@ -6,6 +6,7 @@ import { fullBuild } from './support/builds';
 import { test, expect } from './support/test';
 import { fixture, id, linkTo, heading } from './support/builder';
 import { overflows, threeSteps } from './support/builder-layout';
+import { shelf } from './support/shelf';
 
 test.describe( "The builder's styles", () => {
 	// Spec (configurator): Accessibility, zoom and reflow. Below 320 px the stage stops being sticky, so the panel is
@@ -417,12 +418,175 @@ test.describe( 'Next at 320 px (A11Y-1, N-1)', () => {
 	}
 } );
 
+/**
+ * In the page, at twice the root's text size, as a reader's text setting sets it, the parts list open: each box of the
+ * builder's past the screen's edges (D-3783), each word laid over more than one line though a line of the builder holds
+ * it (#404), and each two lines of words drawn over each other (#404: "Changer" over the review's price). What is read
+ * and not shown is left out.
+ *
+ * @param at Where, for the message.
+ */
+async function largeText( at: string ): Promise< {
+	outside: string[];
+	broken: string[];
+	over: string[];
+} > {
+	const root = document.documentElement;
+	const style = document.createElement( 'style' );
+	style.textContent = `html { font-size: ${
+		2 * parseFloat( getComputedStyle( root ).fontSize )
+	}px !important; }`;
+	document.head.append( style );
+	const parts =
+		document.querySelector< HTMLDetailsElement >( '.cbuild-bar__parts' );
+	if ( parts ) {
+		parts.open = true;
+	}
+	// The sizes the script keeps are written the frame after a change: two frames, and they are in.
+	await new Promise( ( done ) =>
+		requestAnimationFrame( () => requestAnimationFrame( done ) )
+	);
+	const width = root.clientWidth;
+	const builder = document.querySelector( '.cbuild' )!;
+	// The widest line a word's box can ever hold, the content box of the panel, the stage or the bar it is in: a word
+	// wider breaks wherever it is, as a long link does.
+	const line = ( one: Element ): number => {
+		const box =
+			one.closest( '.cbuild__body, .cbuild__stage, .cbuild-bar' ) ??
+			builder;
+		const padded = getComputedStyle( box );
+		return (
+			box.clientWidth -
+			parseFloat( padded.paddingLeft ) -
+			parseFloat( padded.paddingRight )
+		);
+	};
+	// What sticks over the page, or lies over it, is drawn over the words under it as the page scrolls, by design.
+	const layered = ( one: Element ): boolean => {
+		for (
+			let up: Element | null = one;
+			up && up !== builder;
+			up = up.parentElement
+		) {
+			if (
+				[ 'sticky', 'fixed' ].includes(
+					getComputedStyle( up ).position
+				)
+			) {
+				return true;
+			}
+		}
+		return false;
+	};
+	// What is read and not shown is clipped to nothing (%cbuild-hidden), and its words with it: Firefox gives the
+	// picture's hidden caption's spans their one line's width, 2,500 px, inside the 1 px box that clips them (CI run
+	// 50571423547).
+	const unshown = ( one: Element ): boolean => {
+		for (
+			let up: Element | null = one;
+			up && up !== builder;
+			up = up.parentElement
+		) {
+			if (
+				up.getBoundingClientRect().width <= 1 &&
+				'visible' !== getComputedStyle( up ).overflowX
+			) {
+				return true;
+			}
+		}
+		return false;
+	};
+	const said = ( one: Element ) =>
+		`${ at }: ${ one.className || one.tagName } "${ (
+			one.textContent ?? ''
+		)
+			.trim()
+			.slice( 0, 30 ) }"`;
+	const outside = [ ...builder.querySelectorAll( '*' ) ]
+		.filter( ( one ) => {
+			const box = one.getBoundingClientRect();
+			return (
+				box.width > 1 &&
+				( box.right > width + 0.5 || box.left < -0.5 ) &&
+				! unshown( one )
+			);
+		} )
+		.map(
+			( one ) =>
+				`${ said( one ) } ${ Math.round(
+					one.getBoundingClientRect().left
+				) } to ${ Math.round( one.getBoundingClientRect().right ) }`
+		);
+	const broken: string[] = [];
+	const lines: { box: DOMRect; of: Element }[] = [];
+	const walker = document.createTreeWalker( builder, NodeFilter.SHOW_TEXT );
+	for ( let node = walker.nextNode(); node; node = walker.nextNode() ) {
+		const of = node.parentElement!;
+		if (
+			// A closed disclosure's content keeps its boxes, unseen: checkVisibility() leaves it out.
+			! of.checkVisibility( { visibilityProperty: true } ) ||
+			unshown( of )
+		) {
+			continue;
+		}
+		for ( const word of ( node.textContent ?? '' ).matchAll( /\S+/g ) ) {
+			const range = document.createRange();
+			range.setStart( node, word.index );
+			range.setEnd( node, word.index + word[ 0 ].length );
+			const boxes = [ ...range.getClientRects() ].filter(
+				( box ) => box.width > 0
+			);
+			const tops = new Set(
+				boxes.map( ( box ) => Math.round( box.top ) )
+			);
+			const long = boxes.reduce( ( sum, box ) => sum + box.width, 0 );
+			if ( tops.size > 1 && long <= line( of ) ) {
+				broken.push( `${ at }: "${ word[ 0 ] }" in ${ said( of ) }` );
+			}
+			if ( ! layered( of ) ) {
+				lines.push( ...boxes.map( ( box ) => ( { box, of } ) ) );
+			}
+		}
+	}
+	// Two words of different elements, neither inside the other, drawn over each other: by more than a pixel across,
+	// and by more than a fifth of the shorter's height, as a word's box is its font's, taller than a tight line, so
+	// the lines of a price at a line height of 1.2 touch by a few pixels and are not drawn over each other.
+	const over = new Set< string >();
+	lines.forEach( ( one, at1 ) => {
+		for ( const two of lines.slice( at1 + 1 ) ) {
+			if (
+				one.of !== two.of &&
+				! one.of.contains( two.of ) &&
+				! two.of.contains( one.of ) &&
+				Math.min( one.box.right, two.box.right ) -
+					Math.max( one.box.left, two.box.left ) >
+					1 &&
+				Math.min( one.box.bottom, two.box.bottom ) -
+					Math.max( one.box.top, two.box.top ) >
+					Math.min( one.box.height, two.box.height ) / 5
+			) {
+				over.add(
+					`${ said( one.of ) } over ${ said( two.of ).replace(
+						`${ at }: `,
+						''
+					) }`
+				);
+			}
+		}
+	} );
+	return { outside, broken, over: [ ...over ] };
+}
+
 // The 1.12.0 lane's finding (D-3783): at 320 px with the text at 200 %, the cards' words ran 12 px past the screen
 // beside a 5rem picture, the rail's name under its pill past either edge, and the review's link field held the review
 // 421 px wide (WCAG 1.4.10). On every step, the parts list open, nothing of the builder's own reaches past the screen.
-test.describe( 'The builder at 320 px with the text at 200 % (D-3783)', () => {
+// The 1.13.0 review's #404: the builder's `overflow-wrap: anywhere` let a card's or a row's column shrink to a letter,
+// so 1,044 words broke inside their letters on one deck step, and the review's Change was drawn over the price. No
+// word breaks inside its letters that a line of the builder holds, on every step, the deck step at a width, the review
+// and the width help with its answer, and no words are drawn over each other.
+test.describe( 'The builder at 320 px with the text at 200 % (D-3783, #404)', () => {
 	for ( const french of [ false, true ] ) {
-		test( `keeps every step's cards, the rail and the parts list inside the screen, in ${
+		test( `keeps every step's cards, the rail and the parts list inside the screen, and every word whole, in ${
 			french ? 'French' : 'English'
 		}`, async ( { page, javaScriptEnabled } ) => {
 			test.skip(
@@ -436,83 +600,47 @@ test.describe( 'The builder at 320 px with the text at 200 % (D-3783)', () => {
 				} );
 			}
 			await page.setViewportSize( { width: 320, height: 640 } );
-			const outside: string[] = [];
-			for ( const step of [
-				'deck',
-				'trucks',
-				'wheels',
-				'bearings',
-				'hardware',
-				'grip',
-				'review',
-			] ) {
-				await page.goto( linkTo( { ...fullBuild(), step } ) );
+			// The width help, a height answered with the nearest width that has decks (#381).
+			const help = new URL( shelf().page );
+			help.searchParams.set( 'cbuild[step]', 'deck' );
+			help.searchParams.set( 'cbuild[_for]', 'first' );
+			help.searchParams.set( 'cbuild[_fit]', 'height-0' );
+			const pages: [ string, string ][] = [
+				...[
+					'deck',
+					'trucks',
+					'wheels',
+					'bearings',
+					'hardware',
+					'grip',
+					'review',
+				].map( ( step ): [ string, string ] => [
+					step,
+					linkTo( { ...fullBuild(), step } ),
+				] ),
+				[ 'deck at 8″', linkTo( { step: 'deck', _width: '8in' } ) ],
+				[ 'width help', help.toString() ],
+			];
+			const found = { outside: [], broken: [], over: [] } as Awaited<
+				ReturnType< typeof largeText >
+			>;
+			for ( const [ at, link ] of pages ) {
+				await page.goto( link );
 				await expect(
 					page.locator( '.cbuild[data-ready]' )
 				).toHaveCount( 1 );
 				await page.evaluate( () => document.fonts.ready );
-				outside.push(
-					...( await page.evaluate( ( at ) => {
-						const root = document.documentElement;
-						const style = document.createElement( 'style' );
-						// Twice the root's own size, as a reader's text setting sets it.
-						style.textContent = `html { font-size: ${
-							2 * parseFloat( getComputedStyle( root ).fontSize )
-						}px !important; }`;
-						document.head.append( style );
-						const parts =
-							document.querySelector< HTMLDetailsElement >(
-								'.cbuild-bar__parts'
-							);
-						if ( parts ) {
-							parts.open = true;
-						}
-						const width = root.clientWidth;
-						return [
-							...document.querySelectorAll< HTMLElement >(
-								'.cbuild *'
-							),
-						]
-							.filter( ( one ) => {
-								// What is read and not shown is clipped to nothing (%cbuild-hidden), and its words with it:
-								// Firefox gives the picture's hidden caption's spans their one line's width, 2,500 px,
-								// inside the 1 px box that clips them (CI run 50571423547).
-								for (
-									let up: HTMLElement | null = one;
-									up && ! up.matches( '.cbuild' );
-									up = up.parentElement
-								) {
-									if (
-										up.getBoundingClientRect().width <= 1 &&
-										'visible' !==
-											getComputedStyle( up ).overflowX
-									) {
-										return false;
-									}
-								}
-								const box = one.getBoundingClientRect();
-								return (
-									box.width > 1 &&
-									( box.right > width + 0.5 ||
-										box.left < -0.5 )
-								);
-							} )
-							.map(
-								( one ) =>
-									`${ at }: ${ one.className || one.tagName } "${ (
-										one.textContent ?? ''
-									)
-										.trim()
-										.slice( 0, 30 ) }" ${ Math.round(
-										one.getBoundingClientRect().left
-									) } to ${ Math.round(
-										one.getBoundingClientRect().right
-									) }`
-							);
-					}, step ) )
-				);
+				const seen = await page.evaluate( largeText, at );
+				found.outside.push( ...seen.outside );
+				found.broken.push( ...seen.broken );
+				found.over.push( ...seen.over );
 			}
-			expect( outside, 'past the screen at 320 px' ).toEqual( [] );
+			expect( found.outside, 'past the screen at 320 px' ).toEqual( [] );
+			expect(
+				found.broken,
+				`${ found.broken.length } words broken inside their letters`
+			).toEqual( [] );
+			expect( found.over, 'words drawn over words' ).toEqual( [] );
 		} );
 	}
 } );

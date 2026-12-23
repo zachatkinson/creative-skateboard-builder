@@ -42,7 +42,6 @@
 :where(.cbuild-bar__parts) {
 	flex: 1 1 0;
 	min-inline-size: 7.5rem;
-	overflow-wrap: normal;
 }
 
 /* Back and Next beside the total wherever their narrowest fits there (#153, D-510). The line is broken at their
@@ -214,11 +213,13 @@
 	text-align: center;
 	text-wrap: balance;
 	white-space: normal;
-	overflow-wrap: normal;
 }
 
 :where(.cbuild-bar__back) {
 	text-decoration: none;
+	// Its narrowest a letter, as the builder's root had it before #404 (D-4082): Back and Next's narrowest, which #253
+	// lays out before the words are drawn as after, stays what it was. Its one short word never breaks.
+	overflow-wrap: anywhere;
 }
 
 @include cbuild-at(bar-narrow) {
