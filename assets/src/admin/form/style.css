@@ -300,13 +300,14 @@ details.cbuild-kits-own {
 }
 
 .cbuild-kits-own > summary > h2 {
-	flex: 1;
 	margin: 0;
 	font-size: 15px;
 	line-height: 20px;
 }
 
+/* The title and the count each shrink by their text, as DataForm's do, the count at the row's end. */
 .cbuild-kits-own__summary {
+	margin-inline-start: auto;
 	color: #707070;
 }
 

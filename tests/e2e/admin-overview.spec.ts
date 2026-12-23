@@ -148,18 +148,17 @@ test.describe( 'WooCommerce > Builder > Overview', () => {
 		await page.goto(
 			'/wp-admin/edit.php?post_type=product&cbuild_takes_graphic=1'
 		);
+		// Each view's item has its key as its class, as WordPress writes them: found so in every language.
 		const views = page.locator( '.subsubsub' );
+		const decks = views.locator( '.cbuild_takes_graphic a' );
 		await expect( views.locator( '.current' ) ).toHaveCount( 1 );
-		await expect( views.locator( '.current' ) ).toHaveText(
-			/^Decks that take a graphic \(\d+\)$/
-		);
-		await expect( views.locator( '.current' ) ).toHaveAttribute(
-			'aria-current',
-			'page'
-		);
-		await views.getByRole( 'link', { name: /^All/ } ).click();
+		await expect( decks ).toHaveClass( 'current' );
+		await expect( decks ).toHaveAttribute( 'aria-current', 'page' );
+		await expect( decks ).toHaveText( /\S \(\d+\)$/ );
+		await views.locator( '.all a' ).click();
 		await expect( page ).not.toHaveURL( /cbuild_takes_graphic/ );
-		await expect( views.locator( '.current' ) ).toHaveText( /^All/ );
+		await expect( views.locator( '.all a' ) ).toHaveClass( 'current' );
+		await expect( views.locator( '.current' ) ).toHaveCount( 1 );
 	} );
 } );
 

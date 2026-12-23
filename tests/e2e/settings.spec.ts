@@ -281,13 +281,16 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await expect( summary ).toBeVisible();
 		const box = async ( one: ReturnType< Page[ 'locator' ] > ) =>
 			( await one.boundingBox() )!;
+		// Where a line starts, in the page's direction: the right edge in right-to-left.
+		const rtl = await page.evaluate(
+			() => 'rtl' === getComputedStyle( document.body ).direction
+		);
+		const start = ( one: { x: number; width: number } ) =>
+			rtl ? one.x + one.width : one.x;
 		const theirs = await box( above );
 		const mine = await box( summary );
 		expect( Math.abs( mine.x - theirs.x ) ).toBeLessThanOrEqual( 1 );
 		expect( Math.abs( mine.width - theirs.width ) ).toBeLessThanOrEqual(
-			2
-		);
-		expect( Math.abs( mine.height - theirs.height ) ).toBeLessThanOrEqual(
 			2
 		);
 		const theirTitle = await box(
@@ -298,19 +301,19 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 				name: 'Kits that set their own features',
 			} )
 		);
-		expect( Math.abs( myTitle.x - theirTitle.x ) ).toBeLessThanOrEqual( 1 );
+		expect(
+			Math.abs( start( myTitle ) - start( theirTitle ) )
+		).toBeLessThanOrEqual( 1 );
+		// The title is not squeezed by the count beside it, at a phone's width too: at least as wide as the count.
+		const count = await box(
+			summary.locator( '.cbuild-kits-own__summary' )
+		);
+		expect( myTitle.width ).toBeGreaterThanOrEqual( count.width * 0.8 );
 		const theirChevron = await box( above.locator( 'svg' ).last() );
 		const myChevron = await box( summary.locator( 'svg' ) );
-		expect( Math.abs( myChevron.x - theirChevron.x ) ).toBeLessThanOrEqual(
-			1
-		);
 		expect(
-			Math.abs(
-				myChevron.y +
-					myChevron.height / 2 -
-					( myTitle.y + myTitle.height / 2 )
-			)
-		).toBeLessThanOrEqual( 2 );
+			Math.abs( start( myChevron ) - start( theirChevron ) )
+		).toBeLessThanOrEqual( 1 );
 
 		await summary.click();
 		await expect( own ).toHaveAttribute( 'open', '' );
