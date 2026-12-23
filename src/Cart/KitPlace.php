@@ -31,11 +31,12 @@ final class KitPlace {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param array<array-key, mixed> $item The cart item.
+	 * @param array<array-key, mixed>      $item  The cart item.
+	 * @param array<array-key, mixed>|null $items The cart's items by cart key, or null for WooCommerce's cart.
 	 * @return array{0: int, 1: int}
 	 */
-	public static function of( array $item ): array {
-		return BuildCount::of( BuildCount::items( ShopCart::items() ), is_string( $item['key'] ?? null ) ? $item['key'] : '' );
+	public static function of( array $item, ?array $items = null ): array {
+		return BuildCount::of( BuildCount::items( $items ?? ShopCart::items() ), is_string( $item['key'] ?? null ) ? $item['key'] : '' );
 	}
 
 	/**
@@ -43,10 +44,11 @@ final class KitPlace {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param string                  $name The kit's name.
-	 * @param array<array-key, mixed> $item The kit's line.
+	 * @param string                       $name  The kit's name.
+	 * @param array<array-key, mixed>      $item  The kit's line.
+	 * @param array<array-key, mixed>|null $items The cart's items by cart key, or null for WooCommerce's cart.
 	 */
-	public static function named( string $name, array $item ): string {
-		return BuildCountWords::named( $name, ...self::of( $item ) );
+	public static function named( string $name, array $item, ?array $items = null ): string {
+		return BuildCountWords::named( $name, ...self::of( $item, $items ) );
 	}
 }

@@ -78,19 +78,9 @@ final class LineShown {
 			return $name;
 		}
 		if ( Options::ROLE_KIT === $told['role'] ) {
-			return BuildCountWords::named( $name, ...$this->placed( $item ) );
+			return null === $this->place ? $name : BuildCountWords::named( $name, ...( $this->place )( $item ) );
 		}
 		return LineWords::named( esc_html( $told['label'] ), $name );
-	}
-
-	/**
-	 * A kit's line's place among its kit's builds in the cart, and how many there are.
-	 *
-	 * @param array<array-key, mixed> $item The cart item.
-	 * @return array{0: int, 1: int}
-	 */
-	private function placed( array $item ): array {
-		return null === $this->place ? array( 1, 1 ) : ( $this->place )( $item );
 	}
 
 	/**
@@ -232,7 +222,10 @@ final class LineShown {
 		if ( Options::ROLE_PART === $told['role'] ) {
 			return wp_kses_post( LineWords::named( esc_html( $told['label'] ), $title ) );
 		}
-		[ $place, $of ] = $this->placed( $item );
+		if ( null === $this->place ) {
+			return '';
+		}
+		[ $place, $of ] = ( $this->place )( $item );
 		return $of > 1 ? wp_kses_post( BuildCountWords::named( $title, $place, $of ) ) : '';
 	}
 
