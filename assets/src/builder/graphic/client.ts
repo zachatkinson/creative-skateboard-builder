@@ -66,6 +66,7 @@ export async function refusal(
 	graphic: Graphic,
 	answer: Response | null
 ): Promise< string > {
+	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no refusal, as null is.
 	return ours( await answer?.json().catch( () => null ), graphic.unsaved );
 }
 

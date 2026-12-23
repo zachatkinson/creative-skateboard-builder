@@ -123,6 +123,7 @@ async function sending(
 		graphic.sending = graphic.uploading;
 		say( state, graphic.uploading );
 	}, BUSY );
+	// Stryker disable next-line BooleanLiteral: equivalent, as it is read only once `uploaded()` has answered.
 	let fitted = false;
 	try {
 		fitted = await uploaded( state, graphic, body, form, latest );
@@ -191,6 +192,7 @@ async function uploaded(
 	// Remove graphic pressed since is the shopper's later choice: the upload is not placed (#402, D-4079).
 	if ( ! latest() ) {
 		shown( graphic, null );
+		// Stryker disable next-line BooleanLiteral: equivalent, as an upload no longer the last choice asks for no view.
 		return false;
 	}
 	return fitting( state, graphic, form, read.token );

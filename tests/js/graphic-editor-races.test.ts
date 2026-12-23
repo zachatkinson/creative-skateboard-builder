@@ -13,8 +13,11 @@ import {
 	UNSAVED,
 	answer,
 	art,
+	done as ended,
+	drop,
 	editor,
 	frame,
+	grab,
 	move,
 	remove,
 	resetEditor,
@@ -378,5 +381,177 @@ describe( 'a move, a turn or a framing', () => {
 		move( shop, 'up' );
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		expect( sent ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'a choice made while another is on its way', () => {
+	/** A pointer on the deck, at a spot. */
+	const pointer = { id: 1, x: 100, y: 100, across: 247.65 };
+
+	it( 'leaves a move waiting for its pause unsent by the artwork’s end, once a new image is chosen', async () => {
+		const shop = state();
+		move( shop, 'up' );
+		const upload1 = held();
+		sent.mockReturnValueOnce( upload1.answer );
+		const uploading = upload( shop, form() );
+		await vi.advanceTimersByTimeAsync( 0 );
+		await ended( shop );
+		expect( asked() ).toEqual( [ ROUTES.upload ] );
+		upload1.release(
+			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
+		);
+		await uploading;
+	} );
+
+	it( 'sends nothing for a pointer lifted while Remove graphic is on its way', async () => {
+		const shop = state();
+		const removal = held();
+		sent.mockReturnValueOnce( removal.answer );
+		const removing = remove( shop );
+		await vi.advanceTimersByTimeAsync( 0 );
+		grab( shop, pointer );
+		drop( shop, pointer );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( asked() ).toEqual( [ ROUTES.remove ] );
+		removal.release( new Response( null, { status: 204 } ) );
+		await removing;
+	} );
+
+	it( 'sends where the graphic is for a pointer lifted with no move', async () => {
+		const shop = state();
+		const at = editor( shop ).art.at;
+		sent.mockResolvedValueOnce( answer( 200, art( at ) ) );
+		grab( shop, pointer );
+		drop( shop, pointer );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		const [ , init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
+		expect( JSON.parse( String( init.body ) ).at ).toBe( at );
+	} );
+
+	it( 'frames the editor a view brought as it is, not where the last move was drawn on the one it replaced', async () => {
+		const shop = state();
+		move( shop, 'up' );
+		shop.view = {
+			...shop.view,
+			graphic: {
+				...editor( shop ),
+				art: { ...editor( shop ).art, at: '0,0,215900,0' },
+			},
+		};
+		const placing = held();
+		sent.mockReturnValueOnce( placing.answer );
+		const framing = frame( shop, 'fill' );
+		expect( editor( shop ).art.at ).toBe( '0,0,215900,0' );
+		placing.release( answer( 200, art( '1,1,215900,0' ) ) );
+		await framing;
+		expect( editor( shop ).art.at ).toBe( '1,1,215900,0' );
+	} );
+
+	/**
+	 * A new image kept, and a move made while its Fit to deck is on its way: the fit's answer, held, for the test to let
+	 * go, once the move's placement is answered.
+	 *
+	 * @param shop The store's state.
+	 * @param fit  The fit's answer.
+	 */
+	async function movedWhileFitted(
+		shop: ReturnType< typeof state >,
+		fit: Promise< Response >
+	): Promise< void > {
+		sent.mockResolvedValueOnce( answer( 201, { token: TOKEN } ) )
+			.mockReturnValueOnce( fit )
+			.mockResolvedValueOnce( answer( 200, { ...art(), token: TOKEN } ) );
+		const uploading = upload( shop, form() );
+		await vi.advanceTimersByTimeAsync( 0 );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		await uploading;
+	}
+
+	// #405: the fit's answer is not drawn, as the move's is, but the server kept the graphic, so the bar is drawn again.
+	it( 'asks for the view where a move is made while the new image is fitted, and the fit is kept', async () => {
+		const shop = state();
+		const fit = held();
+		const moving = movedWhileFitted( shop, fit.answer );
+		await vi.advanceTimersByTimeAsync( 0 );
+		fit.release( answer( 200, { ...art(), token: TOKEN } ) );
+		await moving;
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'asks for no view where a move is made while the new image is fitted, and the fit is refused or lost', async () => {
+		const shop = state();
+		const fit = held();
+		const moving = movedWhileFitted( shop, fit.answer );
+		await vi.advanceTimersByTimeAsync( 0 );
+		fit.release(
+			answer( 404, { code: 'cbuild_no_graphic', message: 'Gone.' } )
+		);
+		await moving;
+		let fail: ( reason: unknown ) => void = () => undefined;
+		const lost = movedWhileFitted(
+			shop,
+			new Promise< Response >( ( _, reject ) => ( fail = reject ) )
+		);
+		await vi.advanceTimersByTimeAsync( 0 );
+		fail( new TypeError( 'Offline.' ) );
+		await lost;
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( 'places nothing and asks for no view for an upload answered with an empty token', async () => {
+		const shop = state();
+		sent.mockResolvedValueOnce( answer( 201, { token: '' } ) );
+		await upload( shop, form() );
+		expect( asked() ).toEqual( [ ROUTES.upload ] );
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( 'asks for the view once where the new image, chosen after one Remove graphic, is followed by another', async () => {
+		const shop = state();
+		const uploading = await crossed(
+			shop,
+			new Response( null, { status: 204 } )
+		);
+		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
+		await remove( shop );
+		uploading.release( answer( 201, { token: TOKEN } ) );
+		await uploading.done;
+		expect( asked() ).toHaveLength( 3 );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'owes no view where the removal is lost on the network after a new image is chosen', async () => {
+		const shop = state();
+		let fail: ( reason: unknown ) => void = () => undefined;
+		sent.mockReturnValueOnce(
+			new Promise< Response >( ( _, reject ) => ( fail = reject ) )
+		);
+		const removing = remove( shop );
+		await vi.advanceTimersByTimeAsync( 0 );
+		sent.mockResolvedValueOnce(
+			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
+		);
+		const uploading = upload( shop, form() );
+		fail( new TypeError( 'Offline.' ) );
+		await removing;
+		await uploading;
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( 'leaves the page as it is where a view with no editor comes in while the new image is fitted', async () => {
+		const shop = state();
+		const fit = held();
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: TOKEN } )
+		).mockReturnValueOnce( fit.answer );
+		const uploading = upload( shop, form() );
+		await vi.advanceTimersByTimeAsync( 0 );
+		const bare = { ...shop.view };
+		delete bare.graphic;
+		shop.view = bare;
+		fit.release( answer( 200, { ...art(), token: TOKEN } ) );
+		await uploading;
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
 	} );
 } );

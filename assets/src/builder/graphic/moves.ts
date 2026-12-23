@@ -171,7 +171,7 @@ export async function frame( state: State, which: string ): Promise< void > {
  * @param state      The store's state.
  * @param sent       The framing, as `frame`; with none, the placement the view has now.
  * @param sent.frame
- * @return Whether the server's placement is drawn.
+ * @return Whether the server kept the placement: drawn, or answered after a move made since.
  */
 export async function placed(
 	state: State,
@@ -182,8 +182,9 @@ export async function placed(
 	if ( ! graphic?.art.token ) {
 		return false;
 	}
-	// The shopper's last move, drawn on an editor a view has replaced since, is drawn on this one, and sent.
-	if ( undefined === sent && last && last.art !== graphic.art ) {
+	// The shopper's last move, drawn on an editor a view has replaced since, is drawn on this one, and sent. Drawn again
+	// on the editor it was drawn on, it is where it is.
+	if ( undefined === sent && null !== last ) {
 		drawn( graphic.art, last.place );
 	}
 	const made = moves;
@@ -198,9 +199,10 @@ export async function placed(
 		} ),
 		{ 'Content-Type': 'application/json' }
 	);
-	// A move made since is drawn already and sent once the shopper pauses: its own answer is the one drawn.
+	// A move made since is drawn already and sent once the shopper pauses: its own answer is the one drawn. The server
+	// kept this placement all the same where it said so (#405).
 	if ( made !== moves ) {
-		return false;
+		return true === answer?.ok;
 	}
 	// An answer that says ok but holds no graphic the editor can draw is a lost one (D-2644).
 	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no graphic, as null is.
