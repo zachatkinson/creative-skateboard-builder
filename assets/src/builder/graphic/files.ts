@@ -6,8 +6,8 @@ import { getConfig } from '@wordpress/interactivity';
 import { NAME } from '../name';
 import { nav } from '../nav';
 import type { Config, State } from '../shape';
-import { asked, refusal, sent, type Graphic } from './client';
-import { editing, placed } from './moves';
+import { asked, ours, refusal, sent, type Graphic } from './client';
+import { editing, placed, superseded, taken, taking } from './moves';
 import { again } from './shown';
 import { hush, say } from './said';
 
@@ -19,6 +19,18 @@ export const BUSY = 300;
  * and asks again where it places nothing (CI's #376 run).
  */
 let viewAsked = false;
+
+/**
+ * How many choices the shopper has made, an upload or Remove graphic: the answer of one made before the last of them
+ * is the earlier choice's, and the later one wins (#402, D-4079).
+ */
+let chosen = 0;
+
+/**
+ * Whether Remove graphic was answered while an upload chosen after it was on its way: the view it would have asked
+ * for is asked once the upload places nothing, so the picture drops the graphic taken off (#402).
+ */
+let owed = false;
 
 /**
  * Upload the graphic the form holds, or one dropped or pasted (#390, D-3826), and place it with Fit to deck.
@@ -60,10 +72,22 @@ export async function upload(
 	if ( dropping ) {
 		nav( state ).drop();
 	}
-	await sending( state, graphic, file, form );
+	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
+	const mine = ++chosen;
+	superseded();
+	const kept = await sending(
+		state,
+		graphic,
+		file,
+		form,
+		() => mine === chosen
+	);
 	// Placed, the editor and the picture hold the server's answer, and a move made since is not undone; not placed, the
-	// view Remove asked for is asked again, so the picture drops the graphic taken off.
-	if ( dropping && ! graphic.art.shown ) {
+	// view Remove asked for is asked again, so the picture drops the graphic taken off. A Remove graphic chosen since
+	// asks for its own.
+	const stale = dropping || owed;
+	owed = false;
+	if ( stale && mine === chosen && ! kept ) {
 		again( state );
 	}
 }
@@ -75,13 +99,16 @@ export async function upload(
  * @param graphic The editor's view.
  * @param file    The file.
  * @param form    The upload's form.
+ * @param latest  Whether the upload is still the shopper's last choice.
+ * @return Whether the graphic was placed.
  */
 async function sending(
 	state: State,
 	graphic: Graphic,
 	file: File,
-	form: HTMLFormElement
-): Promise< void > {
+	form: HTMLFormElement,
+	latest: () => boolean
+): Promise< boolean > {
 	// Its name and thumbnail at once, in place of the last one's (#390, D-3826).
 	shown( graphic, file );
 	const body = new FormData();
@@ -96,8 +123,9 @@ async function sending(
 		graphic.sending = graphic.uploading;
 		say( state, graphic.uploading );
 	}, BUSY );
+	let fitted = false;
 	try {
-		await uploaded( state, graphic, body, form );
+		fitted = await uploaded( state, graphic, body, form, latest );
 	} finally {
 		clearTimeout( busy );
 		hush( graphic.uploading );
@@ -108,6 +136,7 @@ async function sending(
 			state.graphicSaid = '';
 		}
 	}
+	return fitted;
 }
 
 /**
@@ -117,13 +146,16 @@ async function sending(
  * @param graphic The editor's view.
  * @param body    The upload.
  * @param form    The upload's form, emptied once the graphic is placed.
+ * @param latest  Whether the upload is still the shopper's last choice.
+ * @return Whether the graphic was placed.
  */
 async function uploaded(
 	state: State,
 	graphic: Graphic,
 	body: FormData,
-	form: HTMLFormElement
-): Promise< void > {
+	form: HTMLFormElement,
+	latest: () => boolean
+): Promise< boolean > {
 	let said = 0;
 	const answer = await sent(
 		graphic,
@@ -144,30 +176,36 @@ async function uploaded(
 	);
 	const read = ( await answer?.json().catch( () => null ) ) as {
 		token?: unknown;
-		message?: unknown;
 	} | null;
 	if ( ! answer?.ok || 'string' !== typeof read?.token ) {
-		// The server's own words, or the view's where no answer could be read: the network failed, or the host refused
-		// the file before the plugin saw it (D-2222).
+		// The plugin's own words, or the view's where no answer could be read: the network failed, or the host or
+		// WordPress refused the file before the plugin saw it (D-2222, D-4078).
 		// Words alone: a message of another type is no refusal the editor can say (D-2644). A quarter still waiting to be
 		// said politely is not said after the alert (F2-17).
 		hush();
-		graphic.said =
-			'string' === typeof read?.message ? read.message : graphic.failed;
+		graphic.said = ours( read, graphic.failed );
 		clear( form );
-		return;
+		return false;
 	}
-	graphic.art.token = read.token;
+	form.reset();
+	// Remove graphic pressed since is the shopper's later choice: the upload is not placed (#402, D-4079).
+	if ( ! latest() ) {
+		shown( graphic, null );
+		return false;
+	}
+	// The token goes to the editor the page shows now, which a view shown meanwhile may have replaced: a placement is
+	// never sent for an editor with none (#402).
+	( editing( state ) ?? graphic ).art.token = read.token;
 	const alone = state.view.alone?.on;
 	if ( alone ) {
 		toPanel();
 	}
-	await placed( state, { frame: 'fit' } );
-	form.reset();
+	const fitted = await placed( state, { frame: 'fit' } );
 	shown( graphic, null );
-	if ( ! alone && graphic.art.shown ) {
+	if ( ! alone && editing( state )?.art.shown ) {
 		inView( form );
 	}
+	return fitted;
 }
 
 /**
@@ -264,13 +302,26 @@ export async function remove(
 	if ( null === graphic ) {
 		return;
 	}
-	const answer = await asked(
-		graphic,
-		graphic.routes.remove,
-		'DELETE',
-		JSON.stringify( { kit: graphic.kit } ),
-		{ 'Content-Type': 'application/json' }
-	);
+	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
+	const mine = ++chosen;
+	let answer: Response | null;
+	try {
+		await taking();
+		answer = await asked(
+			graphic,
+			graphic.routes.remove,
+			'DELETE',
+			JSON.stringify( { kit: graphic.kit } ),
+			{ 'Content-Type': 'application/json' }
+		);
+	} finally {
+		taken();
+	}
+	// An upload chosen since is the shopper's later choice, and holds the editor (#402, D-4079).
+	if ( mine !== chosen ) {
+		owed ||= Boolean( answer?.ok );
+		return;
+	}
 	if ( ! answer?.ok ) {
 		// Refused or lost, the graphic stays, and the editor says why (D-2253).
 		graphic.said = await refusal( graphic, answer );

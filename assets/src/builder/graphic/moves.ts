@@ -24,12 +24,47 @@ let moves = 0;
 /**
  * The placement on its way, or the last one sent, which the 3D view waits for (#376, D-3825).
  */
-let pending: Promise< void > = Promise.resolve();
+let pending: Promise< unknown > = Promise.resolve();
 
 /**
  * Whether a placement waits for the shopper's pause, not yet sent.
  */
 let due = false;
+
+/**
+ * Whether Remove graphic is on its way: a move, a turn or a framing pressed meanwhile is for the graphic being taken
+ * off, and sends nothing (#402, D-4079).
+ */
+let removing = false;
+
+/**
+ * A new choice, an upload or Remove graphic, wins over the moves before it (#402, D-4079): a placement waiting for the
+ * shopper's pause is not sent, and the answer of one on its way is not drawn, as it is the old graphic's.
+ */
+export function superseded(): void {
+	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
+	moves++;
+	clearTimeout( sending );
+	due = false;
+	kept = null;
+}
+
+/**
+ * Remove graphic is on its way, from now until `taken()`: the moves before it are superseded, and the placement still
+ * on its way is waited for, so the server takes it before the removal (#402, D-4079).
+ */
+export async function taking(): Promise< void > {
+	removing = true;
+	superseded();
+	await pending;
+}
+
+/**
+ * Remove graphic is answered: the editor moves again what it shows.
+ */
+export function taken(): void {
+	removing = false;
+}
 
 /**
  * The editor's view, where the view has one.
@@ -80,7 +115,7 @@ export function drawn( art: Art, place: Place ): void {
  */
 export function move( state: State, wanted: Move, far = false ): void {
 	const art = editing( state )?.art;
-	if ( ! art?.shown ) {
+	if ( ! art?.shown || removing ) {
 		return;
 	}
 	drawn( art, moved( current( art ), wanted, art.pixels, far ) );
@@ -93,6 +128,9 @@ export function move( state: State, wanted: Move, far = false ): void {
  * @param state The store's state.
  */
 export function later( state: State ): void {
+	if ( removing ) {
+		return;
+	}
 	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
 	moves++;
 	clearTimeout( sending );
@@ -110,6 +148,9 @@ export function later( state: State ): void {
  * @param which Which.
  */
 export async function frame( state: State, which: string ): Promise< void > {
+	if ( removing ) {
+		return;
+	}
 	clearTimeout( sending );
 	due = false;
 	pending = placed( state, { frame: which } );
@@ -122,14 +163,16 @@ export async function frame( state: State, which: string ): Promise< void > {
  * @param state      The store's state.
  * @param sent       The framing, as `frame`; with none, the placement the view has now.
  * @param sent.frame
+ * @return Whether the server's placement is drawn.
  */
 export async function placed(
 	state: State,
 	sent?: { frame: string }
-): Promise< void > {
+): Promise< boolean > {
 	const graphic = editing( state );
-	if ( null === graphic ) {
-		return;
+	// A graphic with no token is none the server can place: nothing is sent for it (#402, D-4079).
+	if ( ! graphic?.art.token ) {
+		return false;
 	}
 	const made = moves;
 	const answer = await asked(
@@ -145,7 +188,7 @@ export async function placed(
 	);
 	// A move made since is drawn already and sent once the shopper pauses: its own answer is the one drawn.
 	if ( made !== moves ) {
-		return;
+		return false;
 	}
 	// An answer that says ok but holds no graphic the editor can draw is a lost one (D-2644).
 	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no graphic, as null is.
@@ -162,7 +205,7 @@ export async function placed(
 			drawn( graphic.art, back );
 		}
 		kept = null;
-		return;
+		return false;
 	}
 	kept = null;
 	graphic.said = '';
@@ -174,6 +217,7 @@ export async function placed(
 	}
 	// The server's sentences as it put them together, in the shopper's language, never joined here (U-1, D-3545).
 	say( state, art.spoken );
+	return true;
 }
 
 /**

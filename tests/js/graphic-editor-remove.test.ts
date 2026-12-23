@@ -56,7 +56,10 @@ describe( 'Remove graphic', () => {
 		const field = document.createElement( 'input' );
 		document.body.append( field );
 		sent.mockResolvedValueOnce(
-			answer( 403, { message: 'This page has been open too long.' } )
+			answer( 403, {
+				code: 'cbuild_graphic_type',
+				message: 'This page has been open too long.',
+			} )
 		);
 		await remove( shop, field );
 		expect( editor( shop ).art.shown ).toBe( true );
@@ -121,7 +124,10 @@ describe( 'Remove graphic', () => {
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
 		await remove( shop );
 		sent.mockResolvedValueOnce(
-			answer( 415, { message: 'That file is not an image.' } )
+			answer( 415, {
+				code: 'cbuild_graphic_type',
+				message: 'That file is not an image.',
+			} )
 		);
 		await upload( shop, form );
 		expect( navigator.drop ).toHaveBeenCalledTimes( 2 );

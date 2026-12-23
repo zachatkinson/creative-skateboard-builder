@@ -1,0 +1,334 @@
+/**
+ * The editor's chunk (spec: The editor (A2); #402, D-4079): the graphic's round trips in the order the shopper chose. A
+ * later choice, an upload or Remove graphic, wins over an earlier request still on its way; no placement is sent for a
+ * graphic with no token; and a refusal the plugin did not write is said in the view's words (D-4078).
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { navigator } from './support/nav-mock';
+import { PAUSE } from '../../assets/src/builder/graphic/moves';
+import { ours } from '../../assets/src/builder/graphic/client';
+import {
+	FAILED,
+	ROUTES,
+	UNSAVED,
+	answer,
+	art,
+	editor,
+	frame,
+	move,
+	remove,
+	resetEditor,
+	sent,
+	state,
+	upload,
+} from './support/graphic-editor';
+
+resetEditor();
+
+/** The new graphic's token. */
+const TOKEN = 'c'.repeat( 32 );
+
+/**
+ * The upload's form, holding a file.
+ */
+function form(): HTMLFormElement {
+	document.body.innerHTML =
+		'<form><input type="file" name="cbuild_graphic_file" required></form>';
+	const made = document.querySelector( 'form' ) as HTMLFormElement;
+	Object.defineProperty( made.querySelector( 'input' ), 'files', {
+		value: [ new File( [ 'png' ], 'deck.png', { type: 'image/png' } ) ],
+	} );
+	return made;
+}
+
+/**
+ * An answer held until the test lets it go.
+ */
+function held(): {
+	answer: Promise< Response >;
+	release: ( response: Response ) => void;
+} {
+	let release: ( response: Response ) => void = () => undefined;
+	const waiting = new Promise< Response >( ( done ) => ( release = done ) );
+	return { answer: waiting, release };
+}
+
+/**
+ * Remove graphic pressed, a new image chosen before it is answered, and the removal answered as given while the upload
+ * is still on its way: the upload's answer, held, for the test to let go.
+ *
+ * @param shop    The store's state.
+ * @param removed The removal's answer.
+ * @param placing The placement's answer, where the upload is kept.
+ */
+async function crossed(
+	shop: ReturnType< typeof state >,
+	removed: Response,
+	placing?: Response
+): Promise< {
+	release: ( response: Response ) => void;
+	done: Promise< void >;
+} > {
+	const removal = held();
+	sent.mockReturnValueOnce( removal.answer );
+	const removing = remove( shop );
+	await vi.advanceTimersByTimeAsync( 0 );
+	const upload1 = held();
+	sent.mockReturnValueOnce( upload1.answer );
+	if ( placing ) {
+		sent.mockResolvedValueOnce( placing );
+	}
+	const done = upload( shop, form() );
+	removal.release( removed );
+	await removing;
+	return { release: upload1.release, done };
+}
+
+/** The addresses asked, in order. */
+const asked = (): string[] =>
+	sent.mock.calls.map( ( call ) => String( call[ 0 ] ) );
+
+describe( 'the refusal’s words', () => {
+	it( 'says the plugin’s words alone, by its code, and the view’s for any other', () => {
+		expect(
+			ours(
+				{ code: 'cbuild_graphic_type', message: 'Not an image.' },
+				'Ours.'
+			)
+		).toBe( 'Not an image.' );
+		expect(
+			ours(
+				{
+					code: 'rest_no_route',
+					message:
+						'No route was found matching the URL and request method.',
+				},
+				'Ours.'
+			)
+		).toBe( 'Ours.' );
+		expect( ours( { message: 'No code.' }, 'Ours.' ) ).toBe( 'Ours.' );
+		expect( ours( { code: 'cbuild_x', message: 7 }, 'Ours.' ) ).toBe(
+			'Ours.'
+		);
+		expect( ours( { code: 7, message: 'Odd.' }, 'Ours.' ) ).toBe( 'Ours.' );
+		expect( ours( { code: 'x_cbuild_', message: 'Odd.' }, 'Ours.' ) ).toBe(
+			'Ours.'
+		);
+		expect( ours( null, 'Ours.' ) ).toBe( 'Ours.' );
+		expect( ours( 'text', 'Ours.' ) ).toBe( 'Ours.' );
+	} );
+
+	it( 'says WordPress’s refusal of an upload, a placement and Remove graphic in the view’s words', async () => {
+		const shop = state();
+		const wordpress = {
+			code: 'rest_no_route',
+			message: 'No route was found matching the URL and request method.',
+		};
+		sent.mockResolvedValueOnce( answer( 404, wordpress ) );
+		await frame( shop, 'fit' );
+		expect( editor( shop ).said ).toBe( UNSAVED );
+		sent.mockResolvedValueOnce( answer( 404, wordpress ) );
+		await remove( shop );
+		expect( editor( shop ).said ).toBe( UNSAVED );
+		sent.mockResolvedValueOnce( answer( 400, wordpress ) );
+		await upload( shop, form() );
+		expect( editor( shop ).said ).toBe( FAILED );
+	} );
+} );
+
+describe( 'Remove graphic, then a new image before it is answered', () => {
+	// #402: the removal's view came in after the upload, cleared its token, and its placement went to graphics//placement.
+	it( 'places the new graphic and asks for no view of the removal’s', async () => {
+		const shop = state();
+		const field = document.createElement( 'input' );
+		document.body.append( field );
+		const removal = held();
+		sent.mockReturnValueOnce( removal.answer );
+		const removing = remove( shop, field );
+		await vi.advanceTimersByTimeAsync( 0 );
+		const upload1 = held();
+		sent.mockReturnValueOnce( upload1.answer ).mockResolvedValueOnce(
+			answer( 200, { ...art(), token: TOKEN } )
+		);
+		const uploading = upload( shop, form() );
+		removal.release( new Response( null, { status: 204 } ) );
+		await removing;
+		expect(
+			navigator.go,
+			'no view asked for the removal'
+		).not.toHaveBeenCalled();
+		expect(
+			editor( shop ).art.shown,
+			'the old one shown until the new is placed'
+		).toBe( true );
+		expect( field.ownerDocument.activeElement ).not.toBe( field );
+		upload1.release( answer( 201, { token: TOKEN } ) );
+		await uploading;
+		expect( asked() ).toEqual( [
+			ROUTES.remove,
+			ROUTES.upload,
+			ROUTES.place.replace( 'TOKEN', TOKEN ),
+		] );
+		expect( editor( shop ).art.token ).toBe( TOKEN );
+		expect( editor( shop ).art.shown ).toBe( true );
+		expect( navigator.go ).not.toHaveBeenCalled();
+		field.remove();
+	} );
+
+	it( 'asks for the view once the new image places nothing, so the picture drops the graphic taken off', async () => {
+		const shop = state();
+		const uploading = await crossed(
+			shop,
+			new Response( null, { status: 204 } )
+		);
+		uploading.release(
+			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
+		);
+		await uploading.done;
+		expect( editor( shop ).said ).toBe( 'No.' );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+		// The next upload owes nothing.
+		sent.mockResolvedValueOnce(
+			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
+		);
+		await upload( shop, form() );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'asks for the view where the new image is kept but its placement refused', async () => {
+		const shop = state();
+		const uploading = await crossed(
+			shop,
+			new Response( null, { status: 204 } ),
+			answer( 404, { code: 'cbuild_no_graphic', message: 'Gone.' } )
+		);
+		uploading.release( answer( 201, { token: TOKEN } ) );
+		await uploading.done;
+		expect( editor( shop ).said ).toBe( 'Gone.' );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'owes no view where the removal was refused, and says nothing of it', async () => {
+		const shop = state();
+		const uploading = await crossed(
+			shop,
+			answer( 403, { code: 'cbuild_graphic_nonce', message: 'Stale.' } )
+		);
+		expect( editor( shop ).said ).toBe( '' );
+		uploading.release(
+			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
+		);
+		await uploading.done;
+		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	it( 'gives the token to the editor the page shows, where a view replaced it meanwhile', async () => {
+		const shop = state();
+		const upload1 = held();
+		sent.mockReturnValueOnce( upload1.answer ).mockResolvedValueOnce(
+			answer( 200, { ...art(), token: TOKEN } )
+		);
+		const uploading = upload( shop, form() );
+		await vi.advanceTimersByTimeAsync( 0 );
+		shop.view = {
+			...shop.view,
+			graphic: {
+				...editor( shop ),
+				art: { ...editor( shop ).art, token: '', shown: false },
+			},
+		};
+		upload1.release( answer( 201, { token: TOKEN } ) );
+		await uploading;
+		expect( asked()[ 1 ] ).toBe( ROUTES.place.replace( 'TOKEN', TOKEN ) );
+		expect( editor( shop ).art.shown ).toBe( true );
+	} );
+} );
+
+describe( 'a new image, then Remove graphic before it is answered', () => {
+	it( 'places nothing: the removal is the later choice', async () => {
+		const shop = state();
+		const upload1 = held();
+		sent.mockReturnValueOnce( upload1.answer );
+		const sentForm = form();
+		const uploading = upload( shop, sentForm );
+		await vi.advanceTimersByTimeAsync( 0 );
+		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
+		await remove( shop );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+		upload1.release( answer( 201, { token: TOKEN } ) );
+		await uploading;
+		expect( asked() ).toEqual( [ ROUTES.upload, ROUTES.remove ] );
+		expect( editor( shop ).art.shown ).toBe( false );
+		expect( editor( shop ).art.token ).not.toBe( TOKEN );
+		expect( editor( shop ).chosen ).toBe( '' );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
+
+describe( 'a move, a turn or a framing', () => {
+	it( 'sends nothing while Remove graphic is on its way, and again once it is answered', async () => {
+		const shop = state();
+		const removal = held();
+		sent.mockReturnValueOnce( removal.answer );
+		const removing = remove( shop );
+		await vi.advanceTimersByTimeAsync( 0 );
+		move( shop, 'right90' );
+		await frame( shop, 'fit' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( asked() ).toEqual( [ ROUTES.remove ] );
+		removal.release(
+			answer( 403, { code: 'cbuild_graphic_nonce', message: 'Stale.' } )
+		);
+		await removing;
+		sent.mockResolvedValueOnce( answer( 200, art() ) );
+		await frame( shop, 'fit' );
+		expect( asked() ).toHaveLength( 2 );
+	} );
+
+	it( 'is waited for before Remove graphic is sent, and its answer not drawn', async () => {
+		const shop = state();
+		const placing = held();
+		sent.mockReturnValueOnce( placing.answer );
+		const framing = frame( shop, 'fill' );
+		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
+		const removing = remove( shop );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( asked(), 'the removal waits' ).toHaveLength( 1 );
+		placing.release( answer( 200, art( '1,1,215900,0' ) ) );
+		await framing;
+		await removing;
+		expect( asked()[ 1 ] ).toBe( ROUTES.remove );
+		expect( editor( shop ).art.at ).not.toBe( '1,1,215900,0' );
+		expect( editor( shop ).art.shown ).toBe( false );
+	} );
+
+	it( 'waiting for the pause as a new image is chosen is not sent, and one answered late is not drawn', async () => {
+		const shop = state();
+		const placing = held();
+		sent.mockReturnValueOnce( placing.answer );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		move( shop, 'up' );
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: TOKEN } )
+		).mockResolvedValueOnce(
+			answer( 200, { ...art( '0,0,100000,0' ), token: TOKEN } )
+		);
+		await upload( shop, form() );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		placing.release( answer( 200, art( '0,-3175,215900,0' ) ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( asked() ).toHaveLength( 3 );
+		expect( editor( shop ).art.token ).toBe( TOKEN );
+		expect( editor( shop ).art.at ).toBe( '0,0,100000,0' );
+	} );
+
+	it( 'is never sent for a graphic with no token', async () => {
+		const shop = state();
+		editor( shop ).art.token = '';
+		await frame( shop, 'fit' );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).not.toHaveBeenCalled();
+	} );
+} );

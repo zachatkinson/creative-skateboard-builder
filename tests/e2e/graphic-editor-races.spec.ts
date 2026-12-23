@@ -1,0 +1,233 @@
+/**
+ * The graphic editor's round trips in the order the shopper chose (spec: The editor (A2); #402): a later choice wins
+ * over an earlier request still on its way, no request goes for a graphic with no token, and what the editor says when
+ * a route fails is the builder's own words, never WordPress's.
+ */
+
+import type { Page, Request, Route } from '@playwright/test';
+import { expect, test } from './support/test';
+import {
+	BLACK,
+	adjust,
+	clearUploads,
+	editorHooks,
+	upload,
+} from './support/graphic-editor';
+
+clearUploads();
+
+/** A graphic's placement, by its token: `graphics/<token>/placement`, the token never empty. */
+const PLACEMENT = /\/graphics\/([^/?]*)\/placement/;
+
+/** The kit's placement Remove graphic takes off: `graphics/placement`. */
+const REMOVAL = /\/graphics\/placement(\?|$)/;
+
+/** The upload's route. */
+const UPLOADS = /\/graphics(\?|$)/;
+
+/**
+ * Hold a route's answers: each request reaches the shop's server at once, as the shopper's would, and its answer is
+ * held until released, as a slow line holds it; an upload is held on its way instead. Only the first request of the method is held.
+ *
+ * @param page   The page.
+ * @param url    The route's address.
+ * @param method The method held.
+ */
+async function holding(
+	page: Page,
+	url: RegExp,
+	method: string
+): Promise< { seen: Promise< Request >; release: () => void } > {
+	let release: () => void = () => undefined;
+	const held = new Promise< void >( ( done ) => ( release = done ) );
+	let saw: ( request: Request ) => void = () => undefined;
+	const seen = new Promise< Request >( ( done ) => ( saw = done ) );
+	let first = true;
+	await page.route( url, async ( route: Route ) => {
+		// The first answer alone is held: the requests after it go as they come.
+		if ( method !== route.request().method() || ! first ) {
+			await route.fallback();
+			return;
+		}
+		first = false;
+		saw( route.request() );
+		// An upload is held before it is sent: Playwright's fetch of the route can't send a file's form again.
+		if ( 'POST' === method ) {
+			await held;
+			await route.continue();
+			return;
+		}
+		const response = await route.fetch();
+		await held;
+		await route.fulfill( { response } );
+	} );
+	return { seen, release };
+}
+
+/**
+ * The placements the page asks for, by their token, as they are sent.
+ *
+ * @param page The page.
+ */
+function placements( page: Page ): string[] {
+	const tokens: string[] = [];
+	page.on( 'request', ( request ) => {
+		const token = PLACEMENT.exec( request.url() )?.[ 1 ];
+		if ( 'PUT' === request.method() && undefined !== token ) {
+			tokens.push( token );
+		}
+	} );
+	return tokens;
+}
+
+/**
+ * Remove graphic, pressed.
+ *
+ * @param page The page.
+ */
+async function removing( page: Page ): Promise< void > {
+	await page
+		.locator( '#cbuild-graphic' )
+		.getByRole( 'button', { name: /^(Remove graphic|Retirer l’image)$/ } )
+		.click();
+}
+
+test.describe( 'the graphic editor’s round trips', () => {
+	editorHooks();
+
+	test.beforeEach( ( { javaScriptEnabled } ) => {
+		test.skip(
+			false === javaScriptEnabled,
+			'Without the script each form loads a page: nothing overlaps.'
+		);
+	} );
+
+	// #402: the removal's answer, and the view it asks for, came after the new upload's, so the new graphic's token went
+	// with the old view and its placement went to `graphics//placement`, which answered WordPress's 404 in its words.
+	test( 'Remove graphic then a new image before the removal answers: the new graphic is placed', async ( {
+		page,
+	} ) => {
+		await upload( page );
+		const editor = page.locator( '#cbuild-graphic' );
+		const tokens = placements( page );
+		const removal = await holding( page, REMOVAL, 'DELETE' );
+		const uploads = await holding( page, UPLOADS, 'POST' );
+		await removing( page );
+		await removal.seen;
+		await editor.locator( 'input[type=file]' ).setInputFiles( BLACK );
+		await uploads.seen;
+		// The removal answers first, then its view, then the upload: the order the review saw.
+		const view = page
+			.waitForResponse( ( answer ) => answer.url().includes( '/state' ), {
+				timeout: 3000,
+			} )
+			.catch( () => null );
+		removal.release();
+		await view;
+		const fitted = page.waitForResponse(
+			( answer ) =>
+				PLACEMENT.test( answer.url() ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fit"'
+				)
+		);
+		uploads.release();
+		expect( ( await fitted ).status() ).toBe( 200 );
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await expect(
+			editor.locator( '.cbuild-graphic__refused' )
+		).toBeHidden();
+		expect( tokens, 'no placement sent without a token' ).not.toContain(
+			''
+		);
+	} );
+
+	// #402's other actions: Replace. A move's answer on its way as a new image is chosen is the old graphic's, and
+	// is not drawn over the new one.
+	test( 'a new image chosen while a move is answered: the new graphic stays drawn', async ( {
+		page,
+	} ) => {
+		await upload( page );
+		const editor = page.locator( '#cbuild-graphic' );
+		const art = editor.locator( '.cbuild-graphic__art' );
+		const before = await art.getAttribute( 'src' );
+		const moves = await holding( page, PLACEMENT, 'PUT' );
+		await adjust( page );
+		await editor.locator( '[data-move="right"]' ).click();
+		await moves.seen;
+		const fitted = page.waitForResponse(
+			( answer ) =>
+				PLACEMENT.test( answer.url() ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fit"'
+				)
+		);
+		await editor.locator( 'input[type=file]' ).setInputFiles( BLACK );
+		await fitted;
+		await expect( art ).not.toHaveAttribute( 'src', String( before ) );
+		const after = await art.getAttribute( 'src' );
+		moves.release();
+		// The old graphic's late answer is let in, and the new one stays.
+		// Fixed wait: nothing on the page changes when the late answer is dropped.
+		await page.waitForTimeout( 500 );
+		await expect( art ).toHaveAttribute( 'src', String( after ) );
+		await expect(
+			editor.locator( '.cbuild-graphic__refused' )
+		).toBeHidden();
+	} );
+
+	// #402's other actions: a turn or Fit to deck pressed while Remove graphic is on its way sends nothing for the
+	// graphic being taken off, so no refusal follows the removal.
+	test( 'a turn or Fit to deck while Remove graphic is answered sends nothing', async ( {
+		page,
+	} ) => {
+		await upload( page );
+		const editor = page.locator( '#cbuild-graphic' );
+		await adjust( page );
+		const tokens = placements( page );
+		const removal = await holding( page, REMOVAL, 'DELETE' );
+		await removing( page );
+		await removal.seen;
+		await editor.locator( '[data-move="right90"]' ).click();
+		await editor.locator( '[data-frame="fit"]' ).click();
+		// Fixed wait: past the editor's pause, a move would have been sent.
+		await page.waitForTimeout( 400 );
+		expect( tokens, 'nothing sent while the graphic is taken off' ).toEqual(
+			[]
+		);
+		removal.release();
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeHidden();
+		await expect(
+			editor.locator( '.cbuild-graphic__refused' )
+		).toBeHidden();
+		expect( tokens ).toEqual( [] );
+	} );
+
+	// #402: WordPress's own refusal, as a route that is not there answers, is said in the builder's words.
+	test( 'a placement refused by WordPress is said in the builder’s words', async ( {
+		page,
+	} ) => {
+		await upload( page );
+		const editor = page.locator( '#cbuild-graphic' );
+		await page.route( PLACEMENT, ( route ) =>
+			route.fulfill( {
+				status: 404,
+				contentType: 'application/json',
+				body: JSON.stringify( {
+					code: 'rest_no_route',
+					message:
+						'No route was found matching the URL and request method.',
+					data: { status: 404 },
+				} ),
+			} )
+		);
+		await adjust( page );
+		await editor.locator( '[data-frame="fill"]' ).click();
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		await expect( words ).toBeVisible();
+		await expect( words ).not.toHaveText( /No route was found/ );
+		await expect( words ).toHaveText(
+			/Your change didn't reach the shop|Votre modification n’est pas parvenue à la boutique/
+		);
+	} );
+} );

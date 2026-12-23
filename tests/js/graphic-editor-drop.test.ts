@@ -182,7 +182,9 @@ describe( 'the drop zone', () => {
 		await dropped( shop, new Event( 'paste' ), list( pdf ), form );
 		expect( sent ).not.toHaveBeenCalled();
 		// Chosen, it goes to the server, which refuses it in the same words, as it always has.
-		sent.mockResolvedValueOnce( answer( 415, { message: WRONG } ) );
+		sent.mockResolvedValueOnce(
+			answer( 415, { code: 'cbuild_graphic_type', message: WRONG } )
+		);
 		await dropped( shop, new Event( 'change' ), list( pdf ), form );
 		expect( sent ).toHaveBeenCalledTimes( 1 );
 	} );
@@ -217,7 +219,12 @@ describe( 'the drop zone', () => {
 			get: () => list( PNG ),
 		} );
 		const emptied = vi.spyOn( form, 'reset' );
-		sent.mockResolvedValueOnce( answer( 422, { message: 'Too small.' } ) );
+		sent.mockResolvedValueOnce(
+			answer( 422, {
+				code: 'cbuild_graphic_type',
+				message: 'Too small.',
+			} )
+		);
 		await dropped( shop, new Event( 'change' ), field.files, field );
 		expect(
 			(
@@ -325,7 +332,12 @@ describe( 'the file being sent', () => {
 		// A share the browser can't measure leaves the last one drawn.
 		shares.push( 0.42, -1 );
 		// Refused: the name and thumbnail stay beside the refusal, and the share drawn.
-		sent.mockResolvedValueOnce( answer( 422, { message: 'Too small.' } ) );
+		sent.mockResolvedValueOnce(
+			answer( 422, {
+				code: 'cbuild_graphic_type',
+				message: 'Too small.',
+			} )
+		);
 		await dropped( shop, drag( 'drop' ), list( PNG ), form );
 		expect( editor( shop ).progress ).toBe( 42 );
 		expect( editor( shop ).chosen ).toBe( 'deck.png' );
@@ -343,7 +355,12 @@ describe( 'the file being sent', () => {
 		// Two quarters told at once, the second waiting for the first's second, then the refusal.
 		shares.push( 0.3, 0.6 );
 		sent.mockImplementationOnce(
-			late( answer( 422, { message: 'Too small.' } ) )
+			late(
+				answer( 422, {
+					code: 'cbuild_graphic_type',
+					message: 'Too small.',
+				} )
+			)
 		);
 		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
 		await vi.advanceTimersByTimeAsync( BUSY + 10 );
@@ -368,7 +385,11 @@ describe( 'the file being sent', () => {
 		expect( editor( shop ).said ).toBe( FAILED );
 		// Refused by its status, a token in it is not placed.
 		sent.mockResolvedValueOnce(
-			answer( 500, { token: TOKEN, message: 'Not now.' } )
+			answer( 500, {
+				token: TOKEN,
+				code: 'cbuild_graphic_type',
+				message: 'Not now.',
+			} )
 		);
 		await dropped( shop, drag( 'drop' ), list( PNG ), form );
 		expect( editor( shop ).said ).toBe( 'Not now.' );

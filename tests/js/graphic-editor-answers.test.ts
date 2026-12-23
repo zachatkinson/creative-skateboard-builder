@@ -32,6 +32,14 @@ describe( 'any answer from the graphics routes', () => {
 			.record(
 				{
 					token: fc.jsonValue(),
+					// The plugin's codes, WordPress's and any value (#402, D-4078).
+					code: fc.oneof(
+						fc.constantFrom(
+							'cbuild_graphic_type',
+							'rest_no_route'
+						),
+						fc.jsonValue()
+					),
 					message: fc.jsonValue(),
 					src: fc.jsonValue(),
 					at: fc.jsonValue(),
