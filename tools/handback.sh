@@ -13,6 +13,7 @@
 #   composer check, npm run check, npm run types   always (the types committed are the ones the schemas make)
 #                                                   (composer check's gates read the tests with PHPStan, gate 56, D-4020)
 #   composer test:coverage                          src/Domain or its tests changed: 100 % of its lines and branches
+#                                                   (its path step picked against the merge base, CBUILD_DIFF_BASE set)
 #   composer test:benchmark                         src/ changed
 #   composer audit:deps                             a lock file changed
 #   composer infection:diff                         src/ changed: Infection on the changed lines, CBUILD_DIFF_BASE set
@@ -295,6 +296,7 @@ ci_step() {
 command_of() { # <command>: runs it as CI does, on this change
 	case "$1" in
 		"composer infection:diff") CBUILD_DIFF_BASE="$from" "${composer[@]}" infection:diff ;;
+		"composer test:coverage") CBUILD_DIFF_BASE="$from" "${composer[@]}" test:coverage ;;
 		"composer i18n:check") i18n_step ;;
 		"composer "*) "${composer[@]}" "${1#composer }" ;;
 		"npm run types") types_step ;;

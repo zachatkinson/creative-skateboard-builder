@@ -47,6 +47,15 @@ final class GraphicsFreedTest extends TestCase {
 		self::assertSame( array( 'g2', 'g3' ), GraphicsFreed::of( $kept, 4, array( 'g0' ) ) );
 	}
 
+	// #409: a refused graphic, or one whose order ended, is held by no order, and its order's line still names it. It is
+	// on its retention's clock from when it was let go (D-2496, D-2448), which an upload does not cut short (D-4096).
+	public function test_one_an_order_let_go_of_is_never_freed(): void {
+		$kept    = self::kept( 5 );
+		$g0      = $kept[0];
+		$kept[0] = new Graphic( $g0->token, $g0->owner, $g0->type, $g0->width, $g0->height, $g0->bytes, $g0->uploaded, 0, array(), $g0->uploaded->modify( '+30 minutes' ) );
+		self::assertSame( array( 'g1' ), GraphicsFreed::of( $kept, 5, array() ), 'the next oldest goes in its place' );
+	}
+
 	// Uploads are kept to the second: two of the same go by the order the store kept them in.
 	public function test_two_of_the_same_second_go_by_the_order_they_were_kept(): void {
 		$kept = array( self::graphic( 'b', 0 ), self::graphic( 'a', 0 ), self::graphic( 'c', 0 ) );

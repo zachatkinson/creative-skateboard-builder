@@ -23,6 +23,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4083 · Two builds of one kit are named apart in the carts' names, Edit build and remove · 2026-12-23](D-4083.md)
 - [D-4084 · The review's heading is the step's h2 alone, and the proof's heading sits under it as an h3 · 2026-12-23](D-4084.md)
 - [D-4085 · Where focus goes after a press is read after a keyboard press, on every engine · 2026-12-23](D-4085.md)
+- [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](D-4095.md)
+- [D-4096 · An upload frees no graphic an order let go of, and a refused line says when its graphic goes · 2026-12-23](D-4096.md)
 
 ## 1.13.0
 

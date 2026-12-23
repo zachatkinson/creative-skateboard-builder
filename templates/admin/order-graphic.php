@@ -57,7 +57,12 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 				<?php endif; ?>
 				<?php if ( null === $cbuild_art ) : ?>
 					<p><?php esc_html_e( 'The shopper\'s graphic is gone from the server.', 'creative-skateboard-builder' ); ?></p>
-				<?php else : ?>
+				<?php endif; ?>
+				<?php // A refused line's graphic: when it is deleted, and once it is gone, why (#409, D-4096). ?>
+				<?php if ( '' !== (string) ( $cbuild_line['kept'] ?? '' ) ) : ?>
+					<p><?php echo esc_html( (string) $cbuild_line['kept'] ); ?></p>
+				<?php endif; ?>
+				<?php if ( null !== $cbuild_art ) : ?>
 					<p>
 						<?php
 						// What it prints at once approved, what it would print at while it waits, and none once refused,

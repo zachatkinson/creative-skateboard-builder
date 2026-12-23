@@ -9296,3 +9296,19 @@ msgstr "Afficher la liste de configuration"
 
 msgid "Differs from the shop's defaults"
 msgstr "Diffère des valeurs par défaut de la boutique"
+
+msgid "Choose risers"
+msgstr "Choisir des risers"
+
+#. translators: 1: what a part of the build needs, such as "Needs ¼″ risers with your trucks". 2: a link to the step that has it, "Choose risers".
+#, php-format
+msgctxt "a kit's line: a fit warning, then its link"
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
+#. translators: 1: how many days the shop keeps a refused graphic. 2: the date it is deleted, in the site's date format.
+#, php-format
+msgid "The shop keeps a refused graphic %1$s day after its refusal, until %2$s, then deletes it."
+msgid_plural "The shop keeps a refused graphic %1$s days after its refusal, until %2$s, then deletes it."
+msgstr[0] "La boutique garde une image refusée %1$s jour après son refus, jusqu’au %2$s, puis la supprime."
+msgstr[1] "La boutique garde une image refusée %1$s jours après son refus, jusqu’au %2$s, puis la supprime."

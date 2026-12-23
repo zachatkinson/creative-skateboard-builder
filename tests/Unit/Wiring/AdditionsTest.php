@@ -42,6 +42,7 @@ final class AdditionsTest extends TestCase {
 			\CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks::class,
 			\CreativeBranding\SkateboardBuilder\Cart\ShowHooks::class,
 			\CreativeBranding\SkateboardBuilder\Cart\GraphicCartHooks::class,
+			\CreativeBranding\SkateboardBuilder\Order\GraphicReviewView::class,
 			\CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions::class,
 			\CreativeBranding\SkateboardBuilder\Service\GraphicApproval::class,
 			\CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks::class,
