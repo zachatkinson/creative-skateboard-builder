@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\AloneMode;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateSchema;
@@ -90,6 +91,27 @@ final class AloneChoiceTest extends CartTestCase {
 		self::assertFalse( $complete->alone, 'out of the mode' );
 		self::assertTrue( $view['proof']['shown'], 'the proof, as the review\'s' );
 		self::assertSame( array( 'proof', 'rights', 'soft' ), array_keys( $view['proof']['fields'] ) );
+	}
+
+	// #401: on a shop whose build discount prices a part below its own price, as the demo's does, the panel, the bar,
+	// the summary and the status said the deck as a part of the complete ($80.99) while the add charged its own
+	// ($89.99), and the picked card said Included, a complete's word. The deck bought alone is at its own price.
+	public function test_with_a_build_discount_the_mode_says_the_decks_own_price_as_the_add_charges_it(): void {
+		update_option( Options::SETTINGS, array( 'build_discount' => '10' ) );
+		$this->place();
+		$view = $this->view( true );
+		$own  = PlainText::of( wc_price( 70 ) );
+		self::assertSame( $own, $view['alone']['price'], 'the panel' );
+		self::assertSame( $own, $view['bar']['amount'], 'the bar' );
+		self::assertSame( $own, $view['summary']['total'], 'the summary' );
+		self::assertStringContainsString( $own, $view['status'], 'the status region' );
+		self::assertSame( array( $own ), array_column( array_filter( $view['summary']['rows'], static fn( array $row ): bool => 'deck' === $row['key'] ), 'amount' ), 'the summary\'s row' );
+		self::assertFalse( $view['summary']['hasSaved'], 'no build discount on a deck bought alone' );
+		self::assertSame( 7000, $view['money']['amount'], 'the counting total' );
+		$picked = array_values( array_filter( $view['step']['options'], static fn( array $card ): bool => true === $card['checked'] ) );
+		self::assertCount( 1, $picked );
+		self::assertSame( $own, $picked[0]['price'], 'the picked card' );
+		self::assertSame( array( '', false ), array( $picked[0]['delta'], $picked[0]['hasDelta'] ), 'no Included beside a deck bought alone' );
 	}
 
 	// The 1.13.0 audit's TST-5: the state route answers the populated panel too, and the store reads it there, so the

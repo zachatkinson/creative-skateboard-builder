@@ -137,9 +137,14 @@ final class AloneViewTest extends TestCase {
 						'slot'  => 'trucks',
 						'total' => array( 'text' => '$1.00' ),
 					),
+					// The deck as a part of the complete, less a build discount, and its own price, which the add charges (#401).
 					array(
 						'slot'  => 'deck',
-						'total' => array( 'text' => '$60.00' ),
+						'price' => array(
+							'amount' => 6000,
+							'text'   => '$60.00',
+						),
+						'total' => array( 'text' => '$54.00' ),
 					),
 					array( 'slot' => 'wheels' ),
 				),
@@ -155,19 +160,76 @@ final class AloneViewTest extends TestCase {
 		$view['summary'] = array(
 			'total'       => '$75.00',
 			'hasAssembly' => true,
-			'rows'        => array( 'kept' ),
+			'hasSaved'    => true,
+			'rows'        => array(
+				'kept',
+				array(
+					'key'    => 'trucks',
+					'amount' => '$1.00',
+				),
+				array(
+					'key'    => 'deck',
+					'amount' => '$54.00',
+				),
+			),
+		);
+		$view['money']   = array(
+			'amount'   => 7500,
+			'currency' => array( 'code' => 'USD' ),
 		);
 		$view['status']  = 'An 8″ deck. Total: $75.00. A complete board from about $184.00.';
+		$included        = array(
+			'id'       => self::DECK,
+			'delta'    => 'Included',
+			'hasDelta' => true,
+		);
+		$more            = array(
+			'id'       => 102,
+			'delta'    => '+$9.00 over your pick',
+			'hasDelta' => true,
+		);
+		$view['step']   += array(
+			'options' => array( $included, $more ),
+			'shelf'   => array(
+				'soldOut' => array(
+					'shown'   => true,
+					'options' => array( $more ),
+				),
+			),
+		);
 		$out             = AloneView::onto( $view, $this->state( SlotKey::DECK ), $answer, $alone, self::BASE );
+		$bare            = array(
+			'delta'    => '',
+			'hasDelta' => false,
+		);
+		self::assertSame( array( $bare + $included, $bare + $more ), $out['step']['options'], 'each card at its own price, no Included (#401)' );
+		self::assertSame( array( 'shown' => true, 'options' => array( $bare + $more ) ), $out['step']['shelf']['soldOut'], 'the sold out too' );
+		self::assertSame( $view['step']['options'], AloneView::onto( $view, $this->state( SlotKey::DECK ), $answer, new BuildLink( array( 'deck' => self::DECK ), null, 'deck' ), self::BASE )['step']['options'], 'out of the mode, the complete\'s changes' );
+		$bare_view = AloneView::onto( self::view(), $this->state( SlotKey::DECK ), $answer, $alone, self::BASE );
+		self::assertArrayNotHasKey( 'shelf', $bare_view['step'], 'no shelf made where the step had none' );
+		self::assertArrayNotHasKey( 'money', $bare_view, 'nor a counting total' );
 		self::assertSame( array( '$60.00', 'Total: $60.00' ), array( $out['bar']['amount'], $out['bar']['total'] ) );
 		self::assertSame(
 			array(
 				'total'       => '$60.00',
 				'hasAssembly' => false,
-				'rows'        => array( 'kept' ),
+				'hasSaved'    => false,
+				'rows'        => array(
+					'kept',
+					array(
+						'key'    => 'trucks',
+						'amount' => '$1.00',
+					),
+					array(
+						'key'    => 'deck',
+						'amount' => '$60.00',
+					),
+				),
 			),
-			$out['summary']
+			$out['summary'],
+			'no build discount, and the deck\'s row at its own price (#401)'
 		);
+		self::assertSame( array( 'amount' => 6000, 'currency' => array( 'code' => 'USD' ) ), $out['money'], 'the counting total from the deck\'s own' );
 		self::assertSame( 'An 8″ deck. Total: $60.00. A complete board from about $184.00.', $out['status'] );
 
 		self::assertSame( '$75.00', AloneView::onto( $view, $this->state( SlotKey::DECK ), $answer, new BuildLink( array( 'deck' => self::DECK ), null, 'deck' ), self::BASE )['bar']['amount'], 'out of the mode, the build\'s' );

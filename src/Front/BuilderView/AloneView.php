@@ -59,7 +59,7 @@ final class AloneView {
 				Cast::items( $step['tail'] ?? null ),
 				array( FormFields::pair( LinkKeys::field( AloneMode::KEY ), '1' ) )
 			);
-			$view['step'] = $step;
+			$view['step'] = SlotKey::DECK === $state->step ? self::ownPrices( $step ) : $step;
 		}
 		$on = $alone && SlotKey::DECK === $state->step && true === ( Cast::map( $view['graphic'] ?? null )['shown'] ?? null );
 		if ( ! $on ) {
@@ -72,6 +72,29 @@ final class AloneView {
 		$shown         = $artwork && true === ( Cast::map( $view['proof'] ?? null )['shown'] ?? null );
 		$view['alone'] = $shown ? AloneChoice::of( $state, $answer, $link, $base ) : self::none( true, $artwork && self::open( $view ) );
 		return $view;
+	}
+
+	/**
+	 * The deck step's cards in the mode, each at its own price alone: no change against the pick, which is the
+	 * complete's, less the build discount, and no Included, a complete's word, beside a deck bought alone (#401, D-4076).
+	 *
+	 * @param array<string, mixed> $step The step's view.
+	 * @return array<string, mixed>
+	 */
+	private static function ownPrices( array $step ): array {
+		$own             = static fn( mixed $card ): array => array(
+			'delta'    => '',
+			'hasDelta' => false,
+		) + Cast::map( $card );
+		$step['options'] = array_map( $own, Cast::items( $step['options'] ?? null ) );
+		if ( isset( $step['shelf'] ) ) {
+			$shelf                       = Cast::map( $step['shelf'] );
+			$sold                        = Cast::map( $shelf['soldOut'] ?? null );
+			$shelf['soldOut']            = $sold;
+			$shelf['soldOut']['options'] = array_map( $own, Cast::items( $sold['options'] ?? null ) );
+			$step['shelf']               = $shelf;
+		}
+		return $step;
 	}
 
 	/**

@@ -50,12 +50,8 @@ final class AloneChoice {
 		if ( ! $product instanceof WC_Product ) {
 			return AloneView::none( true );
 		}
-		$line   = array();
+		$line   = AloneDeckLine::of( $answer ) ?? array();
 		$amount = static fn( int $minor ): string => PlainText::of( wc_price( (float) MinorUnits::to( $minor, Cast::int( Cast::map( $answer['currency'] ?? null )['decimals'] ?? null ) ) ) );
-		foreach ( Cast::items( Cast::map( $answer['total'] ?? null )['lines'] ?? null ) as $each ) {
-			$each = Cast::map( $each );
-			$line = SlotKey::DECK === ( $each['slot'] ?? null ) ? $each : $line;
-		}
 		$parent = $product->get_parent_id();
 		$from   = AloneView::from( $state );
 		return array(
@@ -65,7 +61,8 @@ final class AloneChoice {
 			'action'   => (string) get_permalink( $parent > 0 ? $parent : $product->get_id() ),
 			'fields'   => self::fields( $product, $state->id ),
 			'name'     => Cast::str( $line['name'] ?? null ),
-			'price'    => Cast::str( Cast::map( $line['total'] ?? null )['text'] ?? null ),
+			// The deck's own price, as the add charges it, not the complete's part (#401, D-4076).
+			'price'    => Cast::str( Cast::map( $line['price'] ?? null )['text'] ?? null ),
 			'add'      => __( 'Add this deck to cart', 'creative-skateboard-builder' ),
 			'complete' => array(
 				'url'  => AloneView::complete( $state, $link, $deck->id )->address( $base, $state->kit->slots ),

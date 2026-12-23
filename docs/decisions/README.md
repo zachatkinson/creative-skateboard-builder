@@ -13,6 +13,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4073 · WooCommerce > Builder opens on the Overview; Spec tables moves to `tab=tables` · 2026-12-22](D-4073.md)
 - [D-4074 · The Overview lists the plugin's direct Site Health tests, run as Site Health runs them · 2026-12-22](D-4074.md)
 - [D-4075 · Kits that set their own features: a card shut until opened, listing only each kit's differences · 2026-12-22](D-4075.md)
+- [D-4076 · In deck-alone mode the deck is said at its own price, as the add charges it, and its cards say no change · 2026-12-22](D-4076.md)
 - [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](D-4080.md)
 
 ## 1.13.0
