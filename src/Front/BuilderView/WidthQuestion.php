@@ -66,6 +66,9 @@ final class WidthQuestion {
 		$held   = self::shown( $shelf, 'text' );
 		$every  = AllWidths::VALUE === $asked && '' === $held;
 		$asking = '' === $held && ! $every && array() !== $widths;
+		// A width listed with none in stock, as a link reaches it: the nearest widths that have decks, as the width help
+		// answers for one (#414, D-4092).
+		$nearest = NearestWidths::of( self::shown( $shelf ), $shelf, $widths );
 		if ( array() !== $widths ) {
 			$widths[] = self::every( $every );
 		}
@@ -86,6 +89,7 @@ final class WidthQuestion {
 				),
 				// Open for a first board or a gift, and once the help is asked, for its answer (#381, D-3885), or its link
 				// followed (D-4000).
+				'nearest' => $nearest,
 				'guide'   => self::guide( array() === $widths ? array() : WidthGuide::rows( $kit, $sizes ), $sizes, $helped || '' !== $help->fit, $help->open, static fn(): array => WidthHelpView::help( $help, $kit, $sizes, $shelf, $widths ) ),
 			),
 			$asking,

@@ -582,6 +582,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4079 · The graphic's round trips: the shopper's later choice wins · 2026-12-23](decisions/D-4079.md)
 - [D-4090 · The artwork state hides the list's count, Show more and Show sold out with its cards · 2026-12-23](decisions/D-4090.md)
 - [D-4091 · A first board's width question asks which width suits them · 2026-12-23](decisions/D-4091.md)
+- [D-4092 · A width with none in stock, reached by a link, offers the nearest widths that have decks · 2026-12-23](decisions/D-4092.md)
 
 ### Accessibility
 

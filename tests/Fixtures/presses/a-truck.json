@@ -276,6 +276,11 @@
                         "link": "Search decks",
                         "url": ""
                     },
+                    "nearest": {
+                        "shown": false,
+                        "nearest": "",
+                        "widths": []
+                    },
                     "guide": {
                         "open": false,
                         "shown": false,
@@ -778,6 +783,11 @@
                         "text": "Know the deck you want?",
                         "link": "Search decks",
                         "url": ""
+                    },
+                    "nearest": {
+                        "shown": false,
+                        "nearest": "",
+                        "widths": []
                     },
                     "guide": {
                         "open": false,

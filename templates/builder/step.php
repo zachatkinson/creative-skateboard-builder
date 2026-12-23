@@ -92,8 +92,8 @@ defined( 'ABSPATH' ) || exit;
 					<p class="cbuild-width__why" tabindex="-1" data-wp-bind--autofocus="state.view.step.shelf.width.guide.help.said.shown" data-wp-text="state.view.step.shelf.width.guide.help.said.text"></p>
 					<p data-wp-text="state.view.step.shelf.width.guide.help.said.nearest"></p>
 					<div class="cbuild-width__fits">
-						<template data-wp-each--width="state.view.step.shelf.width.guide.help.said.widths" data-wp-each-key="context.width.value">
-							<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>
+						<template data-wp-each--near="state.view.step.shelf.width.guide.help.said.widths" data-wp-each-key="context.near.value">
+							<?php require __DIR__ . '/width-button.php'; ?>
 						</template>
 					</div>
 				</div>
@@ -169,6 +169,15 @@ defined( 'ABSPATH' ) || exit;
 	<fieldset class="cbuild-step__fieldset" aria-labelledby="cbuild-heading" data-wp-bind--hidden="state.view.step.away">
 		<p class="cbuild-step__help" data-wp-bind--hidden="!state.view.step.hasHelp" data-wp-text="state.view.step.help"></p>
 		<p class="cbuild-step__empty" data-wp-bind--hidden="!state.view.step.empty" data-wp-text="state.view.step.emptyText"></p>
+		<?php // A width with none in stock, reached by a link: the nearest widths that have decks, as the width help offers them for one (#414, D-4092). ?>
+		<div class="cbuild-step__nearest" data-wp-bind--hidden="!state.view.step.shelf.width.nearest.shown">
+			<p data-wp-text="state.view.step.shelf.width.nearest.nearest"></p>
+			<div class="cbuild-width__fits">
+				<template data-wp-each--near="state.view.step.shelf.width.nearest.widths" data-wp-each-key="context.near.value">
+					<?php require __DIR__ . '/width-button.php'; ?>
+				</template>
+			</div>
+		</div>
 		<?php // A search that lists nothing says why and offers the way on (spec: Search, when nothing is found). ?>
 		<div class="cbuild-found" data-wp-bind--hidden="!state.view.step.found.shown">
 			<p class="cbuild-found__text" data-wp-text="state.view.step.found.text"></p>

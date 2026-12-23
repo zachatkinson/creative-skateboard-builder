@@ -11,11 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Guide\HeightChart;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
-use CreativeBranding\SkateboardBuilder\Domain\Guide\Suggested;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\WidthSuggestion;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Front\WidthHelp;
@@ -176,47 +174,18 @@ final class WidthHelpView {
 	 * @return array{shown: true, text: string, nearest: string, status: string, widths: list<array<string, mixed>>}
 	 */
 	private static function said( WidthHelpAsk $ask, Span $span, string $row, array $shelf, array $options ): array {
-		$suggested = WidthSuggestion::of( $span, self::widths( $shelf ) );
+		// The line and the buttons are `NearestWidths`', which a width reached by a link with none in stock shares (#414).
+		$suggested = WidthSuggestion::of( $span, NearestWidths::widths( $shelf ) );
 		$text      = self::why( $ask->chart, $span, $row, $suggested->width );
-		$nearest   = match ( $suggested->code ) {
-			Suggested::InStock => '',
-			Suggested::Nearest => WidthHelpWords::nearest(),
-			Suggested::None    => WidthHelpWords::none(),
-		};
-		$buttons = array();
-		foreach ( null === $suggested->width ? $suggested->nearest : array( $suggested->width ) as $width ) {
-			foreach ( $options as $option ) {
-				if ( SizeName::of( $width->width ) === ( $option['value'] ?? null ) ) {
-					$buttons[] = $option;
-				}
-			}
-		}
+		$nearest   = NearestWidths::line( $suggested );
 		return array(
 			'shown'   => true,
 			'text'    => $text,
 			'nearest' => $nearest,
 			// Heard once in the builder's status region, as the answer comes (#381).
 			'status'  => '' === $nearest ? $text : ListWords::sentences( $text, $nearest ),
-			'widths'  => $buttons,
+			'widths'  => NearestWidths::buttons( $suggested, $options ),
 		);
-	}
-
-	/**
-	 * The widths the kit's decks come in, with how many of each are in stock, from the answer's shelf.
-	 *
-	 * @param array<string, mixed> $shelf The answer's shelf.
-	 * @return list<Width>
-	 */
-	private static function widths( array $shelf ): array {
-		$widths = array();
-		foreach ( Cast::items( $shelf['widths'] ?? null ) as $width ) {
-			$width = Cast::map( $width );
-			$size  = SizeName::read( Cast::str( $width['value'] ?? null ) );
-			if ( null !== $size ) {
-				$widths[] = new Width( $size, Cast::int( $width['in_stock'] ?? null ) );
-			}
-		}
-		return $widths;
 	}
 
 	/**

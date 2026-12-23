@@ -829,6 +829,21 @@ export interface CbuildState {
 						url: string;
 						[k: string]: unknown;
 					};
+					/**
+					 * From 1.14.0, for a width listed with none in stock, as a link reaches it: the line above the nearest widths that have decks, and those widths as the width question's own buttons, as the width help's answer has them (#414).
+					 */
+					nearest: {
+						shown: boolean;
+						nearest: string;
+						widths: {
+							value: string;
+							text: string;
+							count: string;
+							said: string;
+							[k: string]: unknown;
+						}[];
+						[k: string]: unknown;
+					};
 					guide: {
 						/**
 						 * Whether the guide is open: a first board or a gift (1.13.0, #380), once the help is asked, or by its link (D-4000). Its table and help are drawn only open.
