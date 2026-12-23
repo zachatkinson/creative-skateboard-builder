@@ -56,7 +56,10 @@ describe( 'Remove graphic', () => {
 		const field = document.createElement( 'input' );
 		document.body.append( field );
 		sent.mockResolvedValueOnce(
-			answer( 403, { message: 'This page has been open too long.' } )
+			answer( 403, {
+				code: 'cbuild_graphic_type',
+				message: 'This page has been open too long.',
+			} )
 		);
 		await remove( shop, field );
 		expect( editor( shop ).art.shown ).toBe( true );
@@ -109,8 +112,8 @@ describe( 'Remove graphic', () => {
 		expect( editor( shop ).art.token ).toBe( token );
 		expect(
 			navigator.go,
-			'placed: the editor and the picture hold the answer, and no view is asked'
-		).toHaveBeenCalledTimes( 1 );
+			'placed: the editor and the picture hold the answer, and the view is asked once more for the bar and the status (#405)'
+		).toHaveBeenCalledTimes( 2 );
 		// The next upload has no view of Remove's to drop.
 		sent.mockResolvedValueOnce(
 			answer( 201, { token } )
@@ -121,12 +124,15 @@ describe( 'Remove graphic', () => {
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
 		await remove( shop );
 		sent.mockResolvedValueOnce(
-			answer( 415, { message: 'That file is not an image.' } )
+			answer( 415, {
+				code: 'cbuild_graphic_type',
+				message: 'That file is not an image.',
+			} )
 		);
 		await upload( shop, form );
 		expect( navigator.drop ).toHaveBeenCalledTimes( 2 );
 		expect( editor( shop ).art.shown ).toBe( false );
-		expect( navigator.go ).toHaveBeenCalledTimes( 3 );
+		expect( navigator.go ).toHaveBeenCalledTimes( 5 );
 		document.body.innerHTML = '';
 	} );
 } );

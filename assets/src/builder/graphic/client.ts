@@ -56,7 +56,8 @@ export function artOf( body: unknown ): Art | null {
 }
 
 /**
- * Why a placement or Remove graphic was not kept: the server's words, or the view's where no answer could be read.
+ * Why a placement or Remove graphic was not kept: the plugin's words, or the view's where no answer could be read or
+ * the plugin did not write it.
  *
  * @param graphic The editor's view.
  * @param answer  The route's answer, or null where the network failed.
@@ -65,10 +66,25 @@ export async function refusal(
 	graphic: Graphic,
 	answer: Response | null
 ): Promise< string > {
-	const read = ( await answer?.json().catch( () => null ) ) as {
-		message?: unknown;
-	} | null;
-	return 'string' === typeof read?.message ? read.message : graphic.unsaved;
+	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no refusal, as null is.
+	return ours( await answer?.json().catch( () => null ), graphic.unsaved );
+}
+
+/**
+ * The words of a refusal the plugin wrote, by its code under the plugin's prefix; else the view's own (#402, D-4078).
+ * WordPress's own refusals, as `rest_no_route`, and a host's or another plugin's, are in no words the builder chose,
+ * so none of them reaches the shopper as it came.
+ *
+ * @param read  The answer, parsed, or null.
+ * @param words The view's words for a request not kept.
+ */
+export function ours( read: unknown, words: string ): string {
+	const body = ( read ?? {} ) as { code?: unknown; message?: unknown };
+	return 'string' === typeof body.code &&
+		body.code.startsWith( 'cbuild_' ) &&
+		'string' === typeof body.message
+		? body.message
+		: words;
 }
 
 /**

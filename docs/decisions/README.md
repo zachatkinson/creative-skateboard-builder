@@ -15,6 +15,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4075 · Kits that set their own features: a card shut until opened, listing only each kit's differences · 2026-12-22](D-4075.md)
 - [D-4076 · In deck-alone mode the deck is said at its own price, as the add charges it, and its cards say no change · 2026-12-22](D-4076.md)
 - [D-4077 · A complete that takes over the deck bought alone says so, in the cart's notices and the builder's status · 2026-12-22](D-4077.md)
+- [D-4078 · The graphic editor says a refusal's words only where the plugin wrote them · 2026-12-23](D-4078.md)
+- [D-4079 · The graphic's round trips: the shopper's later choice wins · 2026-12-23](D-4079.md)
 - [D-4080 · A fixed set's moves are WordPress's icon buttons in a column of their own, at every width · 2026-12-22](D-4080.md)
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](D-4081.md)
 - [D-4082 · The builder breaks a word only where its box can't hold it, and at 200 % text the review's rows flow as lines · 2026-12-22](D-4082.md)

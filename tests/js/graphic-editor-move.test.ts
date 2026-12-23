@@ -173,7 +173,9 @@ describe( 'a move', () => {
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		move( shop, 'left' );
 		const moved = editor( shop ).art.at;
-		answered( answer( 429, { message: 'Too many.' } ) );
+		answered(
+			answer( 429, { code: 'cbuild_graphic_type', message: 'Too many.' } )
+		);
 		await vi.advanceTimersByTimeAsync( 0 );
 		expect( editor( shop ).art.at, 'the move made since stays' ).toBe(
 			moved
