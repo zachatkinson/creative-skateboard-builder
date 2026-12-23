@@ -162,10 +162,17 @@ final class DeckWidthStagesTest extends TestCase {
 	// board is for, as "I don't know the size" is (F11, D-4036).
 	public function test_the_width_question_asks_what_width_they_ride_for_a_gift(): void {
 		self::assertSame( 'What width do they ride?', $this->step( array( '_for' => 'gift' ) )['shelf']['width']['legend'] );
-		foreach ( array( 'first', 'skate', 'skip', '' ) as $for ) {
+		foreach ( array( 'skate', 'skip', '' ) as $for ) {
 			self::assertSame( 'What width do you ride?', $this->step( array( '_for' => $for ) )['shelf']['width']['legend'], $for );
 		}
 		self::assertSame( 'Width', $this->step( array( '_for' => 'gift', '_width' => '8in' ) )['shelf']['width']['legend'], 'once chosen, the width\'s line' );
+	}
+
+	// #407, from Cowork's 1.13.0 review: "Me, it's my first board" was asked "What width do you ride?", of someone who does
+	// not ride yet. A first board's question asks which width suits them, as shops' size guides ask (D-4091).
+	public function test_the_width_question_asks_which_width_suits_a_first_board(): void {
+		self::assertSame( 'Which width suits you?', $this->step( array( '_for' => 'first' ) )['shelf']['width']['legend'] );
+		self::assertSame( 'Width', $this->step( array( '_for' => 'first', '_width' => '8in' ) )['shelf']['width']['legend'], 'once chosen, the width\'s line' );
 	}
 
 	// #381: "A deck link, a preset, a saved build and Edit build open at stage 2 with their deck's width" (spec review

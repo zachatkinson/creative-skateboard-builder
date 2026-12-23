@@ -41,6 +41,12 @@ test.describe( 'Help me pick a width (#381)', () => {
 		javaScriptEnabled,
 	}, info ) => {
 		await deckFor( page, 'first' );
+		// A first board's shopper does not ride yet (#407, D-4091): the question asks which width suits them.
+		await expect(
+			page.locator( '.cbuild-width > .cbuild-width__legend' )
+		).toHaveText(
+			/^(Which width suits you\?|Quelle largeur vous convient\u00a0\?)$/
+		);
 		const guide = page.locator( '.cbuild-width__guide' );
 		await expect( guide ).toHaveAttribute( 'open', '' );
 		await expect( guide.locator( '.cbuild-width__help' ) ).toHaveCount( 2 );

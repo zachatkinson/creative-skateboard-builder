@@ -21,6 +21,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](D-4081.md)
 - [D-4082 · The builder breaks a word only where its box can't hold it, and at 200 % text the review's rows flow as lines · 2026-12-22](D-4082.md)
 - [D-4090 · The artwork state hides the list's count, Show more and Show sold out with its cards · 2026-12-23](D-4090.md)
+- [D-4091 · A first board's width question asks which width suits them · 2026-12-23](D-4091.md)
 
 ## 1.13.0
 

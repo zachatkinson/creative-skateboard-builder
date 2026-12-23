@@ -26,14 +26,19 @@ final class WidthHelpWords {
 
 	/**
 	 * The deck step's question, where it asks for a width: the rider's, so a gift's asks what width they ride (the M23
-	 * walkthrough's W7, D-4036).
+	 * walkthrough's W7, D-4036), and a first board's, for someone who does not ride yet, which width suits them (#407,
+	 * D-4091). From 1.14.0 it takes the second argument, optional, so a caller from 1.13.0 is answered as before (D-1351).
 	 *
 	 * @since 1.13.0
 	 *
-	 * @param bool $gift Whether the board is a gift.
+	 * @param bool $gift  Whether the board is a gift.
+	 * @param bool $first Whether the board is the shopper's first, from 1.14.0.
 	 */
-	public static function question( bool $gift = false ): string {
-		return $gift ? __( 'What width do they ride?', 'creative-skateboard-builder' ) : __( 'What width do you ride?', 'creative-skateboard-builder' );
+	public static function question( bool $gift = false, bool $first = false ): string {
+		if ( $gift ) {
+			return __( 'What width do they ride?', 'creative-skateboard-builder' );
+		}
+		return $first ? __( 'Which width suits you?', 'creative-skateboard-builder' ) : __( 'What width do you ride?', 'creative-skateboard-builder' );
 	}
 
 	/**
