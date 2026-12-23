@@ -25,6 +25,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4085 · Where focus goes after a press is read after a keyboard press, on every engine · 2026-12-23](D-4085.md)
 - [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](D-4095.md)
 - [D-4096 · An upload frees no graphic an order let go of, and a refused line says when its graphic goes · 2026-12-23](D-4096.md)
+- [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](D-4100.md)
+- [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](D-4101.md)
 
 ## 1.13.0
 

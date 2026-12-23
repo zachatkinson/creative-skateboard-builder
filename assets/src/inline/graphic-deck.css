@@ -18,9 +18,11 @@
 	user-select: none;
 }
 
+/* The deck the graphic leaves bare is maple, as it is made, in the editor and both proofs alike: a picture's colour,
+   not the theme's, which was near black on a dark theme beside "The rest of the deck stays bare maple" (#408, D-4100). */
 :where(.cbuild-graphic__bleed) {
 	overflow: hidden;
-	background: var(--cbuild-surface, #fff);
+	background: #e3c79a;
 }
 
 /* Each guide is two lines in one style, a dark one and a light one outside it, as the focus ring is (D-229): over the
@@ -51,14 +53,9 @@
 }
 
 /*
- * Where the shop leaves white unprinted, the proof's print sits on maple and multiplies with it, so white shows the
- * wood and dark colours keep their own, as a print on a natural deck does. The wood is a picture's colour, not the
- * theme's.
+ * Where the shop leaves white unprinted, the proof's art multiplies with the maple under it, so white shows the wood
+ * and dark colours keep their own, as a print on a natural deck does.
  */
-:where(.cbuild-proof--wood .cbuild-proof__print) {
-	background: #e3c79a;
-}
-
 :where(.cbuild-proof--wood .cbuild-proof__art) {
 	mix-blend-mode: multiply;
 }
