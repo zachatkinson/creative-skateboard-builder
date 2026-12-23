@@ -584,6 +584,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4091 · A first board's width question asks which width suits them · 2026-12-23](decisions/D-4091.md)
 - [D-4092 · A width with none in stock, reached by a link, offers the nearest widths that have decks · 2026-12-23](decisions/D-4092.md)
 - [D-4093 · The builder's styles held to 10,520 B, for #406's press-time rule · 2026-12-23](decisions/D-4093.md)
+- [D-4094 · The view the editor asks for again keeps what the shopper did while it was on its way · 2026-12-23](decisions/D-4094.md)
 
 ### Accessibility
 

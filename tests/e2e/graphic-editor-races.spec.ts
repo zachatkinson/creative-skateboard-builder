@@ -92,6 +92,44 @@ async function removing( page: Page ): Promise< void > {
 		.click();
 }
 
+/**
+ * Hold the view the editor asks for again once an upload is placed with Fit to deck (#405): the request reaches the
+ * shop's server at once and its answer is held until released, so what the shopper does meanwhile comes first (#418).
+ *
+ * @param page The page.
+ */
+async function holdingView(
+	page: Page
+): Promise< { seen: Promise< void >; release: () => void } > {
+	let release: () => void = () => undefined;
+	const held = new Promise< void >( ( done ) => ( release = done ) );
+	let saw: () => void = () => undefined;
+	const seen = new Promise< void >( ( done ) => ( saw = done ) );
+	let armed = false;
+	// The view is asked once Fit to deck answers: only a request for it after the fit is sent is held.
+	page.on( 'request', ( request ) => {
+		if (
+			'PUT' === request.method() &&
+			PLACEMENT.test( request.url() ) &&
+			( request.postData() ?? '' ).includes( '"frame":"fit"' )
+		) {
+			armed = true;
+		}
+	} );
+	await page.route( /\/state/, async ( route: Route ) => {
+		if ( ! armed || 'GET' !== route.request().method() ) {
+			await route.fallback();
+			return;
+		}
+		armed = false;
+		saw();
+		const response = await route.fetch();
+		await held;
+		await route.fulfill( { response } );
+	} );
+	return { seen, release };
+}
+
 test.describe( 'the graphic editor’s round trips', () => {
 	editorHooks();
 
@@ -229,5 +267,79 @@ test.describe( 'the graphic editor’s round trips', () => {
 		await expect( words ).toHaveText(
 			/Your change didn't reach the shop|Votre modification n’est pas parvenue à la boutique/
 		);
+	} );
+
+	// #418: the view asked after an upload came after a placement WordPress refused, and its editor said nothing, so the
+	// refusal went from the screen.
+	test( 'a refusal said while the view asked after an upload is on its way stays once the view comes', async ( {
+		page,
+	} ) => {
+		const view = await holdingView( page );
+		await upload( page );
+		await view.seen;
+		const editor = page.locator( '#cbuild-graphic' );
+		await page.route( PLACEMENT, ( route ) =>
+			route.fulfill( {
+				status: 404,
+				contentType: 'application/json',
+				body: JSON.stringify( {
+					code: 'rest_no_route',
+					message: 'No route was found.',
+					data: { status: 404 },
+				} ),
+			} )
+		);
+		await adjust( page );
+		await editor.locator( '[data-frame="fill"]' ).click();
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		await expect( words ).toBeVisible();
+		const shown = page.waitForResponse( ( answer ) =>
+			answer.url().includes( '/state' )
+		);
+		view.release();
+		await shown;
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await expect( words ).toBeVisible();
+		await expect( words ).toHaveText(
+			/Your change didn't reach the shop|Votre modification n’est pas parvenue à la boutique/
+		);
+	} );
+
+	// #418: a placement the server kept while that view was on its way is the shopper's later choice: the view, asked
+	// before it, does not put the graphic back where Fit to deck left it.
+	test( 'a placement kept while the view asked after an upload is on its way stays once the view comes', async ( {
+		page,
+	} ) => {
+		const view = await holdingView( page );
+		await upload( page );
+		await view.seen;
+		const editor = page.locator( '#cbuild-graphic' );
+		const art = editor.locator( '.cbuild-graphic__art' );
+		const fitted = await art.getAttribute( 'style' );
+		await adjust( page );
+		const filled = page.waitForResponse(
+			( answer ) =>
+				PLACEMENT.test( answer.url() ) &&
+				( answer.request().postData() ?? '' ).includes(
+					'"frame":"fill"'
+				)
+		);
+		await editor.locator( '[data-frame="fill"]' ).click();
+		await filled;
+		await expect( art ).not.toHaveAttribute( 'style', fitted ?? '' );
+		const fill = await art.getAttribute( 'style' );
+		const images = page.locator(
+			'.cbuild-picture .cbuild-board__image[src*="/graphics/"]'
+		);
+		const pictured = await images.first().getAttribute( 'style' );
+		const shown = page.waitForResponse( ( answer ) =>
+			answer.url().includes( '/state' )
+		);
+		view.release();
+		await shown;
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await expect( art ).toHaveAttribute( 'style', fill ?? '' );
+		// The picture draws the graphic where the server kept it last, as the editor does.
+		await expect( images ).toHaveAttribute( 'style', pictured ?? '' );
 	} );
 } );

@@ -262,6 +262,27 @@ describe( 'Navigator', () => {
 		expect( h.fallbacks ).toEqual( [] );
 	} );
 
+	it( 'writes what the page kept since the move on its own answer before it is shown, and on no other (#418)', async () => {
+		const h = harness();
+		const order: string[] = [];
+		h.deps.show = ( v ) => {
+			order.push( `shown ${ String( v.step ) }` );
+			return 'replace';
+		};
+		const navigator = new Navigator( h.deps );
+		const kept = ( v: View ) => {
+			order.push( `kept ${ String( v.step ) }` );
+			v.step = 'kept';
+		};
+		navigator.go( { fields: STEP, fallback: () => undefined, kept } );
+		h.reply( answer( { view: view( 'https://shop.example/?a' ) } ) );
+		await settle();
+		navigator.go( { fields: STEP, fallback: () => undefined, kept } );
+		h.reply( new Error( 'offline' ) );
+		await settle();
+		expect( order ).toEqual( [ 'kept deck', 'shown kept' ] );
+	} );
+
 	it( 'loads the page, by the move’s fallback, for a view whose markup the page was rendered without (D-4002)', async () => {
 		const h = harness();
 		const asked: View[] = [];

@@ -45,6 +45,8 @@ export const preview: typeof Chunk.preview = ( ...args ) =>
 	fresh.chunk.preview( ...args );
 export const pictured: typeof ShownModule.pictured = ( ...args ) =>
 	fresh.shown.pictured( ...args );
+export const again: typeof ShownModule.again = ( ...args ) =>
+	fresh.shown.again( ...args );
 export const say: typeof Said.say = ( ...args ) => fresh.said.say( ...args );
 export const hush: typeof Said.hush = ( ...args ) => fresh.said.hush( ...args );
 

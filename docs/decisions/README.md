@@ -24,6 +24,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4091 · A first board's width question asks which width suits them · 2026-12-23](D-4091.md)
 - [D-4092 · A width with none in stock, reached by a link, offers the nearest widths that have decks · 2026-12-23](D-4092.md)
 - [D-4093 · The builder's styles held to 10,520 B, for #406's press-time rule · 2026-12-23](D-4093.md)
+- [D-4094 · The view the editor asks for again keeps what the shopper did while it was on its way · 2026-12-23](D-4094.md)
 
 ## 1.13.0
 
