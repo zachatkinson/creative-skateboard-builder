@@ -9312,3 +9312,51 @@ msgid "The shop keeps a refused graphic %1$s day after its refusal, until %2$s, 
 msgid_plural "The shop keeps a refused graphic %1$s days after its refusal, until %2$s, then deletes it."
 msgstr[0] "La boutique garde une image refusée %1$s jour après son refus, jusqu’au %2$s, puis la supprime."
 msgstr[1] "La boutique garde une image refusée %1$s jours après son refus, jusqu’au %2$s, puis la supprime."
+
+#. translators: %s: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228).
+#: src/Words/PlaceWords.php:58
+#, php-format
+msgid "Your graphic is %s %% of the deck's width, not turned."
+msgstr "Votre image fait %s %% de la largeur de la planche, sans rotation."
+
+#. translators: 1: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228). 2: degrees, 1 to 359.
+#: src/Words/PlaceWords.php:62
+#, php-format
+msgid "Your graphic is %1$s %% of the deck's width, turned %2$s° clockwise."
+msgstr "Votre image fait %1$s %% de la largeur de la planche, tournée de %2$s° dans le sens horaire."
+
+#: src/Words/PlaceWords.php:78
+msgid "It is centred on the deck."
+msgstr "Elle est centrée sur la planche."
+
+#: src/Words/PlaceWords.php:91
+msgid "It is centred across the deck."
+msgstr "Elle est centrée dans la largeur de la planche."
+
+#. translators: %s: a length, such as 1¼″.
+#: src/Words/PlaceWords.php:95
+#, php-format
+msgid "It is %s left of centre."
+msgstr "Elle est à %s à gauche du centre."
+
+#. translators: %s: a length, such as 1¼″.
+#: src/Words/PlaceWords.php:98
+#, php-format
+msgid "It is %s right of centre."
+msgstr "Elle est à %s à droite du centre."
+
+#: src/Words/PlaceWords.php:109
+msgid "It is centred along the deck."
+msgstr "Elle est centrée dans la longueur de la planche."
+
+#. translators: %s: a length, such as 1¼″.
+#: src/Words/PlaceWords.php:113
+#, php-format
+msgid "It is %s toward the nose."
+msgstr "Elle est à %s vers le nez."
+
+#. translators: %s: a length, such as 1¼″.
+#: src/Words/PlaceWords.php:116
+#, php-format
+msgid "It is %s toward the tail."
+msgstr "Elle est à %s vers la queue."
