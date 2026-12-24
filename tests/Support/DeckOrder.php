@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -82,5 +83,29 @@ final class DeckOrder {
 			$item->update_meta_data( GraphicLineKeys::REVIEW, Review::pending()->toArray() );
 		}
 		$item->save();
+	}
+
+	/**
+	 * A paid order billed to the address, its deck line carrying a graphic whose review waits, marked as the checkout
+	 * marks it (the 1.14.0 audit's Overview tests and benchmark).
+	 *
+	 * @param WC_Product_Simple $deck  The deck.
+	 * @param string            $email The billing address.
+	 * @param string            $token The graphic's token.
+	 * @param GraphicsToApprove $marks What marks the order as waiting.
+	 */
+	public static function waiting( WC_Product_Simple $deck, string $email, string $token, GraphicsToApprove $marks ): WC_Order {
+		$order = wc_create_order();
+		$item  = (int) $order->add_product( $deck, 1 );
+		$order->set_billing_email( $email );
+		$order->set_status( 'processing' );
+		$order->save();
+		$line = $order->get_item( $item );
+		if ( ! $line instanceof WC_Order_Item_Product ) {
+			throw new \RuntimeException( 'The deck\'s line was not added.' );
+		}
+		self::carries( $line, $token, $deck->get_id() );
+		$marks->mark( $order->get_id() );
+		return $order;
 	}
 }

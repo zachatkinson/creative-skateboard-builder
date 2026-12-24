@@ -12,14 +12,12 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BenchmarkReport;
 use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
-use WC_Order_Item_Product;
 
 /**
  * The 1.14.0 audit's A-5 and S-4 (D-4146): BENCHMARK.md's v1.14.0 lead claims the Overview's counts in the 2,000-part
@@ -127,15 +125,7 @@ final class OverviewBenchmarkTest extends IntegrationTestCase {
 	private function placeWaiting( int $orders ): void {
 		$deck = DeckOrder::deck();
 		for ( $n = 0; $n < $orders; $n++ ) {
-			$order = wc_create_order();
-			$item  = (int) $order->add_product( $deck, 1 );
-			$order->set_billing_email( 'shopper+' . $n . '@example.com' );
-			$order->set_status( 'processing' );
-			$order->save();
-			$line = $order->get_item( $item );
-			self::assertInstanceOf( WC_Order_Item_Product::class, $line );
-			DeckOrder::carries( $line, str_repeat( 'a', 32 ), $deck->get_id() );
-			$this->service( GraphicsToApprove::class )->mark( $order->get_id() );
+			$order = DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( 'a', 32 ), $this->service( GraphicsToApprove::class ) );
 			self::assertSame( OrderUtil::custom_orders_table_usage_is_enabled() ? 'shop_order_placehold' : 'shop_order', get_post_type( $order->get_id() ), 'placed in the store read' );
 		}
 	}
@@ -154,18 +144,8 @@ final class OverviewBenchmarkTest extends IntegrationTestCase {
 		ob_start();
 		$screen->render();
 		ob_end_clean();
-		$times   = array();
-		$queries = array();
-		for ( $n = 0; $n < self::VIEWS; $n++ ) {
-			wp_cache_flush();
-			$this->service( Kits::class )->forget();
-			$before = get_num_queries();
-			$start  = hrtime( true );
-			ob_start();
-			$screen->render();
-			$html      = (string) ob_get_clean();
-			$times[]   = ( hrtime( true ) - $start ) / 1e6;
-			$queries[] = get_num_queries() - $before;
+		[ 'times' => $times, 'queries' => $queries, 'pages' => $pages ] = $this->cold( self::VIEWS, static fn() => $screen->render() );
+		foreach ( $pages as $html ) {
 			self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . $waiting . '</span>#', $html, $store );
 			self::assertMatchesRegularExpression( '#data-tile="decks">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . self::DECKS . '</span>#', $html, $store );
 			self::assertSame( min( $waiting, OverviewScreen::SHOWN ), substr_count( $html, '<td>Deck to print</td>' ), $store . ': the table' );

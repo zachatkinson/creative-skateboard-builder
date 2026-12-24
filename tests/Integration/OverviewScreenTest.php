@@ -145,15 +145,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 	public function test_each_tile_counts_the_shops_state_with_its_line(): void {
 		$deck = DeckOrder::deck();
 		foreach ( array( 1, 2 ) as $n ) {
-			$order = wc_create_order();
-			$item  = (int) $order->add_product( $deck, 1 );
-			$order->set_billing_email( 'shopper+' . $n . '@example.com' );
-			$order->set_status( 'processing' );
-			$order->save();
-			$line = $order->get_item( $item );
-			self::assertInstanceOf( \WC_Order_Item_Product::class, $line );
-			DeckOrder::carries( $line, str_repeat( (string) $n, 32 ), $deck->get_id() );
-			$this->service( GraphicsToApprove::class )->mark( $order->get_id() );
+			DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( (string) $n, 32 ), $this->service( GraphicsToApprove::class ) );
 		}
 		foreach ( array( $deck->get_id(), self::factory()->post->create( array( 'post_type' => 'product' ) ), self::factory()->post->create( array( 'post_type' => 'product' ) ) ) as $taking ) {
 			wp_set_object_terms( $taking, 'simple', 'product_type' );
@@ -376,12 +368,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_on_a_rest_request_the_tasks_route_that_woocommerce_home_reads_lists_the_builders_task(): void {
-		if ( null === TaskLists::get_list( 'extended' ) ) {
-			TaskLists::init();
-		}
-		$list = TaskLists::get_list( 'extended' );
-		self::assertInstanceOf( TaskList::class, $list );
-		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
+		self::extended();
 		// A REST request builds the page's hooks at `rest_api_init` (Plugin.php:175), once `init` has run, as here.
 		self::assertGreaterThan( 0, did_action( 'init' ) );
 		$this->service( HomeTask::class )->register();
@@ -402,12 +389,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 	 * not on every other REST request.
 	 */
 	public function test_on_a_rest_request_only_the_tasks_route_gains_the_task_and_no_list_filter_is_added(): void {
-		if ( null === TaskLists::get_list( 'extended' ) ) {
-			TaskLists::init();
-		}
-		$list = TaskLists::get_list( 'extended' );
-		self::assertInstanceOf( TaskList::class, $list );
-		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
+		self::extended();
 		foreach ( Hookables::of() as $class => $scopes ) {
 			if ( in_array( Scope::Rest, $scopes, true ) && str_starts_with( $class, 'CreativeBranding\\SkateboardBuilder\\Admin\\' ) ) {
 				$this->service( $class )->register();
@@ -471,5 +453,17 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		$link = '<a href="' . esc_url( get_edit_post_link( $own->get_id(), 'raw' ) . '#cbuild-kit-settings-guide' ) . '">Kit &amp; its own</a>';
 		self::assertMatchesRegularExpression( '#' . preg_quote( $link, '#' ) . '</th>\s*<td>Help me choose: Off</td>#', $html );
 		self::assertInstanceOf( ShopDefaults::class, $this->service( ShopDefaults::class ) );
+	}
+
+	/**
+	 * WooCommerce Home's "Things to do next" list, without the builder's task.
+	 */
+	private static function extended(): void {
+		if ( null === TaskLists::get_list( 'extended' ) ) {
+			TaskLists::init();
+		}
+		$list = TaskLists::get_list( 'extended' );
+		self::assertInstanceOf( TaskList::class, $list );
+		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
 	}
 }
