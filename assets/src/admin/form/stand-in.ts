@@ -31,3 +31,19 @@ export function standIn(
 		},
 	};
 }
+
+/**
+ * What a run gives, or, where it throws, the page given back before the throw goes on (ALL-H-7, D-3345): the form's
+ * and, from 1.14.0, the table's draw (the 1.14.0 audit's ADM-601, D-4155).
+ *
+ * @param back What gives the page back.
+ * @param run  The run.
+ */
+export function orBack< T >( back: () => void, run: () => T ): T {
+	try {
+		return run();
+	} catch ( error ) {
+		back();
+		throw error;
+	}
+}
