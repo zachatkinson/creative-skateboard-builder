@@ -45,4 +45,28 @@ final class MinorUnitsTest extends TestCase {
 		self::assertSame( $minor, MinorUnits::from( $amount, $decimals ) );
 		self::assertSame( $back, MinorUnits::to( $minor, $decimals ) );
 	}
+
+	/**
+	 * Half a minor unit goes up, away from zero, at every amount below a thousand at two and three decimals, as
+	 * `round()` and the `number_format()` that `wc_price()` shows a price with take it; the float product alone took
+	 * 1.005 to 100 (the 1.14.0 audit's TDOM-A1). It covers amounts written as strings and as floats, both signs; it
+	 * does not cover amounts of a thousand or more, nor currencies of four decimals.
+	 */
+	public function test_half_a_minor_unit_rounds_away_from_zero_at_every_amount(): void {
+		self::assertSame( 101, MinorUnits::from( '1.005', 2 ) );
+		self::assertSame( 101, MinorUnits::from( 1.005, 2 ) );
+		self::assertSame( -101, MinorUnits::from( '-1.005', 2 ) );
+		$low = array();
+		foreach ( array( 2, 3 ) as $decimals ) {
+			$scale = 10 ** $decimals;
+			for ( $units = 0; $units < 1000 * $scale; ++$units ) {
+				$amount = sprintf( '%d.%0' . $decimals . 'd5', intdiv( $units, $scale ), $units % $scale );
+				$minor  = MinorUnits::from( $amount, $decimals );
+				if ( $units + 1 !== $minor || number_format( (float) $amount, $decimals, '.', '' ) !== MinorUnits::to( $minor, $decimals ) ) {
+					$low[] = $amount;
+				}
+			}
+		}
+		self::assertSame( array(), array_slice( $low, 0, 5 ), count( $low ) . ' amounts rounded wrong.' );
+	}
 }
