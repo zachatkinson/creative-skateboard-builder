@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Repository;
 
 use CreativeBranding\SkateboardBuilder\Port\ChartNames;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\PartTypes;
 use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,7 +49,7 @@ final class ChartNamesRepository implements ChartNames {
 			}
 			$query = new WP_Query(
 				array(
-					'post_type'              => array( 'product', 'product_variation' ),
+					'post_type'              => PartTypes::ALL,
 					// Every status but the trash and an auto-draft, which WordPress leaves out of "any".
 					'post_status'            => 'any',
 					'fields'                 => 'ids',

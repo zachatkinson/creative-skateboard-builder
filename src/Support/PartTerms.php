@@ -23,11 +23,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PartTerms {
 
 	/**
-	 * The post types a part is.
-	 */
-	private const array TYPES = array( 'product', 'product_variation' );
-
-	/**
 	 * Whether a post of this type is a part.
 	 *
 	 * @since 1.9.0
@@ -35,7 +30,7 @@ final class PartTerms {
 	 * @param string $type The post type.
 	 */
 	public static function isPart( string $type ): bool {
-		return in_array( $type, self::TYPES, true );
+		return in_array( $type, PartTypes::ALL, true );
 	}
 
 	/**

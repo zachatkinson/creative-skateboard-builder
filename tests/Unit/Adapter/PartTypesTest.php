@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartCatalogue;
 use CreativeBranding\SkateboardBuilder\Support\PartTerms;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -36,5 +37,12 @@ final class PartTypesTest extends TestCase {
 	public function test_the_catalogue_holds_a_type_where_the_cards_call_it_a_part( string $type, bool $part ): void {
 		self::assertSame( $part, PartTerms::isPart( $type ) );
 		self::assertSame( PartTerms::isPart( $type ), ( new WooPartCatalogue() )->holds( $type ) );
+	}
+
+	/**
+	 * The 1.14.0 audit's SRV-11 (D-4158): the part's post types are written in one place, which every query and test reads.
+	 */
+	public function test_the_parts_post_types_are_written_once(): void {
+		self::assertSame( array( 'Support/PartTypes.php' ), SourceCode::holding( "'product', 'product_variation'" ) );
 	}
 }

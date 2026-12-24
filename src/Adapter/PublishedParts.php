@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Support\PartTypes;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,7 +49,7 @@ final class PublishedParts {
 				$parts,
 				static function ( int $part ): bool {
 					$type = get_post_type( $part );
-					if ( 'publish' !== get_post_status( $part ) || ! in_array( $type, array( 'product', 'product_variation' ), true ) ) {
+					if ( 'publish' !== get_post_status( $part ) || ! in_array( $type, PartTypes::ALL, true ) ) {
 						return false;
 					}
 					return 'product' === $type || 'publish' === get_post_status( (int) wp_get_post_parent_id( $part ) );
