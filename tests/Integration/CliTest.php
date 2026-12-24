@@ -227,14 +227,14 @@ final class CliTest extends IntegrationTestCase {
 		}
 		$path = $this->file( '.csv', "sku;deck_width\nDK-1;\"8,25\"\nDK-2;\"8,5\"\n" . $rows );
 		$specs->import( array( $path ), array( 'key' => 'sku' ) );
-		self::assertSame( array( 'success: Imported. 121 parts changed. 1 part was already as the file has it. 0 rows were not written.' ), WP_CLI::$lines );
+		self::assertSame( array( 'success: Imported. 121 parts were changed. 1 part was already as the file has it. 0 rows were not written.' ), WP_CLI::$lines );
 		self::assertSame( array( 'deck_width' => '8.5000' ), get_post_meta( $two->get_id(), Options::META_SPECS, true ) );
 		self::assertSame( array( 'deck_width' => '8.0000' ), get_post_meta( (int) wc_get_product_id_by_sku( 'MANY-119' ), Options::META_SPECS, true ) );
 		self::assertSame( ImportState::DONE, ImportState::fromArray( $this->service( ImportStore::class )->load() )?->status );
 
 		WP_CLI::reset();
 		$path = $this->file( '.csv', "id,deck_width\n{$one->get_id()},9\n{$two->get_id()},-1\n" );
-		self::assertSame( 'Imported. 1 part changed. 0 parts were already as the file has them. 1 row was not written.', self::exits( static fn() => $specs->import( array( $path ) ) ) );
+		self::assertSame( 'Imported. 1 part was changed. 0 parts were already as the file has them. 1 row was not written.', self::exits( static fn() => $specs->import( array( $path ) ) ) );
 		self::assertSame( 'table', WP_CLI::$format );
 		self::assertSame( array( array( 'row' => 3, 'column' => 'deck_width', 'code' => 'measure_malformed', 'message' => '"-1" is not a measurement. Use a number, or a fraction such as 8 1/4.' ) ), WP_CLI::$items );
 		self::assertSame( array( 'deck_width' => '9.0000' ), get_post_meta( $one->get_id(), Options::META_SPECS, true ) );

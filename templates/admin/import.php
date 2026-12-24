@@ -63,8 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</li>
 			<li>
 				<?php
-				/* translators: %s: a number of rows. */
-				echo esc_html( sprintf( _n( '%s row is the same as the shop has now.', '%s rows are the same as the shop has now.', $counts['same'], 'creative-skateboard-builder' ), number_format_i18n( $counts['same'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords::same( $counts['same'] ) );
 				?>
 			</li>
 			<li>
@@ -104,14 +103,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<ul>
 			<li>
 				<?php
-				/* translators: %s: a number of parts. */
-				echo esc_html( sprintf( _n( '%s part was changed.', '%s parts were changed.', $counts['changed'], 'creative-skateboard-builder' ), number_format_i18n( $counts['changed'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords::changedDone( $counts['changed'] ) );
 				?>
 			</li>
 			<li>
 				<?php
-				/* translators: %s: a number of rows. */
-				echo esc_html( sprintf( _n( '%s row was the same as the shop had.', '%s rows were the same as the shop had.', $counts['same'], 'creative-skateboard-builder' ), number_format_i18n( $counts['same'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords::sameDone( $counts['same'] ) );
 				?>
 			</li>
 			<li>

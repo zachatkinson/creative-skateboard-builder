@@ -319,7 +319,7 @@ final class ImportScreenPageTest extends IntegrationTestCase {
 		$page = self::drawn( $this->screen() );
 		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The import stopped: a batch failed 4 times.', $page );
 		self::assertStringContainsString( '90 parts were changed.', $page );
-		self::assertStringContainsString( '10 rows were the same as the shop had.', $page );
+		self::assertStringContainsString( '10 parts were already as the file has them.', $page );
 		self::assertStringContainsString( 'type="file"', $page );
 	}
 
