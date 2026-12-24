@@ -156,7 +156,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		// Parts kept out on purpose can be picked and offered again, a box each (D-633).
 		$cbuild_pick = 'cbuild-kept' === $cbuild_id;
 		?>
-		<?php // An h2 under the page's h1, as Read every part again's is (UX-10, D-1803). ?>
+		<?php // An h2 under the page's h1, as the reindex button's is (UX-10, D-1803). ?>
 		<h2 id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_heading ); ?></h2>
 		<?php if ( '' !== $cbuild_intro ) : ?>
 			<p><?php echo esc_html( $cbuild_intro ); ?></p>
@@ -215,12 +215,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\Mount::close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's own closing tags. ?>
 		</form>
 	<?php endif; ?>
-	<h2><?php esc_html_e( 'Read every part again', 'creative-skateboard-builder' ); ?></h2>
+	<h2><?php echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton::label() ); ?></h2>
 	<p><?php esc_html_e( 'The builder keeps an index of each part\'s specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached.', 'creative-skateboard-builder' ); ?></p>
 	<form method="post" action="<?php echo esc_url( $back ); ?>">
 		<?php // The page's first form holds the field with the id; an id is not repeated. ?>
 		<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $nonce ) ); ?>" />
 		<input type="hidden" name="cbuild_action" value="reindex" />
-		<?php submit_button( __( 'Read every part again', 'creative-skateboard-builder' ), 'secondary', 'submit', true, array( 'id' => 'cbuild-reindex' ) ); ?>
+		<?php submit_button( \CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton::label(), 'secondary', 'submit', true, array( 'id' => 'cbuild-reindex' ) ); ?>
 	</form>
 </div>

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
@@ -76,13 +77,13 @@ final class PicturesVerdict {
 			$says  = __( 'The builder draws each part from copies of its layer image in AVIF and WebP at the sizes it shows, made in the background when the part is saved. Without them the page loads the full-size image, which is slower.', 'creative-skateboard-builder' );
 			// The fix named is the one for the cause, and each says only what is so (Cowork's 0.7.0 recheck, N1; D-214):
 			// a host whose editors write neither type; a copy that failed in the last 30 days, whose reason is logged;
-			// or copies not made yet, which "Read every part again" queues the parts' jobs to make.
+			// or copies not made yet, which the Catalogue check's reindex button queues the parts' jobs to make.
 			if ( ! self::writesOne() ) {
-				$says = ListWords::sentences( $says, __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "Read every part again" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ) );
+				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "%s" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
 			} elseif ( false !== get_transient( Options::RENDITIONS_FAILED ) ) {
-				$says = ListWords::sentences( $says, __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "Read every part again" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ) );
+				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "%s" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
 			} else {
-				$says = ListWords::sentences( $says, __( '"Read every part again" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' ) );
+				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( '"%s" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
 			}
 			$named = self::named( $parts );
 			$says  = '' === $named ? $says : ListWords::sentences( $says, $named );
