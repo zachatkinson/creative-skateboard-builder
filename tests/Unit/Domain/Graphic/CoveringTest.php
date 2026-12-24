@@ -19,6 +19,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\SafeEdge;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * #377 (D-3820, amending D-3172 and D-3299; spec: The editor (A2), The server decides): a graphic need not cover the
@@ -245,5 +247,29 @@ final class CoveringTest extends TestCase {
 		$square = new ArtSize( 1000, 1000 );
 		self::assertSame( array( SafeEdge::Tail, SafeEdge::Left, SafeEdge::Right ), Covering::bare( Decks::usual(), $square, new Placement( -1145513, -1145513, 3000000, 45 ) ) );
 		self::assertSame( array( SafeEdge::Nose, SafeEdge::Left, SafeEdge::Right ), Covering::bare( Decks::usual(), $square, new Placement( -1145513, 1145513, 3000000, 45 ) ), 'toward the tail and left, the nose bare' );
+	}
+
+	/**
+	 * A placement kept is kept again as it is, for any placement the pattern reads (D-3820), where a middle brought back
+	 * past seven digits was capped off the rule and moved again on the next save (the 1.14.0 audit's TDOM-C1). A seeded
+	 * walk (Mt19937, seed 1) over long and wide art, any middle, width and turn, with the walk's first break pinned. It
+	 * covers the usual deck only, not each shape's.
+	 */
+	public function test_a_placement_kept_is_kept_again_as_it_is_for_any_placement(): void {
+		$deck = Decks::usual();
+		$art  = new ArtSize( 54, 2222 );
+		$kept = Covering::kept( $deck, $art, new Placement( -4697618, -9950241, 66715619, 353 ) );
+		self::assertEquals( $kept, Covering::kept( $deck, $art, $kept ), 'the pinned case' );
+		$random = new Randomizer( new Mt19937( 1 ) );
+		$moved  = array();
+		for ( $walk = 0; $walk < 20000; ++$walk ) {
+			$art  = new ArtSize( $random->getInt( 10, 9000 ), $random->getInt( 10, 9000 ) );
+			$sent = new Placement( $random->getInt( -9999999, 9999999 ), $random->getInt( -9999999, 9999999 ), $random->getInt( 1, 99999999 ), $random->getInt( 0, 359 ) );
+			$kept = Covering::kept( $deck, $art, $sent );
+			if ( $kept != Covering::kept( $deck, $art, $kept ) ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- Placements are compared by value.
+				$moved[] = $sent->written();
+			}
+		}
+		self::assertSame( array(), $moved );
 	}
 }
