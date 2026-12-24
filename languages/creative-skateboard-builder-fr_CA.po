@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-23T20:40:50+00:00\n"
+"PO-Revision-Date: 2026-12-24T01:04:23+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.14.0\n"
@@ -147,8 +147,8 @@ msgstr "Importation et exportation"
 msgid "Catalogue check"
 msgstr "Vérification du catalogue"
 
-#: src/Admin/BuilderHooks.php:194
-#: src/Admin/BuilderHooks.php:195
+#: src/Admin/BuilderHooks.php:214
+#: src/Admin/BuilderHooks.php:215
 #: src/Admin/SettingsPage.php:162
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:38
@@ -1714,7 +1714,7 @@ msgstr "UGS"
 #: src/Admin/Check/FindingsTable.php:148
 #: src/Privacy/BuildExport.php:56
 #: templates/admin/check.php:173
-#: templates/admin/settings-kits-differ.php:29
+#: templates/admin/settings-kits-differ.php:30
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr "Ensemble"
@@ -2146,10 +2146,15 @@ msgctxt "a Site Health result"
 msgid "Good"
 msgstr "Bon"
 
-#: src/Admin/Overview/Links.php:114
+#: src/Admin/Overview/Links.php:105
 #: src/Admin/Overview/Tiles.php:47
 msgid "Graphics to approve"
 msgstr "Images à approuver"
+
+#: src/Admin/Overview/Links.php:118
+#: src/Admin/Overview/Tiles.php:76
+msgid "Decks that take a graphic"
+msgstr "Planches qui acceptent une image"
 
 #: src/Admin/Overview/SetupRows.php:41
 msgid "Make a kit"
@@ -2258,10 +2263,6 @@ msgstr[1] "%s règlent leurs propres fonctions"
 #: src/Admin/Overview/Tiles.php:81
 msgid "List them"
 msgstr "Les lister"
-
-#: src/Admin/Overview/Tiles.php:76
-msgid "Decks that take a graphic"
-msgstr "Planches qui acceptent une image"
 
 #. translators: the line under how many decks take a shopper's graphic, such as 4.
 #: src/Admin/Overview/Tiles.php:79
@@ -6629,12 +6630,6 @@ msgstr "Demandez à votre hébergeur d’activer l’extension Imagick ou GD de 
 msgid "Needs %s risers with your trucks"
 msgstr "Demande des risers de %s avec vos trucks"
 
-#. translators: %s: the riser's thickness the wheels need, such as ¼″.
-#: src/Words/RiserWords.php:42
-#, php-format
-msgid "Too thin for your wheels, which need %s"
-msgstr "Trop mince pour vos roues, qui demandent %s"
-
 #. translators: 1: the wheels' diameter, such as 56 mm. 2: a riser's thickness, such as ½″.
 #: src/Words/FindingWords.php:69
 #, php-format
@@ -7495,50 +7490,50 @@ msgstr[0] "%1$s sur %2$s pixel"
 msgstr[1] "%1$s sur %2$s pixels"
 
 #. translators: %s: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228).
-#: src/Words/PlaceWords.php:57
+#: src/Words/PlaceWords.php:61
 #, php-format
 msgid "Your graphic is %s %% of the deck's width, not turned."
 msgstr "Votre image fait %s %% de la largeur de la planche, sans rotation."
 
 #. translators: 1: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228). 2: degrees, 1 to 359.
-#: src/Words/PlaceWords.php:61
+#: src/Words/PlaceWords.php:65
 #, php-format
 msgid "Your graphic is %1$s %% of the deck's width, turned %2$s° clockwise."
 msgstr "Votre image fait %1$s %% de la largeur de la planche, tournée de %2$s° dans le sens horaire."
 
-#: src/Words/PlaceWords.php:77
+#: src/Words/PlaceWords.php:81
 msgid "It is centred on the deck."
 msgstr "Elle est centrée sur la planche."
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:90
+#: src/Words/PlaceWords.php:94
 #, php-format
 msgid "It is %s left of centre."
 msgstr "Elle est à %s à gauche du centre."
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:92
+#: src/Words/PlaceWords.php:96
 #, php-format
 msgid "It is %s right of centre."
 msgstr "Elle est à %s à droite du centre."
 
-#: src/Words/PlaceWords.php:93
+#: src/Words/PlaceWords.php:97
 msgid "It is centred across the deck."
 msgstr "Elle est centrée dans la largeur de la planche."
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:105
+#: src/Words/PlaceWords.php:109
 #, php-format
 msgid "It is %s toward the nose."
 msgstr "Elle est à %s vers le nez."
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:107
+#: src/Words/PlaceWords.php:111
 #, php-format
 msgid "It is %s toward the tail."
 msgstr "Elle est à %s vers la queue."
 
-#: src/Words/PlaceWords.php:108
+#: src/Words/PlaceWords.php:112
 msgid "It is centred along the deck."
 msgstr "Elle est centrée dans la longueur de la planche."
 
@@ -8043,6 +8038,12 @@ msgstr "Aucun fichier d’impression n’a été préparé pour %s : le dessine
 #, php-format
 msgid "No print file was made for %1$s: at %2$s it needs about %3$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %1$s : à %2$s, il demande environ %3$s Mo de mémoire, plus que ce que le serveur laisse aux images. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
+
+#. translators: %s: the riser's thickness the wheels need, such as ¼″.
+#: src/Words/RiserWords.php:43
+#, php-format
+msgid "Too thin for your wheels, which need %s"
+msgstr "Trop mince pour vos roues, qui demandent %s"
 
 #: src/Words/SavedWords.php:30
 msgid "The shop no longer sells this kit."
@@ -8924,7 +8925,7 @@ msgstr "%1$s : %2$s"
 msgid "Kits that set their own features"
 msgstr "Ensembles qui règlent leurs propres fonctions"
 
-#: templates/admin/settings-kits-differ.php:30
+#: templates/admin/settings-kits-differ.php:31
 msgid "Differs from the shop's defaults"
 msgstr "Diffère des valeurs par défaut de la boutique"
 

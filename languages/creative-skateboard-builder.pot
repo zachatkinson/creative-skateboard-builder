@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T20:40:44+00:00\n"
+"POT-Creation-Date: 2026-12-24T01:04:18+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -148,8 +148,8 @@ msgstr ""
 msgid "Catalogue check"
 msgstr ""
 
-#: src/Admin/BuilderHooks.php:194
-#: src/Admin/BuilderHooks.php:195
+#: src/Admin/BuilderHooks.php:214
+#: src/Admin/BuilderHooks.php:215
 #: src/Admin/SettingsPage.php:162
 #: templates/admin/builder-header.php:56
 #: templates/admin/check.php:38
@@ -1715,7 +1715,7 @@ msgstr ""
 #: src/Admin/Check/FindingsTable.php:148
 #: src/Privacy/BuildExport.php:56
 #: templates/admin/check.php:173
-#: templates/admin/settings-kits-differ.php:29
+#: templates/admin/settings-kits-differ.php:30
 #: build/builder/index.js:1
 msgid "Kit"
 msgstr ""
@@ -2147,9 +2147,14 @@ msgctxt "a Site Health result"
 msgid "Good"
 msgstr ""
 
-#: src/Admin/Overview/Links.php:114
+#: src/Admin/Overview/Links.php:105
 #: src/Admin/Overview/Tiles.php:47
 msgid "Graphics to approve"
+msgstr ""
+
+#: src/Admin/Overview/Links.php:118
+#: src/Admin/Overview/Tiles.php:76
+msgid "Decks that take a graphic"
 msgstr ""
 
 #: src/Admin/Overview/SetupRows.php:41
@@ -2258,10 +2263,6 @@ msgstr[1] ""
 #: src/Admin/Overview/Tiles.php:72
 #: src/Admin/Overview/Tiles.php:81
 msgid "List them"
-msgstr ""
-
-#: src/Admin/Overview/Tiles.php:76
-msgid "Decks that take a graphic"
 msgstr ""
 
 #. translators: the line under how many decks take a shopper's graphic, such as 4.
@@ -7490,50 +7491,50 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228).
-#: src/Words/PlaceWords.php:57
+#: src/Words/PlaceWords.php:61
 #, php-format
 msgid "Your graphic is %s %% of the deck's width, not turned."
 msgstr ""
 
 #. translators: 1: a whole number, the graphic's width as a percentage of the deck's. The space before % is a no-break space, written as itself (D-228). 2: degrees, 1 to 359.
-#: src/Words/PlaceWords.php:61
+#: src/Words/PlaceWords.php:65
 #, php-format
 msgid "Your graphic is %1$s %% of the deck's width, turned %2$s° clockwise."
 msgstr ""
 
-#: src/Words/PlaceWords.php:77
+#: src/Words/PlaceWords.php:81
 msgid "It is centred on the deck."
 msgstr ""
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:90
+#: src/Words/PlaceWords.php:94
 #, php-format
 msgid "It is %s left of centre."
 msgstr ""
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:92
+#: src/Words/PlaceWords.php:96
 #, php-format
 msgid "It is %s right of centre."
 msgstr ""
 
-#: src/Words/PlaceWords.php:93
+#: src/Words/PlaceWords.php:97
 msgid "It is centred across the deck."
 msgstr ""
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:105
+#: src/Words/PlaceWords.php:109
 #, php-format
 msgid "It is %s toward the nose."
 msgstr ""
 
 #. translators: %s: a length, such as 1¼″.
-#: src/Words/PlaceWords.php:107
+#: src/Words/PlaceWords.php:111
 #, php-format
 msgid "It is %s toward the tail."
 msgstr ""
 
-#: src/Words/PlaceWords.php:108
+#: src/Words/PlaceWords.php:112
 msgid "It is centred along the deck."
 msgstr ""
 
@@ -8037,6 +8038,12 @@ msgstr ""
 #: src/Words/ReviewWords.php:356
 #, php-format
 msgid "No print file was made for %1$s: at %2$s it needs about %3$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
+msgstr ""
+
+#. translators: %s: the riser's thickness the wheels need, such as ¼″.
+#: src/Words/RiserWords.php:43
+#, php-format
+msgid "Too thin for your wheels, which need %s"
 msgstr ""
 
 #: src/Words/SavedWords.php:30
@@ -8919,7 +8926,7 @@ msgstr ""
 msgid "Kits that set their own features"
 msgstr ""
 
-#: templates/admin/settings-kits-differ.php:30
+#: templates/admin/settings-kits-differ.php:31
 msgid "Differs from the shop's defaults"
 msgstr ""
 
