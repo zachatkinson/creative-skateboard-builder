@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuildStart;
 use CreativeBranding\SkateboardBuilder\Front\GuideAnswers;
+use CreativeBranding\SkateboardBuilder\Front\GuideKeys;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\Shown;
@@ -104,23 +105,23 @@ final class GuideView {
 				// The plugin's rows are US sizes; a shop's own say which sizes they are in their own words, as the width
 				// guide's heading does.
 				'legend'  => UsSizes::of( $state->kit->settings->guide ) ? __( 'Your shoe size (US)', 'creative-skateboard-builder' ) : __( 'Your shoe size', 'creative-skateboard-builder' ),
-				'name'    => $name . '[shoe]',
+				'name'    => $name . '[' . GuideKeys::SHOE . ']',
 				'choices' => array( self::choice( '', __( 'Not sure', 'creative-skateboard-builder' ), null === $answers->shoe ), ...$shoes ),
 			),
 			'style'  => array(
 				'legend'  => __( 'Where do you skate?', 'creative-skateboard-builder' ),
-				'name'    => $name . '[style]',
+				'name'    => $name . '[' . GuideKeys::STYLE . ']',
 				'choices' => array( self::choice( '', __( 'Not sure', 'creative-skateboard-builder' ), null === $answers->style ), ...$styles ),
 			),
 			'budget' => array(
 				/* translators: %s: the shop's currency symbol, such as $. */
 				'label' => sprintf( __( 'Your budget (%s)', 'creative-skateboard-builder' ), Cast::str( Cast::map( $answer['currency'] ?? null )['symbol'] ?? null ) ),
 				'hint'  => __( 'A whole amount. Leave it empty for any.', 'creative-skateboard-builder' ),
-				'name'  => $name . '[budget]',
+				'name'  => $name . '[' . GuideKeys::BUDGET . ']',
 				'value' => null === $answers->budget ? '' : (string) $answers->budget,
 			),
 			'asks'   => array(
-				'name'  => $name . '[asked]',
+				'name'  => $name . '[' . GuideKeys::ASKED . ']',
 				'value' => '1',
 			),
 			'submit' => __( 'Show builds', 'creative-skateboard-builder' ),
