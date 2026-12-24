@@ -80,7 +80,7 @@ final class WooShopStanding implements ShopStanding {
 			if ( ! $product instanceof WC_Product || null === KitDocuments::read( $product, Options::META_KIT_SLOTS ) ) {
 				continue;
 			}
-			$differs = OwnDifferences::of( $shop, KitDocuments::read( $product, Options::META_KIT_SETTINGS ) ?? array() );
+			$differs = OwnDifferences::of( $shop, KitDocuments::read( $product, Options::META_KIT_SETTINGS ) );
 			if ( array() !== $differs ) {
 				$list[ $kit ] = array(
 					'name'    => $product->get_name(),

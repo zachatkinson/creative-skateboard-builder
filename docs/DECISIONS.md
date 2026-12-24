@@ -361,6 +361,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4111 · WooCommerce Home's task is added at once where the builder's admin hooks are built after `init`, amending D-4073 · 2026-12-23](decisions/D-4111.md)
 - [D-4112 · The Products list names its view of the decks that take a graphic, as the Orders list does · 2026-12-23](decisions/D-4112.md)
 - [D-4113 · Kits that set their own features is drawn as the shut cards above it, amending D-4075 · 2026-12-23](decisions/D-4113.md)
+- [D-4118 · A kit with no settings stored differs from the shop where the defaults it reads do · 2026-12-23](decisions/D-4118.md)
 
 ### The state route and the public API
 
