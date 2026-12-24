@@ -66,8 +66,9 @@ final class SetupRows {
 	 */
 	public static function count( SetupFacts $facts ): string {
 		return sprintf(
+			// The count is of the steps done, and the noun is of the steps there are: "1 of 6 steps done" (D-2920, D-4147).
 			/* translators: 1: how many steps are done, such as 3. 2: how many there are, such as 6. */
-			_n( '%1$s of %2$s step done', '%1$s of %2$s steps done', SetupStep::count( $facts ), 'creative-skateboard-builder' ),
+			_n( '%1$s of %2$s steps done', '%1$s of %2$s steps done', SetupStep::count( $facts ), 'creative-skateboard-builder' ),
 			PlainNumber::of( SetupStep::count( $facts ) ),
 			PlainNumber::of( count( SetupStep::cases() ) )
 		);

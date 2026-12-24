@@ -72,7 +72,7 @@ final class SetupRowsTest extends TestCase {
 	}
 
 	public function test_the_count_says_one_step_and_none_as_the_language_counts_them(): void {
-		self::assertSame( '1 of 6 step done', SetupRows::count( new SetupFacts( true, false, false, false, true, false, false, false ) ) );
+		self::assertSame( '1 of 6 steps done', SetupRows::count( new SetupFacts( true, false, false, false, true, false, false, false ) ) );
 		self::assertSame( '0 of 6 steps done', SetupRows::count( new SetupFacts( false, true, false, true, false, true, true, true ) ) );
 	}
 }
