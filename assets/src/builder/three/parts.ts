@@ -409,11 +409,11 @@ export function bolts( scene: Scene ): Group | null {
 	const nutShape = turned( nut( BOLT.nut, BOLT.hex ), 6, true );
 	const collar = turned( barrel( BOLT.ring, BOLT.collar, 0.6 ), 16 );
 	const thick = BOLT.hex + BOLT.collar;
-	// The nuts are under the baseplate where there are trucks, or else under the riser or the deck (D-2121).
+	// The nuts are under the baseplate and its riser where there are trucks, or else under the deck (D-2121): risers
+	// are drawn only under trucks, whose baseplate gives their size (FRT-701).
 	const held =
 		mm( scene.deck.thickness ) +
-		mm( scene.risers?.thickness ) +
-		( scene.trucks ? TRUCK.plate : 0 );
+		( scene.trucks ? mm( scene.risers?.thickness ) + TRUCK.plate : 0 );
 	for ( const point of bolt.points ) {
 		const [ x, y ] = spot( point );
 		const z = surface( scene.deck, x, y );
