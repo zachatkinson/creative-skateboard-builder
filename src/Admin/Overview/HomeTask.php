@@ -15,6 +15,7 @@ use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
+use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use WP_REST_Request;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -70,7 +71,7 @@ final class HomeTask implements Hookable {
 	 * @since 1.14.0
 	 */
 	public function admin(): void {
-		if ( current_user_can( 'manage_woocommerce' ) ) {
+		if ( StaffCapability::held() ) {
 			$this->task();
 		}
 	}

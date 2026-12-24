@@ -40,10 +40,11 @@ final class ListViews implements Hookable {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param GraphicsToApprove $approve  The orders with a graphic to approve.
-	 * @param ShopStanding      $standing The decks that take a graphic, counted.
+	 * @param Closure(): GraphicsToApprove $approve  The orders with a graphic to approve, built when a list is drawn.
+	 * @param Closure(): ShopStanding      $standing The decks that take a graphic, counted, built likewise: every
+	 *                                               admin request builds this hookable (D-4142).
 	 */
-	public function __construct( private GraphicsToApprove $approve, private ShopStanding $standing ) {}
+	public function __construct( private Closure $approve, private Closure $standing ) {}
 
 	/**
 	 * Attach.
@@ -73,7 +74,7 @@ final class ListViews implements Hookable {
 	 * @return mixed
 	 */
 	public function views( mixed $views ): mixed {
-		return self::view( $views, ToApproveKeys::PARAM, Links::ordersUrl( ... ), __( 'Graphics to approve', 'creative-skateboard-builder' ), $this->approve->count() );
+		return self::view( $views, ToApproveKeys::PARAM, Links::ordersUrl( ... ), __( 'Graphics to approve', 'creative-skateboard-builder' ), ( $this->approve )()->count() );
 	}
 
 	/**
@@ -86,7 +87,7 @@ final class ListViews implements Hookable {
 	 * @return mixed
 	 */
 	public function decks( mixed $views ): mixed {
-		return self::view( $views, Links::DECKS, Links::decksUrl( ... ), __( 'Decks that take a graphic', 'creative-skateboard-builder' ), $this->standing->decks() );
+		return self::view( $views, Links::DECKS, Links::decksUrl( ... ), __( 'Decks that take a graphic', 'creative-skateboard-builder' ), ( $this->standing )()->decks() );
 	}
 
 	/**

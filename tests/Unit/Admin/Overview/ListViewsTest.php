@@ -30,7 +30,7 @@ final class ListViewsTest extends TestCase {
 	}
 
 	public function test_the_orders_list_with_hpos_on_and_off_and_the_products_list_are_filtered_after_woocommerce(): void {
-		$views = new ListViews( new MarkedOrders(), self::createStub( ShopStanding::class ) );
+		$views = new ListViews( static fn(): MarkedOrders => new MarkedOrders(), fn(): ShopStanding => self::createStub( ShopStanding::class ) );
 		$views->register();
 		$added = array_map(
 			static fn( array $hooked ): array => array_map( static fn( array $one ): array => array( is_array( $one[0] ) ? $one[0][1] : '', $one[1], $one[2] ), $hooked ),
