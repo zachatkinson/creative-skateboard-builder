@@ -3432,6 +3432,14 @@
             "takes": []
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Guides": {
+        "wheels": {
+            "needs": 1,
+            "takes": [
+                "array"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\HeldDocuments": {
         "of": {
             "needs": 1,
@@ -3971,6 +3979,12 @@
                 "string",
                 "array"
             ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\Capability": {
+        "held": {
+            "needs": 0,
+            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\CheckScreen": {
@@ -4723,6 +4737,7 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsLayout": [],
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsPanel": {
         "product": {
             "needs": 0,
@@ -5117,6 +5132,21 @@
                 "WC_Product",
                 "string",
                 "string"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecs\\Refusals": {
+        "keep": {
+            "needs": 2,
+            "takes": [
+                "WC_Product",
+                "array"
+            ]
+        },
+        "taken": {
+            "needs": 1,
+            "takes": [
+                "WC_Product"
             ]
         }
     },
@@ -6885,6 +6915,7 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\GraphicRoom": [],
     "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\GraphicStem": {
         "mark": {
             "needs": 1,
@@ -10758,6 +10789,12 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\CliCommands": {
+        "register": {
+            "needs": 0,
+            "takes": []
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Hooks\\CliHooks": {
         "register": {
             "needs": 0,
             "takes": []
@@ -17914,6 +17951,21 @@
             ]
         }
     },
+    "CreativeBranding\\SkateboardBuilder\\Support\\LayerMeta": {
+        "inUse": {
+            "needs": 2,
+            "takes": [
+                "WC_Product",
+                "?WC_Product"
+            ]
+        },
+        "own": {
+            "needs": 1,
+            "takes": [
+                "WC_Product"
+            ]
+        }
+    },
     "CreativeBranding\\SkateboardBuilder\\Support\\LayerPlace": {
         "decimal": {
             "needs": 1,
@@ -18038,6 +18090,14 @@
             "needs": 1,
             "takes": [
                 "mixed"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\PartRank": {
+        "own": {
+            "needs": 1,
+            "takes": [
+                "WC_Product"
             ]
         }
     },
@@ -18359,6 +18419,29 @@
             "needs": 1,
             "takes": [
                 "WC_Abstract_Order"
+            ]
+        }
+    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\StoredKit": {
+        "named": {
+            "needs": 1,
+            "takes": [
+                "WC_Product"
+            ]
+        },
+        "read": {
+            "needs": 2,
+            "takes": [
+                "WC_Product",
+                "string"
+            ]
+        },
+        "write": {
+            "needs": 3,
+            "takes": [
+                "WC_Product",
+                "string",
+                "array"
             ]
         }
     },
