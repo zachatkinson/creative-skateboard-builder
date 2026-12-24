@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\OrdersListAddress;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
@@ -196,7 +196,7 @@ final class TicketPage {
 		if ( false !== $back ) {
 			return $back;
 		}
-		return admin_url( OrderUtil::custom_orders_table_usage_is_enabled() ? 'admin.php?page=wc-orders' : 'edit.php?post_type=shop_order' );
+		return OrdersListAddress::url();
 	}
 
 	/**

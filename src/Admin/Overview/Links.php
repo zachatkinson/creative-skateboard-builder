@@ -13,7 +13,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Overview;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\Task;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
-use Automattic\WooCommerce\Utilities\OrderUtil;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ToApprove;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
@@ -21,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\OrdersListAddress;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
@@ -71,7 +71,7 @@ final class Links {
 	 * @since 1.14.0
 	 */
 	public static function ordersUrl(): string {
-		return add_query_arg( ToApproveKeys::PARAM, '1', admin_url( OrderUtil::custom_orders_table_usage_is_enabled() ? 'admin.php?page=wc-orders' : 'edit.php?post_type=shop_order' ) );
+		return add_query_arg( ToApproveKeys::PARAM, '1', OrdersListAddress::url() );
 	}
 
 	/**

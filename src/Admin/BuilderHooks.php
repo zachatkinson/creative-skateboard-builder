@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Support\OrdersListAddress;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -124,7 +125,7 @@ final class BuilderHooks implements Hookable {
 	 * too, so the hooks are on REST requests as well (#391, D-4066, D-4070).
 	 */
 	private function lists(): void {
-		foreach ( array( 'woocommerce_page_wc-orders', 'admin_page_wc-orders', 'edit-shop_order' ) as $screen ) {
+		foreach ( OrdersListAddress::screens() as $screen ) {
 			// wp-admin/includes/class-wp-list-table.php:554 in WordPress 7.2.
 			add_filter( "views_{$screen}", array( $this, 'views' ), 20, 1 );
 		}

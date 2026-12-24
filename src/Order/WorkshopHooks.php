@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Support\OrdersListAddress;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -23,13 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.8.0
  */
 final class WorkshopHooks implements Hookable {
-
-	/**
-	 * The orders list's screens: WooCommerce's with HPOS on, under its menu for a user with `edit_others_shop_orders`
-	 * and outside it for one without (includes/admin/wc-admin-functions.php:82), and WordPress's posts list with HPOS
-	 * off.
-	 */
-	private const array LISTS = array( 'woocommerce_page_wc-orders', 'admin_page_wc-orders', 'edit-shop_order' );
 
 	/**
 	 * Constructor.
@@ -52,7 +46,7 @@ final class WorkshopHooks implements Hookable {
 		add_action( 'add_meta_boxes', array( $this, 'box' ), 30, 2 );
 		// wp-admin/admin-post.php:82.
 		add_action( 'admin_post_' . TicketPage::ACTION, array( $this, 'tickets' ) );
-		foreach ( self::LISTS as $screen ) {
+		foreach ( OrdersListAddress::screens() as $screen ) {
 			// src/Internal/Admin/Orders/ListTable.php:112 with HPOS on; wp-admin/includes/screen.php:37 with it off.
 			add_filter( "manage_{$screen}_columns", array( $this, 'columns' ), 20 );
 			// wp-admin/includes/class-wp-list-table.php:598.
