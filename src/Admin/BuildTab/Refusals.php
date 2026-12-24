@@ -146,7 +146,7 @@ final class Refusals {
 			}
 			return self::slot( $at, Cards::text( Cards::rows( $shown[ $document ] ?? null, $found[1] )[ $at ] ?? array(), 'label' ), self::labels()[ $field ] ?? '' );
 		}
-		if ( 1 === preg_match( '/\A(' . implode( '|', Rules::keys() ) . ')\.(.+)\z/', $path, $found ) ) {
+		if ( 1 === preg_match( '/\A(' . implode( '|', RuleKeys::all() ) . ')\.(.+)\z/', $path, $found ) ) {
 			$field = (string) preg_replace( '/\Arisers\[\d+\]\./', '', $found[2] );
 			/* translators: 1: a rule's name, such as Wheels clear the trucks. 2: a setting's label. */
 			return sprintf( _x( '%1$s, %2$s', 'a rule and one of its settings', 'creative-skateboard-builder' ), Rules::name( $found[1] ), self::labels()[ $field ] ?? $found[2] );

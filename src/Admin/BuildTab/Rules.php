@@ -99,7 +99,7 @@ final class Rules {
 	public static function form( array $document ): array {
 		$on     = 0;
 		$fields = array();
-		foreach ( self::keys() as $key ) {
+		foreach ( RuleKeys::all() as $key ) {
 			$enabled  = true === ( self::rule( $document, $key )['enabled'] ?? false );
 			$on      += $enabled ? 1 : 0;
 			$fields[] = Cards::toggle( $key . '_on', 'rules.' . $key . '.enabled', self::name( $key ), $enabled ? '1' : '' );
@@ -109,7 +109,7 @@ final class Rules {
 			'rules_said',
 			CardTitles::of( Codes::RULES ),
 			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
-			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( self::keys() ) ) )
+			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( RuleKeys::all() ) ) )
 		);
 		$card = Card::of( 'rules_card', CardTitles::of( Codes::RULES ), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
@@ -125,7 +125,7 @@ final class Rules {
 	 *
 	 * @since 1.6.0
 	 *
-	 * @param string $key The rule's key, one of `keys()`.
+	 * @param string $key The rule's key, one of `RuleKeys::all()`.
 	 */
 	public static function name( string $key ): string {
 		return match ( $key ) {
@@ -138,17 +138,6 @@ final class Rules {
 			// A rule this tab does not know yet is named by its key, not by another rule's name (D-4149).
 			default           => $key,
 		};
-	}
-
-	/**
-	 * The rules the tab sets, the domain's fit rules in their order (the 1.14.0 audit's ADM-204, D-4149).
-	 *
-	 * @since 1.14.0
-	 *
-	 * @return list<string>
-	 */
-	public static function keys(): array {
-		return array_map( static fn( RuleId $rule ): string => $rule->value, RuleId::fit() );
 	}
 
 	/**

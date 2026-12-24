@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RuleKeys;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
@@ -300,7 +301,7 @@ final class RulesTest extends TestCase {
 	 */
 	public function test_the_rules_are_the_domains_fit_rules_each_named_apart(): void {
 		$fit = array_map( static fn( RuleId $rule ): string => $rule->value, RuleId::fit() );
-		self::assertSame( $fit, Rules::keys() );
+		self::assertSame( $fit, RuleKeys::all() );
 		$names = array_map( Rules::name( ... ), $fit );
 		self::assertSame( $names, array_values( array_unique( $names ) ) );
 		self::assertSame( 'Grip tape covers the deck', Rules::name( 'r6' ) );
