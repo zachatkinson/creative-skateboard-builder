@@ -81,5 +81,12 @@ final class ImportPiecesTest extends TestCase {
 		$with->plan( $state, 0, $state->total );
 		self::assertSame( array( array( 7, 99 ) ), $layers->asked, "the rows' parts, asked together" );
 		self::assertSame( array(), $layers->lookedUp, 'a row whose part is not found asks for no image by name' );
+
+		// The 1.14.0 audit's SRV-8 (D-4160): given 1.13.0's arguments without the page's reads, the column is passed over.
+		$layers->asked = array();
+		$plain->withLayers( $check, $layers )->plan( $state, 0, $state->total );
+		$plain->withLayers( $check, $layers, new LayerNeeds( $index, new InMemoryKits() ) )->plan( $state, 0, $state->total );
+		$plain->withLayers( $check, $layers, null, $layers )->plan( $state, 0, $state->total );
+		self::assertSame( array(), $layers->asked, 'without both, no layer image is read' );
 	}
 }

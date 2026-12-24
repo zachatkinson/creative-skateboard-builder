@@ -57,16 +57,20 @@ final class ImportPlan {
 	/**
 	 * A copy that reads the `layer_image` column (D-287).
 	 *
+	 * Both releases' import calls this, so it takes 1.13.0's arguments (D-1614); each caller passes both. Where one is
+	 * null the column is passed over: the fallbacks that asked part by part and name by name went in 1.14.0, as D-1956
+	 * set for 1.9.0 (the 1.14.0 audit's SRV-8, D-4160).
+	 *
 	 * @since 1.7.0
 	 *
-	 * @param LayerCheck  $check  Checks an image as the Layer image field does.
-	 * @param PartLayers  $layers The parts' own layer images, and the Media Library's by name.
-	 * @param LayerNeeds  $needs  What the picture needs of the page's parts, read together. Required from 1.14.0 (D-4160).
-	 * @param NamedLayers $named  The images by the page's names together. Required from 1.14.0 (D-4160).
+	 * @param LayerCheck       $check  Checks an image as the Layer image field does.
+	 * @param PartLayers       $layers The parts' own layer images, and the Media Library's by name.
+	 * @param LayerNeeds|null  $needs  What the picture needs of the page's parts, read together.
+	 * @param NamedLayers|null $named  The images by the page's names together.
 	 */
-	public function withLayers( LayerCheck $check, PartLayers $layers, LayerNeeds $needs, NamedLayers $named ): self {
+	public function withLayers( LayerCheck $check, PartLayers $layers, ?LayerNeeds $needs = null, ?NamedLayers $named = null ): self {
 		$copy         = clone $this;
-		$copy->column = new LayerColumn( $check, $layers, $needs, $named );
+		$copy->column = null === $needs || null === $named ? null : new LayerColumn( $check, $layers, $needs, $named );
 		return $copy;
 	}
 

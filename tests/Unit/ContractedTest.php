@@ -103,11 +103,12 @@ final class ContractedTest extends TestCase {
 	}
 
 	// The 1.14.0 audit's SRV-8 (D-4160): D-1956 set the layer column's fallbacks for 1.6.0's import to go in 1.9.0.
-	// 1.13.0's container and constructions pass each, so each is required and the fallbacks are gone.
+	// 1.13.0's constructions pass each, so the column requires each and the fallbacks are gone. The two withLayers()
+	// both releases call keep 1.13.0's arguments (D-1614), and pass the column over where one is null.
 	public function test_the_layer_columns_page_reads_are_required(): void {
 		$root     = 'CreativeBranding\\SkateboardBuilder\\Service\\';
 		$optional = array();
-		foreach ( array( array( 'LayerColumn', '__construct', 2 ), array( 'LayerColumn', '__construct', 3 ), array( 'ImportPlan', 'withLayers', 2 ), array( 'ImportPlan', 'withLayers', 3 ), array( 'SpecImport', 'withLayers', 2 ) ) as [ $class, $method, $at ] ) {
+		foreach ( array( array( 'LayerColumn', '__construct', 2 ), array( 'LayerColumn', '__construct', 3 ) ) as [ $class, $method, $at ] ) {
 			$parameter = ( new \ReflectionMethod( $root . $class, $method ) )->getParameters()[ $at ] ?? null;
 			if ( null === $parameter || $parameter->isOptional() || $parameter->allowsNull() ) {
 				$optional[] = $class . '::' . $method . ' #' . ( $at + 1 );
