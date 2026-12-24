@@ -64,7 +64,7 @@
 	@include cbuild-at(stacked) {
 		.cbuild :where(.cbuild__stage:has(.cbuild-3d__open:not([hidden]))) {
 			block-size: auto;
-			min-block-size: var(--cbuild-stage-height, 34svh);
+			min-block-size: $stage-height;
 		}
 	}
 }

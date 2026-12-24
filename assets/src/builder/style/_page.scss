@@ -55,7 +55,7 @@
 @include cbuild-at(stacked-screen) {
 	.cbuild:not([data-ready]):has(.cbuild__stage) #{$focusable} {
 		scroll-margin-block-start: calc(
-			var(--cbuild-top, 0px) + var(--cbuild-stage-height, 34svh)
+			var(--cbuild-top, 0px) + #{$stage-height}
 		);
 	}
 }

@@ -47,19 +47,15 @@ $-panel-min: 23.75rem;
 	// is at least 16rem and scrolls with the page, so its words and the board are whole (WCAG 1.4.4, 1.4.10): a sticky
 	// box set that difference times 999 above the screen never sticks. A media query reads the browser's first text
 	// size, not the page's, so the stage's own lengths decide. A screen wider than it is tall by more than 12rem, a
-	// phone held sideways, keeps its strip with the words beside the board (W3 of the M24 walkthrough, D-4108).
-	inset-block-start: min(
-		var(--cbuild-top, 0px),
-		(12rem - max(var(--cbuild-stage-height, 34svh), 100vw - 100svh)) * -999
-	);
+	// phone held sideways, keeps its strip with the words beside the board (W3 of the M24 walkthrough, D-4108). The
+	// difference is written once, as both lengths must change together (FRT-808).
+	$short: "12rem - max(#{$stage-height}, 100vw - 100svh)";
+	inset-block-start: min(var(--cbuild-top, 0px), (#{$short}) * -999);
 	z-index: 2;
 	display: grid;
 	box-sizing: border-box;
-	block-size: var(--cbuild-stage-height, 34svh);
-	min-block-size: min(
-		16rem,
-		(12rem - max(var(--cbuild-stage-height, 34svh), 100vw - 100svh)) * 999
-	);
+	block-size: $stage-height;
+	min-block-size: min(16rem, (#{$short}) * 999);
 	padding: var(--cbuild-gap-small) var(--cbuild-gap-small) 0;
 	overflow: hidden;
 	background: var(--cbuild-ground);
