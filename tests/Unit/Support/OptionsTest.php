@@ -65,6 +65,17 @@ final class OptionsTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The 1.14.0 audit's SRV-84 (D-4159): the kit's documents are listed once, by their names; their keys follow.
+	 */
+	public function test_each_kit_document_key_is_named_once_beside_its_declaration(): void {
+		$code = SourceCode::code( 'src/Support/Options.php' );
+		foreach ( array( 'SLOTS', 'RULES', 'PRESETS', 'ASSEMBLY', 'PICTURE', 'LAYOUT', 'SETTINGS' ) as $name ) {
+			self::assertSame( 1, substr_count( $code, 'self::META_KIT_' . $name ), 'META_KIT_' . $name );
+		}
+		self::assertSame( array_values( Options::kitDocumentNames() ), Options::kitDocuments() );
+	}
+
 	public function test_the_group_and_the_log_source_are_the_slug(): void {
 		self::assertSame( 'creative-skateboard-builder', Options::QUEUE_GROUP );
 		self::assertSame( 'creative-skateboard-builder', Options::LOG_SOURCE );

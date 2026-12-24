@@ -378,7 +378,8 @@ final class Options {
 	 * @return list<string>
 	 */
 	public static function kitDocuments(): array {
-		return array( self::META_KIT_SLOTS, self::META_KIT_RULES, self::META_KIT_PRESETS, self::META_KIT_ASSEMBLY, self::META_KIT_PICTURE, self::META_KIT_LAYOUT, self::META_KIT_SETTINGS );
+		// The names' keys, in their order: the seven are listed once (the 1.14.0 audit's SRV-84, D-4159).
+		return array_values( self::kitDocumentNames() );
 	}
 
 	/**
