@@ -102,6 +102,12 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 		// The email's copies of a graphic are made once a request (D-3555): the last test's, by the same token and path,
 		// would answer this one's without an editor opened (the 1.13.0 audit's T2-2).
 		$this->container()->set( \CreativeBranding\SkateboardBuilder\Port\MailImages::class, new \CreativeBranding\SkateboardBuilder\Adapter\WpMailImages() );
+		// How far the shop has set the builder up is read once a request, and the Overview holds what it read: a test
+		// that drew a shop set up left every step ticked on the next one's empty shop (CI run 51496179773, seed
+		// 1798081369, the 1.14.0 audit's TPHP-1).
+		$setup = new \CreativeBranding\SkateboardBuilder\Service\SetupState( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicDecks::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopStanding::class ) );
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Service\SetupState::class, $setup );
+		$this->container()->set( \CreativeBranding\SkateboardBuilder\Admin\OverviewScreen::class, new \CreativeBranding\SkateboardBuilder\Admin\OverviewScreen( $setup, $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\ShopStanding::class ) ) );
 		// WordPress loads the suite at its non-debug error level, which hides deprecations and notices. Every level
 		// is reported while a test runs, and phpunit-integration.xml.dist turns each into a failure.
 		$this->errorLevel = error_reporting( E_ALL ); // phpcs:ignore
