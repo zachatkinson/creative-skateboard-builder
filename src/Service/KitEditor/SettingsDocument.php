@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ChoiceKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
@@ -80,10 +81,10 @@ final class SettingsDocument {
 		$document = self::board( $document, $sent, $stored );
 		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored; anything else
 		// sent is left out, so the view opens on the build.
-		$document = self::field( $document, $sent, $stored, 'view_3d_opens', static fn( string $opens ): ?string => ViewOpens::tryFrom( $opens )?->value );
+		$document = self::field( $document, $sent, $stored, ChoiceKeys::VIEW_OPENS, static fn( string $opens ): ?string => ViewOpens::tryFrom( $opens )?->value );
 		// Who decides assembly, from 1.5.0 (B6, D-651): one of its choices, stored as sent (S2-5); anything else keeps
 		// the kit's too, and one with none stored leaves it out, the shopper's.
-		$document = self::field( $document, $sent, $stored, 'assembly', static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );
+		$document = self::field( $document, $sent, $stored, ChoiceKeys::ASSEMBLY, static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );
 		// Each slot's question is sent with the slots, not the settings (D-652): the kit's is kept here.
 		if ( isset( $stored[ SettingsDocumentKeys::SLOT_QUESTIONS ] ) ) {
 			$document[ SettingsDocumentKeys::SLOT_QUESTIONS ] = $stored[ SettingsDocumentKeys::SLOT_QUESTIONS ];
@@ -184,15 +185,15 @@ final class SettingsDocument {
 	 * @return array<string, mixed>
 	 */
 	private static function board( array $document, array $sent, ?array $stored ): array {
-		$board = self::sent( $sent, 'board_view' );
-		$kept  = $stored['board_view'] ?? null;
+		$board = self::sent( $sent, ShopSwitches::BOARD );
+		$kept  = $stored[ ShopSwitches::BOARD ] ?? null;
 		// Whether the kit's view offers the 3D view: only the 2D picture does not.
 		$solid = BoardView::Flat->value !== $kept;
 		if ( null !== $board && null !== BoardView::tryFrom( $board ) ) {
-			$document['board_view']            = $board;
+			$document[ ShopSwitches::BOARD ]   = $board;
 			$document[ SettingsKeys::VIEW_3D ] = BoardView::from( $board )->offers3d();
 		} elseif ( is_string( $kept ) && ( ! isset( $document[ SettingsKeys::VIEW_3D ] ) || $solid === $document[ SettingsKeys::VIEW_3D ] ) ) {
-			$document['board_view'] = $kept;
+			$document[ ShopSwitches::BOARD ] = $kept;
 		}
 		return $document;
 	}
