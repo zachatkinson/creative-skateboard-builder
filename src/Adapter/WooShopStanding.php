@@ -12,10 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\OwnDifferences;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
-use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,16 +36,10 @@ final class WooShopStanding implements ShopStanding {
 	public function decks(): int {
 		$found = wc_get_products(
 			array(
-				'limit'        => 1,
-				'paginate'     => true,
-				'return'       => 'ids',
-				'status'       => array_values( array_diff( array_keys( get_post_stati() ), array( 'trash', 'auto-draft' ) ) ),
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- On the Overview alone, a count.
-				'meta_key'     => GraphicKeys::DECK,
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- As the key.
-				'meta_value'   => TakesGraphic::YES,
-				'meta_compare' => '=',
-			)
+				'limit'    => 1,
+				'paginate' => true,
+				'return'   => 'ids',
+			) + DeckFilter::query()
 		);
 		return is_object( $found ) && isset( $found->total ) && is_numeric( $found->total ) ? (int) $found->total : 0;
 	}

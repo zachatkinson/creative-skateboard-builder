@@ -11,8 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -60,15 +58,9 @@ final class WooGraphicsUsed implements GraphicsUsed {
 	private static function ticked(): bool {
 		$found = wc_get_products(
 			array(
-				'limit'        => 1,
-				'return'       => 'ids',
-				'status'       => array_values( array_diff( array_keys( get_post_stati() ), array( 'trash', 'auto-draft' ) ) ),
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- On the settings screen and in Site Health alone, one row.
-				'meta_key'     => GraphicKeys::DECK,
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- As the key.
-				'meta_value'   => TakesGraphic::YES,
-				'meta_compare' => '=',
-			)
+				'limit'  => 1,
+				'return' => 'ids',
+			) + DeckFilter::query()
 		);
 		return is_array( $found ) && array() !== $found;
 	}
