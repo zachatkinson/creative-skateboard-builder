@@ -2451,11 +2451,11 @@ msgstr "Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de
 msgid "The part's cut-out on a transparent background, a PNG, WebP or AVIF from the Media Library. Left empty, the picture shows the part's labelled photo. The product image and gallery stay as they are: only the builder's picture uses this image."
 msgstr "Le détourage de la pièce sur fond transparent, un PNG, WebP ou AVIF de la médiathèque. Si le champ reste vide, l’illustration affiche la photo étiquetée de la pièce. L’image du produit et la galerie restent telles quelles : seule l’illustration du configurateur utilise cette image."
 
-#. translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels, such as 1,200 pixels. 4: a number, such as 400, the same unit.
+#. translators: 1: a part's width, such as 209.6 mm. 2: its length, such as 812.8 mm. 3: a number of pixels, such as 1,200 pixels. 4: a number, such as 400, the same unit.
 #: src/Admin/PartSpecs/Layer.php:135
 #, php-format
-msgid "Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s across or %4$s along."
-msgstr "Dessinée à %1$s sur %2$s mm, nez vers le haut. L’image doit faire au moins %3$s en largeur ou %4$s en longueur."
+msgid "Drawn %1$s by %2$s, nose up. The image needs at least %3$s across or %4$s along."
+msgstr "Dessinée à %1$s sur %2$s, nez vers le haut. L’image doit faire au moins %3$s en largeur ou %4$s en longueur."
 
 #: src/Admin/PartSpecs/LayerPick.php:65
 msgid "Layer image was not saved. Choose the image again."
