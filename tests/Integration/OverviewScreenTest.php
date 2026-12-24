@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
 use CreativeBranding\SkateboardBuilder\Admin\BuilderRequest;
+use CreativeBranding\SkateboardBuilder\Admin\Check\LastRun;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\HealthRows;
@@ -21,18 +22,24 @@ use CreativeBranding\SkateboardBuilder\Admin\Overview\ListViews;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\SetupTask;
 use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Admin\SiteTime;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Scope;
+use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\SetupKeys;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
@@ -129,6 +136,58 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'href="' . esc_url( Links::decksUrl() ) . '"', $page );
 		self::assertStringNotContainsString( '<script', $page, 'server markup alone' );
 		self::assertFalse( $this->service( SetupState::class )->done() );
+	}
+
+	/**
+	 * The 1.14.0 audit's TPHP-1 (D-4154): each tile's figure and line drawn from the shop's state, past nothing, so a tile
+	 * that read another figure, or said a line in the singular for two, fails.
+	 */
+	public function test_each_tile_counts_the_shops_state_with_its_line(): void {
+		$deck = DeckOrder::deck();
+		foreach ( array( 1, 2 ) as $n ) {
+			$order = wc_create_order();
+			$item  = (int) $order->add_product( $deck, 1 );
+			$order->set_billing_email( 'shopper+' . $n . '@example.com' );
+			$order->set_status( 'processing' );
+			$order->save();
+			$line = $order->get_item( $item );
+			self::assertInstanceOf( \WC_Order_Item_Product::class, $line );
+			DeckOrder::carries( $line, str_repeat( (string) $n, 32 ), $deck->get_id() );
+			$this->service( GraphicsToApprove::class )->mark( $order->get_id() );
+		}
+		foreach ( array( $deck->get_id(), self::factory()->post->create( array( 'post_type' => 'product' ) ), self::factory()->post->create( array( 'post_type' => 'product' ) ) ) as $taking ) {
+			wp_set_object_terms( $taking, 'simple', 'product_type' );
+			update_post_meta( $taking, GraphicKeys::DECK, TakesGraphic::YES );
+		}
+		$document = ShopSwitches::set( ShopSwitches::owned( ShopSwitches::read( null )->fresh() ), 'guide', false );
+		KitFactory::kit( 'Its own', array( Options::META_KIT_SETTINGS => $document ) );
+		KitFactory::kit( 'The shop\'s' );
+		$ran = new \DateTimeImmutable( '2026-12-19 15:00:00', new \DateTimeZone( 'UTC' ) );
+		( new LastRun( $this->service( CheckRuns::class ) ) )->keep(
+			$ran,
+			array(
+				new CheckFinding( CatalogueCheck::SLOT_EMPTY, 0, 1, 'deck' ),
+				new CheckFinding( CatalogueCheck::SLOT_EMPTY, 0, 1, 'wheels' ),
+				new CheckFinding( CatalogueCheck::SLOT_EMPTY, 0, 1, 'trucks' ),
+				new CheckFinding( CatalogueCheck::LOOK_SHARED, 3 ),
+			)
+		);
+
+		$page  = self::drawn( $this->screen() );
+		$tiles = array(
+			'graphics' => array( '2', 'orders wait for your review' ),
+			'check'    => array( '3', 'Things to fix, run on ' . SiteTime::said( $ran )[0] ),
+			'kits'     => array( '2', '1 sets its own features' ),
+			'decks'    => array( '3', 'decks take a shopper&#039;s own graphic' ),
+		);
+		foreach ( $tiles as $tile => [ $figure, $line ] ) {
+			self::assertMatchesRegularExpression( '#data-tile="' . $tile . '">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . $figure . '</span>\s*<p[^>]*>' . preg_quote( $line, '#' ) . '</p>#', $page, $tile );
+		}
+		self::assertStringContainsString( '>Open it<', $page, 'a check that has run is opened, not run' );
+		self::assertStringNotContainsString( 'Not run yet', $page );
+
+		$this->service( CheckRuns::class )->changed();
+		self::assertStringContainsString( 'Things to fix, from a run the shop has changed since', self::drawn( $this->screen() ) );
 	}
 
 	public function test_each_step_is_ticked_from_the_shops_state(): void {
