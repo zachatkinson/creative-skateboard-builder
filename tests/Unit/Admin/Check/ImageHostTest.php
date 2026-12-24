@@ -64,6 +64,21 @@ final class ImageHostTest extends TestCase {
 	}
 
 	/**
+	 * The 1.14.0 audit's ADM-203 (D-4148): a scheme's own port written out is the same origin as none, as the builder's
+	 * same-origin check reads it (D-3411).
+	 */
+	public function test_the_schemes_own_port_written_out_is_the_shops_own_origin(): void {
+		$GLOBALS['cbuild_test_home_url']    = 'https://shop.example.com/';
+		$GLOBALS['cbuild_test_uploads_url'] = 'https://shop.example.com:443/wp-content/uploads';
+		self::assertSame( '', ImageHost::elsewhere( array( self::kit( true ) ) ) );
+		$GLOBALS['cbuild_test_home_url']    = 'http://shop.example.com:80/';
+		$GLOBALS['cbuild_test_uploads_url'] = 'http://shop.example.com/wp-content/uploads';
+		self::assertSame( '', ImageHost::elsewhere( array( self::kit( true ) ) ), 'http\'s own, on the home address' );
+		$GLOBALS['cbuild_test_uploads_url'] = 'https://shop.example.com:80/wp-content/uploads';
+		self::assertSame( 'shop.example.com', ImageHost::elsewhere( array( self::kit( true ) ) ), 'https on 80 is another origin' );
+	}
+
+	/**
 	 * A kit, offering the 3D view or not, as the check is given it.
 	 *
 	 * @return array{name: string, kit: Kit}

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Support\Origin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,23 +38,12 @@ final class ImageHost {
 		}
 		$uploads = wp_get_upload_dir();
 		$base    = is_string( $uploads['baseurl'] ?? null ) ? $uploads['baseurl'] : '';
-		$theirs  = self::origin( $base );
-		if ( '' === $theirs || self::origin( home_url( '/' ) ) === $theirs ) {
+		// An address with no scheme is read as https, as the shop's own is served (D-2140); a scheme's own port written out
+		// is the same origin as none (D-4148).
+		$theirs = Origin::of( $base, 'https' );
+		if ( null === $theirs || Origin::of( home_url( '/' ), 'https' ) === $theirs ) {
 			return '';
 		}
 		return (string) wp_parse_url( $base, PHP_URL_HOST );
-	}
-
-	/**
-	 * An address's origin: its scheme, host and port, in lower case; '' where it has no host.
-	 *
-	 * @param string $url The address.
-	 */
-	private static function origin( string $url ): string {
-		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || ! isset( $parts['host'] ) ) {
-			return '';
-		}
-		return strtolower( ( $parts['scheme'] ?? 'https' ) . '://' . $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) );
 	}
 }
