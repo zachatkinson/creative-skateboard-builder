@@ -529,6 +529,12 @@ if ( ! function_exists( 'wc_get_product' ) ) {
 		return $GLOBALS['cbuild_test_wc_products'][ $product ] ?? false;
 	}
 }
+// WooCommerce's order by its ID: none unless a test puts one under its global, as the product's.
+if ( ! function_exists( 'wc_get_order' ) ) {
+	function wc_get_order( mixed $order = false ): mixed {
+		return $GLOBALS['cbuild_test_wc_orders'][ $order ] ?? false;
+	}
+}
 if ( ! function_exists( 'determine_locale' ) ) {
 	function determine_locale(): string {
 		return $GLOBALS['cbuild_test_locale'] ?? 'en_US';
