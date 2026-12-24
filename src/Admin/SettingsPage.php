@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\KitsDiffer;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\KitsDifferCard;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
@@ -225,12 +226,12 @@ final class SettingsPage extends WC_Settings_Page {
 	/**
 	 * The kits that set a feature of their own, each linked to its Build tab at the first, under the form with a script
 	 * and without (1.10.0, D-2492): the shop's defaults do not reach those features. From 1.14.0 only how each differs
-	 * from the shop's defaults, where the page has its standing (D-4075), drawn by `Settings\KitsDiffer` (D-4156).
+	 * from the shop's defaults, where the page has its standing (D-4075), its rows from `Settings\KitsDiffer`, drawn by `Settings\KitsDifferCard` (D-4156).
 	 *
 	 * @since 1.10.0
 	 */
 	private function kitsOwn(): void {
-		KitsDiffer::draw( null !== $this->standing ? KitsDiffer::standing( $this->standing->differing() ) : KitsDiffer::overriding( $this->switches?->overriding() ?? array() ) );
+		KitsDifferCard::draw( null !== $this->standing ? KitsDiffer::standing( $this->standing->differing() ) : KitsDiffer::overriding( $this->switches?->overriding() ?? array() ) );
 	}
 
 	/**

@@ -10,6 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Settings\KitsDiffer;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -50,5 +53,74 @@ final class KitsDifferTest extends TestCase {
 		self::assertStringStartsWith( 'https://shop.example.com/edit?post=7#', $standing[0]['edit'] ?? '' );
 		self::assertStringEndsWith( ': Off', $standing[0]['differs'] ?? '' );
 		self::assertSame( array(), KitsDiffer::standing( array() ) );
+	}
+
+	public function test_each_kit_that_differs_is_a_row_linked_at_its_first_difference_and_each_value_said_as_its_field_shows_it(): void {
+		$fields = SwitchTermFields::described();
+		$rows   = KitsDiffer::standing(
+			array(
+				7 => array(
+					'name'    => 'Street kit',
+					'edit'    => 'https://shop.example.com/edit?post=7',
+					'differs' => array(
+						'board_view' => BoardView::Solid->value,
+						'guide'      => true,
+					),
+				),
+				9 => array(
+					'name'    => 'Park kit',
+					'edit'    => 'https://shop.example.com/edit?post=9',
+					'differs' => array( 'ratings' => false ),
+				),
+			)
+		);
+		self::assertSame(
+			array(
+				array(
+					'name'    => 'Street kit',
+					'edit'    => 'https://shop.example.com/edit?post=7#cbuild-kit-settings-board_view',
+					'differs' => $fields['switch_board_view']['label'] . ': 3D view: the board opens in 3D and ' . $fields['switch_guide']['label'] . ': On',
+				),
+				array(
+					'name'    => 'Park kit',
+					'edit'    => 'https://shop.example.com/edit?post=9#cbuild-kit-settings-ratings',
+					'differs' => $fields['switch_ratings']['label'] . ': Off',
+				),
+			),
+			$rows
+		);
+	}
+
+	public function test_each_kit_that_sets_its_own_features_is_a_row_naming_them_by_their_labels(): void {
+		$names = Terms::described();
+		$rows  = KitsDiffer::overriding(
+			array(
+				7 => array(
+					'name' => 'Street kit',
+					'edit' => 'https://shop.example.com/edit?post=7',
+					'own'  => array( 'picks', 'ratings' ),
+				),
+				9 => array(
+					'name' => 'Park kit',
+					'edit' => 'https://shop.example.com/edit?post=9',
+					'own'  => array( 'guide' ),
+				),
+			)
+		);
+		self::assertSame(
+			array(
+				array(
+					'name'    => 'Street kit',
+					'edit'    => 'https://shop.example.com/edit?post=7#cbuild-kit-settings-picks',
+					'differs' => $names['switch_picks']['label'] . ' and ' . $names['switch_ratings']['label'],
+				),
+				array(
+					'name'    => 'Park kit',
+					'edit'    => 'https://shop.example.com/edit?post=9#cbuild-kit-settings-guide',
+					'differs' => $names['switch_guide']['label'],
+				),
+			),
+			$rows
+		);
 	}
 }

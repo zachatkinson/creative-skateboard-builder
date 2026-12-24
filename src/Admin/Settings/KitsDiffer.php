@@ -89,21 +89,6 @@ final class KitsDiffer {
 	}
 
 	/**
-	 * Draw the card. No kit differs, no card.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param list<array{name: string, edit: string, differs: string}> $rows Each kit: its name, its Build tab's address and how it differs, in words.
-	 */
-	public static function draw( array $rows ): void {
-		if ( array() === $rows ) {
-			return;
-		}
-		$summary = self::summary( count( $rows ) );
-		require CBUILD_PATH . 'templates/admin/settings-kits-differ.php';
-	}
-
-	/**
 	 * A kit's row: its Build tab's address at its first difference.
 	 *
 	 * @param string       $name  The kit's name.

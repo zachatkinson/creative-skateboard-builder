@@ -73,6 +73,9 @@
 			// Its lists and its IDs, Choices and Ids, are mutated.
 			"Admin/Settings/Terms.php",
 			"Admin/Settings/TabForm.php",
+			// The card of the kits that differ, drawn (ADM-102, D-4156): its template. Its rows and summary, KitsDiffer, are mutated;
+			// SettingsPageTest and OverviewScreenTest prove the card.
+			"Admin/Settings/KitsDifferCard.php",
 			// The part's specs panel's pieces (D-1176): each reads or writes the product through WooCommerce's CRUD. Its IDs,
 			// Ids, are mutated.
 			"Admin/PartSpecs/Chart.php",
@@ -175,6 +178,9 @@
 			"Adapter/OptionReindexStore.php",
 			"Adapter/FolderDiskSpace.php",
 			"Adapter/OptionShopDefaults.php",
+			// The kits set up, read through WooCommerce's products and the edit link (SRV-3, D-4163), split from the two above:
+			// OverviewScreenTest's settings card and ShopDefaultsTest prove it.
+			"Adapter/SetUpKits.php",
 			"Adapter/OptionShopSettings.php",
 			"Adapter/PostSpecTables.php",
 			"Adapter/Products.php",

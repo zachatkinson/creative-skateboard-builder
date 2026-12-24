@@ -34,7 +34,8 @@ final class DeckFilter {
 	 */
 	public static function query(): array {
 		return array(
-			'status'       => array_values( array_diff( array_keys( get_post_stati() ), array( 'trash', 'auto-draft' ) ) ),
+			// Each status by its name, as get_post_stati() gives them keyed by name too (wp-includes/post.php:1540 in WordPress 7.2).
+			'status'       => array_values( array_diff( get_post_stati(), array( 'trash', 'auto-draft' ) ) ),
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- On the Overview, the settings screen and in Site Health alone, a count or one row.
 			'meta_key'     => GraphicKeys::DECK,
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- As the key.

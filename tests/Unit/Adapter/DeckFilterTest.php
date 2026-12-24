@@ -26,6 +26,7 @@ final class DeckFilterTest extends TestCase {
 	public function test_the_filter_asks_for_ticked_decks_in_any_status_but_the_bin_and_an_unsaved_draft(): void {
 		$query = DeckFilter::query();
 		self::assertSame( array( 'status', 'meta_key', 'meta_value', 'meta_compare' ), array_keys( $query ) );
+		self::assertSame( array( 'publish', 'draft', 'private' ), $query['status'], 'a list of the names, as wc_get_products() reads its statuses' );
 		self::assertNotContains( 'trash', $query['status'] );
 		self::assertNotContains( 'auto-draft', $query['status'] );
 		self::assertContains( 'draft', $query['status'] );
