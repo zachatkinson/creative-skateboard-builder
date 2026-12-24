@@ -1532,29 +1532,31 @@ msgstr "%1$s : %2$s contient une valeur illisible. Corrigez-la à cet endroit."
 msgid "%1$s: %2$s holds \"%3$s\", which cannot be read as a value. Correct it there."
 msgstr "%1$s : %2$s contient « %3$s », qui ne peut pas être lu comme une valeur. Corrigez-la à cet endroit."
 
-#. translators: %s: how many failures stop it, such as 5.
+#. translators: 1: how many failures stop it, such as 5. 2: the Catalogue check's button, Read every part again.
 #: src/Admin/Check/FindingSentence.php:112
 #, php-format
-msgid "Reading every part again stopped after %s failure. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
-msgid_plural "Reading every part again stopped after %s failures. Start it again with \"Read every part again\" on this page; WooCommerce > Status > Logs has the reason."
-msgstr[0] "La relecture de toutes les pièces s’est arrêtée après %s échec. Relancez-la avec « Relire toutes les pièces » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
-msgstr[1] "La relecture de toutes les pièces s’est arrêtée après %s échecs. Relancez-la avec « Relire toutes les pièces » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
+msgid "Reading every part again stopped after %1$s failure. Start it again with \"%2$s\" on this page; WooCommerce > Status > Logs has the reason."
+msgid_plural "Reading every part again stopped after %1$s failures. Start it again with \"%2$s\" on this page; WooCommerce > Status > Logs has the reason."
+msgstr[0] "La relecture de toutes les pièces s’est arrêtée après %1$s échec. Relancez-la avec « %2$s » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
+msgstr[1] "La relecture de toutes les pièces s’est arrêtée après %1$s échecs. Relancez-la avec « %2$s » sur cette page ; la raison se trouve dans WooCommerce > État > Journaux."
 
 #: src/Admin/Check/FindingSentence.php:113
 msgid "The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason."
 msgstr "La dernière importation de caractéristiques s’est arrêtée avant la fin. Importez le fichier de nouveau ; la raison se trouve dans WooCommerce > État > Journaux."
 
+#. translators: %s: the Catalogue check's button, Read every part again.
 #: src/Admin/Check/FindingSentence.php:115
-msgid "Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
-msgstr "Des tâches en arrière-plan du configurateur ont échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
+#, php-format
+msgid "Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"%s\" on this page."
+msgstr "Des tâches en arrière-plan du configurateur ont échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « %s » sur cette page."
 
-#. translators: %s: a number of jobs.
+#. translators: 1: a number of jobs. 2: the Catalogue check's button, Read every part again.
 #: src/Admin/Check/FindingSentence.php:116
 #, php-format
-msgid "%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
-msgid_plural "%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"Read every part again\" on this page."
-msgstr[0] "%s tâche en arrière-plan du configurateur a échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
-msgstr[1] "%s tâches en arrière-plan du configurateur ont échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « Relire toutes les pièces » sur cette page."
+msgid "%1$s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use \"%2$s\" on this page."
+msgid_plural "%1$s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use \"%2$s\" on this page."
+msgstr[0] "%1$s tâche en arrière-plan du configurateur a échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « %2$s » sur cette page."
+msgstr[1] "%1$s tâches en arrière-plan du configurateur ont échoué. Trouvez la raison sous WooCommerce > État > Journaux, puis utilisez « %2$s » sur cette page."
 
 #. translators: %s: a slot's label, such as Trucks.
 #: src/Admin/Check/FindingSentence.php:131
@@ -2338,10 +2340,11 @@ msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cett
 msgid "Takes your own graphic"
 msgstr "Accepte votre propre image"
 
-#. translators: A field's help, 140 characters at most.
+#. translators: A field's help, 140 characters at most. %s: the Build tab's switch, Your own graphic.
 #: src/Admin/PartSpecs/GraphicBox.php:57
-msgid "Tick for a blank deck. Where a kit's Your own graphic switch is on, a shopper's graphic is printed on it in place of this deck's picture."
-msgstr "Pour une planche vierge. Si un ensemble offre Votre propre image, l’image du client y est imprimée à la place de celle de la planche."
+#, php-format
+msgid "Tick for a blank deck. Where a kit's \"%s\" switch is on, a shopper's graphic is printed on it in place of this deck's picture."
+msgstr "Pour une planche vierge. Si un ensemble offre « %s », l’image du client y est imprimée à la place de celle de la planche."
 
 #: src/Admin/PartSpecs/Groups.php:192
 msgid "Sold in sets"
@@ -2904,14 +2907,17 @@ msgstr "Un nouvel ensemble part de ces valeurs. Un ensemble configuré avant ces
 msgid "Shoppers' own graphics"
 msgstr "Images des clients"
 
+#. translators: %s: the Build tab's switch, Your own graphic.
 #: src/Admin/Settings/Cards.php:94
-msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
-msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option Votre propre image est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
+#, php-format
+msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose \"%s\" switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
+msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option « %s » est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
 
-#. translators: A card's help, 140 characters at most.
+#. translators: A card's help, 140 characters at most. %s: the Build tab's switch, Your own graphic.
 #: src/Admin/Settings/Cards.php:95
-msgid "Only a kit whose Your own graphic switch is on offers an upload. Staff approve a confirmed proof before it is printed."
-msgstr "Seul un ensemble avec l’option Votre propre image activée propose un téléversement. L’équipe approuve l’épreuve confirmée avant impression."
+#, php-format
+msgid "Only a kit whose \"%s\" switch is on offers an upload. Staff approve a confirmed proof before it is printed."
+msgstr "Seul un ensemble avec l’option « %s » activée propose un téléversement. L’équipe approuve l’épreuve confirmée avant impression."
 
 #: src/Admin/Settings/Cards.php:99
 msgid "Proofs, approval and printing"
@@ -5495,21 +5501,23 @@ msgstr "Configurateur de planches à roulettes"
 msgid "The skateboard builder's specs index was not rebuilt"
 msgstr "L’index des caractéristiques du configurateur de planches à roulettes n’a pas été reconstruit"
 
+#. translators: %s: the Catalogue check's button, Read every part again.
 #: src/Health/IndexVerdict.php:54
-msgid "Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with \"Read every part again\" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
-msgstr "La relecture de toutes les pièces s’est arrêtée après cinq échecs, alors certaines pièces sont encore indexées avec ce qu’elles contenaient avant. Relancez-la avec « Relire toutes les pièces » dans la vérification du catalogue. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
+#, php-format
+msgid "Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with \"%s\" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
+msgstr "La relecture de toutes les pièces s’est arrêtée après cinq échecs, alors certaines pièces sont encore indexées avec ce qu’elles contenaient avant. Relancez-la avec « %s » dans la vérification du catalogue. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
 
 #: src/Health/IndexVerdict.php:57
 msgid "The skateboard builder's specs index stopped part way"
 msgstr "L’index des caractéristiques du configurateur de planches à roulettes s’est arrêté en cours de route"
 
-#. translators: %s: a number of parts.
+#. translators: 1: a number of parts. 2: the Catalogue check's button, Read every part again.
 #: src/Health/IndexVerdict.php:59
 #, php-format
-msgid "Reading every part again got as far as %s part and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
-msgid_plural "Reading every part again got as far as %s parts and has no job waiting to go on. Start it again with \"Read every part again\" on the Catalogue check."
-msgstr[0] "La relecture de toutes les pièces s’est rendue à %s pièce et aucune tâche n’attend pour la poursuivre. Relancez-la avec « Relire toutes les pièces » dans la vérification du catalogue."
-msgstr[1] "La relecture de toutes les pièces s’est rendue à %s pièces et aucune tâche n’attend pour la poursuivre. Relancez-la avec « Relire toutes les pièces » dans la vérification du catalogue."
+msgid "Reading every part again got as far as %1$s part and has no job waiting to go on. Start it again with \"%2$s\" on the Catalogue check."
+msgid_plural "Reading every part again got as far as %1$s parts and has no job waiting to go on. Start it again with \"%2$s\" on the Catalogue check."
+msgstr[0] "La relecture de toutes les pièces s’est rendue à %1$s pièce et aucune tâche n’attend pour la poursuivre. Relancez-la avec « %2$s » dans la vérification du catalogue."
+msgstr[1] "La relecture de toutes les pièces s’est rendue à %1$s pièces et aucune tâche n’attend pour la poursuivre. Relancez-la avec « %2$s » dans la vérification du catalogue."
 
 #: src/Health/IndexVerdict.php:62
 msgid "The skateboard builder's specs index is being rebuilt"
@@ -5685,17 +5693,23 @@ msgstr[1] "%s pièces ont une image de calque sans copies redimensionnées"
 msgid "The builder draws each part from copies of its layer image in AVIF and WebP at the sizes it shows, made in the background when the part is saved. Without them the page loads the full-size image, which is slower."
 msgstr "Le configurateur dessine chaque pièce à partir de copies de son image de calque en AVIF et en WebP aux tailles qu’il affiche, faites en arrière-plan lorsque la pièce est enregistrée. Sans elles, la page charge l’image en pleine grandeur, ce qui est plus lent."
 
+#. translators: %s: the Catalogue check's button, Read every part again.
 #: src/Health/PicturesVerdict.php:81
-msgid "This server's image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then \"Read every part again\" on the Catalogue check makes them in the background."
-msgstr "Les éditeurs d’images de ce serveur n’écrivent ni l’AVIF ni le WebP. Votre hébergeur peut activer WebP dans GD ou Imagick, puis « Relire toutes les pièces » dans la vérification du catalogue fait les copies en arrière-plan."
+#, php-format
+msgid "This server's image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then \"%s\" on the Catalogue check makes them in the background."
+msgstr "Les éditeurs d’images de ce serveur n’écrivent ni l’AVIF ni le WebP. Votre hébergeur peut activer WebP dans GD ou Imagick, puis « %s » dans la vérification du catalogue fait les copies en arrière-plan."
 
+#. translators: %s: the Catalogue check's button, Read every part again.
 #: src/Health/PicturesVerdict.php:83
-msgid "Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, \"Read every part again\" on the Catalogue check makes the missing copies in the background."
-msgstr "La création d’une copie a échoué dans les 30 derniers jours. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder. Une fois le problème corrigé, « Relire toutes les pièces » dans la vérification du catalogue fait les copies manquantes en arrière-plan."
+#, php-format
+msgid "Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, \"%s\" on the Catalogue check makes the missing copies in the background."
+msgstr "La création d’une copie a échoué dans les 30 derniers jours. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder. Une fois le problème corrigé, « %s » dans la vérification du catalogue fait les copies manquantes en arrière-plan."
 
+#. translators: %s: the Catalogue check's button, Read every part again.
 #: src/Health/PicturesVerdict.php:85
-msgid "\"Read every part again\" on the Catalogue check makes the missing copies in the background, a part at a time."
-msgstr "« Relire toutes les pièces » dans la vérification du catalogue fait les copies manquantes en arrière-plan, une pièce à la fois."
+#, php-format
+msgid "\"%s\" on the Catalogue check makes the missing copies in the background, a part at a time."
+msgstr "« %s » dans la vérification du catalogue fait les copies manquantes en arrière-plan, une pièce à la fois."
 
 #: src/Health/PicturesVerdict.php:91
 msgid "The skateboard builder can compose pictures"
