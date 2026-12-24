@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,5 +61,15 @@ final class RouteTermsTest extends TestCase {
 			$build = BuildTerms::read( $stored );
 			self::assertSame( array( $build->rateLimit, $build->proxyHeader ), array( $route->rateLimit, $route->proxyHeader ) );
 		}
+	}
+
+	/**
+	 * The route's rules are written here and read nothing of `BuildTerms`, so the next release's previous release, this
+	 * one, reaches none of `BuildTerms`' copies and 1.15.0 can remove them; until this release they delegated, as
+	 * 1.13.0's did (the 1.14.0 audit's DOM-9, D-4120). Their values agreeing with `BuildTerms`' is the test above; this
+	 * one is structural.
+	 */
+	public function test_the_route_s_rules_read_nothing_of_the_build_terms(): void {
+		self::assertStringNotContainsString( 'BuildTerms', SourceCode::code( 'src/Service/RouteTerms.php' ) );
 	}
 }

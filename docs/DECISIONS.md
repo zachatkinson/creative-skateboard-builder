@@ -1173,6 +1173,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3912 · Install's repeated read, table names and the network file's mark each get one home on a 1.13.0 class · 2026-12-21](decisions/D-3912.md)
 - [D-3913 · Site Health escapes the space's action line where it writes it, from a 1.13.0 class · 2026-12-21](decisions/D-3913.md)
 - [D-4119 · The previous release's services list leaves off a class it names nowhere but its own file · 2026-12-23](decisions/D-4119.md)
+- [D-4120 · The route's rate limit and proxy header are written in RouteTerms from 1.14.0, so 1.15.0 can remove BuildTerms' copies · 2026-12-23](decisions/D-4120.md)
 
 ### Tooling, CI and tests
 

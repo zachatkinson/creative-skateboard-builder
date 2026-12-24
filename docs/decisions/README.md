@@ -43,6 +43,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](D-4117.md)
 - [D-4118 · A kit with no settings stored differs from the shop where the defaults it reads do · 2026-12-23](D-4118.md)
 - [D-4119 · The previous release's services list leaves off a class it names nowhere but its own file · 2026-12-23](D-4119.md)
+- [D-4120 · The route's rate limit and proxy header are written in RouteTerms from 1.14.0, so 1.15.0 can remove BuildTerms' copies · 2026-12-23](D-4120.md)
 
 ## 1.13.0
 
