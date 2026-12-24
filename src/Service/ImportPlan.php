@@ -59,12 +59,12 @@ final class ImportPlan {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param LayerCheck       $check  Checks an image as the Layer image field does.
-	 * @param PartLayers       $layers The parts' own layer images, and the Media Library's by name.
-	 * @param LayerNeeds|null  $needs  What the picture needs of the page's parts, or null to ask `$check` part by part.
-	 * @param NamedLayers|null $named The images by the page's names together, or null to ask `$layers` name by name.
+	 * @param LayerCheck  $check  Checks an image as the Layer image field does.
+	 * @param PartLayers  $layers The parts' own layer images, and the Media Library's by name.
+	 * @param LayerNeeds  $needs  What the picture needs of the page's parts, read together. Required from 1.14.0 (D-4160).
+	 * @param NamedLayers $named  The images by the page's names together. Required from 1.14.0 (D-4160).
 	 */
-	public function withLayers( LayerCheck $check, PartLayers $layers, ?LayerNeeds $needs = null, ?NamedLayers $named = null ): self {
+	public function withLayers( LayerCheck $check, PartLayers $layers, LayerNeeds $needs, NamedLayers $named ): self {
 		$copy         = clone $this;
 		$copy->column = new LayerColumn( $check, $layers, $needs, $named );
 		return $copy;

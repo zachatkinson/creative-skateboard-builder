@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Service\ImportPlan;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
+use CreativeBranding\SkateboardBuilder\Service\LayerNeeds;
 use CreativeBranding\SkateboardBuilder\Service\SheetReader;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
@@ -67,12 +68,13 @@ final class ImportPiecesTest extends TestCase {
 		$parts->add( 7, 'DK-7750', array( 'deck_width' => '7.7500' ), 0, '', 'Katie 7.75' );
 		$tables = new InMemorySpecTables();
 		$layers = new InMemoryPartLayers();
-		$check  = new LayerCheck( new InMemoryLayerImages(), new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), new InMemorySpecSource( array() ) ), new InMemoryKits() );
+		$index  = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), new InMemorySpecSource( array() ) );
+		$check  = new LayerCheck( new InMemoryLayerImages(), $index, new InMemoryKits() );
 		$state  = ( new SheetReader( $parts, new FakeClock() ) )->read( "id,layer_image\n7,\n99,kelly.webp\n", SpecSheet::ID, '.', 3 );
 		self::assertInstanceOf( ImportState::class, $state );
 
 		$plain = new ImportPlan( $parts, $tables, new SpecWriter( $tables ) );
-		$with  = $plain->withLayers( $check, $layers );
+		$with  = $plain->withLayers( $check, $layers, new LayerNeeds( $index, new InMemoryKits() ), $layers );
 		self::assertNotSame( $plain, $with );
 		$plain->plan( $state, 0, $state->total );
 		self::assertSame( array(), $layers->asked, 'the plan it was called on reads no layer images' );

@@ -52,14 +52,13 @@ final class LayerColumn {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param LayerCheck       $check      Checks an image as the Layer image field does.
-	 * @param PartLayers       $layers     The parts' own layer images, and the Media Library's by name.
-	 * @param LayerNeeds|null  $layerNeeds What the picture needs of the page's parts, read together; without it,
-	 *                                     `$check` is asked part by part (D-1352).
-	 * @param NamedLayers|null $named     The images by the page's names, looked up together; without it, `$layers`
-	 *                                    is asked name by name (D-1352).
+	 * @param LayerCheck  $check      Checks an image as the Layer image field does.
+	 * @param PartLayers  $layers     The parts' own layer images, and the Media Library's by name.
+	 * @param LayerNeeds  $layerNeeds What the picture needs of the page's parts, read together. Required from 1.14.0,
+	 *                                as D-1956 set for 1.9.0 (the 1.14.0 audit's SRV-8, D-4160).
+	 * @param NamedLayers $named      The images by the page's names, looked up together. Required from 1.14.0 (D-4160).
 	 */
-	public function __construct( private LayerCheck $check, private PartLayers $layers, private ?LayerNeeds $layerNeeds = null, private ?NamedLayers $named = null ) {}
+	public function __construct( private LayerCheck $check, private PartLayers $layers, private LayerNeeds $layerNeeds, private NamedLayers $named ) {}
 
 	/**
 	 * The column of a page of rows, read for them together.
@@ -84,48 +83,9 @@ final class LayerColumn {
 				}
 			}
 		}
-		$page->images = array() === $names ? array() : $this->imagesOf( array_values( $names ) );
-		$page->needs  = array() === $asked ? array() : $this->needsOf( $asked );
+		$page->images = array() === $names ? array() : $this->named->allNamed( ...array_values( $names ) );
+		$page->needs  = array() === $asked ? array() : $this->layerNeeds->of( ...$asked );
 		return $page;
-	}
-
-	/**
-	 * The images each name names: from `NamedLayers` for the page together, or from `PartLayers` a name at a time, as
-	 * 1.6.0's import asked, where the import was built without it (D-1352).
-	 *
-	 * @param list<string> $names Files' names.
-	 * @return array<string, list<int>>
-	 */
-	private function imagesOf( array $names ): array {
-		if ( null !== $this->named ) {
-			return $this->named->allNamed( ...$names );
-		}
-		$images = array();
-		foreach ( $names as $name ) {
-			$images[ $name ] = $this->layers->named( $name );
-		}
-		return $images;
-	}
-
-	/**
-	 * What the picture needs of each part: from `LayerNeeds` for the page together, or from `LayerCheck` a part at a
-	 * time, as 1.6.0's import asked, where the import was built without it (D-1352).
-	 *
-	 * @param array<int, int> $parts The parts' IDs, by themselves.
-	 * @return array<int, array{size: array{int, int}|null, cutOut: bool}>
-	 */
-	private function needsOf( array $parts ): array {
-		if ( null !== $this->layerNeeds ) {
-			return $this->layerNeeds->of( ...$parts );
-		}
-		$needs = array();
-		foreach ( $parts as $part ) {
-			$needs[ $part ] = array(
-				'size'   => $this->check->size( $part ),
-				'cutOut' => $this->check->cutOut( $part ),
-			);
-		}
-		return $needs;
 	}
 
 	/**
