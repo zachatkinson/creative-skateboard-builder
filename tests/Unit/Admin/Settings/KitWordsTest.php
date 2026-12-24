@@ -51,7 +51,8 @@ final class KitWordsTest extends TestCase {
 		self::assertStringContainsString( 'The address is never stored', (string) $cards[ Cards::REQUESTS ]['description'] );
 		// The 1.12.0 audit's UX-2 (D-3752): the help stands in for the description, so it names the address itself.
 		self::assertStringStartsWith( 'Counts each visitor\'s requests by IP address. The address is never stored', (string) $cards[ Cards::REQUESTS ]['description'] );
-		self::assertStringContainsString( 'Your own graphic switch', (string) $cards['graphics']['description'] );
+		// Quoting the Build tab's switch by its own label (the 1.14.0 audit's ADM-402, D-4150).
+		self::assertStringContainsString( '"Your own graphic" switch', (string) $cards['graphics']['description'] );
 		self::assertStringContainsString( 'print supplier\'s own file spec', (string) $cards['printing']['description'] );
 	}
 
