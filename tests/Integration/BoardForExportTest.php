@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Cart\BoardForHooks;
+use CreativeBranding\SkateboardBuilder\Privacy\BoardForExport;
 use CreativeBranding\SkateboardBuilder\Privacy\BoardForExporter;
+use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitOrderLine;
@@ -81,6 +83,39 @@ final class BoardForExportTest extends CartTestCase {
 	public function test_the_exporter_is_named_for_the_privacy_tools(): void {
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		self::assertSame( 'Who ordered boards are for', $exporters[ BoardForExporter::ID ]['exporter_friendly_name'] ?? null );
+	}
+
+	/**
+	 * The 1.14.0 audit's TINT-1 (D-4153): an address with a full page of orders is read to the last page, and a page is
+	 * the last only when it holds fewer than a page's orders.
+	 */
+	public function test_an_address_with_more_than_a_page_of_orders_is_read_to_the_last_page(): void {
+		for ( $n = 0; $n < BoardForExport::PAGE; $n++ ) {
+			$this->answered();
+		}
+		$first = $this->export( self::EMAIL, 1 );
+		self::assertCount( BoardForExport::PAGE, $first['data'] );
+		self::assertFalse( $first['done'], 'a full page may be followed by another' );
+		self::assertSame( array( 'data' => array(), 'done' => true ), $this->export( self::EMAIL, 2 ) );
+
+		$this->answered();
+		$second = $this->export( self::EMAIL, 2 );
+		self::assertCount( 1, $second['data'] );
+		self::assertTrue( $second['done'] );
+	}
+
+	/**
+	 * An order billed to the address, its one line answered "A gift", placed as the checkout keeps the answer.
+	 */
+	private function answered(): void {
+		$order = wc_create_order();
+		$item  = (int) $order->add_product( wc_get_product( self::looseProduct( 'Board', '80' ) ), 1 );
+		$order->set_billing_email( self::EMAIL );
+		$order->save();
+		$line = $order->get_item( $item );
+		self::assertInstanceOf( \WC_Order_Item_Product::class, $line );
+		$line->update_meta_data( BoardForKeys::ORDER, 'gift' );
+		$line->save();
 	}
 
 	/**
