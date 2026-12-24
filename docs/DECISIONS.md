@@ -1093,6 +1093,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4002 · Past the start the page draws neither the guided start nor the ready builds, and the store loads the page for a view that shows one · 2026-12-21](decisions/D-4002.md)
 - [D-4050 · The stage shows once its own markup is read, before the panel's, and the board's layer is not preloaded · 2026-12-21](decisions/D-4050.md)
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](decisions/D-4081.md)
+- [D-4121 · The builder's styles back at 10,512 B: the release audit's dead rules paid for W3 · 2026-12-23](decisions/D-4121.md)
 
 ### Compatibility, upgrades and uninstall
 

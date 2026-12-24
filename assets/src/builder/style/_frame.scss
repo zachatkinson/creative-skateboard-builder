@@ -147,10 +147,6 @@ $-panel-min: 23.75rem;
 	outline: none;
 }
 
-:where(.cbuild__heading + .cbuild-step__lead) {
-	color: var(--cbuild-muted);
-}
-
 /* Its margin at the words' reset's weight, after it (D-419). */
 .cbuild.cbuild :where(.cbuild__heading + .cbuild-step__lead) {
 	margin-block-start: calc(var(--cbuild-gap-small) - var(--cbuild-gap));

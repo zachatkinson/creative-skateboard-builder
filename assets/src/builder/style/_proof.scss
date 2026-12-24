@@ -14,18 +14,14 @@
 	justify-items: start;
 }
 
+/* Its margins are the words' reset's, as the walkthrough saw it (FRT-806, D-4121). */
 :where(.cbuild-proof__heading) {
-	margin: 0;
 	font-size: inherit;
 }
 
 :where(.cbuild-proof__deck) {
 	max-inline-size: min(12rem, 100%);
 	margin-inline: 0;
-}
-
-:where(.cbuild-proof__note, .cbuild-proof__confirm) {
-	margin: 0;
 }
 
 :where(.cbuild-proof__note) {
@@ -40,13 +36,6 @@
 :where(.cbuild-proof__confirm:not([hidden])) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
-	padding: 0;
-	border: 0;
-}
-
-:where(.cbuild-proof__legend) {
-	padding: 0;
-	font-weight: 600;
 }
 
 /* Each box is a target the size of the builder's controls, its words wrapping beside it. */
