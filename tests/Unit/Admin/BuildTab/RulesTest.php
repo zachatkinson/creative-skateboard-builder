@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -290,5 +292,19 @@ final class RulesTest extends TestCase {
 			self::assertSame( (string) $row['note'], (string) ( $kit['description'] ?? '' ), $id . ': the same help' );
 		}
 		self::assertSame( 6, $seen, 'the truck\'s three and the clearance\'s three limits' );
+	}
+
+	/**
+	 * The 1.14.0 audit's ADM-204 (D-4149): the tab's rules are the domain's fit rules, each named apart, so a rule added
+	 * to `RuleId::fit()` is drawn and named, not saved under another's name.
+	 */
+	public function test_the_rules_are_the_domains_fit_rules_each_named_apart(): void {
+		$fit = array_map( static fn( RuleId $rule ): string => $rule->value, RuleId::fit() );
+		self::assertSame( $fit, Rules::keys() );
+		$names = array_map( Rules::name( ... ), $fit );
+		self::assertSame( $names, array_values( array_unique( $names ) ) );
+		self::assertSame( 'Grip tape covers the deck', Rules::name( 'r6' ) );
+		self::assertSame( 'r9', Rules::name( 'r9' ), 'a rule the tab does not know, by its key' );
+		self::assertSame( array(), SourceCode::matching( "/'r1', 'r2'|r\\[1-6\\]/" ), 'no list of the rules of its own' );
 	}
 }
