@@ -13,7 +13,7 @@
  * @var list<array{number: string, edit: string, decks: string, placed: string}>                 $waiting The graphics to approve, the oldest first.
  * @var string                                                                                   $more    The link's words to every order with one, or ''.
  * @var string                                                                                   $orders  The Orders list's view of them.
- * @var list<array{status: string, said: string, label: string}>                                 $health  The plugin's Site Health results.
+ * @var list<array{status: string, said: string, label: string}>|null                            $health  The plugin's Site Health results, null for who may not view Site Health.
  * @var string                                                                                   $nonce   The form's nonce action.
  * @var string                                                                                   $back    The tab's own address.
  * @var string                                                                                   $add     Where a kit is added.
@@ -118,26 +118,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endif; ?>
 		</section>
 
-		<section class="cbuild-overview__box" aria-labelledby="cbuild-overview-health">
-			<h2 id="cbuild-overview-health"><?php esc_html_e( 'Site Health', 'creative-skateboard-builder' ); ?></h2>
-			<?php if ( array() !== $health ) : ?>
-				<ul class="cbuild-overview__health">
-					<?php foreach ( $health as $cbuild_result ) : ?>
-						<li data-status="<?php echo esc_attr( $cbuild_result['status'] ); ?>">
-							<?php
-							printf(
-								/* translators: 1: a Site Health result, such as Good. 2: what the test says, such as The spec index is up to date. */
-								esc_html_x( '%1$s: %2$s', 'a Site Health result and its label', 'creative-skateboard-builder' ),
-								'<span class="cbuild-overview__status">' . esc_html( $cbuild_result['said'] ) . '</span>',
-								esc_html( $cbuild_result['label'] )
-							);
-							?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			<?php endif; ?>
-			<p><a href="<?php echo esc_url( admin_url( 'site-health.php' ) ); ?>"><?php esc_html_e( 'Open Site Health for every test', 'creative-skateboard-builder' ); ?></a></p>
-		</section>
+		<?php if ( null !== $health ) : ?>
+			<section class="cbuild-overview__box" aria-labelledby="cbuild-overview-health">
+				<h2 id="cbuild-overview-health"><?php esc_html_e( 'Site Health', 'creative-skateboard-builder' ); ?></h2>
+				<?php if ( array() !== $health ) : ?>
+					<ul class="cbuild-overview__health">
+						<?php foreach ( $health as $cbuild_result ) : ?>
+							<li data-status="<?php echo esc_attr( $cbuild_result['status'] ); ?>">
+								<?php
+								printf(
+									/* translators: 1: a Site Health result, such as Good. 2: what the test says, such as The spec index is up to date. */
+									esc_html_x( '%1$s: %2$s', 'a Site Health result and its label', 'creative-skateboard-builder' ),
+									'<span class="cbuild-overview__status">' . esc_html( $cbuild_result['said'] ) . '</span>',
+									esc_html( $cbuild_result['label'] )
+								);
+								?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+				<p><a href="<?php echo esc_url( admin_url( 'site-health.php' ) ); ?>"><?php esc_html_e( 'Open Site Health for every test', 'creative-skateboard-builder' ); ?></a></p>
+			</section>
+		<?php endif; ?>
 
 		<?php if ( $left ) : ?>
 			<form method="post" action="<?php echo esc_url( $back ); ?>">

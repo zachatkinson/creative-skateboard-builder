@@ -127,7 +127,6 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'No graphic is waiting.', $page );
 		self::assertStringContainsString( 'href="' . esc_url( Links::ordersUrl() ) . '"', $page );
 		self::assertStringContainsString( 'href="' . esc_url( Links::decksUrl() ) . '"', $page );
-		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'site-health.php' ) ) . '"', $page );
 		self::assertStringNotContainsString( '<script', $page, 'server markup alone' );
 		self::assertFalse( $this->service( SetupState::class )->done() );
 	}
@@ -195,6 +194,49 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		sort( $sorted );
 		self::assertSame( $sorted, $order );
 		self::assertContainsOnly( 'string', array_column( $rows, 'label' ) );
+	}
+
+	/**
+	 * The 1.14.0 audit's A-1 (D-4144): the Site Health section, its results and its link, for who may view Site Health
+	 * alone (`view_site_health_checks`, wp-includes/capabilities.php:1356 in WordPress 7.2), and no test run for anyone
+	 * else.
+	 */
+	public function test_the_site_health_section_is_for_who_may_view_site_health_alone(): void {
+		$runs  = 0;
+		$probe = static function ( mixed $tests ) use ( &$runs ): mixed {
+			if ( is_array( $tests ) ) {
+				$tests['direct']['cbuild_probe'] = array(
+					'label' => 'Probe',
+					'test'  => static function () use ( &$runs ): array {
+						++$runs;
+						return array(
+							'label'  => 'Probe',
+							'status' => 'good',
+						);
+					},
+				);
+			}
+			return $tests;
+		};
+		add_filter( 'site_status_tests', $probe );
+		try {
+			$page = self::drawn( $this->screen() );
+			self::assertStringNotContainsString( 'cbuild-overview-health', $page, 'a shop manager' );
+			self::assertStringNotContainsString( 'site-health.php', $page );
+			self::assertSame( 0, $runs, 'no test run' );
+
+			$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+			if ( is_multisite() ) {
+				grant_super_admin( $admin );
+			}
+			wp_set_current_user( $admin );
+			$page = self::drawn( $this->screen() );
+			self::assertStringContainsString( '<h2 id="cbuild-overview-health">Site Health</h2>', $page );
+			self::assertStringContainsString( 'href="' . esc_url( admin_url( 'site-health.php' ) ) . '"', $page );
+			self::assertSame( 1, $runs, 'its tests run once' );
+		} finally {
+			remove_filter( 'site_status_tests', $probe );
+		}
 	}
 
 	public function test_the_products_list_keeps_to_the_decks_that_take_a_graphic_where_asked(): void {

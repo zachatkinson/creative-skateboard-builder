@@ -148,7 +148,8 @@ final class OverviewScreen {
 		) : '';
 		$orders = Links::ordersUrl();
 		$tiles  = Tiles::of( $count, $this->checked(), count( $this->kits->ids() ), count( $this->standing->differing() ), $this->standing->decks() );
-		$health = HealthRows::of();
+		// Site Health's results and its page are for who may view Site Health alone, as WordPress grants it (D-4144).
+		$health = current_user_can( 'view_site_health_checks' ) ? HealthRows::of() : null;
 		$nonce  = self::NONCE;
 		$back   = self::url();
 		$add    = Links::newProductUrl();
