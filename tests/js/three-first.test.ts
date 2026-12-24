@@ -388,18 +388,25 @@ describe( 'the board opening in 3D', () => {
 		expect( opened.open ).toHaveBeenCalledTimes( 1 );
 	} );
 
-	it( 'opens nothing on a restored context where the view is shown with both views, or a scene is gone (#269)', async () => {
+	// Each from its own lost context with one restore, as the listener is the restore's once (the 1.14.0 audit's TJS-4).
+	it( 'opens nothing on a restored context where the scene is gone (#269)', async () => {
 		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
 		const canvas = await lost();
 		state.view = { ...state.view, scene: null };
 		idle.mockClear();
 		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
 		expect( idle ).not.toHaveBeenCalled();
+	} );
+
+	it( 'opens nothing on a restored context where the view is shown with both views (#269)', async () => {
+		vi.spyOn( console, 'warn' ).mockImplementation( () => undefined );
+		const canvas = await lost();
 		state.view = {
 			...state.view,
 			scene: scene(),
 			three: { shown: true, first: false, opens: 'reset' },
 		};
+		idle.mockClear();
 		canvas.dispatchEvent( new Event( 'webglcontextrestored' ) );
 		expect( idle ).not.toHaveBeenCalled();
 	} );
