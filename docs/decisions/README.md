@@ -42,6 +42,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4116 · A middle brought back past seven digits moves toward the deck's middle, so a kept placement is kept again · 2026-12-23](D-4116.md)
 - [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](D-4117.md)
 - [D-4118 · A kit with no settings stored differs from the shop where the defaults it reads do · 2026-12-23](D-4118.md)
+- [D-4119 · The previous release's services list leaves off a class it names nowhere but its own file · 2026-12-23](D-4119.md)
 
 ## 1.13.0
 

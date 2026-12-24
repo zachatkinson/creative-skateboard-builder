@@ -22,6 +22,7 @@ final class PreviousCallsTest extends TestCase {
 
 	private const TARGET = 'Plug\\Sub\\Target';
 	private const OTHER  = 'Plug\\Other';
+	private const LONELY = 'Plug\\Lonely';
 
 	/**
 	 * The release's methods on each service before the narrowing: every one listed as graph.php's reflection lists it.
@@ -29,6 +30,7 @@ final class PreviousCallsTest extends TestCase {
 	private const LISTED = array(
 		self::TARGET => array( 'viaObject', 'viaNullsafe', 'viaAlias', 'viaCallback', 'viaArray', 'viaString', 'viaTemplate', 'viaVariableStatic', 'onThis', 'onThisNullsafe', 'onSelf', 'onStatic', 'onParent', 'selfNamed', 'viaVendor', 'neverCalled', '__invoke' ),
 		self::OTHER  => array( 'viaAlias', 'nothing' ),
+		self::LONELY => array( 'run', '__invoke' ),
 	);
 
 	/**
@@ -123,6 +125,7 @@ final class PreviousCallsTest extends TestCase {
 					}
 				}
 				PHP,
+			'src/Lonely.php'                  => "<?php\nnamespace Plug;\n\n// Named here, in Plug\\Lonely's own file, and in no other.\nfinal class Lonely {\n\tpublic function run(): void {\n\t\tLonely::class;\n\t}\n}\n",
 			'templates/view.php'              => "<p><?php echo \$view->viaTemplate(); ?></p>\n",
 			'vendor/lib/Library.php'          => "<?php\n\$x->viaVendor();\n\\Plug\\Sub\\Target::viaVendor();\n",
 		);
@@ -139,6 +142,21 @@ final class PreviousCallsTest extends TestCase {
 			'a call on another object, a nullsafe call, a template\'s call, a static call through use ... as, a static call on a variable class, callback names and magic methods'
 		);
 		self::assertSame( array(), $kept[ self::OTHER ], 'a static call through an alias keeps the method on that class alone' );
+	}
+
+	/**
+	 * A class the release names in no file but its own is no service its callbacks can ask for, so the list leaves it
+	 * off, and a later release may remove it: 1.13.0's list kept `GraphicRoom`, empty since D-3743, which its container
+	 * builds and nothing names, so every release's list would have kept it (the 1.14.0 audit's DOM-8, D-4119). It covers
+	 * names in code and in a string; a name only in a comment is no name.
+	 */
+	public function test_a_class_named_in_no_file_but_its_own_is_left_off_the_list(): void {
+		[ $code, $said, $written ] = $this->narrow( self::release() );
+		self::assertSame( 0, $code, $said );
+		$kept = (array) json_decode( $written, true );
+		self::assertArrayNotHasKey( self::LONELY, $kept );
+		self::assertArrayHasKey( self::TARGET, $kept, 'named through an alias' );
+		self::assertArrayHasKey( self::OTHER, $kept, 'named as Other::class' );
 	}
 
 	public function test_a_call_on_this_through_self_static_or_parent_by_the_class_itself_or_in_vendor_is_not_kept(): void {
