@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
+use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,9 +40,20 @@ final class BilledGraphicAnswers {
 	public static function with( array $answer, BilledGraphics $billed, string $email, int $user, int $page ): array {
 		$read = $billed->page( $email, $user, max( 1, $page ) );
 		foreach ( $read['found'] as $one ) {
-			$answer['data'][] = GraphicExportItem::of( $one['graphic'], null !== $one['path'], $one['order'] );
+			$answer['data'][] = GraphicExportItem::of( $one['graphic'], null !== $one['path'], $one['order'], self::number( $one['order'] ) );
 		}
 		$answer['done'] = ! $read['more'];
 		return $answer;
+	}
+
+	/**
+	 * The order as the shop numbers it, as the board-for item and WooCommerce's own exporter show it (the 1.14.0 audit's
+	 * ADM-505, D-4152); its ID where the order is gone.
+	 *
+	 * @param int $order The order's ID.
+	 */
+	private static function number( int $order ): string {
+		$found = wc_get_order( $order );
+		return $found instanceof WC_Order ? $found->get_order_number() : (string) $order;
 	}
 }

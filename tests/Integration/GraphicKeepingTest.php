@@ -216,15 +216,20 @@ final class GraphicKeepingTest extends IntegrationTestCase {
 		$item    = $order->get_item( $id );
 		self::assertInstanceOf( \WC_Order_Item_Product::class, $item );
 		DeckOrder::carries( $item, $graphic->token, $deck->get_id() );
+		// The 1.14.0 audit's ADM-505 (D-4152): the order as the shop numbers it, as the board-for item and WooCommerce's own
+		// exporter show it, not its ID.
+		$number = static fn( mixed $was, mixed $of ): string => 'SH-' . ( is_object( $of ) && method_exists( $of, 'get_id' ) ? $of->get_id() : '' );
+		add_filter( 'woocommerce_order_number', $number, 10, 2 );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$answer    = call_user_func( $exporters[ GraphicPrivacyHooks::ID ]['callback'], 'shopper+195@example.com', 1 );
+		remove_filter( 'woocommerce_order_number', $number );
 		self::assertTrue( $answer['done'] );
 		self::assertCount( 1, $answer['data'], 'the guest\'s ordered graphic' );
 		self::assertSame( 'cbuild-graphic-' . $graphic->token . '-order-' . $order->get_id(), $answer['data'][0]['item_id'] );
 		self::assertContains(
 			array(
 				'name'  => 'Order',
-				'value' => (string) $order->get_id(),
+				'value' => 'SH-' . $order->get_id(),
 			),
 			$answer['data'][0]['data']
 		);

@@ -36,9 +36,11 @@ final class GraphicExportItem {
 	 * @param bool    $found   Whether its file is there to put in the archive; one that is gone is said to be missing
 	 *                         (the 1.9.0 audit's ALL-D-2, D-2381).
 	 * @param int     $order   The order it is listed through, or 0 where it is the account's own.
+	 * @param string  $number  @since 1.14.0. The order as the shop numbers it, shown in place of its ID; '' for the ID
+	 *                         (D-4152).
 	 * @return array{group_id: string, group_label: string, group_description: string, item_id: string, data: list<array{name: string, value: string}>}
 	 */
-	public static function of( Graphic $graphic, bool $found, int $order = 0 ): array {
+	public static function of( Graphic $graphic, bool $found, int $order = 0, string $number = '' ): array {
 		$data = array(
 			array(
 				'name'  => __( 'File in this export', 'creative-skateboard-builder' ),
@@ -65,7 +67,7 @@ final class GraphicExportItem {
 		if ( $order > 0 ) {
 			$data[] = array(
 				'name'  => __( 'Order', 'creative-skateboard-builder' ),
-				'value' => (string) $order,
+				'value' => '' === $number ? (string) $order : $number,
 			);
 		}
 		return array(
