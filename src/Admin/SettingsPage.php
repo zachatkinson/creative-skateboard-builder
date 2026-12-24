@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards as KitCards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
@@ -23,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\KitsDiffer;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
@@ -34,7 +34,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
@@ -48,9 +47,7 @@ use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
-use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use WC_Admin_Settings;
 use WC_Settings_Page;
 
@@ -71,7 +68,7 @@ use WC_Settings_Page;
  *
  * The class answers WooCommerce's settings API for the tab and holds nothing else: the cards are `Settings\Cards`,
  * what was sent `Settings\Submission`, what was refused and where each refusal is shown `Settings\Refused` (the 1.6.0
- * cohesion review's §1.3, D-1181).
+ * cohesion review's §1.3, D-1181), and from 1.14.0 the card of the kits that differ `Settings\KitsDiffer` (D-4156).
  *
  * @since 0.3.0
  */
@@ -227,77 +224,13 @@ final class SettingsPage extends WC_Settings_Page {
 
 	/**
 	 * The kits that set a feature of their own, each linked to its Build tab at the first, under the form with a script
-	 * and without (1.10.0, D-2492): the shop's defaults do not reach those features.
+	 * and without (1.10.0, D-2492): the shop's defaults do not reach those features. From 1.14.0 only how each differs
+	 * from the shop's defaults, where the page has its standing (D-4075), drawn by `Settings\KitsDiffer` (D-4156).
 	 *
 	 * @since 1.10.0
 	 */
 	private function kitsOwn(): void {
-		if ( null !== $this->standing ) {
-			$this->kitsDiffering( $this->standing );
-			return;
-		}
-		$kits = $this->switches?->overriding() ?? array();
-		if ( array() === $kits ) {
-			return;
-		}
-		$names = Terms::described();
-		$rows  = array();
-		foreach ( $kits as $kit ) {
-			$rows[] = array(
-				'name'    => $kit['name'],
-				'edit'    => $kit['edit'] . '#' . KitCards::at( 'settings.' . $kit['own'][0] ),
-				'differs' => ListWords::joined( array_map( static fn( string $key ): string => $names[ ShopSwitches::FIELD . $key ]['label'], $kit['own'] ) ),
-			);
-		}
-		self::differing( $rows );
-	}
-
-	/**
-	 * From 1.14.0 a card shut like the others, its summary how many kits differ from the shop's defaults, holding a
-	 * table of each such kit and only how it differs, the kit linked to its Build tab (#391, D-4065, D-4075). A
-	 * `<details>`, so it opens and shuts with no script. No kit differs, no card.
-	 *
-	 * @param ShopStanding $standing The kits that differ.
-	 */
-	private function kitsDiffering( ShopStanding $standing ): void {
-		$kits = $standing->differing();
-		if ( array() === $kits ) {
-			return;
-		}
-		$described = SwitchTermFields::described();
-		$rows      = array();
-		foreach ( $kits as $kit ) {
-			$said = array();
-			foreach ( $kit['differs'] as $key => $value ) {
-				$field  = $described[ ShopSwitches::FIELD . $key ];
-				$said[] = sprintf(
-					/* translators: 1: a kit feature, such as Ratings on cards. 2: the kit's value for it, such as Off. */
-					_x( '%1$s: %2$s', 'a kit feature and its value', 'creative-skateboard-builder' ),
-					$field['label'],
-					( $field['options'] ?? array() )[ is_bool( $value ) ? ( $value ? '1' : '0' ) : $value ] ?? ''
-				);
-			}
-			$rows[] = array(
-				'name'    => $kit['name'],
-				'edit'    => $kit['edit'] . '#' . KitCards::at( 'settings.' . array_key_first( $kit['differs'] ) ),
-				'differs' => ListWords::joined( $said ),
-			);
-		}
-		self::differing( $rows );
-	}
-
-	/**
-	 * Draw the card, from 1.14.0 a `<details>` with how many kits differ as its summary (D-4075).
-	 *
-	 * @param list<array{name: string, edit: string, differs: string}> $rows Each kit: its name, its Build tab's address and how it differs, in words.
-	 */
-	private static function differing( array $rows ): void {
-		$summary = sprintf(
-			/* translators: %s: how many kits differ from the shop's defaults, such as 2. */
-			_n( '%s kit differs from the shop\'s defaults', '%s kits differ from the shop\'s defaults', count( $rows ), 'creative-skateboard-builder' ),
-			PlainNumber::of( count( $rows ) )
-		);
-		require CBUILD_PATH . 'templates/admin/settings-kits-differ.php';
+		KitsDiffer::draw( null !== $this->standing ? KitsDiffer::standing( $this->standing->differing() ) : KitsDiffer::overriding( $this->switches?->overriding() ?? array() ) );
 	}
 
 	/**
