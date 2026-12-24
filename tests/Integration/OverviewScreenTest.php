@@ -11,12 +11,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
-use CreativeBranding\SkateboardBuilder\Admin\BuilderHooks;
 use CreativeBranding\SkateboardBuilder\Admin\BuilderRequest;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\HealthRows;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\HomeTask;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\ListViews;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\SetupTask;
 use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
@@ -25,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
+use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -34,6 +36,7 @@ use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
+use CreativeBranding\SkateboardBuilder\Wiring\Hookables;
 use DomainException;
 use WC_Product_Simple;
 use WP_REST_Request;
@@ -198,7 +201,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		global $typenow;
 		set_current_screen( 'edit-product' );
 		$typenow = 'product'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The list's own global, as WordPress sets it.
-		$links   = $this->service( Links::class );
+		$links   = $this->service( ListViews::class );
 		$vars    = array( 'post_type' => 'product' );
 		self::assertSame( $vars, $links->request( $vars ), 'not asked' );
 		$_GET[ Links::DECKS ] = '1';
@@ -233,7 +236,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		$deck->set_name( 'Deck that takes a graphic' );
 		$deck->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
 		$deck->save();
-		$this->service( BuilderHooks::class )->register();
+		$this->service( ListViews::class )->register();
 		$all   = '<a href="edit.php?post_type=product" class="current" aria-current="page">All <span class="count">(2)</span></a>';
 		$views = apply_filters( 'views_edit-product', array( 'all' => $all ) );
 		self::assertIsArray( $views );
@@ -253,7 +256,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		}
 		$list = TaskLists::get_list( 'extended' );
 		self::assertInstanceOf( TaskList::class, $list, 'TaskLists.php:140 in WooCommerce 11.4.0' );
-		$links = $this->service( Links::class );
+		$links = $this->service( HomeTask::class );
 		$links->task();
 		$links->task();
 		$task = TaskLists::get_task( SetupTask::ID );
@@ -280,7 +283,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
 		// A REST request builds the page's hooks at `rest_api_init` (Plugin.php:175), once `init` has run, as here.
 		self::assertGreaterThan( 0, did_action( 'init' ) );
-		$this->service( BuilderHooks::class )->register();
+		$this->service( HomeTask::class )->register();
 		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wc-admin/onboarding/tasks' ) );
 		self::assertSame( 200, $answer->get_status() );
 		$ids = array();
@@ -290,6 +293,55 @@ final class OverviewScreenTest extends IntegrationTestCase {
 			}
 		}
 		self::assertContains( SetupTask::ID, $ids, 'WooCommerce Home\'s "Things to do next", over REST' );
+	}
+
+	/**
+	 * The 1.14.0 audit's A-6 and A-2 (D-4142): on a REST request the builder's admin hookables add none of the lists'
+	 * filters, which only wp-admin's lists read, and add the Home task only for the tasks route WooCommerce Home reads,
+	 * not on every other REST request.
+	 */
+	public function test_on_a_rest_request_only_the_tasks_route_gains_the_task_and_no_list_filter_is_added(): void {
+		if ( null === TaskLists::get_list( 'extended' ) ) {
+			TaskLists::init();
+		}
+		$list = TaskLists::get_list( 'extended' );
+		self::assertInstanceOf( TaskList::class, $list );
+		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
+		foreach ( Hookables::of() as $class => $scopes ) {
+			if ( in_array( Scope::Rest, $scopes, true ) && str_starts_with( $class, 'CreativeBranding\\SkateboardBuilder\\Admin\\' ) ) {
+				$this->service( $class )->register();
+			}
+		}
+		foreach ( array( 'views_edit-product', 'views_edit-shop_order', 'request', 'woocommerce_shop_order_list_table_prepare_items_query_args' ) as $hook ) {
+			self::assertSame( array(), self::ours( $hook ), $hook );
+		}
+		rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wp/v2/types' ) );
+		self::assertNull( TaskLists::get_task( SetupTask::ID ), 'another route' );
+		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wc-admin/onboarding/tasks' ) );
+		self::assertSame( 200, $answer->get_status() );
+		self::assertNotNull( TaskLists::get_task( SetupTask::ID ), 'the tasks route WooCommerce Home reads (D-4111)' );
+	}
+
+	/**
+	 * The plugin's own callbacks on a hook, by their class.
+	 *
+	 * @param string $hook The hook.
+	 * @return list<string>
+	 */
+	private static function ours( string $hook ): array {
+		global $wp_filter;
+		$found = array();
+		$added = $wp_filter[ $hook ] ?? null;
+		foreach ( $added instanceof \WP_Hook ? $added->callbacks : array() as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = $callback['function'] ?? null;
+				$owner    = is_array( $function ) && is_object( $function[0] ?? null ) ? get_class( $function[0] ) : '';
+				if ( str_starts_with( $owner, 'CreativeBranding\\' ) ) {
+					$found[] = $owner;
+				}
+			}
+		}
+		return $found;
 	}
 
 	public function test_the_settings_card_lists_only_how_each_kit_differs_from_the_shops_defaults(): void {

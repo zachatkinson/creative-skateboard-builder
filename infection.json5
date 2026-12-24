@@ -27,10 +27,14 @@
 			// a class only WooCommerce loads (D-4066).
 			"Admin/Overview/HealthRows.php",
 			"Admin/Overview/SetupTask.php",
-			// The lists' filters and addresses (D-4070): HPOS's OrderUtil, the order statuses, the posts list's global type
-			// and WooCommerce Home's TaskLists; the tiles link through them. OverviewScreenTest proves both in wp-env.
+			// The lists' filters and addresses (D-4070, D-4142): HPOS's OrderUtil, the order statuses, the posts list's
+			// global type and WooCommerce Home's TaskLists; the tiles link through them. OverviewScreenTest and
+			// GraphicsToApproveTest prove them in wp-env.
 			"Admin/Overview/Links.php",
+			"Admin/Overview/ListViews.php",
+			"Admin/Overview/HomeTask.php",
 			"Admin/Overview/Tiles.php",
+			"Support/OrdersListAddress.php",
 			// Each screen's form, acted on apart from its page since C-48 (D-1228): the request, the nonce and the capability.
 			"Admin/Check/CheckActions.php",
 			"Admin/Import/ImportActions.php",

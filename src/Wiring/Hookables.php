@@ -97,8 +97,11 @@ final class Hookables {
 			Admin\SettingsHooks::class        => array( Scope::Admin ),
 			Admin\PartSpecsHooks::class       => array( Scope::Admin ),
 			Admin\BuildTabHooks::class        => array( Scope::Admin ),
-			// From 1.14.0 also on REST requests: WooCommerce Home reads its task list over REST (D-4066).
-			Admin\BuilderHooks::class         => array( Scope::Admin, Scope::Rest ),
+			Admin\BuilderHooks::class         => array( Scope::Admin ),
+			// From 1.14.0: the Orders and Products lists' views the Overview links to, wp-admin's alone (D-4142).
+			Admin\Overview\ListViews::class   => array( Scope::Admin ),
+			// WooCommerce Home's task, which Home also reads over REST, from its tasks route (D-4066, D-4111, D-4142).
+			Admin\Overview\HomeTask::class    => array( Scope::Admin, Scope::Rest ),
 			Hooks\CliCommands::class          => array( Scope::Cli ),
 			// Site Health's page and Info tab are wp-admin's; its weekly check runs in cron, and WP-CLI can ask too. The
 			// page asks for the Catalogue check's test over REST. The graphics' memory note goes with it (D-2283).

@@ -111,17 +111,7 @@ final class WooGraphicsToApprove implements GraphicsToApprove {
 	 * @return array<string, mixed>
 	 */
 	private static function query( array $with ): array {
-		return $with + array(
-			'type'         => 'shop_order',
-			'status'       => ToApprove::listed( array_keys( wc_get_order_statuses() ) ),
-			// The shortcut, not `meta_query`, which the posts table's store refuses (includes/data-stores/
-			// class-wc-order-data-store-cpt.php:1151 in 11.4.0); HPOS reads it as one (OrdersTableQuery.php:323).
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- On the Overview alone: a key few orders carry, and only while staff owe a decision.
-			'meta_key'     => ToApproveKeys::META,
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- As the key.
-			'meta_value'   => '1',
-			'meta_compare' => '=',
-		);
+		return $with + array( 'type' => 'shop_order' ) + ToApproveKeys::query( ToApprove::listed( array_keys( wc_get_order_statuses() ) ) );
 	}
 
 	/**

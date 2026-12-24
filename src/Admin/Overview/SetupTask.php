@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * API (`TaskLists::add_task()`, src/Admin/Features/OnboardingTasks/TaskLists.php:256, and the abstract `Task`,
  * Task.php:88 to :109, in WooCommerce 11.4.0). Done as the Overview's "Set up the builder" is, from `SetupState`, so the
  * two never disagree; its button opens the Overview. WooCommerce draws it, so it costs the admin's budget nothing.
- * Loaded only where `Links::task()` found WooCommerce's `Task`.
+ * Loaded only where `HomeTask::task()` found WooCommerce's `Task`.
  *
  * @since 1.14.0
  */

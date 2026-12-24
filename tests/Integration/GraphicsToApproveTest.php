@@ -10,7 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\ListViews;
 use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\ToApprove;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ToApproveMigration;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
@@ -115,7 +117,7 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 	}
 
 	public function test_the_orders_list_gains_a_view_of_them_and_its_query_keeps_to_them_where_asked(): void {
-		$links = $this->service( Links::class );
+		$links = $this->service( ListViews::class );
 		$views = $links->views( array( 'all' => '<a href="x" class="current" aria-current="page">All</a>' ) );
 		self::assertIsArray( $views );
 		self::assertStringContainsString( '>Graphics to approve <span class="count">(1)</span></a>', (string) $views[ ToApproveKeys::PARAM ] );
@@ -130,6 +132,8 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 			$args = $links->orders( array( 'limit' => 20 ) );
 			self::assertIsArray( $args );
 			self::assertSame( array( ToApproveKeys::META, '1' ), array( $args['meta_key'] ?? null, $args['meta_value'] ?? null ) );
+			// The 1.14.0 audit's DOM-6 and SRV-1 (D-4143): the view reads what the Overview's count reads, less the paging.
+			self::assertSame( ToApproveKeys::query( ToApprove::listed( array_keys( wc_get_order_statuses() ) ) ) + array( 'limit' => 20 ), $args );
 			$found = wc_get_orders( $args + array( 'return' => 'ids' ) );
 			self::assertSame( array( $this->order->get_id() ), $found, 'as the HPOS list asks wc_get_orders()' );
 		} finally {

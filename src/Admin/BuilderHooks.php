@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Support\OrdersListAddress;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -70,10 +69,8 @@ final class BuilderHooks implements Hookable {
 	 * @param Closure(): CheckScreen           $check  Builds the Catalogue check's screen.
 	 * @param (Closure(): OverviewScreen)|null $overview @since 1.14.0. Builds the Overview (#391, D-4073); null where
 	 *                                                  1.13.0's container built the hooks.
-	 * @param (Closure(): Overview\Links)|null $lists @since 1.14.0. The Orders and Products lists' filters the
-	 *                                                  Overview links to, and WooCommerce Home's task (D-4066, D-4070).
 	 */
-	public function __construct( Closure $tables, Closure $import, Closure $check, ?Closure $overview = null, private ?Closure $lists = null ) {
+	public function __construct( Closure $tables, Closure $import, Closure $check, ?Closure $overview = null ) {
 		$this->request = new BuilderRequest( $tables, $import, $check, $overview );
 	}
 
@@ -114,94 +111,6 @@ final class BuilderHooks implements Hookable {
 		add_action( 'admin_menu', array( $this, 'menu' ), 60, 0 );
 		// The Builder block's sidebar, in the block editor: the IDs its links lead to (COH-T-9, D-3105).
 		add_action( 'enqueue_block_editor_assets', array( BlockLinks::class, 'hand' ), 10, 0 );
-		if ( null !== $this->lists ) {
-			$this->lists();
-		}
-	}
-
-	/**
-	 * From 1.14.0: the Orders list's view of the orders with a graphic to approve and its query, with HPOS on and off;
-	 * the Products list's decks that take a graphic; and WooCommerce Home's task, which WooCommerce's REST API reads
-	 * too, so the hooks are on REST requests as well (#391, D-4066, D-4070).
-	 */
-	private function lists(): void {
-		foreach ( OrdersListAddress::screens() as $screen ) {
-			// wp-admin/includes/class-wp-list-table.php:554 in WordPress 7.2.
-			add_filter( "views_{$screen}", array( $this, 'views' ), 20, 1 );
-		}
-		// The Products list's view of the decks that take a graphic (D-4112).
-		add_filter( 'views_edit-product', array( $this, 'decks' ), 20, 1 );
-		// src/Internal/Admin/Orders/ListTable.php:433 in WooCommerce 11.4.0, with HPOS on.
-		add_filter( 'woocommerce_shop_order_list_table_prepare_items_query_args', array( $this, 'orders' ), 20, 1 );
-		// wp-includes/class-wp.php:408, the posts lists, after WooCommerce's own at 10, which replaces `meta_query`.
-		add_filter( 'request', array( $this, 'request' ), 20, 1 );
-		// After WooCommerce makes its task lists, at `init` 4 (Features.php:179, then TaskLists.php:70 in WooCommerce
-		// 11.4.0). On wp-admin these hooks are built before `init`; on a REST request at `rest_api_init`, after it
-		// (Plugin.php:175), where the task is added at once, before the tasks route reads the lists (D-4111).
-		if ( did_action( 'init' ) > 0 && ! doing_action( 'init' ) ) {
-			$this->task();
-			return;
-		}
-		add_action( 'init', array( $this, 'task' ), 20, 0 );
-	}
-
-	/**
-	 * The Orders list's views, with the orders with a graphic to approve.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param mixed $views The list's views.
-	 * @return mixed
-	 */
-	public function views( mixed $views ): mixed {
-		return null === $this->lists ? $views : ( $this->lists )()->views( $views );
-	}
-
-	/**
-	 * The Products list's views, with the decks that take a graphic.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param mixed $views The list's views.
-	 * @return mixed
-	 */
-	public function decks( mixed $views ): mixed {
-		return null === $this->lists ? $views : ( $this->lists )()->decks( $views );
-	}
-
-	/**
-	 * The HPOS Orders list's query.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param mixed $args The query's arguments.
-	 * @return mixed
-	 */
-	public function orders( mixed $args ): mixed {
-		return null === $this->lists ? $args : ( $this->lists )()->orders( $args );
-	}
-
-	/**
-	 * A posts list's query: the Orders list with HPOS off, and the Products list.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param mixed $vars The query's variables.
-	 * @return mixed
-	 */
-	public function request( mixed $vars ): mixed {
-		return null === $this->lists ? $vars : ( $this->lists )()->request( $vars );
-	}
-
-	/**
-	 * WooCommerce Home's task, "Set up the skateboard builder" (D-4066).
-	 *
-	 * @since 1.14.0
-	 */
-	public function task(): void {
-		if ( null !== $this->lists ) {
-			( $this->lists )()->task();
-		}
 	}
 
 	/**
