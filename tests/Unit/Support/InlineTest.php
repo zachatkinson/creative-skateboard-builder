@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildsInline;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,11 +69,10 @@ final class InlineTest extends TestCase {
 	 */
 	public function test_no_unit_test_but_the_shared_helper_writes_the_builds_inline_files(): void {
 		$writing = array();
-		$files   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__ ), \FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $files as $file ) {
-			$code = $file instanceof \SplFileInfo && 'php' === $file->getExtension() ? (string) file_get_contents( $file->getPathname() ) : '';
+		foreach ( SourceCode::files( 'tests/Unit' ) as $file ) {
+			$code = SourceCode::code( $file );
 			if ( str_contains( $code, 'build/inline' ) && ( str_contains( $code, 'mkdir' . '(' ) || str_contains( $code, 'file_put_contents' . '(' ) ) ) {
-				$writing[] = substr( $file->getPathname(), strlen( dirname( __DIR__ ) ) + 1 );
+				$writing[] = substr( $file, strlen( 'tests/Unit/' ) );
 			}
 		}
 		self::assertSame( array(), $writing );
