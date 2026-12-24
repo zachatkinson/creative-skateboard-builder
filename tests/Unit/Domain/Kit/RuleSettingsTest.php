@@ -10,11 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -176,5 +178,17 @@ final class RuleSettingsTest extends TestCase {
 		$document                 = RuleSettings::DEFAULTS;
 		$document['r3']['risers'] = array( array( 'over' => '0', 'riser' => '0.125' ), array( 'over' => '0.0001', 'riser' => '0.25' ) );
 		self::assertCount( 2, RuleSettings::fromDocument( $document )->riserSteps );
+	}
+
+	/**
+	 * The documents the domain writes take their version from `Fields::VERSION`, which reads it back, where the rules'
+	 * defaults and the build terms' assembly wrote 1 (the 1.14.0 audit's DOM-15). Structural for the two files; the
+	 * defaults' value is pinned too.
+	 */
+	public function test_the_domain_s_documents_take_their_version_from_fields(): void {
+		self::assertSame( Fields::VERSION, RuleSettings::DEFAULTS['schema_version'] );
+		foreach ( array( 'src/Domain/Kit/RuleSettings.php', 'src/Domain/Kit/BuildTerms.php' ) as $file ) {
+			self::assertDoesNotMatchRegularExpression( "/'schema_version'\\s*=>\\s*1\\b/", SourceCode::code( $file ), $file );
+		}
 	}
 }

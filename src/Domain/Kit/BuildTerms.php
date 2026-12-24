@@ -206,7 +206,7 @@ final readonly class BuildTerms {
 			return null;
 		}
 		return array(
-			'schema_version' => 1,
+			'schema_version' => Fields::VERSION,
 			'default_on'     => $assembly->defaultOn,
 			'fee'            => self::decimal( $assembly->fee( Assembly::MAX_DECIMALS ), 10000 ),
 			'lead_time'      => $assembly->leadTime,
@@ -221,7 +221,7 @@ final readonly class BuildTerms {
 	 */
 	private static function noAssembly(): array {
 		return array(
-			'schema_version' => 1,
+			'schema_version' => Fields::VERSION,
 			'default_on'     => false,
 			'fee'            => '0',
 			'lead_time'      => '',
