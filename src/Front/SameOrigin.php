@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\Origin;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,39 +41,8 @@ final class SameOrigin {
 		}
 		$origin = self::header( 'HTTP_ORIGIN' );
 		$from   = '' === $origin || 'null' === $origin ? self::header( 'HTTP_REFERER' ) : $origin;
-		$home   = self::host( home_url( '/' ) );
-		return null !== $home && self::host( $from ) === $home;
-	}
-
-	/**
-	 * An address's origin: its scheme and host, lower case, and its port, the scheme's own where it is left out, or
-	 * null where it names no host. An http page on the shop's host is another origin, and `:443` written out on https
-	 * is the same as none (the 1.11.0 audit's ALL-D-10, D-3411).
-	 *
-	 * @param string $address The address.
-	 * @return array{string, string, int|null}|null
-	 */
-	private static function host( string $address ): ?array {
-		$parts = wp_parse_url( $address );
-		if ( ! is_array( $parts ) || ! isset( $parts['host'] ) ) {
-			return null;
-		}
-		$scheme = strtolower( $parts['scheme'] ?? '' );
-		$port   = Cast::int( $parts['port'] ?? null );
-		return array( $scheme, strtolower( $parts['host'] ), 0 === $port ? self::port( $scheme ) : $port );
-	}
-
-	/**
-	 * A web scheme's own port, which an address may leave out, or null for another scheme, which has none.
-	 *
-	 * @param string $scheme The scheme, lower case.
-	 */
-	private static function port( string $scheme ): ?int {
-		return match ( $scheme ) {
-			'http'  => 80,
-			'https' => 443,
-			default => null,
-		};
+		$home   = Origin::of( home_url( '/' ) );
+		return null !== $home && Origin::of( $from ) === $home;
 	}
 
 	/**
