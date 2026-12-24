@@ -21,7 +21,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotOptions;
 final class LeastRest {
 
 	/**
-	 * The sum, or null where a slot has no part in stock that fits and has a price in a build.
+	 * The sum, or null where a slot has no part the shop holds enough of (`Option::available()`, D-3876) that
+	 * fits and has a price in a build.
 	 *
 	 * @since 1.13.0
 	 *
@@ -33,7 +34,7 @@ final class LeastRest {
 		foreach ( $slots as $slot ) {
 			$costs = array();
 			foreach ( $slot->offered as $option ) {
-				$cost = $option->part->inStock ? PartCost::of( $option, $discount ) : null;
+				$cost = $option->available() ? PartCost::of( $option, $discount ) : null;
 				if ( null !== $cost ) {
 					$costs[] = $cost;
 				}
