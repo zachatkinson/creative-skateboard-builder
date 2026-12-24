@@ -10,66 +10,21 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BuildsInline;
 use PHPUnit\Framework\TestCase;
 
 /**
  * L1-15 and S3-10: tools/inline-assets.cjs writes each source in assets/src/inline/ to build/inline/ as a PHP file that
  * returns its text. The unit suite's plugin folder has nothing built in it, so each test writes the file it reads, under
- * a name of its own process, and removes it after, with the folders it made (W0-4).
+ * a name of its own process, through `BuildsInline`, and removes it after, with the folders it made (W0-4).
  */
 final class InlineTest extends TestCase {
 
-	/**
-	 * The files this test wrote.
-	 *
-	 * @var list<string>
-	 */
-	private array $written = array();
-
-	/**
-	 * The folders this test made, the outermost first.
-	 *
-	 * @var list<string>
-	 */
-	private array $made = array();
+	use BuildsInline;
 
 	protected function tearDown(): void {
-		foreach ( $this->written as $file ) {
-			unlink( $file );
-		}
-		// A folder goes only when it is empty: another process's test may still have a file in it.
-		foreach ( array_reverse( $this->made ) as $folder ) {
-			@rmdir( $folder );
-		}
-		$this->written = array();
-		$this->made    = array();
+		$this->unbuilt();
 		parent::tearDown();
-	}
-
-	/**
-	 * Writes what the build would for a source.
-	 *
-	 * @param string $file The source's name.
-	 * @param string $text Its text.
-	 */
-	private function built( string $file, string $text ): void {
-		$folder = CBUILD_PATH . 'build/inline/';
-		foreach ( array( rtrim( CBUILD_PATH, '/' ), CBUILD_PATH . 'build', CBUILD_PATH . 'build/inline' ) as $level ) {
-			if ( ! is_dir( $level ) && ! in_array( $level, $this->made, true ) ) {
-				$this->made[] = $level;
-			}
-		}
-		$this->written[] = $folder . $file . '.php';
-		// Another process's test may make the folders first, or remove them, empty, as it ends: try again then.
-		for ( $try = 0; $try < 5; ++$try ) {
-			if ( ! is_dir( $folder ) ) {
-				@mkdir( $folder, 0777, true );
-			}
-			if ( false !== @file_put_contents( $folder . $file . '.php', "<?php\nreturn " . var_export( $text, true ) . ";\n" ) ) {
-				return;
-			}
-		}
-		self::fail( 'The test could not write ' . $folder . $file . '.php' );
 	}
 
 	public function test_a_built_source_is_its_text(): void {
@@ -94,7 +49,7 @@ final class InlineTest extends TestCase {
 			@rmdir( $folder );
 		}
 		$this->built( 'inline-test-' . getmypid() . '-folders.css', '.cbuild-test{color:blue}' );
-		$this->tearDown();
+		$this->unbuilt();
 		foreach ( $folders as $folder ) {
 			$left = is_dir( $folder ) ? array_diff( (array) scandir( $folder ), array( '.', '..' ) ) : null;
 			self::assertNotSame( array(), $left, $folder . ' is left behind, empty' );
@@ -105,5 +60,21 @@ final class InlineTest extends TestCase {
 		$file = 'inline-test-' . getmypid() . '.js';
 		$this->built( $file, 'alert(1)' );
 		self::assertSame( '', Inline::text( $file ), 'a script is TypeScript or CSS, by its source\'s name' );
+	}
+
+	/**
+	 * The 1.14.0 audit's TUNIT-2 (D-4164): a test that made the folder and wrote its file with no retry raced this
+	 * class's tests under paratest, a warning and so a red. One helper writes the build's inline files for every test.
+	 */
+	public function test_no_unit_test_but_the_shared_helper_writes_the_builds_inline_files(): void {
+		$writing = array();
+		$files   = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__ ), \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $files as $file ) {
+			$code = $file instanceof \SplFileInfo && 'php' === $file->getExtension() ? (string) file_get_contents( $file->getPathname() ) : '';
+			if ( str_contains( $code, 'build/inline' ) && ( str_contains( $code, 'mkdir' . '(' ) || str_contains( $code, 'file_put_contents' . '(' ) ) ) {
+				$writing[] = substr( $file->getPathname(), strlen( dirname( __DIR__ ) ) + 1 );
+			}
+		}
+		self::assertSame( array(), $writing );
 	}
 }
