@@ -154,14 +154,28 @@ test.describe( 'the graphic editor’s round trips', () => {
 		await removal.seen;
 		await editor.locator( 'input[type=file]' ).setInputFiles( BLACK );
 		await uploads.seen;
-		// The removal answers first, then its view, then the upload: the order the review saw.
-		const view = page
-			.waitForResponse( ( answer ) => answer.url().includes( '/state' ), {
-				timeout: 3000,
-			} )
-			.catch( () => null );
+		// The removal answers first, then the upload: the order the review saw. The upload chosen since holds the editor,
+		// so the removal asks no view (D-4079): every view asked from its answer until the fit is sent is counted.
+		const views: string[] = [];
+		let fitting = false;
+		page.on( 'request', ( request ) => {
+			if (
+				PLACEMENT.test( request.url() ) &&
+				'PUT' === request.method()
+			) {
+				fitting = true;
+			}
+			if ( ! fitting && request.url().includes( '/state' ) ) {
+				views.push( request.url() );
+			}
+		} );
+		const removed = page.waitForResponse(
+			( answer ) =>
+				REMOVAL.test( answer.url() ) &&
+				'DELETE' === answer.request().method()
+		);
 		removal.release();
-		await view;
+		await removed;
 		const fitted = page.waitForResponse(
 			( answer ) =>
 				PLACEMENT.test( answer.url() ) &&
@@ -178,6 +192,7 @@ test.describe( 'the graphic editor’s round trips', () => {
 		expect( tokens, 'no placement sent without a token' ).not.toContain(
 			''
 		);
+		expect( views, 'no view asked for the removal' ).toEqual( [] );
 	} );
 
 	// #402's other actions: Replace. A move's answer on its way as a new image is chosen is the old graphic's, and
