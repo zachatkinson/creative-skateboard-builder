@@ -78,4 +78,20 @@ final class KitLineFitsTest extends TestCase {
 		$entries = KitLineFits::of( $build, $kit, null, self::warned( Shop::kit(), Builds::complete( array( SlotKey::WHEELS => Builds::wheel( '58' ) ) ) ) );
 		self::assertSame( array( SlotKey::WHEELS, "Needs \u{00BC}\u{2033} risers with your trucks" ), array( $entries[0]['key'], $entries[0]['display'] ) );
 	}
+
+	/**
+	 * Risers picked too thin: R3's warning lands on the risers, the last slot it reads in the kit's order, and that
+	 * entry says the riser's own words, as its card does (D-4107), with the link to the risers step (the 1.14.0 audit's
+	 * DOM-2, DOM-3, FRT-401 and FRT-402, D-4117). It covers the usual kit's order, risers after the wheels; the wheels'
+	 * own words, risers left out, are the first test's.
+	 */
+	public function test_risers_picked_too_thin_say_the_risers_own_words_on_the_risers(): void {
+		$kit     = Shop::kit();
+		$build   = new Build( 'b-1', 900, array( 'deck' => 103 ), array( 'deck' => 1 ), false );
+		$warned  = self::warned( $kit, Builds::complete( array( SlotKey::WHEELS => Builds::wheel( '58' ), SlotKey::RISERS => Builds::riser( '0.125' ) ) ) );
+		$entries = KitLineFits::of( $build, $kit, null, $warned );
+		self::assertSame( array( SlotKey::RISERS ), array_keys( $warned ), 'on the risers, not the wheels' );
+		self::assertSame( array( 'Risers', "Too thin for your wheels, which need \u{00BC}\u{2033}" ), array( $entries[0]['key'], $entries[0]['value'] ) );
+		self::assertStringContainsString( '>Choose risers</a>', $entries[0]['display'] );
+	}
 }

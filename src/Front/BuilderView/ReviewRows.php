@@ -11,15 +11,15 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildWarnings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\MessageCode;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
-use CreativeBranding\SkateboardBuilder\Words\FindingWords;
 use CreativeBranding\SkateboardBuilder\Words\NameWords;
+use CreativeBranding\SkateboardBuilder\Words\WarningWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -59,7 +59,7 @@ final class ReviewRows {
 		foreach ( $state->kit->slots->keys() as $slot ) {
 			if ( in_array( $slot, $steps, true ) ) {
 				[ $classes, $photo ] = self::photo( $state->id, $slot, $counted[ $slot ] ?? null, isset( $wrong[ $slot ] ), $thumbnails );
-				[ $note, $links ]    = self::warned( $warned[ $slot ][0] ?? null, $link, $url, $steps );
+				[ $note, $links ]    = self::warned( $warned[ $slot ][0] ?? null, $slot, $state->kit->slots, $link, $url );
 				$controls            = array( ...$links, ...( $swaps[ $slot ] ?? array() ) );
 				$items[]             = array( 'key' => $slot ) + $classes + array(
 					'label'  => $label( $slot ),
@@ -80,23 +80,22 @@ final class ReviewRows {
 	}
 
 	/**
-	 * What a row says of the engine's warning on its part, the step's own words (#410, D-4095): the card's short label,
-	 * "Needs ¼″ risers with your trucks", or the finding's sentence where it has none, in place of "Fits". Wheels that
-	 * need risers link to the risers step, under the row where its swaps go, when the kit's risers are a step.
+	 * What a row says of the engine's warning on its part, the step's own words for the slot (`WarningWords`, #410,
+	 * D-4095, D-4117) in place of "Fits", and R3's link to the risers step, under the row where its swaps go.
 	 *
 	 * @param Finding|null                $finding The first warning on the row's part, or null.
+	 * @param string                      $slot    The row's slot.
+	 * @param Slots                       $slots   The kit's slots.
 	 * @param BuildLink                   $link    The address of what is shown.
 	 * @param callable(BuildLink): string $url     Makes an address.
-	 * @param list<string>                $steps   The slots that are steps.
 	 * @return array{0: string|null, 1: list<array{id: string, url: string, text: string}>} The words, or null; the links.
 	 */
-	private static function warned( ?Finding $finding, BuildLink $link, callable $url, array $steps ): array {
+	private static function warned( ?Finding $finding, string $slot, Slots $slots, BuildLink $link, callable $url ): array {
 		if ( null === $finding ) {
 			return array( null, array() );
 		}
-		$short = FindingWords::short( $finding );
-		$note  = '' === $short ? FindingWords::finding( $finding ) : $short;
-		if ( MessageCode::WheelNeedsRiser !== $finding->code || ! in_array( SlotKey::RISERS, $steps, true ) ) {
+		$note = WarningWords::said( $finding, $slot );
+		if ( ! WarningWords::asksRisers( $finding, $slots ) ) {
 			return array( $note, array() );
 		}
 		return array(
@@ -105,7 +104,7 @@ final class ReviewRows {
 				array(
 					'id'   => 'cbuild-review-risers',
 					'url'  => $url( $link->at( SlotKey::RISERS ) ),
-					'text' => __( 'Choose risers', 'creative-skateboard-builder' ),
+					'text' => WarningWords::chooseRisers(),
 				),
 			),
 		);
