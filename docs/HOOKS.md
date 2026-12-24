@@ -2260,6 +2260,7 @@ The deck's own cart line and order line carry the graphic. Nothing prints until 
 | `cbuild_graphic_approved`, `cbuild_graphic_refused`, `cbuild_graphic_waiting` (WooCommerce emails) | 1.10.0 | **@since 1.10.0.** The graphic's three `WC_Email`s, at WooCommerce > Settings > Emails, each on by default and on or off, with its subject, heading, closing words and type. [Detail](#detail-of-cbuild_graphic_approved-cbuild_graphic_refused-cbuild_graphic_waiting-woocommerce-emails) |
 | `cbuild_graphic_approved_notification`, `cbuild_graphic_refused_notification` (actions listened to) | 1.10.0 | **@since 1.10.0.** WooCommerce fires each, with the same arguments, when its mailer hears `cbuild_graphic_approved` or `cbuild_graphic_refused`. [Detail](#detail-of-cbuild_graphic_approved_notification-cbuild_graphic_refused_notification-actions-listened-to) |
 | `_cbuild_graphic_waiting_sent` (order meta) | 1.10.0 | **@since 1.10.0.** `'1'` once "Graphic waiting for approval" has gone for the order, so it goes once. |
+| `_cbuild_graphic_to_approve` (order meta) | 1.14.0 | **@since 1.14.0.** `'1'` while one of the order's deck lines has a graphic waiting for staff's review (D-4070). [Detail](#detail-of-_cbuild_graphic_to_approve-order-meta) |
 | `creative-skateboard-builder/emails/graphic.php`, `creative-skateboard-builder/emails/plain/graphic.php` (theme templates) | 1.10.0 | **@since 1.10.0.** A theme's own copies of the emails' HTML and plain templates, found as WooCommerce finds its own. [Detail](#detail-of-creative-skateboard-builderemailsgraphicphp-creative-skateboard-builderemailsplaingraphicphp-theme-templates) |
 | `cbuild_make_print_file` (scheduled action) | 1.10.0 | **@since 1.10.0.** `( int $order, int $item )`, in a group of its own, `creative-skateboard-builder-print` (D-2835), queued once by an approval or by "Make the print file again". [Detail](#detail-of-cbuild_make_print_file-scheduled-action) |
 | `cbuild_requeue_print_files` (scheduled action) | 1.10.0 | **@since 1.10.0.** `( int $from )`, in the print files' group, queued once by each activation where any graphic is kept: walks the graphics from the `$from`th, 2,000 a run. [Detail](#detail-of-cbuild_requeue_print_files-scheduled-action) |
@@ -2328,6 +2329,12 @@ Since 1.10.0: `cbuild_graphic_not_on_deck` (named in the text below).
 - **@since 1.11.0.** On the deck's order line that keeps `_cbuild_graphic_line`, once a refused graphic the payment method couldn't refund is paid back by hand and marked so: `{by, at}`, the user who marked it (0 where a refund was recorded with no one signed in) and when, in UTC as `Y-m-d H:i:s`.
 - Written when staff press Mark as paid back in the Your own graphic box, which records WooCommerce's refund for the deck's line then (never sent through the payment method), or when a refund made another way, such as the order screen's Refund, leaves nothing of that line to refund.
 - Read only; a line without it that is refused by hand is still owed (#330, #331, D-3252).
+
+#### Detail of _cbuild_graphic_to_approve (order meta)
+
+- **@since 1.14.0.** `'1'` while one of the order's deck lines has a graphic waiting for staff's review; deleted once none does.
+- Written by checkout, by each review, and by the `to_approve_1` migration, which marks the orders placed before 1.14.0 (D-4070).
+- Read by the Overview's count and the Orders list's **Graphics to approve** view, `cbuild_to_approve`.
 
 #### Detail of cbuild_graphic_approved (action)
 

@@ -39,6 +39,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4111 · WooCommerce Home's task is added at once where the builder's admin hooks are built after `init`, amending D-4073 · 2026-12-23](D-4111.md)
 - [D-4112 · The Products list names its view of the decks that take a graphic, as the Orders list does · 2026-12-23](D-4112.md)
 - [D-4113 · Kits that set their own features is drawn as the shut cards above it, amending D-4075 · 2026-12-23](D-4113.md)
+- [D-4165 · 1.14.0 closes without waiting for the owner's second batch of UX notes; notes sent before its pull request join it, later ones go to milestone 25 · 2026-12-23](D-4165.md)
 
 ## 1.13.0
 

@@ -73,6 +73,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2120 · Milestone 19 is trimmed: fast-check and the OpenSSF silver practices move to milestone 20 · 2026-12-06](decisions/D-2120.md)
 - [D-3460 · CLAUDE.md takes lane I's catch-up diff and this lane's gates and tools · 2026-12-14](decisions/D-3460.md)
 - [D-3605 · #340, #318 and #93 move to milestone 22, each armed for its next failure · 2026-12-14](decisions/D-3605.md)
+- [D-4165 · 1.14.0 closes without waiting for the owner's second batch of UX notes; notes sent before its pull request join it, later ones go to milestone 25 · 2026-12-23](decisions/D-4165.md)
 
 ### Architecture
 
@@ -2671,4 +2672,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4097 to D-4099
 - D-4102 to D-4104
 - D-4109 to D-4110
-- D-4114 to D-4115
+- D-4114 to D-4164
