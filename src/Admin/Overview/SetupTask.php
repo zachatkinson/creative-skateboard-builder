@@ -11,8 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Overview;
 
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\Task;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
-use CreativeBranding\SkateboardBuilder\Admin\BuilderPage;
-use CreativeBranding\SkateboardBuilder\Admin\BuilderTabs;
+use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -100,7 +99,7 @@ final class SetupTask extends Task {
 	 * @since 1.14.0
 	 */
 	public function get_action_url() {
-		return BuilderPage::url( BuilderTabs::OVERVIEW );
+		return OverviewScreen::url();
 	}
 
 	/**

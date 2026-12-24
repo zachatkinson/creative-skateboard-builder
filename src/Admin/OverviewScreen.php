@@ -151,7 +151,7 @@ final class OverviewScreen {
 		$health = HealthRows::of();
 		$nonce  = self::NONCE;
 		$back   = self::url();
-		$add    = admin_url( 'post-new.php?post_type=product' );
+		$add    = Links::newProductUrl();
 		include CBUILD_PATH . 'templates/admin/overview.php';
 	}
 

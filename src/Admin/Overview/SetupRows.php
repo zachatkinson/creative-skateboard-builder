@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Overview;
 
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
-use CreativeBranding\SkateboardBuilder\Admin\SettingsTab;
 use CreativeBranding\SkateboardBuilder\Domain\Setup\SetupFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Setup\SetupStep;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -38,10 +37,10 @@ final class SetupRows {
 	public static function of( SetupFacts $facts ): array {
 		$kits  = Links::kitsUrl();
 		$words = array(
-			SetupStep::Kit->value   => array( __( 'Make a kit', 'creative-skateboard-builder' ), admin_url( 'post-new.php?post_type=product' ), __( 'Add a product', 'creative-skateboard-builder' ) ),
+			SetupStep::Kit->value   => array( __( 'Make a kit', 'creative-skateboard-builder' ), Links::newProductUrl(), __( 'Add a product', 'creative-skateboard-builder' ) ),
 			SetupStep::Parts->value => array( __( 'Give each slot its parts', 'creative-skateboard-builder' ), CheckScreen::url(), __( 'See what the check found', 'creative-skateboard-builder' ) ),
-			SetupStep::Decks->value => array( __( 'Choose the decks that take a shopper\'s graphic', 'creative-skateboard-builder' ), admin_url( 'edit.php?post_type=product' ), __( 'Open the products', 'creative-skateboard-builder' ) ),
-			SetupStep::Lead->value  => array( __( 'Set the print lead time', 'creative-skateboard-builder' ), admin_url( 'admin.php?page=wc-settings&tab=' . SettingsTab::ID ), __( 'Open the setting', 'creative-skateboard-builder' ) ),
+			SetupStep::Decks->value => array( __( 'Choose the decks that take a shopper\'s graphic', 'creative-skateboard-builder' ), Links::productsUrl(), __( 'Open the products', 'creative-skateboard-builder' ) ),
+			SetupStep::Lead->value  => array( __( 'Set the print lead time', 'creative-skateboard-builder' ), Links::settingsUrl(), __( 'Open the setting', 'creative-skateboard-builder' ) ),
 			SetupStep::Page->value  => array( __( 'Put the builder on a page', 'creative-skateboard-builder' ), $kits, __( 'Open the kits', 'creative-skateboard-builder' ) ),
 			SetupStep::Check->value => array( __( 'Run the Catalogue check', 'creative-skateboard-builder' ), CheckScreen::url(), __( 'Open the check', 'creative-skateboard-builder' ) ),
 		);

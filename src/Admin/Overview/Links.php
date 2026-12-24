@@ -14,6 +14,7 @@ use Automattic\WooCommerce\Admin\Features\OnboardingTasks\Task;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
 use Closure;
+use CreativeBranding\SkateboardBuilder\Admin\SettingsTab;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ToApprove;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
@@ -80,7 +81,7 @@ final class Links {
 	 * @since 1.14.0
 	 */
 	public static function decksUrl(): string {
-		return add_query_arg( self::DECKS, '1', admin_url( 'edit.php?post_type=product' ) );
+		return add_query_arg( self::DECKS, '1', self::productsUrl() );
 	}
 
 	/**
@@ -89,7 +90,34 @@ final class Links {
 	 * @since 1.14.0
 	 */
 	public static function kitsUrl(): string {
-		return add_query_arg( 'product_type', Options::productTypes()[0], admin_url( 'edit.php?post_type=product' ) );
+		return add_query_arg( 'product_type', Options::productTypes()[0], self::productsUrl() );
+	}
+
+	/**
+	 * The Products list's address.
+	 *
+	 * @since 1.14.0
+	 */
+	public static function productsUrl(): string {
+		return admin_url( 'edit.php?post_type=product' );
+	}
+
+	/**
+	 * A new product's address.
+	 *
+	 * @since 1.14.0
+	 */
+	public static function newProductUrl(): string {
+		return admin_url( 'post-new.php?post_type=product' );
+	}
+
+	/**
+	 * The shop's settings tab for the builder, under WooCommerce > Settings.
+	 *
+	 * @since 1.14.0
+	 */
+	public static function settingsUrl(): string {
+		return admin_url( 'admin.php?page=wc-settings&tab=' . SettingsTab::ID );
 	}
 
 	/**
