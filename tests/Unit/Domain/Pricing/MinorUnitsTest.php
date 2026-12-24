@@ -36,6 +36,7 @@ final class MinorUnitsTest extends TestCase {
 			'nothing'                => array( '0', 2, 0, '0.00' ),
 			'a negative'             => array( '-3.50', 2, -350, '-3.50' ),
 			'not a number'           => array( 'free', 2, 0, '0.00' ),
+			'a number, then words'   => array( '12 dollars', 2, 0, '0.00' ),
 			'decimals below nothing' => array( '7.4', -1, 7, '7' ),
 		);
 	}

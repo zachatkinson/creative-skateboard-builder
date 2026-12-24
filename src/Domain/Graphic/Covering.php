@@ -97,8 +97,9 @@ final class Covering {
 	 * @return array{0: float, 1: float}
 	 */
 	private static function capped( float $x, float $y ): array {
-		$far = max( abs( $x ), abs( $y ) );
-		return $far <= self::FARTHEST ? array( $x, $y ) : array( $x * self::FARTHEST / $far, $y * self::FARTHEST / $far );
+		// Within the farthest the scale is exactly 1, so the middle is as it was, with no boundary to fall either side of.
+		$scale = self::FARTHEST / max( abs( $x ), abs( $y ), self::FARTHEST );
+		return array( $x * $scale, $y * $scale );
 	}
 
 	/**
