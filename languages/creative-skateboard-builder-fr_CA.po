@@ -2203,7 +2203,7 @@ msgstr "Ouvrir la vérification"
 #. translators: 1: how many steps are done, such as 3. 2: how many there are, such as 6.
 #: src/Admin/Overview/SetupRows.php:71
 #, php-format
-msgid "%1$s of %2$s step done"
+msgid "%1$s of %2$s steps done"
 msgid_plural "%1$s of %2$s steps done"
 msgstr[0] "%1$s étape sur %2$s faite"
 msgstr[1] "%1$s étapes sur %2$s faites"
