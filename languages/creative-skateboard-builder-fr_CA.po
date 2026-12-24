@@ -2344,7 +2344,7 @@ msgstr "Accepte votre propre image"
 #: src/Admin/PartSpecs/GraphicBox.php:57
 #, php-format
 msgid "Tick for a blank deck. Where a kit's \"%s\" switch is on, a shopper's graphic is printed on it in place of this deck's picture."
-msgstr "Pour une planche vierge. Si un ensemble offre « %s », l’image du client y est imprimée à la place de celle de la planche."
+msgstr "Pour une planche vierge. Si un ensemble offre « %s », l’image du client y est imprimée à la place de celle de la planche."
 
 #: src/Admin/PartSpecs/Groups.php:192
 msgid "Sold in sets"
@@ -2911,13 +2911,13 @@ msgstr "Images des clients"
 #: src/Admin/Settings/Cards.php:94
 #, php-format
 msgid "How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose \"%s\" switch is on offers an upload, on a deck that takes one. A build that holds a shopper's graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it."
-msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option « %s » est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
+msgstr "La taille d’une image qu’un client peut téléverser, combien un client en conserve, et combien de temps chacune est conservée. Seul un ensemble dont l’option « %s » est activée propose un téléversement, sur une planche qui l’accepte. Un montage qui porte l’image d’un client va au panier une fois que le client en confirme l’épreuve, et il est imprimé une fois que l’équipe l’approuve."
 
 #. translators: A card's help, 140 characters at most. %s: the Build tab's switch, Your own graphic.
 #: src/Admin/Settings/Cards.php:95
 #, php-format
 msgid "Only a kit whose \"%s\" switch is on offers an upload. Staff approve a confirmed proof before it is printed."
-msgstr "Seul un ensemble avec l’option « %s » activée propose un téléversement. L’équipe approuve l’épreuve confirmée avant impression."
+msgstr "Seul un ensemble avec l’option « %s » activée propose un téléversement. L’équipe approuve l’épreuve confirmée avant impression."
 
 #: src/Admin/Settings/Cards.php:99
 msgid "Proofs, approval and printing"
