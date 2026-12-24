@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SafeEdge;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -253,13 +254,12 @@ final class CoveringTest extends TestCase {
 	 * A placement kept is kept again as it is, for any placement the pattern reads (D-3820), where a middle brought back
 	 * past seven digits was capped off the rule and moved again on the next save (the 1.14.0 audit's TDOM-C1). A seeded
 	 * walk (Mt19937, seed 1) over long and wide art, any middle, width and turn, with the walk's first break pinned. It
-	 * covers the usual deck only, not each shape's.
+	 * covers the usual deck only, not each shape's. The walk is in the group `invariant`, which the domain's path coverage
+	 * and Infection leave out, as D-059 has it; the pinned case is the next test, which they read.
 	 */
+	#[Group( 'invariant' )]
 	public function test_a_placement_kept_is_kept_again_as_it_is_for_any_placement(): void {
-		$deck = Decks::usual();
-		$art  = new ArtSize( 54, 2222 );
-		$kept = Covering::kept( $deck, $art, new Placement( -4697618, -9950241, 66715619, 353 ) );
-		self::assertEquals( $kept, Covering::kept( $deck, $art, $kept ), 'the pinned case' );
+		$deck   = Decks::usual();
 		$random = new Randomizer( new Mt19937( 1 ) );
 		$moved  = array();
 		for ( $walk = 0; $walk < 20000; ++$walk ) {
@@ -271,5 +271,16 @@ final class CoveringTest extends TestCase {
 			}
 		}
 		self::assertSame( array(), $moved );
+	}
+
+	/**
+	 * The walk's first break, pinned: a middle brought back past seven digits along a turned graphic's own line is kept
+	 * again where it was (TDOM-C1, D-4116).
+	 */
+	public function test_a_placement_brought_back_past_seven_digits_is_kept_again_as_it_is(): void {
+		$deck = Decks::usual();
+		$art  = new ArtSize( 54, 2222 );
+		$kept = Covering::kept( $deck, $art, new Placement( -4697618, -9950241, 66715619, 353 ) );
+		self::assertEquals( $kept, Covering::kept( $deck, $art, $kept ) );
 	}
 }
