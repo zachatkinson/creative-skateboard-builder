@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
@@ -76,13 +77,6 @@ final class GraphicForm implements Hookable {
 	public const string NONCE = '_wpnonce';
 
 	/**
-	 * The editor's ID in the page, which the form comes back to (UX-5, D-2257).
-	 *
-	 * @since 1.9.0
-	 */
-	public const string AT = 'cbuild-graphic';
-
-	/**
 	 * The code a form past the rate limit comes back with.
 	 *
 	 * @since 1.9.0
@@ -129,7 +123,7 @@ final class GraphicForm implements Hookable {
 		// What was asked, read to word the address alone: GraphicFormAnswer has checked the form's nonce.
 		$upload = 'upload' === PostedField::of( self::ASK )->key();
 		// From 1.13.0 a graphic placed in deck-alone mode comes back to the choice's heading (#374, D-3813).
-		if ( null !== $back && wp_safe_redirect( AloneMode::back( $back, self::AT, $upload ), 303 ) ) {
+		if ( null !== $back && wp_safe_redirect( AloneMode::back( $back, BuilderAnchors::GRAPHIC, $upload ), 303 ) ) {
 			exit;
 		}
 	}

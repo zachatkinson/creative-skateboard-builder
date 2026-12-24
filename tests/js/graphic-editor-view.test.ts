@@ -252,7 +252,7 @@ describe( "Preview in 3D and the artwork's end", () => {
 		const shop = state();
 		scened( shop );
 		document.body.innerHTML =
-			'<section id="cbuild-graphic"><button class="cbuild-graphic__preview">Preview in 3D</button></section>';
+			'<section class="cbuild-graphic" id="cbuild-graphic"><button class="cbuild-graphic__preview">Preview in 3D</button></section>';
 		shop.graphicPreview = true;
 		await back( shop );
 		expect( shop.graphicPreview ).toBe( false );
