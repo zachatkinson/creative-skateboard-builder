@@ -283,6 +283,63 @@ describe( 'Navigator', () => {
 		expect( order ).toEqual( [ 'kept deck', 'shown kept' ] );
 	} );
 
+	// The 1.14.0 audit's TJS-1: `kept` runs only on the answer the page will show, after its readying, after a newer
+	// move has had its chance to take its place, and once the page holds the view's markup.
+	it( 'writes what the page kept only once the answer is readied, still the latest, and drawn (#418)', async () => {
+		const h = harness();
+		const order: string[] = [];
+		h.deps.show = ( v ) => {
+			order.push( `shown ${ String( v.step ) }` );
+			return 'replace';
+		};
+		let ready = (): void => undefined;
+		h.deps.settle = () =>
+			new Promise< void >( ( resolve ) => {
+				ready = resolve;
+			} );
+		const kept = ( v: View ) => {
+			order.push( `kept ${ String( v.step ) }` );
+		};
+		const navigator = new Navigator( h.deps );
+		navigator.go( { fields: STEP, fallback: () => undefined, kept } );
+		h.reply( answer( { view: view( 'https://shop.example/?a' ) } ) );
+		await settle();
+		expect( order, 'nothing kept while the answer is readied' ).toEqual(
+			[]
+		);
+		ready();
+		await settle();
+		expect( order ).toEqual( [ 'kept deck', 'shown deck' ] );
+
+		// A newer move while the first is readied: the first's answer is never kept.
+		order.length = 0;
+		navigator.go( {
+			fields: STEP,
+			fallback: () => undefined,
+			kept: () => order.push( 'kept first' ),
+		} );
+		h.reply( answer( { view: view( 'https://shop.example/?b' ) } ) );
+		await settle();
+		const first = ready;
+		navigator.go( { fields: STEP, fallback: () => undefined, kept } );
+		first();
+		await settle();
+		expect( order, 'the first move given up' ).toEqual( [] );
+
+		// A view the page was rendered without: the fallback, and nothing kept.
+		const drawn = harness();
+		const fell: string[] = [];
+		drawn.deps.drawn = () => false;
+		new Navigator( drawn.deps ).go( {
+			fields: STEP,
+			fallback: () => fell.push( 'form' ),
+			kept: () => fell.push( 'kept' ),
+		} );
+		drawn.reply( answer( { view: view( 'https://shop.example/?c' ) } ) );
+		await settle();
+		expect( fell ).toEqual( [ 'form' ] );
+	} );
+
 	it( 'loads the page, by the move’s fallback, for a view whose markup the page was rendered without (D-4002)', async () => {
 		const h = harness();
 		const asked: View[] = [];
