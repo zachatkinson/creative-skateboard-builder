@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
@@ -33,11 +34,6 @@ final class Rules {
 	 * How many empty rows the riser suggestions end with.
 	 */
 	private const int SPARE = 2;
-
-	/**
-	 * The rules a switch turns on, in order.
-	 */
-	private const array KEYS = array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' );
 
 	/**
 	 * Constructor.
@@ -103,7 +99,9 @@ final class Rules {
 	public static function form( array $document ): array {
 		$on     = 0;
 		$fields = array();
-		foreach ( self::KEYS as $key ) {
+		// The rules a switch turns on, in order: those a kit's rules document switches (DOM-11).
+		$keys = array_map( static fn( RuleId $rule ): string => $rule->value, RuleId::fit() );
+		foreach ( $keys as $key ) {
 			$enabled  = true === ( self::rule( $document, $key )['enabled'] ?? false );
 			$on      += $enabled ? 1 : 0;
 			$fields[] = Cards::toggle( $key . '_on', 'rules.' . $key . '.enabled', self::name( $key ), $enabled ? '1' : '' );
@@ -113,7 +111,7 @@ final class Rules {
 			'rules_said',
 			CardTitles::of( Codes::RULES ),
 			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
-			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( self::KEYS ) ) )
+			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( $keys ) ) )
 		);
 		$card = Card::of( 'rules_card', CardTitles::of( Codes::RULES ), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )

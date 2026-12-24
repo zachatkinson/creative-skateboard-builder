@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -290,5 +292,16 @@ final class RulesTest extends TestCase {
 			self::assertSame( (string) $row['note'], (string) ( $kit['description'] ?? '' ), $id . ': the same help' );
 		}
 		self::assertSame( 6, $seen, 'the truck\'s three and the clearance\'s three limits' );
+	}
+
+	/**
+	 * The card's switches are the fit rules a kit's rules document switches, `RuleId::fit()`, in its order, read from
+	 * there, so a rule added to it gets its switch and the count; the card kept its own list, `r1` to `r6` (the 1.14.0
+	 * audit's DOM-11). It covers the switches and the count's total; each rule's settings are the tests above.
+	 */
+	public function test_the_switches_are_the_fit_rules_read_from_rule_id(): void {
+		$switches = array_values( array_filter( array_keys( FormFields::byId( Rules::form( array() )['fields'] ) ), static fn( string $id ): bool => str_ends_with( $id, '_on' ) ) );
+		self::assertSame( array_map( static fn( RuleId $rule ): string => $rule->value . '_on', RuleId::fit() ), $switches );
+		self::assertStringNotContainsString( "'r5', 'r6'", SourceCode::code( 'src/Admin/BuildTab/Rules.php' ), 'no list of its own' );
 	}
 }
