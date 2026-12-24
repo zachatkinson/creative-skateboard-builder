@@ -33,6 +33,7 @@ final class MinorUnitsTest extends TestCase {
 			'dollars, a float'       => array( 59.95, 2, 5995, '59.95' ),
 			'dollars, half a cent'   => array( '10.005', 2, 1001, '10.01' ),
 			'dollars, whole'         => array( '12', 2, 1200, '12.00' ),
+			'dollars, a hair over'   => array( '1.10', 2, 110, '1.10' ),
 			'dinars, three'          => array( '4.125', 3, 4125, '4.125' ),
 			'nothing'                => array( '0', 2, 0, '0.00' ),
 			'a negative'             => array( '-3.50', 2, -350, '-3.50' ),

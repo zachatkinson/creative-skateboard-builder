@@ -275,12 +275,16 @@ final class CoveringTest extends TestCase {
 
 	/**
 	 * The walk's first break, pinned: a middle brought back past seven digits along a turned graphic's own line is kept
-	 * again where it was (TDOM-C1, D-4116).
+	 * again where it was (TDOM-C1, D-4116). Turned a quarter, the far side is across: the middle is brought toward the
+	 * deck's along its own line, both its coordinates by the same scale.
 	 */
 	public function test_a_placement_brought_back_past_seven_digits_is_kept_again_as_it_is(): void {
 		$deck = Decks::usual();
 		$art  = new ArtSize( 54, 2222 );
 		$kept = Covering::kept( $deck, $art, new Placement( -4697618, -9950241, 66715619, 353 ) );
 		self::assertEquals( $kept, Covering::kept( $deck, $art, $kept ) );
+		$across = Covering::kept( $deck, $art, new Placement( -9950241, -4697618, 66715619, 97 ) );
+		self::assertEquals( new Placement( -9999999, -3226569, 3251200, 97 ), $across );
+		self::assertEquals( $across, Covering::kept( $deck, $art, $across ) );
 	}
 }
