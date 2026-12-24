@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Upright;
 use CreativeBranding\SkateboardBuilder\Support\Quietly;
 use GdImage;
 
@@ -108,7 +109,7 @@ final class GdPrintSheet {
 		// it runs, 393 MB more for a 600 DPI sheet, and takes half as long again (D-3061).
 		imagefilledrectangle( $sheet, 0, 0, imagesx( $sheet ) - 1, imagesy( $sheet ) - 1, $white );
 		imagealphablending( $sheet, true );
-		if ( 0 === $layout->turn % 360 ) {
+		if ( Upright::is( $layout->turn ) ) {
 			// A graphic that is not turned is resampled straight onto the sheet, each pixel blended as it is set, which
 			// is what a copy of the scaled graphic does a pixel at a time: the same pixels, with no second image the
 			// sheet's size held and copied (D-3061).

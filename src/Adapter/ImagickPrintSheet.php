@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Upright;
 use Imagick;
 use ImagickException;
 use ImagickPixel;
@@ -87,7 +88,7 @@ final class ImagickPrintSheet {
 		$art->readImage( $coder . ':' . $from );
 		$art->setImageAlphaChannel( Imagick::ALPHACHANNEL_SET );
 		$art->resizeImage( max( 1, $layout->artWidth ), max( 1, $layout->artHeight ), Imagick::FILTER_LANCZOS, 1 );
-		if ( 0 !== $layout->turn % 360 ) {
+		if ( ! Upright::is( $layout->turn ) ) {
 			// ImageMagick turns clockwise, as the placement does, into the turned box, as GD's imagerotate() does.
 			$art->rotateImage( new ImagickPixel( 'transparent' ), $layout->turn );
 		}
