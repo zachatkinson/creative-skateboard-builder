@@ -29,7 +29,7 @@ final class LinksTest extends TestCase {
 		$kits = $this->createMock( Kits::class );
 		$kits->expects( self::never() )->method( 'ids' );
 		$approve = new MarkedOrders();
-		( new Links( $approve, new SetupState( $kits, self::createStub( GraphicDecks::class ), self::createStub( CheckRuns::class ), self::createStub( ShopStanding::class ) ) ) )->task();
+		( new Links( $approve, new SetupState( $kits, self::createStub( GraphicDecks::class ), self::createStub( CheckRuns::class ), self::createStub( ShopStanding::class ) ), self::createStub( ShopStanding::class ) ) )->task();
 		self::assertSame( array(), $approve->marked );
 	}
 }

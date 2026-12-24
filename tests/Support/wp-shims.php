@@ -255,6 +255,17 @@ if ( ! function_exists( 'add_action' ) ) {
 		return true;
 	}
 }
+// The actions run, by hook, as a unit test sets them: none unless it does (Admin\BuilderHooks' task, D-4111).
+if ( ! function_exists( 'did_action' ) ) {
+	function did_action( string $hook_name ): int {
+		return (int) ( $GLOBALS['cbuild_test_did'][ $hook_name ] ?? 0 );
+	}
+}
+if ( ! function_exists( 'doing_action' ) ) {
+	function doing_action( ?string $hook_name = null ): bool {
+		return false;
+	}
+}
 // The filters added, by hook, for Admin\BuilderHooks' lists (#391): a test reads and clears them.
 if ( ! function_exists( 'add_filter' ) ) {
 	function add_filter( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {

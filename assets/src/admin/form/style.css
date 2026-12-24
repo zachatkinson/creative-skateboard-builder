@@ -271,3 +271,57 @@
 		text-align: start;
 	}
 }
+
+/*
+ * "Kits that set their own features" under Settings, a `<details>` card the server draws (D-4075), drawn as DataForm's
+ * shut cards above it (D-4113): full width in place of core's 520-pixel `.card`, their border and corners, the title
+ * at their 24 pixels in and their chevron on the right in place of the browser's marker, turned when open.
+ */
+details.cbuild-kits-own {
+	max-width: none;
+	margin: 16px 0 0;
+	padding: 0;
+	border: 1px solid #dbdbdb;
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+.cbuild-kits-own > summary {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 24px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.cbuild-kits-own > summary::-webkit-details-marker {
+	display: none;
+}
+
+.cbuild-kits-own > summary > h2 {
+	margin: 0;
+	font-size: 15px;
+	line-height: 20px;
+}
+
+/* The title and the count each shrink by their text, as DataForm's do, the count at the row's end. */
+.cbuild-kits-own__summary {
+	margin-inline-start: auto;
+	color: #707070;
+}
+
+.cbuild-kits-own__chevron {
+	flex: none;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.5;
+}
+
+.cbuild-kits-own[open] .cbuild-kits-own__chevron {
+	transform: rotate(180deg);
+}
+
+.cbuild-kits-own__body {
+	padding: 0 24px 24px;
+}

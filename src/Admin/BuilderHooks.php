@@ -128,11 +128,19 @@ final class BuilderHooks implements Hookable {
 			// wp-admin/includes/class-wp-list-table.php:554 in WordPress 7.2.
 			add_filter( "views_{$screen}", array( $this, 'views' ), 20, 1 );
 		}
+		// The Products list's view of the decks that take a graphic (D-4112).
+		add_filter( 'views_edit-product', array( $this, 'decks' ), 20, 1 );
 		// src/Internal/Admin/Orders/ListTable.php:433 in WooCommerce 11.4.0, with HPOS on.
 		add_filter( 'woocommerce_shop_order_list_table_prepare_items_query_args', array( $this, 'orders' ), 20, 1 );
 		// wp-includes/class-wp.php:408, the posts lists, after WooCommerce's own at 10, which replaces `meta_query`.
 		add_filter( 'request', array( $this, 'request' ), 20, 1 );
-		// After WooCommerce's task lists are made, which its `Features` does as it loads (TaskLists.php:70).
+		// After WooCommerce makes its task lists, at `init` 4 (Features.php:179, then TaskLists.php:70 in WooCommerce
+		// 11.4.0). On wp-admin these hooks are built before `init`; on a REST request at `rest_api_init`, after it
+		// (Plugin.php:175), where the task is added at once, before the tasks route reads the lists (D-4111).
+		if ( did_action( 'init' ) > 0 && ! doing_action( 'init' ) ) {
+			$this->task();
+			return;
+		}
 		add_action( 'init', array( $this, 'task' ), 20, 0 );
 	}
 
@@ -146,6 +154,18 @@ final class BuilderHooks implements Hookable {
 	 */
 	public function views( mixed $views ): mixed {
 		return null === $this->lists ? $views : ( $this->lists )()->views( $views );
+	}
+
+	/**
+	 * The Products list's views, with the decks that take a graphic.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param mixed $views The list's views.
+	 * @return mixed
+	 */
+	public function decks( mixed $views ): mixed {
+		return null === $this->lists ? $views : ( $this->lists )()->decks( $views );
 	}
 
 	/**

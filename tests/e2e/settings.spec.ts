@@ -267,6 +267,64 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 	// The pre-audit walkthrough's defect 11 (D-3296): DataForm's number control brought 250 down to 200 as it was left,
 	// and the save said only "Your settings have been saved.". A whole number past its range is now sent as typed, and
 	// the server refuses it on its field, as the form with no script has it.
+	test( "the kits' own features card is drawn as the shut cards above it: full width, its title where theirs is and its chevron on the right", async ( {
+		page,
+	} ) => {
+		// The suite's shop has kits that set features of their own (fixtures/shop.php), so the card is drawn (D-4075).
+		await login( page );
+		await page.goto( TAB );
+		const above = page
+			.locator( '.cbuild-form__app' )
+			.getByRole( 'button', { name: 'Advanced: visitor requests' } );
+		const own = page.locator( 'details.cbuild-kits-own' );
+		const summary = own.locator( 'summary' );
+		await expect( summary ).toBeVisible();
+		const box = async ( one: ReturnType< Page[ 'locator' ] > ) =>
+			( await one.boundingBox() )!;
+		// Where a line starts, in the page's direction: the right edge in right-to-left.
+		const rtl = await page.evaluate(
+			() => 'rtl' === getComputedStyle( document.body ).direction
+		);
+		const start = ( one: { x: number; width: number } ) =>
+			rtl ? one.x + one.width : one.x;
+		const theirs = await box( above );
+		const mine = await box( summary );
+		expect( Math.abs( mine.x - theirs.x ) ).toBeLessThanOrEqual( 1 );
+		expect( Math.abs( mine.width - theirs.width ) ).toBeLessThanOrEqual(
+			2
+		);
+		const theirTitle = await box(
+			above.getByText( 'Advanced: visitor requests', { exact: true } )
+		);
+		const myTitle = await box(
+			summary.getByRole( 'heading', {
+				name: 'Kits that set their own features',
+			} )
+		);
+		expect(
+			Math.abs( start( myTitle ) - start( theirTitle ) )
+		).toBeLessThanOrEqual( 1 );
+		// The title is not squeezed by the count beside it, at a phone's width too: at least as wide as the count.
+		const count = await box(
+			summary.locator( '.cbuild-kits-own__summary' )
+		);
+		expect( myTitle.width ).toBeGreaterThanOrEqual( count.width * 0.8 );
+		const theirChevron = await box( above.locator( 'svg' ).last() );
+		const myChevron = await box( summary.locator( 'svg' ) );
+		expect(
+			Math.abs( start( myChevron ) - start( theirChevron ) )
+		).toBeLessThanOrEqual( 1 );
+
+		await summary.click();
+		await expect( own ).toHaveAttribute( 'open', '' );
+		await expect( own.getByRole( 'table' ) ).toBeVisible();
+		await axe(
+			page,
+			"the kits' own features, open",
+			'details.cbuild-kits-own'
+		);
+	} );
+
 	test( 'a whole number past its range is refused on its field, not brought within it unsaid', async ( {
 		page,
 	} ) => {

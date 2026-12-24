@@ -33,6 +33,9 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](D-4100.md)
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](D-4101.md)
 - [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](D-4105.md)
+- [D-4111 · WooCommerce Home's task is added at once where the builder's admin hooks are built after `init`, amending D-4073 · 2026-12-23](D-4111.md)
+- [D-4112 · The Products list names its view of the decks that take a graphic, as the Orders list does · 2026-12-23](D-4112.md)
+- [D-4113 · Kits that set their own features is drawn as the shut cards above it, amending D-4075 · 2026-12-23](D-4113.md)
 
 ## 1.13.0
 
