@@ -85,10 +85,6 @@ $-deck-block: 7rem;
 	@include cbuild-thumb;
 }
 
-:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
-	grid-template-columns: minmax(0, 1fr);
-}
-
 /* Its words by their classes, not `> *`: a compound after a `:has()` that names nothing makes Chromium restyle the whole
    list of cards at each focus and pick (#268, D-2471). */
 :where(
@@ -291,6 +287,12 @@ $-deck-block: 7rem;
 	padding-inline-end: 1.75rem;
 }
 
+/* A card with no photo, compact or not, has the one column: after the compact body's two, so one rule holds both
+   (D-4108). */
+:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
 :where(.cbuild-cards--compact) :where(.cbuild-card__photo) {
 	inline-size: 100%;
 	block-size: $-deck-block;
@@ -303,11 +305,6 @@ $-deck-block: 7rem;
 // 1,500 px placeholder height. Set at `.cbuild` weight, as the theme's lists are (D-321).
 .cbuild .cbuild-cards--compact .cbuild-card__photo {
 	block-size: $-deck-block;
-}
-
-:where(.cbuild-cards--compact)
-	:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
-	grid-template-columns: minmax(0, 1fr);
 }
 
 :where(.cbuild-cards--compact) :where(.cbuild-card__about) {

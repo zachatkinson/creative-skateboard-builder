@@ -121,7 +121,7 @@ final class ArtView {
 		$bare  = Covering::bare( $placed->size, $art, $at );
 		$words = array(
 			// From 1.14.0 where it is, first, so each placement changes what is said and is said once (#411, D-4101).
-			'place'      => PlaceWords::of( $at, $placed->size ),
+			'place'      => PlaceWords::of( $at, $placed->size, $art ),
 			// Fit to deck named only where it makes the graphic smaller, and so sharper (D-3297), by the rule the review's
 			// summary asks too (#364, D-3710).
 			'resolution' => ArtWords::resolution( $placed->placed, FitAdvice::sharpens( $placed->size, $art, $at ) ),

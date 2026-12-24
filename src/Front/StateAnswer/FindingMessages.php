@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Words\FindingWords;
+use CreativeBranding\SkateboardBuilder\Words\RiserWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,9 +30,11 @@ final class FindingMessages {
 	 * @since 1.7.0
 	 *
 	 * @param list<Finding> $findings The findings.
+	 * @param string        $slot     The slot of the option they are on, from 1.14.0, or empty: a riser's own short
+	 *                                label says whether it is enough (D-4107).
 	 * @return list<array{rule: string, code: string, severity: string, text: string, short: string}>
 	 */
-	public static function of( array $findings ): array {
+	public static function of( array $findings, string $slot = '' ): array {
 		$messages = array();
 		foreach ( $findings as $finding ) {
 			$messages[] = array(
@@ -38,7 +42,7 @@ final class FindingMessages {
 				'code'     => $finding->code->value,
 				'severity' => $finding->severity->value,
 				'text'     => FindingWords::finding( $finding ),
-				'short'    => FindingWords::short( $finding ),
+				'short'    => SlotKey::RISERS === $slot ? RiserWords::short( $finding ) : FindingWords::short( $finding ),
 			);
 		}
 		return $messages;

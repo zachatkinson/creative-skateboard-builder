@@ -77,7 +77,7 @@ final class OptionAnswer {
 			'quantity'    => $option->quantity,
 			'picked'      => $option->part->id === $step?->picked?->part->id,
 			'recommended' => $option->part->id === $step?->recommended?->part->id,
-			'messages'    => FindingMessages::of( $option->findings ),
+			'messages'    => FindingMessages::of( $option->findings, $slot ),
 			// A card as it is listed: the large photo is the picture's alone (#82), and would add to every card.
 			'card'        => isset( $this->cards[ $option->part->id ] ) ? self::listed( $this->cards[ $option->part->id ] ) : null,
 			// From 1.1.0, on the deck step: the board the deck would draw alone, so its image can be fetched as the

@@ -132,6 +132,17 @@ final class BuilderRisersTest extends BuilderTestCase {
 		self::assertSame( 'Fits your trucks', $cards[301]['fit'], 'wheels under it say what they fit' );
 	}
 
+	// W6 of the M24 walkthrough (D-4107): on the risers step, a riser too thin for the wheels said the wheels' sentence,
+	// "Needs ¼″ risers with your trucks", as if it named a different riser. Each riser card says what it is for these
+	// wheels: the thin one that it is too thin and what they need, the one that makes the room that it fits.
+	public function test_each_risers_card_says_whether_it_is_enough_for_the_wheels(): void {
+		$step  = $this->show( new BuildLink( array( SlotKey::DECK => 101, SlotKey::TRUCKS => 139, SlotKey::WHEELS => 303 ), null, SlotKey::RISERS ) )['view']['step'];
+		$fits  = array_column( $step['options'], 'fit', 'id' );
+		self::assertContains( 'Too thin for your wheels, which need ¼″', $fits, 'the thin riser says it is too thin' );
+		self::assertNotContains( 'Needs ¼″ risers with your trucks', $fits, 'no riser card says the wheels\' sentence' );
+		self::assertContains( 'Fits your trucks and wheels', $fits, 'the riser that makes the room fits' );
+	}
+
 	public function test_wheels_that_need_risers_keep_the_risers_step_even_with_no_risers_chosen(): void {
 		$picks = array(
 			SlotKey::DECK   => 101,

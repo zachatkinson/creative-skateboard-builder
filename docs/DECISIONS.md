@@ -591,6 +591,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4094 · The view the editor asks for again keeps what the shopper did while it was on its way · 2026-12-23](decisions/D-4094.md)
 - [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](decisions/D-4100.md)
 - [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](decisions/D-4105.md)
+- [D-4107 · A riser card says whether it is enough for the wheels · 2026-12-23](decisions/D-4107.md)
 
 ### Accessibility
 
@@ -659,6 +660,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4083 · Two builds of one kit are named apart in the carts' names, Edit build and remove · 2026-12-23](decisions/D-4083.md)
 - [D-4084 · The review's heading is the step's h2 alone, and the proof's heading sits under it as an h3 · 2026-12-23](decisions/D-4084.md)
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](decisions/D-4101.md)
+- [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
+- [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
 
 ### Motion
 
