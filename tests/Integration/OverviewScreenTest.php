@@ -450,8 +450,15 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		$document = ShopSwitches::set( $document, 'guide', false );
 		$own      = KitFactory::kit( 'Kit & its own', array( Options::META_KIT_SETTINGS => $document ) );
 		KitFactory::kit( 'Same as the shop', array( Options::META_KIT_SETTINGS => ShopSwitches::owned( ShopSwitches::read( null )->fresh() ) ) );
+		// The 1.14.0 audit's SRV-3 (D-4163): a kit never set up, its own settings stored but no slots, is left out of
+		// both lists, the Overview's and the settings' 1.13.0 one, as SetUpKits reads them.
+		$never = KitFactory::kit( 'Never set up', array( Options::META_KIT_SETTINGS => $document ) );
+		delete_post_meta( $never->get_id(), Options::META_KIT_SLOTS );
 		$differs = $this->service( ShopStanding::class )->differing();
 		self::assertSame( array( $own->get_id() ), array_keys( $differs ), 'a kit that sets each feature at the shop\'s value differs in nothing' );
+		$overriding = array_keys( $this->service( ShopDefaults::class )->overriding() );
+		self::assertContains( $own->get_id(), $overriding );
+		self::assertNotContains( $never->get_id(), $overriding, 'the settings\' 1.13.0 list leaves out a kit never set up too' );
 		self::assertSame( array( 'guide' => false ), $differs[ $own->get_id() ]['differs'] );
 
 		$page = $this->service( SettingsPage::class );
