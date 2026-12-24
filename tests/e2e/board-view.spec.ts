@@ -1,4 +1,6 @@
 import { axe } from './support/axe';
+import { probing, still } from './support/probe';
+import { answerDrawn } from './support/state';
 import { expect, expectedWarnings, test, Page } from './support/test';
 import { build, fixture, withoutWebGL } from './support/three-d';
 import { drawsWebGL } from './support/webgl';
@@ -156,6 +158,9 @@ test.describe( 'Board view (1.5.0)', () => {
 				stopped.push( message.text() );
 			}
 		} );
+		// The probe, so each pick waits for the view to be still: #269's stop came with the pick's texture (D-2178), after
+		// the radio is checked (the 1.14.0 audit's TJS-5).
+		await probing( page );
 		await page.goto( build( fixture().three.first ) );
 		test.skip(
 			! ( await drawsWebGL( page ) ),
@@ -194,12 +199,12 @@ test.describe( 'Board view (1.5.0)', () => {
 			'Builder test wheels 52',
 			'Builder test wheels 54',
 		] ) {
-			await page
-				.getByRole( 'radio', { name: `Choose ${ name }` } )
-				.check();
-			await expect(
-				page.getByRole( 'radio', { name: `Choose ${ name }` } )
-			).toBeChecked();
+			const radio = page.getByRole( 'radio', {
+				name: `Choose ${ name }`,
+			} );
+			await answerDrawn( page, () => radio.check() );
+			await expect( radio ).toBeChecked();
+			await still( page );
 			await expect( canvas, `3D after ${ name }` ).toBeVisible();
 			await expect( failed ).toBeHidden();
 		}

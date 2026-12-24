@@ -1,4 +1,5 @@
 import { answerDrawn } from './support/state';
+import { still } from './support/probe';
 import {
 	build,
 	failures,
@@ -164,6 +165,8 @@ test.describe( '3D view (milestone 14)', () => {
 			exact: true,
 		} );
 		await answerDrawn( page, () => grip.check() );
+		// D-2364's fall came once the grip's texture arrived, after the answer is drawn: the view still first (TJS-6).
+		await still( page );
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 		await expect( page.locator( '.cbuild-picture--flat' ) ).toHaveCount(
 			0
