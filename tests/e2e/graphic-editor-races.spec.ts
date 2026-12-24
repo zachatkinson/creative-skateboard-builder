@@ -155,7 +155,8 @@ test.describe( 'the graphic editor’s round trips', () => {
 		await editor.locator( 'input[type=file]' ).setInputFiles( BLACK );
 		await uploads.seen;
 		// The removal answers first, then the upload: the order the review saw. The upload chosen since holds the editor,
-		// so the removal asks no view (D-4079): every view asked from its answer until the fit is sent is counted.
+		// so the removal asks no view (D-4079): every view of the deck step, the editor's, asked from its answer until
+		// the fit is sent is counted. Next's answer, asked ahead for the trucks step (D-355), is not the removal's.
 		const views: string[] = [];
 		let fitting = false;
 		page.on( 'request', ( request ) => {
@@ -165,7 +166,12 @@ test.describe( 'the graphic editor’s round trips', () => {
 			) {
 				fitting = true;
 			}
-			if ( ! fitting && request.url().includes( '/state' ) ) {
+			if (
+				! fitting &&
+				request.url().includes( '/state' ) &&
+				'deck' ===
+					new URL( request.url() ).searchParams.get( 'cbuild[step]' )
+			) {
 				views.push( request.url() );
 			}
 		} );
