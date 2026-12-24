@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitLayout;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -78,5 +80,15 @@ final class KitLayoutTest extends TestCase {
 		} catch ( InvalidDocument $refused ) {
 			self::assertSame( $code, $refused->reason->value );
 		}
+	}
+
+	/**
+	 * A kit with no layout stored reads as an empty layout of the version, each choice's first, so a choice's order
+	 * changed in one place changes both; the null branch named each enum's case by hand (the 1.14.0 audit's DOM-16, as
+	 * `KitSettings` ended in S1-14). They agree today, so the equality guards a reorder and the structural half fails.
+	 */
+	public function test_no_layout_reads_as_an_empty_layout_of_the_version(): void {
+		self::assertEquals( KitLayout::fromDocument( array( 'schema_version' => Fields::VERSION ) ), KitLayout::fromDocument( null ) );
+		self::assertStringNotContainsString( 'StageSide::Left', SourceCode::code( 'src/Domain/Kit/KitLayout.php' ) );
 	}
 }

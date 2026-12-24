@@ -41,10 +41,8 @@ final readonly class KitLayout {
 	 * @throws InvalidDocument When it breaks the document's shape.
 	 */
 	public static function fromDocument( mixed $document ): self {
-		if ( null === $document ) {
-			return new self( StageSide::Left->value, BoardSize::Large->value, ShelfSearch::CreativeSearch->value, Motion::Playful->value, true );
-		}
-		$root = Fields::document( $document );
+		// None stored reads as an empty layout of the version: each choice's first, written once (DOM-16, as S1-14).
+		$root = Fields::document( $document ?? array( 'schema_version' => Fields::VERSION ) );
 		// A layout saved before 1.1.0 has no show_presets, and shows its ready builds as it did.
 		$shows = ! $root->has( LayoutKeys::SHOW_PRESETS ) || $root->flag( LayoutKeys::SHOW_PRESETS );
 		return new self( $root->choice( LayoutKeys::STAGE_SIDE, StageSide::values() ), $root->choice( LayoutKeys::BOARD_SIZE, BoardSize::values() ), $root->choice( LayoutKeys::SEARCH, ShelfSearch::values() ), $root->choice( LayoutKeys::MOTION, Motion::values() ), $shows );
