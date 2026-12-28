@@ -325,6 +325,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](decisions/D-3982.md)
 - [D-4148 · An origin folds the scheme's own port, in Support\Origin · 2026-12-23](decisions/D-4148.md)
 - [D-4170 · The Catalogue check's notice and Site Health keep their own words for a run that keeps no part out · 2026-12-28](decisions/D-4170.md)
+- [D-4181 · A refused write to the spec index throws · 2026-12-28](decisions/D-4181.md)
 
 ### Kits and their settings
 
@@ -420,6 +421,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](decisions/D-4014.md)
 - [D-4057 · A deck page's shipping line is the shop's, and reads the graphic's lead from the public setting · 2026-12-22](decisions/D-4057.md)
 - [D-4174 · The build ability and the state route keep their own refusal order · 2026-12-28](decisions/D-4174.md)
+- [D-4183 · The abilities answer a failure they did not expect as the state route does · 2026-12-28](decisions/D-4183.md)
 
 ### The builder page
 
@@ -686,6 +688,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](decisions/D-4101.md)
 - [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
 - [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
+- [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](decisions/D-4184.md)
 
 ### Motion
 
@@ -949,6 +952,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4145 · The setup list's hidden flag is listed in PRIVACY.md · 2026-12-23](decisions/D-4145.md)
 - [D-4151 · The saved build's export applies the currency's decimals through MinorUnits · 2026-12-23](decisions/D-4151.md)
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
+- [D-4179 · The eraser reads the session through the shop's own session handler · 2026-12-28](decisions/D-4179.md)
 
 ### SEO and sharing
 
@@ -1122,6 +1126,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](decisions/D-4081.md)
 - [D-4121 · The builder's styles back at 10,512 B: the release audit's dead rules paid for W3 · 2026-12-23](decisions/D-4121.md)
 - [D-4146 · The Overview has a benchmark at 2,000 parts, with HPOS on and off and 1 and 25 orders waiting · 2026-12-23](decisions/D-4146.md)
+- [D-4180 · The orders list's Assembly column asks the kits' IDs once a request · 2026-12-28](decisions/D-4180.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -1208,6 +1213,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4173 · PartSpecs\Refusals, Capability::held() and Health::since() go in 1.15.0, not 1.14.0 · 2026-12-28](decisions/D-4173.md)
 - [D-4175 · A migration's seed keeps its values written out · 2026-12-28](decisions/D-4175.md)
 - [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](decisions/D-4176.md)
+- [D-4182 · Site Health says a stuck data update's last failure, which the log never held · 2026-12-28](decisions/D-4182.md)
 
 ### Tooling, CI and tests
 
@@ -2716,4 +2722,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4122 to D-4139
 - D-4167 to D-4169
-- D-4179 to D-4189
+- D-4185 to D-4189

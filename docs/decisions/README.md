@@ -81,6 +81,12 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](D-4176.md)
 - [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](D-4177.md)
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](D-4178.md)
+- [D-4179 · The eraser reads the session through the shop's own session handler · 2026-12-28](D-4179.md)
+- [D-4180 · The orders list's Assembly column asks the kits' IDs once a request · 2026-12-28](D-4180.md)
+- [D-4181 · A refused write to the spec index throws · 2026-12-28](D-4181.md)
+- [D-4182 · Site Health says a stuck data update's last failure, which the log never held · 2026-12-28](D-4182.md)
+- [D-4183 · The abilities answer a failure they did not expect as the state route does · 2026-12-28](D-4183.md)
+- [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](D-4184.md)
 
 ## 1.13.0
 
