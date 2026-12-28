@@ -50,6 +50,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](D-4124.md)
 - [D-4125 · PHPStan's result cache is made again when a list the dead-code detector keeps members by changes · 2026-12-28](D-4125.md)
 - [D-4126 · CI's browser jobs make the translations from the checkout's .po before the tests · 2026-12-28](D-4126.md)
+- [D-4127 · A swap is checked with the whole build only once its slot judges it fits · 2026-12-28](D-4127.md)
 - [D-4140 · The Orders list's screens and address are written once, in Support\OrdersListAddress · 2026-12-23](D-4140.md)
 - [D-4141 · The Overview's product, new-product and settings addresses are written once, in Links · 2026-12-23](D-4141.md)
 - [D-4142 · The list views are a hookable of their own, Admin scope, their services waiting for their first ask, and the boot ceiling is 63 · 2026-12-23](D-4142.md)
