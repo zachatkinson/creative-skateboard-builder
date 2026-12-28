@@ -406,6 +406,44 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		self::assertSame( 0, $wpdb->num_queries - $before, 'kept' );
 	}
 
+	// ROT-S-10: each part's card was one read of the object cache and one write, a round trip a part with Redis. A step's
+	// cards are read in one call and written in one.
+	public function test_a_steps_cards_are_read_from_the_object_cache_and_kept_in_it_in_one_call_each(): void {
+		$ids = array();
+		for ( $n = 1; $n <= 4; $n++ ) {
+			$ids[] = self::product( 'Part ' . $n );
+		}
+		$real  = $GLOBALS['wp_object_cache'];
+		// Each call the plugin makes, counted, the cache's own work left to it: get_multiple() is the real cache's.
+		$count = new class( $real ) {
+			/** @var array<string, int> */
+			public array $calls = array();
+
+			public function __construct( private object $real ) {}
+
+			/**
+			 * @param array<mixed> $args
+			 */
+			public function __call( string $name, array $args ): mixed {
+				// The group is the third argument of set() and the second of the others.
+				if ( Options::CACHE_GROUP === ( $args[ 'set' === $name ? 2 : 1 ] ?? null ) ) {
+					$this->calls[ $name ] = ( $this->calls[ $name ] ?? 0 ) + 1;
+				}
+				return $this->real->$name( ...$args );
+			}
+		};
+		$GLOBALS['wp_object_cache'] = $count; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Counted for this read, and put back.
+		try {
+			self::assertCount( 4, $this->cards()->cards( $ids ) );
+		} finally {
+			$GLOBALS['wp_object_cache'] = $real; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back.
+		}
+		self::assertSame( 0, $count->calls['get'] ?? 0, 'no card read alone' );
+		self::assertSame( 0, $count->calls['set'] ?? 0, 'no card kept alone' );
+		self::assertGreaterThanOrEqual( 1, $count->calls['get_multiple'] ?? 0 );
+		self::assertGreaterThanOrEqual( 1, $count->calls['set_multiple'] ?? 0 );
+	}
+
 	public function test_brands_are_named_as_the_shop_names_them_in_one_query_and_a_slug_with_no_brand_has_none(): void {
 		global $wpdb;
 		wp_insert_term( 'Baker &amp; Sons <b>Co</b>', 'product_brand', array( 'slug' => 'baker' ) );

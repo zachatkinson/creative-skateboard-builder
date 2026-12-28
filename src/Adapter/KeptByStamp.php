@@ -72,14 +72,22 @@ final class KeptByStamp {
 	 * @return array<int, T>
 	 */
 	public function of( string $kind, string $context, array $stamps, Closure $read, Closure $fresh ): array {
-		return ( new StampedKeep(
+		// The parts' entries read in one call and kept in one, as KeptLayers reads them (D-3785): with a persistent
+		// object cache a call is a round trip, and a step's cards were one a part each way (ROT-S-10).
+		$entries = array() === $stamps ? array() : wp_cache_get_multiple( array_map( static fn( int $id ): string => self::key( $kind, $id ), array_keys( $stamps ) ), Options::CACHE_GROUP );
+		$held    = array();
+		$found   = ( new StampedKeep(
 			$this->facts,
-			static fn( string $key ): mixed => wp_cache_get( $key, Options::CACHE_GROUP ),
-			static function ( string $key, array $entry ): void {
-				// phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime.CacheTimeUndetermined -- KeepRules::FOR, an hour, as the parts table believes an entry (D-289).
-				wp_cache_set( $key, $entry, Options::CACHE_GROUP, KeepRules::FOR );
+			static fn( string $key ): mixed => $entries[ $key ] ?? false,
+			static function ( string $key, array $entry ) use ( &$held ): void {
+				$held[ $key ] = $entry;
 			}
 		) )->of( $kind, $context, $stamps, $read, $fresh );
+		if ( array() !== $held ) {
+			// phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime.CacheTimeUndetermined -- KeepRules::FOR, an hour, as the parts table believes an entry (D-289).
+			wp_cache_set_multiple( $held, Options::CACHE_GROUP, KeepRules::FOR );
+		}
+		return $found;
 	}
 
 	/**
