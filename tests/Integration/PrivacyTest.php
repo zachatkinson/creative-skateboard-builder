@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnSessionHandler;
 use WP_Privacy_Policy_Content;
 
 /**
@@ -176,6 +177,25 @@ final class PrivacyTest extends CartTestCase {
 			self::assertSame( array(), $erased['messages'] );
 		} finally {
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE session_key IN ( %s, %s )', $sessions, (string) $this->ana, (string) $this->ben ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test's rows.
+		}
+	}
+
+	// The 1.14.0 rotation read's ROT-S-1: a site that puts its own session handler in WooCommerce's place keeps the
+	// customer's session there, and the eraser reads it there, not from WooCommerce's table.
+	public function test_the_eraser_reads_the_copy_kept_by_a_session_handler_the_site_put_in_place(): void {
+		$this->save( $this->ana, 'Park' );
+		OwnSessionHandler::$stored = array( (string) $this->ana => array( UndoStore::KEY => serialize( array( 'uuid' => 'c0ffee', 'deleted' => $this->now() ) ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- As WooCommerce stores a value.
+		$handler                   = static fn(): string => OwnSessionHandler::class;
+		add_filter( 'woocommerce_session_handler', $handler, 20 );
+		try {
+			$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+			$erased  = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 );
+			self::assertTrue( $erased['items_retained'], 'the copy in the site\'s own session store' );
+			$erased = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+2@example.com', 1 );
+			self::assertFalse( $erased['items_retained'], 'a customer with no session there' );
+		} finally {
+			remove_filter( 'woocommerce_session_handler', $handler, 20 );
+			OwnSessionHandler::$stored = array();
 		}
 	}
 
