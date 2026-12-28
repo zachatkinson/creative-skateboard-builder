@@ -60,7 +60,7 @@ final class ArtworkLoopTest extends IntegrationTestCase {
 		self::assertSame( 'Add artwork to this board', $deck->add_to_cart_text() );
 		self::assertSame( get_permalink( $this->taking ), $deck->add_to_cart_url(), 'its page, where the artwork is added' );
 		self::assertFalse( $deck->supports( 'ajax_add_to_cart' ), 'no add from the list' );
-		self::assertSame( 'Add your artwork to “Blank deck 8.25”', $deck->add_to_cart_description() );
+		self::assertSame( 'Add artwork to this board: “Blank deck 8.25”', $deck->add_to_cart_description() );
 		$html = self::loop( $deck );
 		self::assertStringContainsString( '>Add artwork to this board<', $html );
 		self::assertStringContainsString( 'href="' . esc_url( (string) get_permalink( $this->taking ) ) . '"', $html );

@@ -693,6 +693,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
 - [D-4131 · The graphic editor's refusals are said again when they repeat · 2026-12-28](decisions/D-4131.md)
 - [D-4132 · The error summary takes focus on a page drawn with it · 2026-12-28](decisions/D-4132.md)
+- [D-4135 · The lists' Add artwork button is named with the words it shows · 2026-12-28](decisions/D-4135.md)
 
 ### Motion
 
@@ -2727,7 +2728,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4135 to D-4139
+- D-4136 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189
 - D-4210 to D-4229
