@@ -8307,6 +8307,12 @@ msgstr[1] "%s images à approuver"
 msgid "Choose risers"
 msgstr "Choisir des risers"
 
+#. translators: %s: the build's name in the cart, such as "Complete skateboard (1 of 2)".
+#: src/Cart/KitLineFits.php:83
+#, php-format
+msgid "Choose risers: %s"
+msgstr "Choisir des risers : %s"
+
 #: src/Words/WidthHelpWords.php:39
 msgid "What width do they ride?"
 msgstr "Quelle largeur cette personne roule-t-elle ?"
