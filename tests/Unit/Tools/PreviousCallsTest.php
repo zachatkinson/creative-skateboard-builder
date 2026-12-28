@@ -173,6 +173,53 @@ final class PreviousCallsTest extends TestCase {
 		self::assertStringEndsNotWith( "\n", $written );
 	}
 
+	/**
+	 * `npm run upgrade` holds the committed fixture to the list graph.php makes from the previous release's zip. The
+	 * fixture is kept as that release's publication made it, so it may still hold a class the narrowing now leaves off
+	 * (D-4119): the comparison narrows the fixture the same way first, and a fixture missing a service or a method, or
+	 * with a method's arguments changed, still fails it (D-4166). It does not cover upgrade.sh's call of the script.
+	 */
+	public function test_the_fixture_is_held_to_the_list_made_once_narrowed_the_same_way(): void {
+		[ $code, $said, $made ] = $this->narrow( self::release() );
+		self::assertSame( 0, $code, $said );
+		$full = array();
+		foreach ( self::LISTED as $class => $methods ) {
+			foreach ( $methods as $method ) {
+				$full[ $class ][ $method ] = array(
+					'needs' => 0,
+					'takes' => array(),
+				);
+			}
+		}
+		self::assertSame( array( 0, '' ), $this->same( $full, $made ), 'the release\'s own list, Plug\\Lonely still in it' );
+		self::assertSame( array( 0, '' ), $this->same( (array) json_decode( $made, true ), $made ), 'the narrowed list itself' );
+
+		$missing = $full;
+		unset( $missing[ self::OTHER ] );
+		self::assertSame( array( 1, self::OTHER . ' is in the list made and not in the fixture.' ), $this->same( $missing, $made ) );
+		$fewer = $full;
+		unset( $fewer[ self::TARGET ]['viaObject'] );
+		self::assertSame( array( 1, self::TARGET . '\'s methods differ.' ), $this->same( $fewer, $made ) );
+		$changed                                     = $full;
+		$changed[ self::TARGET ]['viaArray']['needs'] = 1;
+		self::assertSame( array( 1, self::TARGET . '\'s methods differ.' ), $this->same( $changed, $made ) );
+	}
+
+	/**
+	 * Runs `tools/upgrade/same-services.php` on the small release with this fixture and the list made.
+	 *
+	 * @param array<mixed> $fixture The fixture's services.
+	 * @param string       $made    The list made, as the tool wrote it.
+	 * @return array{0: int, 1: string} The exit code, and the first line it said when it failed.
+	 */
+	private function same( array $fixture, string $made ): array {
+		file_put_contents( $this->release . '/fixture.json', (string) json_encode( $fixture, JSON_PRETTY_PRINT ) );
+		file_put_contents( $this->release . '/made.json', $made );
+		$command = 'php ' . escapeshellarg( dirname( __DIR__, 3 ) . '/tools/upgrade/same-services.php' ) . ' ' . escapeshellarg( $this->release . '/source' ) . ' ' . escapeshellarg( $this->release . '/fixture.json' ) . ' ' . escapeshellarg( $this->release . '/made.json' ) . ' 2>&1';
+		exec( $command, $lines, $code );
+		return array( $code, 0 === $code ? '' : (string) ( $lines[0] ?? '' ) );
+	}
+
 	// D-1450: with a third argument it also writes each class of the release's own that its code builds with `new`
 	// from outside the class, with every number of arguments passed. A class building itself, a call that unpacks its
 	// arguments, and a class the release does not declare are left out.

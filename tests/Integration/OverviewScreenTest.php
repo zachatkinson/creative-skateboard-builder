@@ -154,8 +154,8 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		}
 		$document = ShopSwitches::set( ShopSwitches::owned( ShopSwitches::read( null )->fresh() ), 'guide', false );
 		KitFactory::kit( 'Its own', array( Options::META_KIT_SETTINGS => $document ) );
-		// A kit with no settings stored reads KitSettings' defaults, which differ from the shop's (DOM-1, D-4118).
-		KitFactory::kit( 'The shop\'s', array( Options::META_KIT_SETTINGS => ShopSwitches::owned( ShopSwitches::read( null )->fresh() ) ) );
+		// Its settings follow the shop's: a kit with none stored reads `KitSettings`' defaults, which differ (D-4118).
+		KitFactory::kit( 'The shop\'s', array( Options::META_KIT_SETTINGS => ShopSwitches::read( null )->fresh() ) );
 		$ran = new \DateTimeImmutable( '2026-12-19 15:00:00', new \DateTimeZone( 'UTC' ) );
 		( new LastRun( $this->service( CheckRuns::class ) ) )->keep(
 			$ran,

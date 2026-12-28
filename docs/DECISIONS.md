@@ -1204,6 +1204,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4119 · The previous release's services list leaves off a class it names nowhere but its own file · 2026-12-23](decisions/D-4119.md)
 - [D-4120 · The route's rate limit and proxy header are written in RouteTerms from 1.14.0, so 1.15.0 can remove BuildTerms' copies · 2026-12-23](decisions/D-4120.md)
 - [D-4160 · The layer column requires its page reads; the two withLayers() keep 1.13.0's arguments · 2026-12-23](decisions/D-4160.md)
+- [D-4166 · The update check holds the services fixture to the list once narrowed the same way · 2026-12-28](decisions/D-4166.md)
 - [D-4173 · PartSpecs\Refusals, Capability::held() and Health::since() go in 1.15.0, not 1.14.0 · 2026-12-28](decisions/D-4173.md)
 - [D-4175 · A migration's seed keeps its values written out · 2026-12-28](decisions/D-4175.md)
 - [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](decisions/D-4176.md)
@@ -2714,5 +2715,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4122 to D-4139
-- D-4166 to D-4169
+- D-4167 to D-4169
 - D-4179 to D-4189
