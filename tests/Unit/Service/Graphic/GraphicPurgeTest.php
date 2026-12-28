@@ -383,6 +383,18 @@ final class GraphicPurgeTest extends TestCase {
 		self::assertSame( array(), $this->queue->distinct );
 	}
 
+	// The 1.14.0 rotation's ROT-D-5: a record whose time does not read, as Moment reads one that names no real day, was
+	// discarded at once though an order holds its graphic, and the order's print file with it. It stays while the order
+	// is there; one whose order is gone, or that no order holds, still goes at once.
+	public function test_a_record_whose_time_does_not_read_stays_while_an_order_holds_it(): void {
+		$this->graphics->orders[9]  = null;
+		$this->graphics->unread[81] = new UnreadGraphic( 81, null, 9 );
+		$this->graphics->unread[82] = new UnreadGraphic( 82, null, 404 );
+		$this->graphics->unread[83] = new UnreadGraphic( 83, null, 0 );
+		$this->purge->run( 0 );
+		self::assertSame( array( 81 ), array_keys( $this->graphics->unread ), 'the one order 9 holds; order 404 is gone' );
+	}
+
 	public function test_a_page_of_records_that_cant_be_read_reads_on(): void {
 		for ( $i = 0; $i < 200; ++$i ) {
 			$this->graphics->unread[ $i ] = new UnreadGraphic( $i, $this->at( -10 * self::DAY ), 0 );

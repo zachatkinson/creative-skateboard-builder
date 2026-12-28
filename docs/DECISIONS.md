@@ -949,6 +949,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3958 · Who a board is for is personal data once an order holds it, and the export lists it · 2026-12-21](decisions/D-3958.md)
 - [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](decisions/D-4010.md)
 - [D-4096 · An upload frees no graphic an order let go of, and a refused line says when its graphic goes · 2026-12-23](decisions/D-4096.md)
+- [D-4129 · A kept time that names no real time reads as none, and an order still holds a graphic whose time does not read · 2026-12-28](decisions/D-4129.md)
 - [D-4145 · The setup list's hidden flag is listed in PRIVACY.md · 2026-12-23](decisions/D-4145.md)
 - [D-4151 · The saved build's export applies the currency's decimals through MinorUnits · 2026-12-23](decisions/D-4151.md)
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
@@ -2721,6 +2722,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4129 to D-4139
+- D-4130 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189

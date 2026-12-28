@@ -182,6 +182,12 @@ final class GraphicPurge {
 		);
 		$kept    = count( $page->graphics ) - $deleted;
 		foreach ( $page->unreadable as $record ) {
+			if ( null === $record->uploaded && $record->order > 0 && array_key_exists( $record->order, $held ) ) {
+				// A time that does not read, as one that names no real day, says nothing of when the graphic may go: an
+				// order that is there still holds it (the 1.14.0 rotation's ROT-D-5, D-4129).
+				++$kept;
+				continue;
+			}
 			if ( null === $record->uploaded || ( new GraphicKept( $retention, $record->uploaded, null, array( $record->order ) ) )->due( $held, $now ) ) {
 				$this->store->discard( $record->id );
 				continue;
