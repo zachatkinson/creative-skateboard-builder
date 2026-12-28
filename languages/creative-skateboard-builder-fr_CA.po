@@ -3009,12 +3009,6 @@ msgstr[1] "%1$s Mo par fichier, conservée %2$s jours"
 msgid "Largest file"
 msgstr "Fichier le plus lourd"
 
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:96
-#, php-format
-msgid "A file larger than this is refused before it is read. A whole number from %1$s to %2$s."
-msgstr "Un fichier plus lourd est refusé avant d’être lu. Un nombre entier de %1$s à %2$s."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:97
 msgid "A file larger than this is refused before it is read."
@@ -3030,12 +3024,6 @@ msgstr "Mo"
 msgid "Most pixels"
 msgstr "Nombre maximal de pixels"
 
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:104
-#, php-format
-msgid "An image whose width times height is more than this is refused before it is decoded. A whole number from %1$s to %2$s."
-msgstr "Une image dont la largeur multipliée par la hauteur dépasse ce nombre est refusée avant d’être décodée. Un nombre entier de %1$s à %2$s."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:105
 msgid "An image whose width times height is more than this is refused before it is decoded."
@@ -3050,12 +3038,6 @@ msgstr "Mpx"
 msgid "Graphics a shopper keeps"
 msgstr "Images conservées par client"
 
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:112
-#, php-format
-msgid "One more upload replaces the oldest that no order holds. A whole number from %1$s to %2$s."
-msgstr "Un téléversement de plus remplace la plus ancienne qui ne fait partie d’aucune commande. Un nombre entier de %1$s à %2$s."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:113
 msgid "One more upload replaces the oldest that no order holds."
@@ -3067,9 +3049,8 @@ msgstr "Téléversements par heure d’une même adresse"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:119
-#, php-format
-msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies. A whole number from %1$s to %2$s."
-msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins. Un nombre entier de %1$s à %2$s."
+msgid "More uploads than this from one address in an hour are refused until the hour ends, with or without cookies."
+msgstr "Les téléversements d’une même adresse au-delà de ce nombre en une heure sont refusés jusqu’à la fin de l’heure, avec ou sans témoins."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:120
@@ -3082,9 +3063,8 @@ msgstr "Images conservées par le site"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:126
-#, php-format
-msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take. A whole number from %1$s to %2$s."
-msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent. Un nombre entier de %1$s à %2$s."
+msgid "Once this many graphics no order holds are kept, a new upload is refused until the oldest are deleted. Times the largest file, it bounds the disk they take."
+msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau téléversement est refusé jusqu’à ce que les plus anciennes soient supprimées. Multiplié par le fichier le plus lourd, il borne l’espace disque qu’elles prennent."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:127
@@ -3094,12 +3074,6 @@ msgstr "Une fois ce nombre d’images hors commande conservées, un nouveau tél
 #: src/Admin/Settings/GraphicTermFields.php:131
 msgid "Days a graphic is kept"
 msgstr "Jours de conservation d’une image"
-
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:133
-#, php-format
-msgid "A graphic no order holds is deleted this many days after it is uploaded. A whole number from %1$s to %2$s."
-msgstr "Une image qui ne fait partie d’aucune commande est supprimée ce nombre de jours après son téléversement. Un nombre entier de %1$s à %2$s."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:134
@@ -3117,12 +3091,6 @@ msgstr "jours"
 msgid "Days an ordered graphic is kept"
 msgstr "Jours de conservation d’une image commandée"
 
-#. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
-#: src/Admin/Settings/GraphicTermFields.php:140
-#, php-format
-msgid "A graphic an order holds is deleted this many days after the order is completed. A whole number from %1$s to %2$s."
-msgstr "Une image qui fait partie d’une commande est supprimée ce nombre de jours après que la commande est terminée. Un nombre entier de %1$s à %2$s."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:141
 msgid "A graphic an order holds is deleted this many days after the order is completed."
@@ -3134,9 +3102,8 @@ msgstr "Espace libre à garder"
 
 #. translators: 1: the least the setting may be, such as 1. 2: the most it may be, such as 50.
 #: src/Admin/Settings/GraphicTermFields.php:157
-#, php-format
-msgid "A graphic is refused when the disk would have less free space than this after it, and Site Health warns from twice this. A whole number from %1$s to %2$s."
-msgstr "Une image est refusée quand le disque garderait moins d’espace libre que ceci après elle, et Santé du site avertit à partir du double. Un nombre entier de %1$s à %2$s."
+msgid "A graphic is refused when the disk would have less free space than this after it, and Site Health warns from twice this."
+msgstr "Une image est refusée quand le disque garderait moins d’espace libre que ceci après elle, et Santé du site avertit à partir du double."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/GraphicTermFields.php:158
@@ -3169,12 +3136,6 @@ msgstr "« %s »"
 msgid "Print resolution"
 msgstr "Résolution d’impression"
 
-#. translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600.
-#: src/Admin/Settings/PrintTermFields.php:78
-#, php-format
-msgid "The pixels an inch of the print file, as the print supplier asks. A whole number from %1$s to %2$s."
-msgstr "Les pixels par pouce du fichier d’impression, comme le demande l’imprimeur. Un nombre entier de %1$s à %2$s."
-
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/PrintTermFields.php:79
 msgid "The pixels an inch of the print file, as the print supplier asks."
@@ -3193,8 +3154,8 @@ msgstr "Résolution minimale pour commander"
 #. translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200. 3: the most a graphic that may print a little soft has, such as 199.
 #: src/Admin/Settings/PrintTermFields.php:92
 #, php-format
-msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$s to %2$s."
-msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à %3$s, le client confirme qu’elle pourrait s’imprimer un peu floue. Un nombre entier de %1$s à %2$s."
+msgid "The fewest dots an inch a shopper's graphic may have at its printed size. Under it the cart refuses the graphic; from it to %s the shopper confirms that it may print a little soft."
+msgstr "Le moins de points par pouce qu’une image de client peut avoir à sa taille d’impression. En dessous, le panier refuse l’image ; de ce nombre à %s, le client confirme qu’elle pourrait s’imprimer un peu floue."
 
 #. translators: A field's help, 140 characters at most. %s: the most a graphic that may print a little soft has, such as 199.
 #: src/Admin/Settings/PrintTermFields.php:94
@@ -3208,9 +3169,8 @@ msgstr "Jours ajoutés pour une planche unique"
 
 #. translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120.
 #: src/Admin/Settings/PrintTermFields.php:106
-#, php-format
-msgid "Added to the build's lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$s to %2$s."
-msgstr "Ajoutés au délai du montage quand le client met sa propre image sur la planche, pour l’approbation et l’impression. Un nombre entier de %1$s à %2$s."
+msgid "Added to the build's lead time where the shopper puts their own graphic on the deck, for approval and printing."
+msgstr "Ajoutés au délai du montage quand le client met sa propre image sur la planche, pour l’approbation et l’impression."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/PrintTermFields.php:107
@@ -3564,12 +3524,6 @@ msgstr "Comment une étape liste ses pièces tant qu’un client ne les trie pas
 #: src/Admin/Settings/Terms.php:131
 msgid "Requests a minute from one address"
 msgstr "Demandes par minute d’une même adresse"
-
-#. translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000.
-#: src/Admin/Settings/Terms.php:135
-#, php-format
-msgid "A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends."
-msgstr "Un nombre entier de %1$s à %2$s. Une adresse qui fait plus de demandes doit attendre la fin de sa minute."
 
 #. translators: A field's help, 140 characters at most.
 #: src/Admin/Settings/Terms.php:139
@@ -5500,11 +5454,11 @@ msgstr "Configurateur de planches à roulettes"
 msgid "The skateboard builder's specs index was not rebuilt"
 msgstr "L’index des caractéristiques du configurateur de planches à roulettes n’a pas été reconstruit"
 
-#. translators: %s: the Catalogue check's button, Read every part again.
+#. translators: %1$s: the Catalogue check's button, Read every part again.
 #: src/Health/IndexVerdict.php:56
 #, php-format
-msgid "Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with \"%s\" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
-msgstr "La relecture de toutes les pièces s’est arrêtée après cinq échecs, alors certaines pièces sont encore indexées avec ce qu’elles contenaient avant. Relancez-la avec « %s » dans la vérification du catalogue. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
+msgid "Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with \"%1$s\" on the Catalogue check. WooCommerce > Status > Logs has the reason, under %2$s."
+msgstr "La relecture de toutes les pièces s’est arrêtée après cinq échecs, alors certaines pièces sont encore indexées avec ce qu’elles contenaient avant. Relancez-la avec « %1$s » dans la vérification du catalogue. WooCommerce > État > Journaux en donne la raison, sous %2$s."
 
 #: src/Health/IndexVerdict.php:59
 msgid "The skateboard builder's specs index stopped part way"
@@ -5545,8 +5499,9 @@ msgid "The skateboard builder's last specs import stopped before its end"
 msgstr "La dernière importation de caractéristiques du configurateur de planches à roulettes s’est arrêtée avant la fin"
 
 #: src/Health/JobsVerdict.php:55
-msgid "A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
-msgstr "Un lot de l’importation a échoué quatre fois, alors les pièces qui le suivent n’ont pas été écrites. Importez le fichier de nouveau : une pièce déjà écrite reçoit les mêmes valeurs. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
+#, php-format
+msgid "A batch of the import failed four times, so the parts after it were not written. Import the file again: a part already written takes the same values. WooCommerce > Status > Logs has the reason, under %s."
+msgstr "Un lot de l’importation a échoué quatre fois, alors les pièces qui le suivent n’ont pas été écrites. Importez le fichier de nouveau : une pièce déjà écrite reçoit les mêmes valeurs. WooCommerce > État > Journaux en donne la raison, sous %s."
 
 #: src/Health/JobsVerdict.php:58
 msgid "The skateboard builder's specs import has no job left to run it"
@@ -5569,8 +5524,9 @@ msgid "Open the logs"
 msgstr "Ouvrir les journaux"
 
 #: src/Health/JobsVerdict.php:65
-msgid "An update to the builder's data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
-msgstr "Une mise à jour des données du configurateur est essayée de nouveau chaque heure jusqu’à ce qu’elle se termine. D’ici là, le configurateur peut montrer ce qu’il contenait avant. WooCommerce > État > Journaux donne la raison de chaque échec, sous creative-skateboard-builder."
+#, php-format
+msgid "An update to the builder's data is tried again each hour until it finishes. Until then, the builder may show what it held before. WooCommerce > Status > Logs has each failure's reason, under %s."
+msgstr "Une mise à jour des données du configurateur est essayée de nouveau chaque heure jusqu’à ce qu’elle se termine. D’ici là, le configurateur peut montrer ce qu’il contenait avant. WooCommerce > État > Journaux donne la raison de chaque échec, sous %s."
 
 #: src/Health/JobsVerdict.php:68
 msgid "No background job of the skateboard builder has failed"
@@ -5589,8 +5545,9 @@ msgstr[0] "%s tâche en arrière-plan du configurateur de planches à roulettes 
 msgstr[1] "%s tâches en arrière-plan du configurateur de planches à roulettes ont échoué"
 
 #: src/Health/JobsVerdict.php:72
-msgid "What a failed job was doing is not done: a part may be indexed with what it held before, a shopper's graphic kept past its time, or an approved graphic left without its print file. The Catalogue check lists the parts that need fixing, an order's notes say how its print file went, and WooCommerce > Status > Logs has each failure's reason, under creative-skateboard-builder."
-msgstr "Ce que faisait une tâche qui a échoué n’est pas fait : une pièce peut être indexée avec ce qu’elle contenait avant, l’image d’un client conservée au-delà de son délai, ou une image approuvée laissée sans son fichier d’impression. La vérification du catalogue liste les pièces à corriger, les notes d’une commande disent ce qu’il est advenu de son fichier d’impression, et WooCommerce > État > Journaux donne la raison de chaque échec, sous creative-skateboard-builder."
+#, php-format
+msgid "What a failed job was doing is not done: a part may be indexed with what it held before, a shopper's graphic kept past its time, or an approved graphic left without its print file. The Catalogue check lists the parts that need fixing, an order's notes say how its print file went, and WooCommerce > Status > Logs has each failure's reason, under %s."
+msgstr "Ce que faisait une tâche qui a échoué n’est pas fait : une pièce peut être indexée avec ce qu’elle contenait avant, l’image d’un client conservée au-delà de son délai, ou une image approuvée laissée sans son fichier d’impression. La vérification du catalogue liste les pièces à corriger, les notes d’une commande disent ce qu’il est advenu de son fichier d’impression, et WooCommerce > État > Journaux donne la raison de chaque échec, sous %s."
 
 #: src/Health/JobsVerdict.php:73
 msgid "See the failed jobs"
@@ -5677,8 +5634,9 @@ msgid "The skateboard builder could not draw a picture"
 msgstr "Le configurateur de planches à roulettes n’a pas pu dessiner une image"
 
 #: src/Health/PicturesVerdict.php:69
-msgid "The last composed picture could not be drawn, so its cart and share card show the deck's photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn."
-msgstr "La dernière image composée n’a pas pu être dessinée, alors son panier et sa carte de partage montrent la photo de la planche au lieu de la planche montée. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder. Cet avis disparaît dès qu’une image est dessinée."
+#, php-format
+msgid "The last composed picture could not be drawn, so its cart and share card show the deck's photo instead of the built board. WooCommerce > Status > Logs has the reason, under %s. This clears once a picture is drawn."
+msgstr "La dernière image composée n’a pas pu être dessinée, alors son panier et sa carte de partage montrent la photo de la planche au lieu de la planche montée. WooCommerce > État > Journaux en donne la raison, sous %s. Cet avis disparaît dès qu’une image est dessinée."
 
 #. translators: %s: a number of parts.
 #: src/Health/PicturesVerdict.php:76
@@ -5698,11 +5656,11 @@ msgstr "Le configurateur dessine chaque pièce à partir de copies de son image 
 msgid "This server's image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then \"%s\" on the Catalogue check makes them in the background."
 msgstr "Les éditeurs d’images de ce serveur n’écrivent ni l’AVIF ni le WebP. Votre hébergeur peut activer WebP dans GD ou Imagick, puis « %s » dans la vérification du catalogue fait les copies en arrière-plan."
 
-#. translators: %s: the Catalogue check's button, Read every part again.
+#. translators: %2$s: the Catalogue check's button, Read every part again.
 #: src/Health/PicturesVerdict.php:84
 #, php-format
-msgid "Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, \"%s\" on the Catalogue check makes the missing copies in the background."
-msgstr "La création d’une copie a échoué dans les 30 derniers jours. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder. Une fois le problème corrigé, « %s » dans la vérification du catalogue fait les copies manquantes en arrière-plan."
+msgid "Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under %1$s. Once it is fixed, \"%2$s\" on the Catalogue check makes the missing copies in the background."
+msgstr "La création d’une copie a échoué dans les 30 derniers jours. WooCommerce > État > Journaux en donne la raison, sous %1$s. Une fois le problème corrigé, « %2$s » dans la vérification du catalogue fait les copies manquantes en arrière-plan."
 
 #. translators: %s: the Catalogue check's button, Read every part again.
 #: src/Health/PicturesVerdict.php:86
@@ -6190,8 +6148,9 @@ msgid "A graphic that is part of an order is kept with the order, and deleted on
 msgstr "Une image qui fait partie d’une commande est conservée avec la commande, puis supprimée selon la durée de conservation de la boutique une fois la commande terminée."
 
 #: src/Privacy/GraphicPrivacyAnswers.php:68
-msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder."
-msgstr "Le fichier d’une image n’a pas pu être supprimé du serveur. Il est donc conservé, et la suppression est tentée de nouveau chaque jour. WooCommerce > État > Journaux en donne la raison, sous creative-skateboard-builder."
+#, php-format
+msgid "A graphic's file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under %s."
+msgstr "Le fichier d’une image n’a pas pu être supprimé du serveur. Il est donc conservé, et la suppression est tentée de nouveau chaque jour. WooCommerce > État > Journaux en donne la raison, sous %s."
 
 #: src/Privacy/GraphicPrivacyAnswers.php:79
 msgid "Uploaded graphics"
@@ -9435,3 +9394,7 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#, php-format
+msgid "%1$s A whole number from %2$s to %3$s."
+msgstr "%1$s Un nombre entier de %2$s à %3$s."
