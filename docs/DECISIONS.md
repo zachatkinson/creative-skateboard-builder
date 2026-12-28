@@ -1645,6 +1645,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4062 · The visual shots take the builder on a whole pixel, its bar out of its sticky layer · 2026-12-22](decisions/D-4062.md)
 - [D-4085 · Where focus goes after a press is read after a keyboard press, on every engine · 2026-12-23](decisions/D-4085.md)
 - [D-4125 · PHPStan's result cache is made again when a list the dead-code detector keeps members by changes · 2026-12-28](decisions/D-4125.md)
+- [D-4126 · CI's browser jobs make the translations from the checkout's .po before the tests · 2026-12-28](decisions/D-4126.md)
 - [D-4153 · The board-for export is read past a full page of orders · 2026-12-23](decisions/D-4153.md)
 - [D-4154 · The Overview's tiles are read with something in each · 2026-12-23](decisions/D-4154.md)
 - [D-4164 · One helper writes the build's inline files in the unit suite, BuildsInline · 2026-12-23](decisions/D-4164.md)
@@ -2709,4 +2710,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4126 to D-4139
+- D-4127 to D-4139

@@ -1014,6 +1014,11 @@ jobs:
             value="isset( \$_COOKIE['e2e_script_debug_for_cbuild'] )"
           fi
           bash tools/e2e-sites.sh each npx wp-env run cli -- wp config set SCRIPT_DEBUG "$value" --raw
+      # The .mo, .l10n.php and JSON made from the checkout's .po in each site, as tools/land-i18n.sh makes them: a lane
+      # commits its .po alone (D-922), so the committed files can lag it, and a French test would read the strings the
+      # .po has replaced (D-4126). Where they are current, on main, a tag or a landed branch, this makes them the same.
+      - name: The translations made from the .po
+        run: bash tools/e2e-sites.sh each composer i18n:compile
       # The browsers are cached by Playwright's version and the engines; the system packages they need are installed
       # each time.
       - uses: ./.github/actions/playwright
@@ -1227,6 +1232,10 @@ jobs:
         if: env.CBUILD_PASSED != 'true'
       - run: npm run env:start
         if: env.CBUILD_PASSED != 'true'
+      # As the shards make them, from the checkout's .po (D-4126).
+      - name: The translations made from the .po
+        if: env.CBUILD_PASSED != 'true'
+        run: composer i18n:compile
       # As the legs install them (.github/actions/playwright).
       - uses: ./.github/actions/playwright
         if: ${{ env.CBUILD_PASSED != 'true' && (matrix.engines != '') }}
