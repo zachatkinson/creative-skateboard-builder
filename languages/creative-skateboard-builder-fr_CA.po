@@ -4555,7 +4555,7 @@ msgstr "La boutique ne peut pas faire de montage avec ces réponses pour le mome
 
 #: src/Front/BuilderView/GuideView.php:107
 msgid "Your shoe size (US)"
-msgstr "Votre pointure (É.-U.)"
+msgstr "Votre pointure (É.-⁠U.)"
 
 #: src/Front/BuilderView/GuideView.php:107
 msgid "Your shoe size"
@@ -5198,7 +5198,7 @@ msgstr "%1$s, %2$s"
 
 #: src/Front/BuilderView/WidthQuestion.php:165
 msgid "Shoe size (US)"
-msgstr "Pointure (É.-U.)"
+msgstr "Pointure (É.-⁠U.)"
 
 #: src/Front/BuilderView/WidthQuestion.php:174
 msgid "Deck width by shoe size"
@@ -8380,7 +8380,7 @@ msgstr "Choisissez ce que vous savez, et le configurateur suggère une largeur."
 
 #: src/Words/WidthHelpWords.php:79
 msgid "By shoe size (US)"
-msgstr "Selon la pointure (É.-U.)"
+msgstr "Selon la pointure (É.-⁠U.)"
 
 #: src/Words/WidthHelpWords.php:79
 msgid "By shoe size"
