@@ -18,8 +18,8 @@ use CreativeBranding\SkateboardBuilder\Service\GraphicPurge;
 use CreativeBranding\SkateboardBuilder\Service\SignInGraphics;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Support\HookGuards;
 use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
-use WP_Post;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -133,7 +133,7 @@ final class GraphicHooks implements Hookable {
 	 */
 	public function deleted( mixed $id, mixed $post = null ): void {
 		unset( $id );
-		if ( $post instanceof WP_Post && GraphicKeys::POST_TYPE === $post->post_type ) {
+		if ( HookGuards::of( $post, GraphicKeys::POST_TYPE ) ) {
 			( $this->leftovers )()->forget( $post->post_name );
 		}
 	}
