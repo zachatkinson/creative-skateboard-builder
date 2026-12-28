@@ -48,15 +48,11 @@ final class FullShelfBenchmarkTest extends IntegrationTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$this->address = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Kept to be put back as it was.
+		$this->address = self::address();
 	}
 
 	public function tear_down(): void {
-		if ( null === $this->address ) {
-			unset( $_SERVER['REMOTE_ADDR'] );
-		} else {
-			$_SERVER['REMOTE_ADDR'] = $this->address;
-		}
+		self::readdress( $this->address );
 		parent::tear_down();
 	}
 
@@ -144,11 +140,7 @@ final class FullShelfBenchmarkTest extends IntegrationTestCase {
 					),
 				)
 			);
-			$start    = hrtime( true );
-			$response = rest_get_server()->dispatch( $request );
-			$took     = ( hrtime( true ) - $start ) / 1e6;
-			self::assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
-			return array( $took, $response->get_data() );
+			return self::timedAnswer( $request );
 		};
 
 		$shapes = array(

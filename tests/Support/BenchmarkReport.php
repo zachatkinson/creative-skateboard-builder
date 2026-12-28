@@ -68,6 +68,40 @@ trait BenchmarkReport {
 	}
 
 	/**
+	 * The visitor's address now, kept to be put back after a test gives its own.
+	 */
+	private static function address(): ?string {
+		return isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Kept to be put back as it was.
+	}
+
+	/**
+	 * Put back the visitor's address `address()` kept.
+	 *
+	 * @param string|null $was The address, or none.
+	 */
+	private static function readdress( ?string $was ): void {
+		if ( null === $was ) {
+			unset( $_SERVER['REMOTE_ADDR'] );
+		} else {
+			$_SERVER['REMOTE_ADDR'] = $was;
+		}
+	}
+
+	/**
+	 * A request to a route, answered 200: its milliseconds and its answer's data.
+	 *
+	 * @param \WP_REST_Request<array<string, mixed>> $request The request.
+	 * @return array{0: float, 1: mixed}
+	 */
+	private static function timedAnswer( \WP_REST_Request $request ): array {
+		$start    = hrtime( true );
+		$response = rest_get_server()->dispatch( $request );
+		$took     = ( hrtime( true ) - $start ) / 1e6;
+		self::assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		return array( $took, $response->get_data() );
+	}
+
+	/**
 	 * Each view drawn cold, the object cache emptied and the kits forgotten first: its milliseconds, its queries and its
 	 * page, as My builds' and the Overview's benchmarks take them.
 	 *

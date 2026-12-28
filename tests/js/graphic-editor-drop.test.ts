@@ -127,6 +127,20 @@ function paced( ...told: number[] ): void {
 
 const PNG = new File( [ 'png' ], 'deck.png', { type: 'image/png' } );
 
+/**
+ * A file of a type the shop doesn't take dropped once, and refused in the server's words.
+ */
+async function droppedWrong() {
+	const shop = state( false );
+	const { form } = zone();
+	const pdf = new File( [ '%PDF' ], 'deck.pdf', {
+		type: 'application/pdf',
+	} );
+	await dropped( shop, drag( 'drop' ), list( pdf ), form );
+	expect( editor( shop ).said ).toBe( WRONG );
+	return { shop, form, pdf };
+}
+
 describe( 'the drop zone', () => {
 	it( 'is highlighted while a file is dragged over it, through its pieces, and not once it leaves or drops', async () => {
 		const shop = state( false );
@@ -172,13 +186,7 @@ describe( 'the drop zone', () => {
 	} );
 
 	it( "refuses a dropped file of a type the shop doesn't take in the server's words, and sends nothing", async () => {
-		const shop = state( false );
-		const { form } = zone();
-		const pdf = new File( [ '%PDF' ], 'deck.pdf', {
-			type: 'application/pdf',
-		} );
-		await dropped( shop, drag( 'drop' ), list( pdf ), form );
-		expect( editor( shop ).said ).toBe( WRONG );
+		const { shop, form, pdf } = await droppedWrong();
 		await dropped( shop, new Event( 'paste' ), list( pdf ), form );
 		expect( sent ).not.toHaveBeenCalled();
 		// Chosen, it goes to the server, which refuses it in the same words, as it always has.
@@ -193,13 +201,7 @@ describe( 'the drop zone', () => {
 	// reader does not say again. It is emptied, and the words come back on the next frame.
 	it( 'says a second wrong drop again: the alert emptied, then its words back on the next frame', async () => {
 		vi.useFakeTimers();
-		const shop = state( false );
-		const { form } = zone();
-		const pdf = new File( [ '%PDF' ], 'deck.pdf', {
-			type: 'application/pdf',
-		} );
-		await dropped( shop, drag( 'drop' ), list( pdf ), form );
-		expect( editor( shop ).said ).toBe( WRONG );
+		const { shop, form, pdf } = await droppedWrong();
 		await dropped( shop, drag( 'drop' ), list( pdf ), form );
 		expect( editor( shop ).said ).toBe( '' );
 		vi.advanceTimersToNextFrame();
