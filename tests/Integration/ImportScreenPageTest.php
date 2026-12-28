@@ -79,7 +79,7 @@ final class ImportScreenPageTest extends IntegrationTestCase {
 		$page = self::drawn( $this->screen() );
 		self::assertSame( 'Import', self::step( $page ) );
 		self::assertStringContainsString( '<progress id="cbuild-progress" max="1" value="0" aria-labelledby="cbuild-progress-said"></progress>', $page );
-		self::assertMatchesRegularExpression( '#<p id="cbuild-progress-said">\s*0 of 1 row done\.#', $page );
+		self::assertMatchesRegularExpression( '#<p id="cbuild-progress-said" role="status">\s*0 of 1 row done\.#', $page );
 
 		self::work();
 		$page = self::drawn( $this->screen() );
