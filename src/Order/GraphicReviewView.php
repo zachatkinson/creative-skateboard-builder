@@ -120,14 +120,9 @@ final class GraphicReviewView {
 	 */
 	private function line( WC_Order $order, int $item, array $found, array $reasons, int $bleed, int $floor ): array {
 		[ 'line' => $line, 'review' => $review, 'print' => $file ] = $found;
-		$product = $order->get_item( $item );
-		$graphic = ( $this->store )()->find( $line->token );
-		$art     = null;
-		if ( null !== $graphic ) {
-			// With its truck holes as sold, as the shopper's proof drew them (D-2827).
-			$size = $line->size( $bleed );
-			$art  = ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement, $floor ) ) );
-		}
+		$product  = $order->get_item( $item );
+		$graphic  = ( $this->store )()->find( $line->token );
+		$art      = null === $graphic ? null : self::art( $line, $graphic, $bleed, $floor );
 		$approved = ReviewState::Approved === $review->state;
 		$decided  = $review->decided();
 		// Asked once, for the mark and for the forms (the 1.11.0 release audit's A-5, D-3550).
@@ -175,6 +170,21 @@ final class GraphicReviewView {
 			'forms'              => ReviewForms::of( $decided, $approved, $owed ),
 			'prints'             => PrintsAtWords::of( $approved, $decided, $line->dpi, $soft ),
 		);
+	}
+
+	/**
+	 * The line's art as the proof draws it: with its truck holes as sold, as the shopper's proof drew them (D-2827).
+	 * Out of `line()`, which drew it in place, past the 1.14.0 diff audit's ceiling for a method (A-16).
+	 *
+	 * @param GraphicLine $line    The line.
+	 * @param Graphic     $graphic Its graphic.
+	 * @param int         $bleed   The shop's bleed, in micrometres.
+	 * @param int         $floor   The shop's least DPI.
+	 * @return array<string, mixed>
+	 */
+	private static function art( GraphicLine $line, Graphic $graphic, int $bleed, int $floor ): array {
+		$size = $line->size( $bleed );
+		return ArtView::of( new PlacedGraphic( $line->kit, $line->deck, $graphic, $size, PlacedArt::check( $size, new ArtSize( $graphic->width, $graphic->height ), $line->placement, $floor ) ) );
 	}
 
 	/**
