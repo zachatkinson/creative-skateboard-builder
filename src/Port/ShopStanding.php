@@ -43,4 +43,20 @@ interface ShopStanding {
 	 * @return array<int, array{name: string, edit: string, differs: array<string, bool|string>}>
 	 */
 	public function differing(): array;
+
+	/**
+	 * Whether the shop hid "Set up the builder" (D-4072).
+	 *
+	 * @since 1.14.0
+	 */
+	public function hidden(): bool;
+
+	/**
+	 * Hide "Set up the builder" for the site, or show it again (D-4072).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param bool $hidden Whether it is hidden.
+	 */
+	public function hide( bool $hidden ): void;
 }

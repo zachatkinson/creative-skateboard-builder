@@ -73,4 +73,21 @@ final class SetupStateTest extends TestCase {
 		self::assertFalse( $this->state( array( 4 ), array(), array(), array( 'ran' => 1, 'findings' => array(), 'fresh' => true ), 0, false )->done() );
 		self::assertTrue( $this->state( array( 4 ), array( 4 ), array(), array( 'ran' => 1, 'findings' => array(), 'fresh' => true ), 0, false )->done(), 'no kit offers a graphic: decks and lead are not asked' );
 	}
+
+	// The 1.14.0 audit's ADM-106: whether the list is hidden is the setup's, read and written through its port.
+	public function test_the_list_hidden_is_the_setups_through_the_shops_standing(): void {
+		$standing = $this->createMock( ShopStanding::class );
+		$standing->expects( self::once() )->method( 'hidden' )->willReturn( true );
+		$written = array();
+		$standing->expects( self::exactly( 2 ) )->method( 'hide' )->willReturnCallback(
+			static function ( bool $hidden ) use ( &$written ): void {
+				$written[] = $hidden;
+			}
+		);
+		$state = new SetupState( self::createStub( Kits::class ), self::createStub( GraphicDecks::class ), self::createStub( CheckRuns::class ), $standing );
+		self::assertTrue( $state->hidden() );
+		$state->hide( true );
+		$state->hide( false );
+		self::assertSame( array( true, false ), $written );
+	}
 }

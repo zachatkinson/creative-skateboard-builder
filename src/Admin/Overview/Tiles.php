@@ -44,7 +44,7 @@ final class Tiles {
 		return array(
 			array(
 				'id'     => 'graphics',
-				'title'  => __( 'Graphics to approve', 'creative-skateboard-builder' ),
+				'title'  => ListNames::approve(),
 				'figure' => PlainNumber::of( $approve ),
 				/* translators: the line under how many orders wait, such as 2. */
 				'line'   => _n( 'order waits for your review', 'orders wait for your review', $approve, 'creative-skateboard-builder' ),
@@ -73,7 +73,7 @@ final class Tiles {
 			),
 			array(
 				'id'     => 'decks',
-				'title'  => __( 'Decks that take a graphic', 'creative-skateboard-builder' ),
+				'title'  => ListNames::decks(),
 				'figure' => PlainNumber::of( $decks ),
 				/* translators: the line under how many decks take a shopper's graphic, such as 4. */
 				'line'   => _n( 'deck takes a shopper\'s own graphic', 'decks take a shopper\'s own graphic', $decks, 'creative-skateboard-builder' ),
