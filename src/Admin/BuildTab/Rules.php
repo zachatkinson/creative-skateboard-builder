@@ -110,7 +110,6 @@ final class Rules {
 			'rules_said',
 			CardTitles::of( Codes::RULES ),
 			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
-		// The rules a switch turns on, in order: those a kit's rules document switches (DOM-11, ADM-204).
 			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( RuleKeys::all() ) ) )
 		);
 		$card = Card::of( 'rules_card', CardTitles::of( Codes::RULES ), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
