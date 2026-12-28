@@ -305,11 +305,11 @@ msgstr "La façon dont l’illustration d’un montage empile ses pièces, vue d
 msgid "How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step."
 msgstr "La disposition du configurateur sur un ordinateur, la recherche de ses étapes et l’endroit où les clients le trouvent. Un téléphone affiche toujours la planche au-dessus de l’étape."
 
-#. translators: 1: the deck step's question, What width do you ride? 2: the guide's label, Not sure? Help me pick a width. 3: its button, I don't know the size. Each as the builder says it.
+#. translators: 1: the deck step's question, What width do you ride? 2: the choice beside its widths, I don't know. 3: the sizing chart's button, I don't know the size. Each as the builder says it.
 #: src/Admin/BuildTab/CardIntros.php:46
 #, php-format
-msgid "Under the deck step's question \"%1$s\", \"%2$s\" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for \"%3$s\", the most common adult width below."
-msgstr "Sous la question de l’étape de la planche, « %1$s », « %2$s » ouvre un tableau des pointures et des largeurs de planche qui conviennent à chacune, et suggère une largeur selon la pointure, la taille ou, pour « %3$s », la largeur adulte la plus courante ci-dessous."
+msgid "Beside the widths of the deck step's question \"%1$s\", \"%2$s\" opens a sizing chart: a table of shoe sizes and the deck widths each rides, and a width suggested by shoe size, by height or, for \"%3$s\", the most common adult width below."
+msgstr "À côté des largeurs de la question de l’étape de la planche, « %1$s », « %2$s » ouvre un guide des tailles : un tableau des pointures et des largeurs de planche qui conviennent à chacune, et une largeur suggérée selon la pointure, la taille ou, pour « %3$s », la largeur adulte la plus courante ci-dessous."
 
 #: src/Admin/BuildTab/CardIntros.php:47
 msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
@@ -1346,11 +1346,11 @@ msgstr "Largeur de planche à partir de"
 msgid "Deck width to"
 msgstr "Largeur de planche jusqu’à"
 
-#. translators: 1: the deck step's guide, as the builder labels it: Not sure? Help me pick a width. 2: the deck widths it takes, such as 5″ to 12″. 3: a deck width, such as 8.25″.
+#. translators: 1: the choice beside the deck step's widths that opens the sizing chart, as the builder labels it: I don't know. 2: the deck widths it takes, such as 5″ to 12″. 3: a deck width, such as 8.25″.
 #: src/Admin/BuildTab/WidthGuideCard.php:204
 #, php-format
-msgid "The width the deck step suggests to a shopper who does not know their size, under \"%1$s\", from %2$s. Leave it empty for %3$s."
-msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, sous « %1$s », de %2$s. Laissez-la vide pour %3$s."
+msgid "The width the deck step suggests to a shopper who does not know their size, in the sizing chart \"%1$s\" opens, from %2$s. Leave it empty for %3$s."
+msgstr "La largeur que l’étape de la planche suggère au client qui ne connaît pas la pointure, dans le guide des tailles qu’ouvre « %1$s », de %2$s. Laissez-la vide pour %3$s."
 
 #: src/Admin/BuildTab/WidthGuideCard.php:228
 msgid "Width guide"
@@ -8362,9 +8362,13 @@ msgstr "Quelle largeur vous convient ?"
 msgid "What width do you ride?"
 msgstr "Quelle largeur roulez-vous ?"
 
-#: src/Words/WidthHelpWords.php:50
-msgid "Not sure? Help me pick a width"
-msgstr "Vous hésitez ? Aidez-moi à choisir une largeur"
+#: src/Words/WidthHelpWords.php:51
+msgid "I don't know"
+msgstr "Je ne sais pas"
+
+#: src/Words/SizingWords.php:30
+msgid "Help me pick a width"
+msgstr "Aidez-moi à choisir une largeur"
 
 #: src/Words/WidthHelpWords.php:59
 msgid "I don't know the size"
