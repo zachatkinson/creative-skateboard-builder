@@ -819,6 +819,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
 - [D-4030 · An upload made after Remove cancels the view Remove asked for · 2026-12-21](decisions/D-4030.md)
 - [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
+- [D-4134 · An image that arrives for a part already replaced in the 3D view is put on nothing · 2026-12-28](decisions/D-4134.md)
 
 ### Cart, checkout and orders
 
@@ -2726,6 +2727,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4134 to D-4139
+- D-4135 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189
+- D-4210 to D-4229
