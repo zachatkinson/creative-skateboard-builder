@@ -20,3 +20,4 @@
 - A failed read of the update manifest is one warning in WooCommerce's log, saying why (ROT-A-504).
 - On the Settings tab, "Kits that set their own features" is in a screen reader's list of headings (A-13).
 - A second Catalogue check link to a variation on the same product screen opens it, where it did nothing and moved focus later (ROT-A-603).
+- Site Health and the Catalogue check count failed background jobs to 100 in all, where three kinds of job were each counted to 100 and summed (ROT-S-9).

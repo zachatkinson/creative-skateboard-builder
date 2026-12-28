@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Port\ReindexStore;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -469,6 +470,16 @@ final class IndexJobsTest extends IntegrationTestCase {
 		self::assertSame( 1, $queue->failed(), 'from the beginning' );
 		self::assertSame( 1, $queue->failed( $now - 60 ), 'it failed after that moment' );
 		self::assertSame( 0, $queue->failed( $now + 60 ), 'and before this one' );
+	}
+
+	// ROT-S-9: each of the three groups read was capped at 100, and their sum was not, so up to 300 showed as exact.
+	public function test_the_failed_jobs_are_counted_to_the_most_across_their_groups(): void {
+		$store = \ActionScheduler::store();
+		foreach ( range( 1, 60 ) as $n ) {
+			$store->mark_failure( (string) as_enqueue_async_action( Options::JOB_INDEX_PART, array( 'part' => $n ), Options::QUEUE_GROUP ) );
+			$store->mark_failure( (string) as_enqueue_async_action( GraphicLineKeys::JOB, array( 'order' => $n, 'item' => 1 ), GraphicLineKeys::PRINT_GROUP ) );
+		}
+		self::assertSame( ActionSchedulerQueue::MOST_FAILED, $this->service( Queue::class )->failed() );
 	}
 
 	public function test_saving_the_settings_or_a_mapped_attributes_term_asks_for_a_reindex(): void {

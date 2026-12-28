@@ -31,7 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ActionSchedulerQueue implements Queue {
 
 	/**
-	 * The most failed actions counted: past this the answer is "many".
+	 * The most failed actions counted, across every group read: the count stops here, so it says this many where there
+	 * are more (D-077, ROT-S-9).
 	 */
 	public const int MOST_FAILED = 100;
 
@@ -199,7 +200,7 @@ final class ActionSchedulerQueue implements Queue {
 	}
 
 	/**
-	 * How many of the plugin's actions have failed and are still on the queue's record. Action Scheduler keeps a
+	 * How many of the plugin's actions have failed and are still on the queue's record, to `MOST_FAILED`. Action Scheduler keeps a
 	 * failed action for three months by default (WooCommerce 11.2.2,
 	 * packages/action-scheduler/classes/ActionScheduler_QueueCleaner.php:121), so the caller says from when.
 	 *
@@ -231,7 +232,8 @@ final class ActionSchedulerQueue implements Queue {
 		// The print file's jobs too, in their own group from 1.10.0: an approved line then has no file (UPD-3, UPD-6,
 		// D-2835).
 		$prints = array( 'group' => GraphicLineKeys::PRINT_GROUP ) + $query;
-		return count( as_get_scheduled_actions( $query, 'ids' ) ) + count( as_get_scheduled_actions( $purge, 'ids' ) ) + count( as_get_scheduled_actions( $prints, 'ids' ) );
+		// Each group reads a page of the most, and their sum is held to it too: three full pages are not 300 counted.
+		return min( self::MOST_FAILED, count( as_get_scheduled_actions( $query, 'ids' ) ) + count( as_get_scheduled_actions( $purge, 'ids' ) ) + count( as_get_scheduled_actions( $prints, 'ids' ) ) );
 	}
 
 	/**
