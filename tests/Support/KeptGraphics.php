@@ -14,8 +14,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
+use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -43,6 +45,18 @@ final class KeptGraphics {
 	 */
 	public static function png( string $token, string $owner, int $width, int $height, int $bytes, array $held = array(), ?DateTimeImmutable $uploaded = null, ?int $order = null ): Graphic {
 		return new Graphic( $token, $owner, GraphicType::Png, $width, $height, $bytes, $uploaded ?? new DateTimeImmutable( '@1800000000' ), $order ?? $held[0] ?? 0, $held );
+	}
+
+	/**
+	 * A shopper's own graphics over the fake store, its files, owners and removal the same store's (the 1.14.0 audit's
+	 * TUNIT-30, where fourteen tests built it each in full).
+	 *
+	 * @param InMemoryGraphics  $graphics The files and the owners, and the records unless a store is given.
+	 * @param GraphicStore|null $store    The records, where a test reads them from another store.
+	 */
+	public static function own( InMemoryGraphics $graphics, ?GraphicStore $store = null ): OwnGraphics {
+		$store ??= $graphics;
+		return new OwnGraphics( $store, $graphics, $graphics, new GraphicRemoval( $store, $graphics, new FakeLogger() ) );
 	}
 
 	/**

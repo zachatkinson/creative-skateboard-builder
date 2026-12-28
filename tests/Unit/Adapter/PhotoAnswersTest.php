@@ -33,6 +33,11 @@ final class PhotoAnswersTest extends TestCase {
 
 	private const WHITE = array( 255, 255, 255, 255 );
 
+	// The 1.14.0 audit's TUNIT-23: the globals start clear, whatever a test before this file left.
+	protected function setUp(): void {
+		unset( $GLOBALS['cbuild_test_transients'], $GLOBALS['cbuild_test_transient_ttls'], $GLOBALS['cbuild_test_thumbnails'], $GLOBALS['cbuild_test_primed'], $GLOBALS['cbuild_test_primed_options'] );
+	}
+
 	protected function tearDown(): void {
 		unset( $GLOBALS['cbuild_test_transients'], $GLOBALS['cbuild_test_transient_ttls'], $GLOBALS['cbuild_test_thumbnails'], $GLOBALS['cbuild_test_primed'], $GLOBALS['cbuild_test_primed_options'] );
 	}

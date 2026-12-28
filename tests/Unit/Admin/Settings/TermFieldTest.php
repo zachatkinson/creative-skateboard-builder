@@ -25,8 +25,8 @@ final class TermFieldTest extends TestCase {
 		$described = Terms::described();
 		$cap       = new UploadCap( 2 * 1024 * 1024, false );
 		foreach ( array_keys( $described ) as $name ) {
-			self::assertEquals( Terms::field( $name, '7', $cap )->toArray(), TermField::of( $name, $described[ $name ], '7', $cap )->toArray(), $name );
-			self::assertEquals( Terms::field( $name, '' )->toArray(), TermField::of( $name, $described[ $name ], '' )->toArray(), $name );
+			self::assertSame( Terms::field( $name, '7', $cap )->toArray(), TermField::of( $name, $described[ $name ], '7', $cap )->toArray(), $name );
+			self::assertSame( Terms::field( $name, '' )->toArray(), TermField::of( $name, $described[ $name ], '' )->toArray(), $name );
 		}
 	}
 

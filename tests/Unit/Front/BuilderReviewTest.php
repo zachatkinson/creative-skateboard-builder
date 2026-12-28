@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FollowedLink;
 
 /**
  * Spec, The review: each step's row, what does not fit or is sold out, assembly, the arrival, save build and the link,
@@ -319,11 +320,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 	// F1 (#211, D-1850): the link AR carries, in the QR code and as Quick Look's page, opens the build as it stands: the
 	// review once the build is ready, and the step the shopper is on until then, so a phone never opens on an error.
 	public function test_ars_link_opens_the_review_only_once_the_build_is_ready_and_the_step_shown_until_then(): void {
-		$step = static function ( string $url ): string {
-			parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
-			$build = $query['cbuild'] ?? array();
-			return is_array( $build ) && is_string( $build['step'] ?? null ) ? $build['step'] : '';
-		};
+		$step = static fn( string $url ): ?string => FollowedLink::of( $url )->step;
 		$deck  = array( SlotKey::DECK => self::STREET[ SlotKey::DECK ] );
 		$alone = $this->show( new BuildLink( $deck, null, SlotKey::TRUCKS ) )['view']['review'];
 		self::assertSame( State::REVIEW, $step( $alone['link'] ), 'Link to this build keeps its step (D-157).' );

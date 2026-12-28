@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SwapsOffer;
 use CreativeBranding\SkateboardBuilder\Port\PartRanks;
@@ -19,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateAnswerFixture;
 use PHPUnit\Framework\TestCase;
@@ -141,6 +143,12 @@ final class StateAnswerSwapsTest extends TestCase {
 	public function test_a_plugin_that_turns_the_swaps_off_leaves_a_build_none(): void {
 		self::assertNotSame( array(), $this->swapping( Shop::COMPLETE, State::REVIEW )['swaps'] );
 		$GLOBALS['cbuild_test_filters']['cbuild_swaps'] = static fn( bool $offers, int $kit ): bool => ! ( $offers && self::KIT === $kit );
+		self::assertSame( array(), $this->swapping( Shop::COMPLETE, State::REVIEW )['swaps'] );
+	}
+
+	// The 1.14.0 audit's TUNIT-9: the kit's own Offer smart swaps, off, is the filter's default, so the build has none.
+	public function test_a_kit_that_turns_the_swaps_off_leaves_a_build_none(): void {
+		$this->kits->add( self::KIT, KitDocuments::kit( KitDocuments::slotsDefaulting( array() ), null, null, null, null, null, array( 'schema_version' => 1, SettingsKeys::SWAPS => false ) ), Shop::parts() );
 		self::assertSame( array(), $this->swapping( Shop::COMPLETE, State::REVIEW )['swaps'] );
 	}
 

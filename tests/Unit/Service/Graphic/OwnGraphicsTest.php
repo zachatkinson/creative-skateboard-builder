@@ -11,9 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +30,7 @@ final class OwnGraphicsTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->graphics = new InMemoryGraphics();
-		$this->own      = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
+		$this->own      = KeptGraphics::own( $this->graphics );
 		$this->keep( self::graphic( 'user:1', 0 ) );
 	}
 

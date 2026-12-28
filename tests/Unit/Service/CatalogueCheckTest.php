@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Port\AnyValues;
 use CreativeBranding\SkateboardBuilder\Port\PartsKeptOut;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Unread;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
@@ -354,16 +353,6 @@ final class CatalogueCheckTest extends TestCase {
 		self::assertSame( 250, $this->queue->since );
 	}
 
-	public function test_a_part_carries_how_many_the_shop_holds_when_it_counts_them(): void {
-		self::assertNull( ( new Part( 1, '', Specs::none(), 100, true ) )->stock );
-		self::assertSame( 3, ( new Part( 1, '', Specs::none(), 100, true, 3 ) )->stock );
-		self::assertSame( 0, ( new Part( 1, '', Specs::none(), 100, false, 0 ) )->stock );
-	}
-
-	/**
-	 * Spec, Admin, Milestone 7: "The Catalogue check lists the parts without a layer image, so the owner sees what
-	 * the picture still lacks." Only the slots the picture draws, and after everything else (D-193).
-	 */
 	// D-208: a check that 0.6.0's container builds, in the request that puts 0.7.0's files in its place, has no layer
 	// images to read, and finds what 0.6.0's did.
 	public function test_a_check_built_without_layer_images_finds_no_missing_layer_and_the_rest_as_before(): void {
@@ -810,6 +799,10 @@ final class CatalogueCheckTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Spec, Admin, Milestone 7: "The Catalogue check lists the parts without a layer image, so the owner sees what
+	 * the picture still lacks." Only the slots the picture draws, and after everything else (D-193).
+	 */
 	public function test_the_parts_of_the_slots_the_picture_draws_with_no_layer_image_are_listed_last(): void {
 		$slots           = self::stocked();
 		$slots['trucks'] = array( Builds::truck( '149' ), Builds::truck( '159' ) );

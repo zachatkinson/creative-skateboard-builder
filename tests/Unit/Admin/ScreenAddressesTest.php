@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartAddress;
-use CreativeBranding\SkateboardBuilder\Admin\SpecTables\ChartWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -29,9 +28,7 @@ final class ScreenAddressesTest extends TestCase {
 	}
 
 	public function test_each_notice_an_answer_asks_for_is_said(): void {
-		foreach ( array( ScreenNotice::CHART_ADDED, ScreenNotice::CHART_SAVED, ScreenNotice::CHART_DELETED, ScreenNotice::CHART_MISSING ) as $code ) {
-			self::assertNotSame( '', ChartWords::notice( $code ), $code );
-		}
+		// The chart's notices are ChartWordsTest's, each word for word (the 1.14.0 audit's TUNIT-28).
 		$import = new ReflectionMethod( ImportScreen::class, 'notice' );
 		foreach ( array( ScreenNotice::IMPORT_STARTED, ScreenNotice::IMPORT_DISCARDED, ScreenNotice::IMPORT_STALE ) as $code ) {
 			self::assertNotSame( '', $import->invoke( null, $code ), $code );

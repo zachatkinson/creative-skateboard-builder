@@ -14,33 +14,22 @@ use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPlace;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
-use CreativeBranding\SkateboardBuilder\Front\ShareCard;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
-use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
-use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeBuilderPosts;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\SavedGraphicLine;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUntil;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -84,10 +73,8 @@ final class MyBuildsViewTest extends TestCase {
 	}
 
 	private function view(): MyBuildsView {
-		$state    = Answers::buildState( $this->kits, money: $this->pricing );
-		$pictures = new ComposedPictures( $this->kits, $state, new LayerArtwork( new InMemoryLayerImages(), new InMemoryLayerRenditions() ), new InMemoryPictureFiles(), new FakeQueue(), new FakeClock(), new FakeLogger() );
-		$saved    = Answers::savedBuilds( new InMemorySavedBuilds(), $this->kits, new FakeMoney(), state: $state );
-		return new MyBuildsView( $saved, $state, $this->kits, new FakeMoney(), new ShareCard( $pictures, new InMemoryPartCards() ), $pictures );
+		$state = Answers::buildState( $this->kits, money: $this->pricing );
+		return Answers::myBuildsView( Answers::savedBuilds( new InMemorySavedBuilds(), $this->kits, new FakeMoney(), state: $state ), $state, $this->kits );
 	}
 
 	private static function build( string $name = '', bool $assembly = true, array $picks = Shop::COMPLETE ): SavedBuild {
@@ -147,7 +134,7 @@ final class MyBuildsViewTest extends TestCase {
 		$graphics->asking            = GraphicOwner::signedIn( 7 );
 		$token                       = str_repeat( 'a', 32 );
 		$graphics->records[ $token ] = new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 10, 10, 10, new DateTimeImmutable( '2026-12-06T12:00:00Z' ), 0 );
-		$line                        = new SavedGraphicLine( new GraphicUntil( new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $graphics, $graphics ) );
+		$line                        = new SavedGraphicLine( new GraphicUntil( KeptGraphics::own( $graphics ), $graphics, $graphics ) );
 		$at                          = new DateTimeImmutable( '2026-11-01' );
 		$build                       = new SavedBuild( self::UUID, 7, self::KIT, Shop::COMPLETE, true, '', $at, $at, null, new SavedArt( $token, '0,0,215900,0' ) );
 		$view                        = $this->view();
@@ -169,7 +156,7 @@ final class MyBuildsViewTest extends TestCase {
 			$graphics->records[ $tokens[ $at ] ] = new Graphic( $tokens[ $at ], GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 10, 10, 10, new DateTimeImmutable( '2026-12-06T12:00:00Z' ), $order );
 		}
 		$graphics->orders = array( 9 => null );
-		$own              = new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) );
+		$own              = KeptGraphics::own( $graphics );
 		$alone            = new GraphicUntil( $own, $graphics, $graphics );
 		$line             = new SavedGraphicLine( $alone, new \CreativeBranding\SkateboardBuilder\Service\GraphicsUntil( $graphics, $graphics, $own, $graphics, $graphics ) );
 		$at               = new DateTimeImmutable( '2026-11-01' );
@@ -204,7 +191,7 @@ final class MyBuildsViewTest extends TestCase {
 	public function test_a_page_with_no_graphic_or_a_view_with_no_line_reads_nothing(): void {
 		$graphics         = new InMemoryGraphics();
 		$graphics->asking = GraphicOwner::signedIn( 7 );
-		$own              = new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) );
+		$own              = KeptGraphics::own( $graphics );
 		$line             = new SavedGraphicLine( new GraphicUntil( $own, $graphics, $graphics ) );
 		$at               = new DateTimeImmutable( '2026-11-01' );
 		$token            = str_repeat( 'a', 32 );

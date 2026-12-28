@@ -14,13 +14,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
 use CreativeBranding\SkateboardBuilder\Service\SavedArtTokens;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -73,7 +71,7 @@ final class SavedArtTokensTest extends TestCase {
 	public function test_remove_graphic_answers_whether_it_deleted_it_and_starts_no_session(): void {
 		$graphics                    = new InMemoryGraphics();
 		$saved                       = new InMemorySavedBuilds();
-		$removed                     = new RemovedGraphics( new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ), $saved, $graphics, $graphics );
+		$removed                     = new RemovedGraphics( KeptGraphics::own( $graphics ), $saved, $graphics, $graphics );
 		$graphics->asking             = null;
 		$graphics->records[ self::A ] = new Graphic( self::A, GraphicOwner::signedIn( 5 )->key, GraphicType::Png, 10, 10, 10, new DateTimeImmutable( '2026-12-06T00:00:00Z' ), 0 );
 		self::assertFalse( $removed->letGo( self::A ), 'no one asking owns it' );

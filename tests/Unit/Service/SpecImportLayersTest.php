@@ -187,7 +187,7 @@ final class SpecImportLayersTest extends TestCase {
 		}
 		self::assertSame( array(), $layers->assigned );
 		self::assertSame( array(), $this->parts->written );
-		self::assertNotNull( Sentences::rowProblem( LayerCheck::AMBIGUOUS, "twin.png\t14, 15" ) );
+		self::assertSame( 'Layer image was not saved: more than one image in the Media Library has the file name "twin.png" (IDs 14 and 15). Use the ID of the one you mean.', Sentences::rowProblem( LayerCheck::AMBIGUOUS, "twin.png\t14, 15" ), 'a row\'s problem says the layer\'s sentence, its IDs too' );
 	}
 
 	public function test_without_the_layer_images_the_column_is_passed_over(): void {

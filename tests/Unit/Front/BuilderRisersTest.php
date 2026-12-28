@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FollowedLink;
 
 /**
  * Spec, Risers and Bearings: the risers step once the build needs or holds some, and bearings that come with the wheels
@@ -112,10 +113,10 @@ final class BuilderRisersTest extends BuilderTestCase {
 		$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
 		self::assertTrue( $review['addRisers']['shown'] );
 		self::assertSame( 'Add risers', $review['addRisers']['text'] );
-		parse_str( (string) parse_url( $review['addRisers']['url'], PHP_URL_QUERY ), $query );
-		self::assertSame( SlotKey::RISERS, $query['cbuild']['step'] ?? null );
+		$followed = FollowedLink::of( $review['addRisers']['url'] );
+		self::assertSame( SlotKey::RISERS, $followed->step );
 
-		$view = $this->show( BuildLink::read( $query['cbuild'] ) )['view'];
+		$view = $this->show( $followed )['view'];
 		self::assertSame( 'Choose your risers', $view['heading'], 'asked for by the link, the step is shown' );
 		self::assertContains( SlotKey::RISERS, array_column( $view['progress'], 'key' ) );
 

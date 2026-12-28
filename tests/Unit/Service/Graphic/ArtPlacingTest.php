@@ -16,9 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\OfferedDeck;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
@@ -27,7 +25,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPrintTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -303,7 +300,7 @@ final class ArtPlacingTest extends TestCase {
 	// or an order holds it; a kit with nothing on its deck deletes nothing.
 	public function test_removing_deletes_the_graphic_nothing_else_holds(): void {
 		$saved   = new InMemorySavedBuilds();
-		$placing = $this->placing->withRemoved( new RemovedGraphics( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), $saved, $this->graphics, $this->graphics ) );
+		$placing = $this->placing->withRemoved( new RemovedGraphics( KeptGraphics::own( $this->graphics ), $saved, $this->graphics, $this->graphics ) );
 		self::assertNotSame( $this->placing, $placing, 'a copy' );
 		$this->graphics->carted = array( self::TOKEN );
 		$placing->remove( self::KIT );
@@ -334,7 +331,7 @@ final class ArtPlacingTest extends TestCase {
 	// The release audit's SEC-7 (D-2833): "Use another image" places a second graphic where the first was, and the
 	// first is let go under Remove's holds: deleted where nothing holds it, kept where the cart does.
 	public function test_another_graphic_placed_lets_go_of_the_one_it_replaces(): void {
-		$placing = $this->placing->withRemoved( new RemovedGraphics( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), new InMemorySavedBuilds(), $this->graphics, $this->graphics ) );
+		$placing = $this->placing->withRemoved( new RemovedGraphics( KeptGraphics::own( $this->graphics ), new InMemorySavedBuilds(), $this->graphics, $this->graphics ) );
 		$at      = self::uploaded();
 		$third   = 'cccccccccccccccccccccccccccccccc';
 		foreach ( array( self::OTHER, $third ) as $token ) {
