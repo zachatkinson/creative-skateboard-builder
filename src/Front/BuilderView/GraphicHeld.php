@@ -49,11 +49,13 @@ final class GraphicHeld {
 				'url'  => Cast::str( $error['url'] ?? null ),
 			);
 		}
-		$errors[]       = array(
+		$errors[] = array(
 			'text' => $said,
 			'url'  => $deck,
 		);
-		$view['errors'] = ErrorsView::shown( $errors );
+		// The summary takes focus only where it did before: the refused proof stops no move of the shopper's (D-4132).
+		$focus          = Cast::map( $view['errors'] ?? null )['focus'] ?? false;
+		$view['errors'] = ErrorsView::shown( $errors, true === $focus );
 		$view['title']  = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
 		$view['review'] = array(
 			'addable' => false,

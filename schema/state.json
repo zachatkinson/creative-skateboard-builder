@@ -941,6 +941,10 @@
 							"description": "Whether the error summary is shown.",
 							"type": "boolean"
 						},
+						"focus": {
+							"description": "Since 1.14.0. Whether the summary takes the page's focus as it loads: only where it kept the shopper from the step asked for.",
+							"type": "boolean"
+						},
 						"heading": { "type": "string" },
 						"items": {
 							"description": "Each problem, linked to the step that fixes it.",

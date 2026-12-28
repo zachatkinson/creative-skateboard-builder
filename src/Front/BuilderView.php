@@ -96,7 +96,7 @@ final class BuilderView {
 		) + RailView::titled( $state, $rail, $review, array() !== $errors ) + ShownPanel::of( $panel, $review ) + array(
 			'layout'   => self::layout( $state ),
 			'status'   => $status,
-			'errors'   => ErrorsView::shown( $errors ),
+			'errors'   => ErrorsView::shown( $errors, null !== $stopped ),
 			'progress' => $rail['progress'],
 			'presets'  => PresetsView::presets( $answer, $link, $state, $label ),
 			// The guided start's questions, before the first step (#134); Builder adds its builds once it is asked.

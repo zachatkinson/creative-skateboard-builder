@@ -82,12 +82,17 @@ final class ErrorsView {
 	/**
 	 * The errors as the page lists them, under their heading.
 	 *
-	 * @param list<array{text: string, url: string}> $errors The errors.
-	 * @return array{shown: bool, heading: string, items: list<array{text: string, url: string}>}
+	 * @param list<array{text: string, url: string}> $errors  The errors.
+	 * @param bool                                   $stopped @since 1.14.0. Whether they kept the shopper from the step
+	 *                                                        asked for: only then does the summary take the page's
+	 *                                                        focus, as the answer to their move, not over a panel the
+	 *                                                        page opens for them (ROT-F-402, D-4132).
+	 * @return array{shown: bool, focus: bool, heading: string, items: list<array{text: string, url: string}>}
 	 */
-	public static function shown( array $errors ): array {
+	public static function shown( array $errors, bool $stopped = false ): array {
 		return array(
 			'shown'   => array() !== $errors,
+			'focus'   => $stopped && array() !== $errors,
 			'heading' => __( 'Fix these before going on', 'creative-skateboard-builder' ),
 			'items'   => $errors,
 		);

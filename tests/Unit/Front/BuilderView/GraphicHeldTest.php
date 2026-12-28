@@ -24,6 +24,7 @@ final class GraphicHeldTest extends TestCase {
 		self::assertSame(
 			array(
 				'shown'   => true,
+				'focus'   => false,
 				'heading' => 'Fix these before going on',
 				'items'   => array(
 					array(

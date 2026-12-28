@@ -599,6 +599,10 @@ export interface CbuildState {
 			 * Whether the error summary is shown.
 			 */
 			shown: boolean;
+			/**
+			 * Since 1.14.0. Whether the summary takes the page's focus as it loads: only where it kept the shopper from the step asked for.
+			 */
+			focus?: boolean;
 			heading: string;
 			/**
 			 * Each problem, linked to the step that fixes it.
