@@ -105,7 +105,7 @@ final class PlacementResolutionTest extends CartTestCase {
 		// The pre-audit walkthrough's defect 9 (D-3298): at Fit to deck each edge is left bare, which is said alone, not
 		// that the same edges may be cut off.
 		self::assertSame( '', $view['safe'] );
-		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.', $view['bare'] );
+		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges covers the whole deck.', $view['bare'] );
 		$filled = $this->placed( array( 'frame' => 'fill' ) );
 		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $filled['safe'] );
 		self::assertSame( '', $filled['bare'] );

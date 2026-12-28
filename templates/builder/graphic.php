@@ -67,14 +67,15 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 			<div class="cbuild-graphic__controls" role="group" aria-label="<?php echo esc_attr_x( 'Place your graphic', 'the graphic editor\'s controls', 'creative-skateboard-builder' ); ?>" aria-describedby="cbuild-graphic-controls" hidden data-wp-bind--hidden="!state.live" data-wp-on--keydown="actions.graphicKey">
 				<?php // One wording shows: a phone's gestures where the pointer is coarse, the keys where it is fine (UX-12, D-2266; as D-589), each naming the handles (#377, D-3821). ?>
 				<p class="cbuild-graphic__hint" id="cbuild-graphic-controls"><span class="cbuild-graphic__hint-fine"><?php esc_html_e( 'Drag your graphic to move it, and a corner to scale it. Hold Option or Alt on a corner to turn it, and Shift too to turn it by 15°. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°; with Shift, arrows move it further and [ and ] turn it 15°.', 'creative-skateboard-builder' ); ?></span><span class="cbuild-graphic__hint-touch"><?php esc_html_e( 'Drag your graphic to move it, and a corner or two fingers to scale it. Twist two fingers to turn it, or use the buttons.', 'creative-skateboard-builder' ); ?></span></p>
-				<?php // The only buttons in view: two icon buttons, each named and with its tooltip (#377). ?>
+				<?php // The only buttons in view: three icon buttons, the two turns and Fill to edges, each named and with its tooltip (#377, #421, D-4123). ?>
 				<div class="cbuild-graphic__row">
 					<button class="cbuild-chip cbuild-graphic__turn" type="button" data-move="left90" data-wp-on--click="actions.graphicMove" aria-label="<?php esc_attr_e( 'Turn left 90°', 'creative-skateboard-builder' ); ?>" title="<?php esc_attr_e( 'Turn left 90°', 'creative-skateboard-builder' ); ?>"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 4v5h5M7.6 9A8 8 0 1 1 6 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 					<button class="cbuild-chip cbuild-graphic__turn" type="button" data-move="right90" data-wp-on--click="actions.graphicMove" aria-label="<?php esc_attr_e( 'Turn right 90°', 'creative-skateboard-builder' ); ?>" title="<?php esc_attr_e( 'Turn right 90°', 'creative-skateboard-builder' ); ?>"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M17 4v5h-5M16.4 9A8 8 0 1 0 18 15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+					<button class="cbuild-chip cbuild-graphic__turn" type="button" data-frame="fill" data-wp-on--click="actions.graphicFrame" aria-label="<?php esc_attr_e( 'Fill to edges', 'creative-skateboard-builder' ); ?>" title="<?php esc_attr_e( 'Fill to edges', 'creative-skateboard-builder' ); ?>"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 				</div>
 				<?php // Preview in 3D: the 3D view drawn once with the kept placement, which is not drawn while the shopper edits (#376, D-3825). Where the kit shows no 3D view, none. ?>
 				<button class="cbuild-chip cbuild-graphic__preview" type="button" data-wp-bind--hidden="!state.view.scene" data-wp-on--click="actions.graphicPreview"><?php esc_html_e( 'Preview in 3D', 'creative-skateboard-builder' ); ?></button>
-				<?php // Every drag's way with one pointer and no drag (WCAG 2.2's 2.5.7, AA), closed until asked for: the size, the place and the two fits (#377, D-3822). ?>
+				<?php // Every drag's way with one pointer and no drag (WCAG 2.2's 2.5.7, AA), closed until asked for: the size, the place and Fit to deck (#377, D-3822; Fill to edges is in view, #421). ?>
 				<details class="cbuild-graphic__adjust">
 					<summary class="cbuild-graphic__summary"><?php echo esc_html_x( 'Adjust', 'the graphic editor\'s steppers for size and position', 'creative-skateboard-builder' ); ?></summary>
 					<div class="cbuild-graphic__row" role="group" aria-label="<?php echo esc_attr_x( 'Size', 'of the shopper\'s graphic on the deck', 'creative-skateboard-builder' ); ?>">
@@ -89,7 +90,6 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 					</div>
 					<div class="cbuild-graphic__row">
 						<button class="cbuild-chip" type="button" data-frame="fit" data-wp-on--click="actions.graphicFrame"><?php esc_html_e( 'Fit to deck', 'creative-skateboard-builder' ); ?></button>
-						<button class="cbuild-chip" type="button" data-frame="fill" data-wp-on--click="actions.graphicFrame"><?php esc_html_e( 'Fill to edges', 'creative-skateboard-builder' ); ?></button>
 					</div>
 				</details>
 			</div>

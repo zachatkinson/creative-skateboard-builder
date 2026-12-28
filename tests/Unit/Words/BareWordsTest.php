@@ -21,7 +21,7 @@ final class BareWordsTest extends TestCase {
 
 	public function test_a_covering_graphic_says_nothing_and_one_that_isnt_says_the_rest_stays_bare(): void {
 		self::assertSame( '', BareWords::of( array() ) );
-		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.', BareWords::of( array( SafeEdge::Nose ) ) );
+		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges covers the whole deck.', BareWords::of( array( SafeEdge::Nose ) ) );
 		self::assertSame( BareWords::of( array( SafeEdge::Nose ) ), BareWords::of( SafeEdge::cases() ) );
 	}
 }
