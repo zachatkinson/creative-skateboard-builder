@@ -58,9 +58,9 @@ describe( 'the store', () => {
 		expect( step.leave.checked, 'No risers picked' ).toBe( true );
 	} );
 
-	// #380 (D-3803): a deck's pick passes who the board is for by, as its answer will; gone at the press, the question
-	// leaves a late answer nothing to move.
-	it( 'passes who the board is for by at a deck’s pick, and leaves a step with no question as it is', () => {
+	// #420 (D-4124): there is no question of who the board is for to pass by, so a deck's pick leaves what the step
+	// holds besides its options as it was, and a step with none of it is left as it is.
+	it( 'leaves the step as it is besides its options at a deck’s pick, with no question to pass by', () => {
 		const { radio } = form();
 		state.view = {
 			...START,
@@ -74,7 +74,7 @@ describe( 'the store', () => {
 		actions.pick( { target: radio } as unknown as Event );
 		expect(
 			( state.view.step as { for: { shown: boolean } } ).for.shown
-		).toBe( false );
+		).toBe( true );
 		state.view = {
 			...START,
 			step: {

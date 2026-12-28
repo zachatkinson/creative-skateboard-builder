@@ -756,7 +756,9 @@
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime",
 			// Site Health's filter for the graphics' memory note: SiteHealthTest, under GD and Imagick (D-2238). tests()
 			// and memory() are mutated.
-			"CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth::register"
+			"CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth::register",
+			// The product's type read through WooCommerce's CRUD: ArtworkStartTest (#419, D-4122). drawn() is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Front\\CartShown::on"
 		],
 		"CastInt": {
 			"ignore": [
@@ -950,6 +952,13 @@
 				// Equivalent (D-2838): the value marks a key in a set read by isset() alone, which false marks as true does.
 				"CreativeBranding\\SkateboardBuilder\\Install\\QueuePages::drain",
 				"CreativeBranding\\SkateboardBuilder\\Service\\BilledGraphics::page"
+			]
+		},
+		"FalseValue": {
+			"ignore": [
+				// Equivalent (D-4124): the argument is kept for 1.13.0's callers in the request that replaces the files
+				// (D-208), and its signature with it (PreviousReachesTest), but read by nothing, so its default is too.
+				"CreativeBranding\\SkateboardBuilder\\Words\\WidthHelpWords::question"
 			]
 		}
 	},

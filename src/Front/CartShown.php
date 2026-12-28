@@ -34,12 +34,22 @@ final class CartShown {
 	 * @param WC_Product $product The product.
 	 */
 	public static function on( WC_Product $product ): bool {
-		if ( $product->is_type( 'variable' ) ) {
-			return false !== has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' );
-		}
-		if ( $product->is_type( 'simple' ) ) {
-			return false !== has_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart' );
-		}
-		return true;
+		return self::drawn( $product->get_type() );
+	}
+
+	/**
+	 * Whether a product of this type has its Add to cart on the page, by the action that prints it: a variable
+	 * product's, a simple product's, and for any other type, whose form the plugin never takes off, yes.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param string $type The product's type, as WooCommerce names it.
+	 */
+	public static function drawn( string $type ): bool {
+		return match ( $type ) {
+			'variable' => false !== has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ),
+			'simple'   => false !== has_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart' ),
+			default    => true,
+		};
 	}
 }
