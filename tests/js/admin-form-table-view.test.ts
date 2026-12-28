@@ -965,13 +965,13 @@ describe( "a column's heading and links (D-1000)", () => {
 		expect( short.children ).toEqual( [
 			{
 				type: 'span',
-				props: { 'aria-hidden': true, title: 'Parts using it' },
+				props: { title: 'Parts using it' },
 				children: [ 'Parts' ],
 			},
 			{
 				type: 'span',
 				props: { className: 'screen-reader-text' },
-				children: [ 'Parts using it' ],
+				children: [ ' Parts using it' ],
 			},
 		] );
 	} );

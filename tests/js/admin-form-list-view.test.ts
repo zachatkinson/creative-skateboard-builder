@@ -164,13 +164,13 @@ describe( 'the list as DataViews draws it', () => {
 		expect( ( axle!.header as Element ).children ).toEqual( [
 			{
 				type: 'span',
-				props: { 'aria-hidden': true, title: 'Axle width (in)' },
+				props: { title: 'Axle width (in)' },
 				children: [ 'Axle (in)' ],
 			},
 			{
 				type: 'span',
 				props: { className: 'screen-reader-text' },
-				children: [ 'Axle width (in)' ],
+				children: [ ' Axle width (in)' ],
 			},
 		] );
 		expect( axle ).not.toHaveProperty( 'render' );
@@ -200,6 +200,40 @@ describe( 'the list as DataViews draws it', () => {
 			props: {},
 			children: [],
 		} );
+	} );
+
+	// The 1.14.0 rotation read's ROT-A-601: DataViews draws a table's heading as a menu button, named by what the
+	// heading holds. The short words were hidden from a screen reader and the full name read in their place, so a
+	// button that shows "Wheel (mm)" was named "Largest wheel without risers (mm)" (WCAG 2.5.3, label in name). Its
+	// name now starts with the words shown, and the full name follows.
+	it( "names a short heading by the words it shows, then the column's full name", () => {
+		const named = ( node: unknown ): string => {
+			if ( 'string' === typeof node ) {
+				return node;
+			}
+			const element = node as Element;
+			if ( true === element.props[ 'aria-hidden' ] ) {
+				return '';
+			}
+			return element.children.map( named ).join( '' );
+		};
+		const sizes: ListDescription = {
+			...rule,
+			columns: [
+				{
+					id: 'wheel',
+					name: '[wheel]',
+					label: 'Largest wheel without risers (mm)',
+					type: 'text',
+					value: '',
+				},
+			],
+			headed: { wheel: 'Wheel (mm)' },
+		};
+		const [ wheel ] = control( sizes, [ { wheel: '56' } ] ).views().fields;
+		expect( named( wheel!.header ) ).toBe(
+			'Wheel (mm) Largest wheel without risers (mm)'
+		);
 	} );
 
 	it( 'keeps the view the user changes', () => {
