@@ -887,7 +887,8 @@ Each is on a kit product, as JSON text, and is the document its schema describes
 #### Detail of _cbuild_settings
 
 - The kit's settings from 1.2.0 on, in a document the release before never reads, so a rollback leaves the kit readable (D-354): `start_button`, whether the kit places "Build a complete with this deck" on its parts' pages (#115, D-349); `builder_page`, the ID of the published page its builder is on (#113, D-348), left out for the kit's own page;
-  and `width_guide` (#114, D-350): `shown`, whether "Not sure? Help me pick a width" is on the page, and `rows`, the shop's own rows, one to twelve, each with `shoe` (plain text, up to 40 characters), `from` and, optionally, `to` (deck widths in inches, 5 to 12, as decimals); with no `rows` the guide has the plugin's;
+  and `width_guide` (#114, D-350): `shown`, whether the width guide is on the page (from 1.14.0 "I don't know" beside the widths, which opens the sizing chart, D-4124),
+  and `rows`, the shop's own rows, one to twelve, each with `shoe` (plain text, up to 40 characters), `from` and, optionally, `to` (deck widths in inches, 5 to 12, as decimals); with no `rows` the guide has the plugin's;
   and `lead_days` (#142, D-375), the assembly time in business days, `"2"` or `"2-4"` from 0 to 60, left out for none; the shop's `graphic_lead_days` is calendar days (D-3502).
 - **@since 1.3.0** `wheel_guide` (#134, D-400): `rows`, up to four, each with `style` (`street`, `park`, `bowl` or `cruising`, each once), `from` and, optionally, `to` (wheel sizes in millimetres, 40 to 90, as decimals, `to` never under `from`), the wheel sizes the guided start recommends for that style;
   a style with no row, or a kit with no `wheel_guide`, has the plugin's: street 50 to 54, park 53 to 56, bowl 55 to 58, cruising 59 to 65.
@@ -1116,7 +1117,7 @@ A kit added with no `cbuild` is refused by every route, `WC_Cart::add_to_cart()`
 | `cbuild_children` | 0.5.0 | The kit's line | Its parts' cart keys, in step order. |
 | `cbuild_parent` | 0.5.0 | A part's line | Its kit's cart key. |
 | `cbuild_slot` | 0.5.0 | A part's line | The key of the slot it fills. |
-| `cbuild_for` | 1.13.0 | The kit's line | **@since 1.13.0.** Who the board is for, as the shopper answered "Who's this board for?": `skate`, `first` or `gift`. None for Skip or no answer (#380, D-3891). |
+| `cbuild_for` | 1.13.0 | The kit's line | **@since 1.13.0.** Until 1.14.0, who the board is for, as the shopper answered "Who's this board for?": `skate`, `first` or `gift` (#380, D-3891). From 1.14.0 the question is gone and no line is given it; uninstall still clears it from a saved cart (#420, D-4124). |
 
 Read them, and do not write them: the plugin puts a build together and takes it apart as one. A part's line is an ordinary line of that product, at the shop's price and quantity `quantities[slot]` times the kit's line's. The kit's line is priced at the assembly fee, or at nothing without assembly.
 
@@ -1320,7 +1321,7 @@ Both checkouts write them, on `woocommerce_checkout_create_order_line_item`. The
 | `_cbuild_snapshot` | 0.5.0 | The kit's item | The build as sold, the document `schema/order-snapshot.json` describes, with a version of its own that moves only when this document does: `schema_version` (1), `kit`, `assembly` and `picks`. [Detail](#detail-of-_cbuild_snapshot) |
 | `_cbuild_line_assembly` | 1.7.0 | The kit's item | Whether the build is assembled, `yes` or `no`. The order screen lists it as Assembly, worded by what was charged; it is for people to read (S10-5, D-1177). |
 | `_cbuild_line_build` | 1.7.0 | The kit's item | The build as placed, each slot's label, part and quantity. The order screen lists it as Build; it is for people to read (S10-5, D-1177). |
-| `_cbuild_line_for` | 1.13.0 | The kit's item | **@since 1.13.0.** Who the board is for, from the cart line's `cbuild_for`: `skate`, `first` or `gift`, for a checkout plugin to read (#380, D-3891). [Detail](#detail-of-_cbuild_line_for) |
+| `_cbuild_line_for` | 1.13.0 | The kit's item | **@since 1.13.0.** Until 1.14.0, who the board is for, from the cart line's `cbuild_for`: `skate`, `first` or `gift` (#380, D-3891). From 1.14.0 no item is given it; an order placed on 1.13.0 keeps it (#420, D-4124). [Detail](#detail-of-_cbuild_line_for) |
 
 #### Detail of _cbuild_snapshot
 
@@ -1336,10 +1337,8 @@ Both checkouts write them, on `woocommerce_checkout_create_order_line_item`. The
 
 #### Detail of _cbuild_line_for
 
-- **@since 1.13.0.** `skate` (the shopper, who already skates), `first` (the shopper's first board) or `gift`, as the shopper answered "Who's this board for?".
-- None where the shopper skipped the question or gave no answer.
-- The order screen lists it as "Who it's for", worded in the language it is read in; the shopper's pages and emails leave it out.
-- A checkout plugin reads it to offer a gift's message or a slip without prices (#380, D-3891).
+- **@since 1.13.0.** `skate` (the shopper, who already skates), `first` (the shopper's first board) or `gift`, as the shopper answered "Who's this board for?", on an order placed on 1.13.0 (#380, D-3891).
+- **From 1.14.0** the question is gone and no order is given it (#420, D-4124). An order placed on 1.13.0 keeps it: the order screen hides it, as it hides the plugin's other keys, and nothing words it; the personal data export still lists it (D-3958). A checkout plugin that read it for a gift finds it on 1.13.0's orders alone.
 
 From 1.7.0 the kit's item carries its two lines for people, Assembly and Build, under `_cbuild_line_assembly` and `_cbuild_line_build`, and the order screen words their keys, and Assembly's Yes or No, through `woocommerce_order_item_display_meta_key` and `woocommerce_order_item_display_meta_value` in the language it is read in,
 so an order placed in one language reads in another (S10-5, D-1177). The customer's pages and emails show neither, as before. An order placed with 1.6.0 or before keeps them under the words "Assembly" and "Build" in the shop's language as it was placed, which the plugin still reads. From 1.6.0 the order screen leaves Assembly out for a build sold as never assembled (#204).
@@ -1383,9 +1382,9 @@ Keys that start with an underscore are the builder's own forms' and are not part
 - from 1.3.0, `_undo` (the picks before a smart swap, slot key to part ID, which the swap's Undo puts back; on a swap's own link alone, D-397).
 - from 1.13.0, `_cart` (`1` on the cart's Edit build link alone: the graphic of the build `_replace` names goes back on the deck as it opens, #384, D-3842).
 - from 1.13.0, `_alone` (`1`: deck-alone mode, from a deck's page's Add artwork to this board; the deck step alone, then the deck on its own or a complete built with it. Every link the page makes keeps it but Build a complete with it, #374, D-3812).
-- from 1.13.0, `_for` (who the board is for, as "Who's this board for?" was answered: `skate`, `first`, `gift` or `skip`, and `ask` from the bar's Change, which asks again. Every link the visit makes keeps it but the shared link, #380, D-3803, D-4010).
+- in 1.13.0 alone, `_for` (who the board is for, as "Who's this board for?" was answered, #380, D-3803, D-4010). From 1.14.0 the question is gone: no link carries it, and a link that does is read as one that says nothing (#420, D-4124).
 - from 1.13.0, `_choose` (the picked deck's ID, from Choose a different deck: the deck step shows its cards in place of the deck's artwork summary. Its cards' form keeps it, #375, D-3804).
-- from 1.13.0, `_fit` (the help asked of "Not sure? Help me pick a width": `shoe-<row>`, `height-<row>` or `common`. Only the request that sent it holds it, #381, D-3885).
+- from 1.13.0, `_fit` (the help asked of the width guide: `open`, its link, from 1.14.0 "I don't know", which opens the sizing chart (D-4000, D-4124), or `shoe-<row>`, `height-<row>` or `common`. Only the request that sent it holds it, #381, D-3885).
 
 A slot's key starts with a letter, so none can be one.
 
@@ -1583,7 +1582,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 | `cbuild_scene` | 1.4.0 | `array $scene`, `int $kit`, `array $parts` | **@since 1.4.0** (#139, D-470, D-475). [Detail](#detail-of-cbuild_scene) |
 | `cbuild_summary_notes` | 0.6.0 | `array $notes`, `array $context` | Lines under a build's total in the builder: the points a build earns, or a word to a signed-in dealer. [Detail](#detail-of-cbuild_summary_notes) |
 | `cbuild_swaps` | 1.3.0 | `bool $offers` (the kit's Offer smart swaps, `swaps` in `_cbuild_settings`: true where the kit has none), `int $kit` | Whether the builder offers smart swaps for the kit (`@since 1.3.0`, #135, D-397). False: the state route's answer has no `swaps`, and the review and the picked card show no swap control. [Detail](#detail-of-cbuild_swaps) |
-| `cbuild_width_guide` | 1.0.0 | `array $rows`, `int $kit` | The rows of "Not sure? Help me pick a width" under the deck step's width question, each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides). [Detail](#detail-of-cbuild_width_guide) |
+| `cbuild_width_guide` | 1.0.0 | `array $rows`, `int $kit` | The rows of the width guide's table, from 1.14.0 in the sizing chart "I don't know" opens beside the deck step's widths ("Not sure? Help me pick a width" in 1.13.0), each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides). [Detail](#detail-of-cbuild_width_guide) |
 | `cbuild_guided_start` | 1.3.0 | `array $recommended`, `array $answers`, `int $kit` | **@since 1.3.0** (#134, D-402). [Detail](#detail-of-cbuild_guided_start) |
 | `cbuild_help_me_choose` | 1.3.0 | `bool $offered` (the kit's Help me choose, `guide` in `_cbuild_settings`: true where the kit has none), `int $kit` | **@since 1.3.0** (D-409). Whether the builder offers "Help me choose", the guided start (#134), at its start. [Detail](#detail-of-cbuild_help_me_choose) |
 | `cbuild_card_picks` | 1.3.0 | `bool $shown` (the kit's Ready-build picks on cards, `picks` in `_cbuild_settings`: true where the kit has none), `int $kit` | **@since 1.3.0** (D-409). Whether a card in the builder says which ready builds pick its part, such as "Picked for Street" (#137). False: no card says it. It never adds a pick. Anything but `true` is off. |
@@ -1654,7 +1653,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 
 #### Detail of cbuild_width_guide
 
-- The rows of "Not sure? Help me pick a width" under the deck step's width question, each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides).
+- The rows of the width guide's table, from 1.14.0 in the sizing chart "I don't know" opens beside the deck step's widths ("Not sure? Help me pick a width" in 1.13.0), each an array with `shoe` (a shoe size, as the shop writes it) and `width` (the deck width it rides).
 - `$rows` starts as the plugin's, by US shoe size after Skate Warehouse's deck buying guide, in its own translatable words.
 - From 1.2.0 (`@since 1.2.0`, #114, D-350) it starts as the kit's own rows where its Build tab has them, each shoe size after `cbuild_kit_text`, and as an empty list where the kit hides the guide; the filter still answers last.
 - Each is shown as plain text, a row without both is left out, and twelve rows are shown at most; an empty list takes the guide away, words and all, from the page and from the state route's answer.
@@ -1691,6 +1690,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - Return an array to choose the kit or the part, word the button or move it to another action; return false to leave it out.
 - A kit a visitor may not see shows no button, and the builder checks the part as it checks any link.
 - The link carries `rel="nofollow"`, as the rail's do.
+- From 1.14.0 (#419, D-4122), where the page draws no Add to cart (a deck sold only with artwork, or a shop that took it off), the button is drawn as the page's main action, WooCommerce's `button alt`, with no match script; beside Add to cart it is the theme's second button, as before (D-377).
 
 ### Adding a build: `replace`
 
@@ -1703,11 +1703,9 @@ From 0.6.0, `cbuild` on either route of Adding a build (0.5.0, above) takes `rep
 
 ### Adding a build: `for`
 
-**@since 1.13.0** (#380, D-3891). `cbuild` on either route of Adding a build takes `for`: who the board is for, `skate`, `first` or `gift`, as the deck step's "Who's this board for?" was answered. As JSON, `"cbuild": { "picks": { … }, "for": "gift" }`; as a field, `cbuild[for]=gift`.
+**@since 1.13.0** (#380, D-3891). In 1.13.0 `cbuild` on either route of Adding a build took `for`: who the board is for, `skate`, `first` or `gift`, kept on the kit's cart line as `cbuild_for` and on its order line as `_cbuild_line_for`.
 
-- **The builder's review** sends it with the add where the build's link holds an answer, and never with Save build.
-- **It is never judged:** it changes no fit and no price. Read once the build is taken, it is kept on the kit's cart line as `cbuild_for` and on its order line as `_cbuild_line_for`.
-- **Anything else,** `skip`, `ask` or a value it does not know, keeps nothing.
+**Removed in 1.14.0** (#420, D-4124): the deck step no longer asks who the board is for, the review sends no `for`, and one sent is ignored, as any key the add does not know is.
 
 ### Edit build on a kit's line
 
@@ -2139,7 +2137,7 @@ A graphic is private: only the visitor or account that uploaded it, and staff wi
 | `_cbuild_takes_graphic` (product meta) | 1.9.0 | On a deck product: `yes` where its Part spec "Takes your own graphic" is ticked, left out where not (D-2111). Read it through `Support\TakesGraphic::of()`, which takes a variation's from its product. |
 | `cbuild_purge_graphics` (scheduled action) | 1.9.0 | Daily, in the group `creative-skateboard-builder-upkeep`, from a day after the first upload: deletes each graphic past its retention, 7 days after its upload where no order holds it. [Detail](#detail-of-cbuild_purge_graphics-scheduled-action) |
 | The privacy exporter and eraser `creative-skateboard-builder-graphics` | 1.9.0 | "Uploaded graphics" in Tools > Export Personal Data and Erase Personal Data, by the account's email address. The eraser deletes the graphics no order holds and says how many an order keeps; deleting an account does the same (D-2103). |
-| The privacy exporter `creative-skateboard-builder-board-for` | 1.13.0 | **@since 1.13.0.** "Who ordered boards are for" in Tools > Export Personal Data: each kit line of the orders billed to the address that keeps `_cbuild_line_for`, ten orders a page. No eraser: it goes with its order (D-3958). |
+| The privacy exporter `creative-skateboard-builder-board-for` | 1.13.0 | **@since 1.13.0.** "Who ordered boards are for" in Tools > Export Personal Data: each kit line of the orders billed to the address that keeps `_cbuild_line_for`, ten orders a page. No eraser: it goes with its order (D-3958). From 1.14.0 no order is given the answer, and it lists those placed on 1.13.0 (#420, D-4124). |
 | `wp-content/uploads/creative-skateboard-builder/graphics/` | 1.9.0 | The files, each named by its token in 1.9.0, and from 1.10.0 by its stem, the first 32 hexadecimal digits of the token's HMAC-SHA256 under the site's key. [Detail](#detail-of-wp-contentuploadscreative-skateboard-buildergraphics) |
 
 #### Detail of cbuild_graphic_limits (filter)

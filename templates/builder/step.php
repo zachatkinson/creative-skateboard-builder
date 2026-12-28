@@ -21,20 +21,6 @@ defined( 'ABSPATH' ) || exit;
 	$cbuild_carry = array( 'state.view.carry', 'state.view.step.before', 'state.view.step.after', 'state.view.step.tail' );
 	require __DIR__ . '/carry.php';
 	?>
-	<?php // "Who's this board for?": optional, never a gate; one press answers, as a width does (#380, D-3803). ?>
-	<fieldset class="cbuild-for" data-wp-bind--hidden="!state.view.step.for.shown">
-		<legend class="cbuild-width__legend" data-wp-text="state.view.step.for.legend"></legend>
-		<div class="cbuild-width__options">
-			<?php
-			// Always the same four answers (ForQuestion::question()), so each is drawn by its place, with no list template
-			// beside them for the page to parse (D-4001).
-			foreach ( array( 0, 1, 2, 3 ) as $cbuild_answer ) :
-				$cbuild_answer = 'state.view.step.for.options.' . $cbuild_answer;
-				?>
-				<button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.for.name" data-wp-bind--value="<?php echo esc_attr( $cbuild_answer . '.value' ); ?>" data-wp-text="<?php echo esc_attr( $cbuild_answer . '.text' ); ?>"></button>
-			<?php endforeach; ?>
-		</div>
-	</fieldset>
 	<?php require __DIR__ . '/step-width.php'; ?>
 	<div class="cbuild-search" role="search" data-wp-bind--hidden="!state.view.step.shelf.search.shown">
 		<label class="cbuild-search__label" for="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::SEARCH ); ?>" data-wp-text="state.view.step.shelf.search.label"></label>

@@ -4,7 +4,6 @@
  */
 import { holdUndo, hush } from './press-undo';
 import { root } from './root';
-import { passBy } from './pick-mark';
 import type { Shown } from './shape';
 
 /** Whether the next view shown answers a width folded at its press, whose widths the shopper may have opened since. */
@@ -127,7 +126,6 @@ function fold(
 	if ( notice ) {
 		notice.shown = false;
 	}
-	passBy( step );
 }
 
 /**

@@ -160,7 +160,7 @@ final class AloneView {
 	 */
 	public static function complete( State $state, BuildLink $link, int $deck ): BuildLink {
 		$next = $state->kit->slots->after( SlotKey::DECK )[0] ?? State::REVIEW;
-		return new BuildLink( array( SlotKey::DECK => $deck ), null, $next, $link->assembly, boardFor: LinkAdded::boardFor( $link ) );
+		return new BuildLink( array( SlotKey::DECK => $deck ), null, $next, $link->assembly );
 	}
 
 	/**

@@ -189,6 +189,6 @@ final class ArtworkState {
 		if ( ! LinkAdded::has( $link ) ) {
 			return $link;
 		}
-		return DeckStepLink::of( $link, LinkAdded::boardFor( $link ), $deck );
+		return DeckStepLink::of( $link, '', $deck );
 	}
 }

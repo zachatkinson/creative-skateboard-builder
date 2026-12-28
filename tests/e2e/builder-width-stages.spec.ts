@@ -70,93 +70,44 @@ test.describe( 'The width first, then its decks (#381)', () => {
 		);
 	} );
 
-	// #380 (D-3803): the question gives way at the press itself, as the answer will have it, not once the builder is
-	// busy (an answer slower than SLOW), so the cards under it never move up as a late answer comes.
-	test( 'passes who the board is for by at a width’s press, with its answer still to come (#380)', async ( {
+	// #420 (D-4124): the sizing chart gives way at a width's press from its answer, as the answer will have it, not once
+	// the builder is busy (an answer slower than SLOW), so the page under it never waits behind a modal.
+	test( 'closes the sizing chart at a width’s press from its answer, with the answer still to come (#420)', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'The press is the script’s.' );
-		await page.goto( shelf().page );
+		const url = new URL( shelf().page );
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		url.searchParams.set( 'cbuild[_fit]', 'shoe-2' );
+		await page.goto( url.toString() );
 		await builderReady( page );
-		await expect( page.locator( '.cbuild-for' ) ).toBeVisible();
+		const chart = page.locator( 'dialog.cbuild-width__guide' );
+		await expect
+			.poll( () =>
+				chart.evaluate( ( node ) =>
+					( node as HTMLDialogElement ).matches( ':modal' )
+				)
+			)
+			.toBe( true );
 		await holdAnswers( page );
-		await page
-			.locator( '.cbuild-width .cbuild-width__option' )
+		await chart
+			.locator( '.cbuild-width__said .cbuild-width__option' )
 			.first()
 			.click();
 		// Two frames after the press, its answer held: read once, as a retry would wait past the slow mark.
-		const shown = await page.evaluate(
-			() =>
+		const open = await chart.evaluate(
+			( node ) =>
 				new Promise< boolean >( ( done ) =>
 					requestAnimationFrame( () =>
 						requestAnimationFrame( () =>
-							done(
-								( document
-									.querySelector( '.cbuild-for' )
-									?.getClientRects().length ?? 0 ) > 0
-							)
+							done( ( node as HTMLDialogElement ).open )
 						)
 					)
 				)
 		);
-		expect( shown, 'the question gone at the press' ).toBe( false );
-	} );
-
-	test( 'asks who the board is for above the width, opens the guide for a first board, and Change asks again (#380)', async ( {
-		page,
-	}, info ) => {
-		await page.goto( shelf().page );
-		await builderReady( page );
-		const question = page.locator( '.cbuild-for' );
-		await expect( question.locator( 'button' ) ).toHaveCount( 4 );
-		await expect(
-			page.locator( '.cbuild-width' ),
-			'never a gate: the width is asked under it'
-		).toBeVisible();
-		// axe runs as a script in the page.
-		if ( info.project.name !== 'no-js' ) {
-			await axe( page, 'who the board is for', '.cbuild-for' );
-		}
-		await question.locator( 'button[value="first"]' ).click();
-		await expect( page ).toHaveURL( /cbuild%5B_for%5D=first/ );
-		await expect( question ).toBeHidden();
-		await expect( page.locator( '.cbuild-width__guide' ) ).toHaveAttribute(
-			'open',
-			''
-		);
-		const said = page.locator( '.cbuild-bar__for' );
-		await expect( said ).toBeVisible();
-		// The M23 walkthrough's W8 (D-4035): beside "For: first board · Change", Next broke over two lines at 1280 px.
-		for ( const width of [ 1280, 390 ] ) {
-			await page.setViewportSize( { width, height: 900 } );
-			const next = page.locator( '.cbuild-bar__next:visible' );
-			await expect( next ).toHaveCount( 1 );
-			expect(
-				await next.evaluate( ( button ) => {
-					const words = document.createRange();
-					words.selectNodeContents( button );
-					return new Set(
-						[ ...words.getClientRects() ].map( ( line ) =>
-							Math.round( line.top )
-						)
-					).size;
-				} ),
-				`Next on one line at ${ width } px`
-			).toBe( 1 );
-		}
-		await said.getByRole( 'link' ).click();
-		await expect( page ).toHaveURL( /cbuild%5B_for%5D=ask/ );
-		await expect( question ).toBeVisible();
-		// A width pressed while it asks passes it by, with no answer in the address (D-3803).
-		await page
-			.locator( '.cbuild-width .cbuild-width__option' )
-			.first()
-			.click();
-		await expect( page ).toHaveURL( /cbuild%5B_width%5D=/ );
-		await expect( page ).not.toHaveURL( /_for/ );
-		await expect( question ).toBeHidden();
-		await expect( said ).toBeHidden();
+		expect( open, 'the chart closed at the press' ).toBe( false );
+		await expect( page.locator( '.cbuild-width__chosen' ) ).toBeVisible();
 	} );
 
 	// #381: Change opens the widths again; with a deck picked they first say the deck will be cleared and the later

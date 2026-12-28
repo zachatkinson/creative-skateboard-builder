@@ -283,6 +283,13 @@ if ( ! function_exists( 'has_action' ) ) {
 		return false;
 	}
 }
+// WooCommerce's Add to cart printers, named so has_action() can be asked of them: for Front\CartShown (#419).
+if ( ! function_exists( 'woocommerce_simple_add_to_cart' ) ) {
+	function woocommerce_simple_add_to_cart(): void {}
+}
+if ( ! function_exists( 'woocommerce_single_variation_add_to_cart_button' ) ) {
+	function woocommerce_single_variation_add_to_cart_button(): void {}
+}
 // Each priming of the posts' caches, kept, and each post's parent, which a test sets by ID: for Adapter\KeptPartFacts.
 if ( ! function_exists( '_prime_post_caches' ) ) {
 	function _prime_post_caches( array $ids, bool $update_term_cache = true, bool $update_meta_cache = true ): void {

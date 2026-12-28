@@ -111,7 +111,7 @@ describe( 'the build as the Store API takes it', () => {
 		} );
 	} );
 
-	it( 'carries who the board is for, as the review form sends it (#380)', () => {
+	it( 'leaves out who the board is for, which no form sends from 1.14.0 (#420)', () => {
 		expect(
 			body( [
 				[ 'add-to-cart', '7' ],
@@ -120,7 +120,7 @@ describe( 'the build as the Store API takes it', () => {
 		).toEqual( {
 			id: 7,
 			quantity: 1,
-			cbuild: { picks: {}, for: 'gift' },
+			cbuild: { picks: {} },
 		} );
 		expect( body( [ [ 'cbuild[_for]', 'gift' ] ] ).cbuild ).toEqual( {
 			picks: {},

@@ -55,20 +55,14 @@ final class WidthHelpTest extends TestCase {
 
 	public function test_offers_each_shoe_size_each_height_and_i_dont_know_closed_till_asked(): void {
 		$closed = $this->guide( array() );
-		self::assertSame( 'Not sure? Help me pick a width', $closed['summary'] );
-		self::assertFalse( $closed['open'], 'closed for one who skates, or who skips (#380)' );
+		self::assertSame( 'I don\'t know', $closed['summary'] );
+		self::assertFalse( $closed['open'], 'closed at the start (#420)' );
 		// Closed, none of it is drawn: its summary is a link to it open (D-4000).
 		self::assertSame( WidthHelpView::none(), $closed['help'] );
 		self::assertTrue( $closed['ask']['shown'] );
 		$guide = $this->guide( array( '_fit' => 'open' ) );
 		self::assertTrue( $guide['open'], 'open by its link' );
-		self::assertSame(
-			array(
-				'shown' => false,
-				'url'   => '',
-			),
-			$guide['ask']
-		);
+		self::assertTrue( $guide['ask']['shown'], 'from 1.14.0 "I don\'t know" stays, for focus to come back to (#420)' );
 		$help = $guide['help'];
 		self::assertSame( 'cbuild[_fit]', $help['name'] );
 		self::assertSame( array( 'shoe', 'height' ), array_column( $help['charts'], 'key' ), 'the shoe sizes, then the heights' );
@@ -91,7 +85,7 @@ final class WidthHelpTest extends TestCase {
 		);
 		self::assertSame( array( 'false' ), array_values( array_unique( array_column( array( ...$help['charts'][0]['options'], ...$help['charts'][1]['options'] ), 'pressed' ) ) ) );
 		self::assertFalse( $help['said']['shown'] );
-		self::assertTrue( $this->guide( array( '_for' => 'gift' ) )['open'], 'open for a gift' );
+		self::assertFalse( $this->guide( array( '_for' => 'gift' ) )['open'], 'from 1.14.0 not opened for a gift (#420)' );
 	}
 
 	public function test_a_shoe_size_suggests_its_width_in_stock_with_one_line_why_and_says_it_in_the_status(): void {

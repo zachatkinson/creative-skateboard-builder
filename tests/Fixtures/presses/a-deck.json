@@ -63,7 +63,6 @@
             "offered": true,
             "shown": false,
             "asked": false,
-            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -175,12 +174,6 @@
                     "value": "8.25in"
                 }
             ],
-            "for": {
-                "shown": false,
-                "legend": "",
-                "name": "cbuild[_for]",
-                "options": []
-            },
             "artwork": false,
             "away": false,
             "stage": "cbuild-picture-heading",
@@ -329,7 +322,12 @@
                             "shown": true,
                             "url": "https://shop.test/kit/?cbuild%5Bstep%5D=deck&cbuild%5B_width%5D=8.25in&cbuild[_fit]=open"
                         },
-                        "summary": "Not sure? Help me pick a width",
+                        "summary": "I don't know",
+                        "heading": "",
+                        "close": {
+                            "text": "",
+                            "url": ""
+                        },
                         "caption": "",
                         "shoe": "",
                         "width": "",
@@ -488,13 +486,6 @@
                 "disabled": false,
                 "ready": false,
                 "missing": "Choose your deck first."
-            },
-            "for": {
-                "shown": false,
-                "text": "",
-                "change": "Change",
-                "label": "Change who the board is for",
-                "url": ""
             }
         },
         "picture": {
@@ -541,7 +532,6 @@
             "offered": true,
             "shown": false,
             "asked": false,
-            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -657,12 +647,6 @@
                     "value": "102"
                 }
             ],
-            "for": {
-                "shown": false,
-                "legend": "",
-                "name": "cbuild[_for]",
-                "options": []
-            },
             "artwork": false,
             "away": false,
             "stage": "cbuild-picture-heading",
@@ -811,7 +795,12 @@
                             "shown": true,
                             "url": "https://shop.test/kit/?cbuild%5Bdeck%5D=102&cbuild%5Bstep%5D=deck&cbuild%5B_width%5D=8.25in&cbuild[_fit]=open"
                         },
-                        "summary": "Not sure? Help me pick a width",
+                        "summary": "I don't know",
+                        "heading": "",
+                        "close": {
+                            "text": "",
+                            "url": ""
+                        },
                         "caption": "",
                         "shoe": "",
                         "width": "",
@@ -970,13 +959,6 @@
                 "disabled": false,
                 "ready": true,
                 "missing": "Choose your deck first."
-            },
-            "for": {
-                "shown": false,
-                "text": "",
-                "change": "Change",
-                "label": "Change who the board is for",
-                "url": ""
             }
         },
         "picture": {

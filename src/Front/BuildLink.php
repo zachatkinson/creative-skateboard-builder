@@ -95,8 +95,10 @@ final readonly class BuildLink {
 	 *                                          own address keeps them; a link made from this one does not.
 	 * @param array<string, int>      $undo     The picks before a smart swap, which its Undo puts back, or none (from
 	 *                                          1.3.0, D-397). Only a swap's own link carries it: no link made from this one does.
-	 * @param string                  $boardFor Who the board is for, a `BoardFor` value, or empty where the link does
-	 *                                          not say (from 1.13.0, #380, D-3803). Each link made from this one but a shared one (D-4010).
+	 * @param string                  $boardFor From 1.13.0 to 1.14.0, who the board is for (#380, D-3803). Read by
+	 *                                          nothing and written into no link from 1.14.0 (#420, D-4124); taken still,
+	 *                                          as 1.13.0's code passes it by name in the request that replaces the files
+	 *                                          (D-208). It goes in 1.15.0 if 1.14.0's code no longer passes it.
 	 * @param int                     $choose   The picked deck that takes a graphic the deck step shows its cards in
 	 *                                          place of, or 0: Choose a different deck (from 1.13.0, #375, D-3804). No link made
 	 *                                          from this one carries it; the cards' form does.
@@ -256,7 +258,6 @@ final readonly class BuildLink {
 			LinkKeys::SORT    => ShelfSort::Recommended->value === $this->shelf->sort ? '' : $this->shelf->sort,
 			LinkKeys::CHIPS   => $this->shelf->chips,
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
-			BoardFor::KEY     => $this->boardFor,
 			ArtworkState::KEY => 0 === $this->choose ? '' : (string) $this->choose,
 			FromCart::KEY     => $this->cart ? '1' : '',
 			AloneMode::KEY    => $this->alone ? '1' : '',
@@ -418,7 +419,6 @@ final readonly class BuildLink {
 			$changes['shelf'] ?? $this->shelf,
 			guide: $changes['guide'] ?? new GuideAnswers(),
 			undo: $changes['undo'] ?? array(),
-			boardFor: $this->boardFor,
 			alone: $this->alone
 		);
 	}

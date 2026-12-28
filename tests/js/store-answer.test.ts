@@ -541,30 +541,32 @@ describe( 'the store', () => {
 		}
 	);
 
-	// D-4000: the closed width guide is a link to it open, which the answer hides as it opens the guide, so focus goes to
-	// the open guide's summary; a link elsewhere on the step keeps it, as above.
+	// D-4000, amended by #420 (D-4124): "I don't know" stays in view beside the widths as the answer opens the sizing
+	// chart, which is a modal dialog that takes focus itself as it opens and gives it back to "I don't know" as it
+	// closes, so the answer leaves focus where the press put it, as for any link on the step.
 	it.each( [
 		[ 'its link, pressed', true, true ],
 		[ 'its link, not the control used', true, false ],
 		[ 'no link', false, false ],
 	] )(
-		'puts focus on the width guide’s summary once its link opens it, and only then: %s',
+		'leaves focus on the control used when its link opens the sizing chart: %s',
 		async ( _case, linked, pressed ) => {
 			const div = builder();
 			div.insertAdjacentHTML(
 				'beforeend',
 				( linked
-					? '<p class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">Not sure?</a></p>'
+					? '<span class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></span>'
 					: '' ) +
-					'<details class="cbuild-width__guide" open><summary>Not sure?</summary></details>'
+					'<div class="cbuild-width__sizing"><dialog class="cbuild-width__guide" open><a class="cbuild-width__close" href="/">Close</a></dialog></div>'
 			);
 			const next =
 				div.querySelector< HTMLElement >( 'a[href*="trucks"]' )!;
 			const ask = div.querySelector< HTMLElement >(
 				'.cbuild-width__ask a'
 			);
+			const used = pressed ? ask! : next;
 			setElement( ask ?? next );
-			( pressed ? ask! : next ).focus();
+			used.focus();
 			state.view = { ...START, step: { slot: 'deck', options: [] } };
 			route.reply = () =>
 				answer( {
@@ -575,12 +577,7 @@ describe( 'the store', () => {
 				} );
 			await move();
 			vi.advanceTimersToNextFrame();
-			const summary = div.querySelector(
-				'.cbuild-width__guide > summary'
-			);
-			expect( div.ownerDocument.activeElement === summary ).toBe(
-				pressed
-			);
+			expect( div.ownerDocument.activeElement ).toBe( used );
 		}
 	);
 

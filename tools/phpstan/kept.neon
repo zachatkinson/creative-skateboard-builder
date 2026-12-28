@@ -1,7 +1,12 @@
 # What the dead-code detector cannot see used, and an `@api` tag that counts for nothing (D-3743). phpstan.neon
 # includes it; tests/Fixtures/dead-code/phpstan.neon includes it over a small plugin of its own, with its own `keptRoot`.
+includes:
+    # A digest of the lists below, so the result cache is made again when one changes (D-4125).
+    - kept-inputs.php
+
 parametersSchema:
     keptRoot: string()
+    keptInputs: string()
 
 parameters:
     keptRoot: %currentWorkingDirectory%

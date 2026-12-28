@@ -38,7 +38,7 @@ final class QuotedLabelsTest extends TestCase {
 	public function test_the_guides_introduction_quotes_the_deck_steps_own_labels(): void {
 		$GLOBALS['cbuild_test_translations'] = array(
 			'What width do you ride?'        => 'Quelle largeur?',
-			'Not sure? Help me pick a width' => 'Aidez-moi',
+			'I don\'t know'                   => 'Aidez-moi',
 			'I don\'t know the size'       => 'Je ne sais pas',
 		);
 		$intro = CardIntros::of( Cards::GUIDE );
@@ -48,7 +48,7 @@ final class QuotedLabelsTest extends TestCase {
 	}
 
 	public function test_the_common_widths_note_quotes_the_deck_steps_own_label(): void {
-		$GLOBALS['cbuild_test_translations'] = array( 'Not sure? Help me pick a width' => 'Aidez-moi' );
+		$GLOBALS['cbuild_test_translations'] = array( 'I don\'t know' => 'Aidez-moi' );
 		self::assertStringNotContainsString( 'Help me pick a width', SourceCode::code( 'src/Admin/BuildTab/WidthGuideCard.php' ) );
 		self::assertStringNotContainsString( 'Help me pick a width', SourceCode::code( 'src/Admin/BuildTab/CardIntros.php' ) );
 		// The 1.14.0 audit's TUNIT-1 (D-4150): the note itself, drawn, quotes the translated label.

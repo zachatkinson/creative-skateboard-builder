@@ -36,13 +36,16 @@ final readonly class HelpAsked {
 	 * Constructor.
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 Takes `$close`.
 	 *
 	 * @param string       $fit    What was asked, a `WidthHelp` value, or empty.
 	 * @param Measure|null $common The kit's most common adult width, or null for the default.
 	 * @param string       $open   The address of the guide open, where its closed summary's link goes, or empty
 	 *                             (D-4000).
+	 * @param string       $close  From 1.14.0, the address of the step with the guide closed, where the sizing chart's
+	 *                             Close goes, or empty (#420).
 	 */
-	public function __construct( public string $fit = '', ?Measure $common = null, public string $open = '' ) {
+	public function __construct( public string $fit = '', ?Measure $common = null, public string $open = '', public string $close = '' ) {
 		$this->common = $common ?? Measure::inches( CommonWidth::DEFAULT );
 	}
 
@@ -50,13 +53,15 @@ final readonly class HelpAsked {
 	 * What was asked, with the kit's own width.
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 Takes `$close`.
 	 *
 	 * @param string      $fit      What was asked, a `WidthHelp` value, or empty.
 	 * @param KitSettings $settings The kit's settings. A request begun on 1.12.0 holds that release's `KitSettings`,
 	 *                              with no `commonWidth`, which has the default (D-3807).
 	 * @param string      $open     The address of the guide open, or empty (D-4000).
+	 * @param string      $close    From 1.14.0, the address of the step with the guide closed, or empty (#420).
 	 */
-	public static function of( string $fit, KitSettings $settings, string $open = '' ): self {
-		return new self( $fit, array_key_exists( 'commonWidth', get_object_vars( $settings ) ) ? Measure::inches( $settings->commonWidth ) : null, $open );
+	public static function of( string $fit, KitSettings $settings, string $open = '', string $close = '' ): self {
+		return new self( $fit, array_key_exists( 'commonWidth', get_object_vars( $settings ) ) ? Measure::inches( $settings->commonWidth ) : null, $open, $close );
 	}
 }

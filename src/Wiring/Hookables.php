@@ -74,7 +74,7 @@ final class Hookables {
 			Cart\ExpressHooks::class    => array( Scope::Everywhere ),
 			Cart\AgainHooks::class      => array( Scope::Everywhere ),
 			Cart\ThumbnailHooks::class  => array( Scope::Everywhere ),
-			// From 1.13.0 who the board is for goes with a build's add, on every route, and onto the order's line (#380).
+			// From 1.14.0 the export of who 1.13.0's orders said a board is for, alone (#420, D-4124).
 			Cart\BoardForHooks::class   => array( Scope::Everywhere ),
 		);
 	}

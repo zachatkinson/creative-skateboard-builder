@@ -1,6 +1,6 @@
 <?php
 /**
- * Who the board is for, as the deck step asks it.
+ * Who the board is for, as the deck step asked it until 1.14.0.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -14,9 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * "Who's this board for?" (#380, D-3803): an optional answer that changes what is open, never what exists. It travels
- * with the visit's own links as `cbuild[_for]`, never with a shared one (D-4010). Ask is Change's, from the bar: it asks the question again, with the picks
- * kept.
+ * "Who's this board for?" (#380, D-3803) was an optional answer that changed what was open, never what existed. From
+ * 1.14.0 the deck step starts on the width alone and nothing asks it (#420, D-4124): no link carries `cbuild[_for]` and
+ * nothing reads it. What is left is how an order placed on 1.13.0 says its answer, which the personal data export
+ * words (`Order\BoardForSaid`), and what 1.13.0's code reaches in the request that replaces the files (D-208), which
+ * goes in 1.15.0 if 1.14.0's code no longer reaches it.
  *
  * @since 1.13.0
  */
@@ -44,15 +46,6 @@ enum BoardFor: string {
 	 */
 	public static function read( mixed $sent ): ?self {
 		return is_string( $sent ) ? self::tryFrom( $sent ) : null;
-	}
-
-	/**
-	 * Whether the answer opens the sizing help: a first board, or a gift.
-	 *
-	 * @since 1.13.0
-	 */
-	public function helped(): bool {
-		return self::First === $this || self::Gift === $this;
 	}
 
 	/**

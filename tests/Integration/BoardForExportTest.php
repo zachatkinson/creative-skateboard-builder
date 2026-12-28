@@ -20,8 +20,9 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitOrderLine;
 /**
  * D-3958: `_cbuild_line_for` (#380, D-3891) is personal data once an order holds it, so Tools > Export Personal Data
  * lists it on each kit line of the orders billed to the address, as WooCommerce finds that person's orders. It goes
- * with the order: once the order is gone, so is the item. The suite's HPOS variants run these with orders in posts, in
- * their own tables, and in both.
+ * with the order: once the order is gone, so is the item. From 1.14.0 no order is given the answer (#420, D-4124), and
+ * the export lists those placed on 1.13.0, which these place as 1.13.0's checkout kept it. The suite's HPOS variants
+ * run these with orders in posts, in their own tables, and in both.
  */
 final class BoardForExportTest extends CartTestCase {
 
@@ -42,8 +43,7 @@ final class BoardForExportTest extends CartTestCase {
 	}
 
 	public function test_the_export_lists_the_answer_on_the_kits_line_of_the_orders_billed_to_the_address(): void {
-		$this->addBuild( array( 'for' => 'gift' ) );
-		$order = $this->classic();
+		$order = $this->placedOn1130( 'gift' );
 		$kit   = self::orderKitLine( $order );
 
 		$export = $this->export( self::EMAIL, 1 );
@@ -71,8 +71,7 @@ final class BoardForExportTest extends CartTestCase {
 	}
 
 	public function test_the_answer_goes_with_its_order(): void {
-		$this->addBuild( array( 'for' => 'first' ) );
-		$order = $this->classic();
+		$order = $this->placedOn1130( 'first' );
 		self::assertCount( 1, $this->export( self::EMAIL, 1 )['data'] );
 
 		$order->delete( true );
@@ -102,6 +101,22 @@ final class BoardForExportTest extends CartTestCase {
 		$second = $this->export( self::EMAIL, 2 );
 		self::assertCount( 1, $second['data'] );
 		self::assertTrue( $second['done'] );
+	}
+
+	/**
+	 * A build's order billed to the address, its kit's line given the answer as 1.13.0's checkout gave it.
+	 *
+	 * @param string $answer The answer.
+	 */
+	private function placedOn1130( string $answer ): \WC_Order {
+		$this->addBuild();
+		$order = $this->classic();
+		$kit   = self::orderKitLine( $order );
+		$kit->update_meta_data( BoardForKeys::ORDER, $answer );
+		$kit->save();
+		$placed = wc_get_order( $order->get_id() );
+		self::assertInstanceOf( \WC_Order::class, $placed );
+		return $placed;
 	}
 
 	/**

@@ -244,7 +244,7 @@ final class AloneViewTest extends TestCase {
 
 		$complete = AloneView::complete( $this->state( SlotKey::DECK ), $alone, self::DECK );
 		self::assertSame( array( 'deck' => self::DECK ), $complete->picks );
-		self::assertSame( array( 'trucks', true, 'kid', false ), array( $complete->step, $complete->assembly, $complete->boardFor, $complete->alone ), 'the step after the deck, out of the mode, assembly and who it is for kept' );
+		self::assertSame( array( 'trucks', true, '', false ), array( $complete->step, $complete->assembly, $complete->boardFor, $complete->alone ), 'the step after the deck, out of the mode, assembly kept; who it is for carried no more (#420)' );
 
 		self::assertSame( self::FROM, AloneView::from( $this->state( SlotKey::DECK ) ) );
 		$none                  = Shop::parts();

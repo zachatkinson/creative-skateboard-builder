@@ -616,6 +616,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](decisions/D-4105.md)
 - [D-4107 · A riser card says whether it is enough for the wheels · 2026-12-23](decisions/D-4107.md)
 - [D-4116 · A middle brought back past seven digits moves toward the deck's middle, so a kept placement is kept again · 2026-12-23](decisions/D-4116.md)
+- [D-4122 · Add artwork to this board, standing in for Add to cart, is drawn as Add to cart · 2026-12-28](decisions/D-4122.md)
+- [D-4123 · Fill to edges is a quick button beside the turns, out of Adjust · 2026-12-28](decisions/D-4123.md)
+- [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](decisions/D-4124.md)
 
 ### Accessibility
 
@@ -1650,6 +1653,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4061 · A width's press in the tests waits for the page it loads to be ready · 2026-12-22](decisions/D-4061.md)
 - [D-4062 · The visual shots take the builder on a whole pixel, its bar out of its sticky layer · 2026-12-22](decisions/D-4062.md)
 - [D-4085 · Where focus goes after a press is read after a keyboard press, on every engine · 2026-12-23](decisions/D-4085.md)
+- [D-4125 · PHPStan's result cache is made again when a list the dead-code detector keeps members by changes · 2026-12-28](decisions/D-4125.md)
+- [D-4126 · CI's browser jobs make the translations from the checkout's .po before the tests · 2026-12-28](decisions/D-4126.md)
 - [D-4153 · The board-for export is read past a full page of orders · 2026-12-23](decisions/D-4153.md)
 - [D-4154 · The Overview's tiles are read with something in each · 2026-12-23](decisions/D-4154.md)
 - [D-4164 · One helper writes the build's inline files in the unit suite, BuildsInline · 2026-12-23](decisions/D-4164.md)
@@ -2714,6 +2719,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4122 to D-4139
+- D-4127 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189
