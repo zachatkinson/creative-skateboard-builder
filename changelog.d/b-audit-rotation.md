@@ -21,3 +21,4 @@
 - On the Settings tab, "Kits that set their own features" is in a screen reader's list of headings (A-13).
 - A second Catalogue check link to a variation on the same product screen opens it, where it did nothing and moved focus later (ROT-A-603).
 - Site Health and the Catalogue check count failed background jobs to 100 in all, where three kinds of job were each counted to 100 and summed (ROT-S-9).
+- A build already in the cart whose assembly fee the shop's currency settings can no longer write stops the order, as adding it would be refused, where it was charged no fee (ROT-S-6).

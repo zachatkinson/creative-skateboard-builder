@@ -261,6 +261,17 @@ final class BuildCartTest extends TestCase {
 		self::assertNull( $this->consider( array(), array( 'assembly' => true ), 2 )->refusal, 'another request, once the settings are right, with the discount the shop set' );
 	}
 
+	// ROT-S-6: a build carted before the shop's decimals passed its fee's was charged no fee at checkout; it stops the
+	// order, as an add of it is refused.
+	public function test_a_build_in_the_cart_the_shops_settings_can_no_longer_price_stops_the_order(): void {
+		$build = $this->consider( array(), array( 'assembly' => true ) )->build;
+		self::assertNotNull( $build );
+		self::assertNull( $this->builds->recheck( $build ) );
+		$this->money->decimals = 9;
+		self::assertSame( CartRefusal::NoPrice, $this->builds->recheck( $build )?->refusal );
+		self::assertSame( array(), $this->builds->recheck( $build )->problems ?? null );
+	}
+
 	public function test_the_hooks_that_ask_twice_are_answered_once_and_two_builds_alike_are_two(): void {
 		$first = $this->consider();
 		self::assertSame( $first, $this->consider(), 'the same request, the same build' );

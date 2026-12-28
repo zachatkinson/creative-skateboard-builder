@@ -110,7 +110,9 @@ final class BuildCheck {
 
 	/**
 	 * Judge again a build whose lines are in the cart, as the shop is now: its kit, each part and the stock, with
-	 * the cart's lines counted as they stand. Nothing is taken and nothing changes.
+	 * the cart's lines counted as they stand, and its price, as an add judges it: a build carted before the shop's
+	 * decimals passed what its assembly fee can be written in is refused, not charged no fee (ROT-S-6). Nothing is
+	 * taken and nothing changes.
 	 *
 	 * @since 1.7.0 From BuildCart (0.5.0)
 	 *
@@ -122,8 +124,11 @@ final class BuildCheck {
 		if ( null === $kit ) {
 			return Verdict::refused( CartRefusal::KitNotFound );
 		}
-		$problems = $this->examine( $kit, $build->picks, 0 )[0];
-		return array() === $problems ? null : Verdict::refused( CartRefusal::BuildRefused, $problems );
+		[ $problems, , , $options ] = $this->examine( $kit, $build->picks, 0 );
+		if ( array() !== $problems ) {
+			return Verdict::refused( CartRefusal::BuildRefused, $problems );
+		}
+		return $this->priced( $kit, $options, $build->assembly ) ? null : Verdict::refused( CartRefusal::NoPrice );
 	}
 
 	/**
@@ -141,12 +146,27 @@ final class BuildCheck {
 		if ( array() !== $problems ) {
 			return Verdict::refused( CartRefusal::BuildRefused, $problems );
 		}
-		try {
-			( new Pricer() )->quote( $kit, $options, $assembly, $this->settings->terms()->discount, ShopDecimals::of( $this->money ) );
-		} catch ( InvalidMoney ) {
+		if ( ! $this->priced( $kit, $options, $assembly ) ) {
 			return Verdict::refused( CartRefusal::NoPrice );
 		}
 		return Verdict::taken( new Build( $this->uuids->next(), $id, $ids, $quantities, $assembly ) );
+	}
+
+	/**
+	 * Whether the build can be priced with the shop's settings: false where its prices, or its assembly fee, have no
+	 * minor unit in the shop's decimals.
+	 *
+	 * @param Kit                   $kit      The kit.
+	 * @param array<string, Option> $options  The parts picked, by slot.
+	 * @param bool                  $assembly Whether the shop assembles it.
+	 */
+	private function priced( Kit $kit, array $options, bool $assembly ): bool {
+		try {
+			( new Pricer() )->quote( $kit, $options, $assembly, $this->settings->terms()->discount, ShopDecimals::of( $this->money ) );
+		} catch ( InvalidMoney ) {
+			return false;
+		}
+		return true;
 	}
 
 	/**
