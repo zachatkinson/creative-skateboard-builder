@@ -11,21 +11,18 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Service\OrderLine;
 use CreativeBranding\SkateboardBuilder\Service\OrderReading;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\KitType;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Order;
-use WC_Order_Item_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Hands `Service\OrderReading` what an order's product lines say, through the order's CRUD alone, so it is the same
- * with HPOS on, off or syncing (D-138). A line's product is asked its type only where the line has no build's keys,
- * and then by WooCommerce's own type lookup, which reads no product: that is how a kit's line with no `_cbuild_id`
- * is found (D-139).
+ * Hands `Service\OrderReading` what an order's product lines say, as `LinesReader` reads them. A line's product is
+ * asked its type only where the line has no build's keys, by `KitType::is()`, which loads the product (D-1663): that
+ * is how a kit's line with no `_cbuild_id` is found (D-139). The orders list asks the kits' IDs instead, read once a
+ * request (the 1.14.0 rotation read's ROT-S-2).
  *
  * @since 0.8.0
  */
@@ -51,25 +48,6 @@ final class OrderLines {
 	 * @return list<OrderLine>
 	 */
 	public static function of( WC_Order $order ): array {
-		$lines = array();
-		foreach ( $order->get_items() as $id => $item ) {
-			if ( ! $item instanceof WC_Order_Item_Product ) {
-				continue;
-			}
-			$build    = Cast::str( $item->get_meta( Options::ORDER_BUILD ) );
-			$snapshot = $item->get_meta( Options::ORDER_SNAPSHOT );
-			$lines[]  = new OrderLine(
-				(int) $id,
-				0 === $item->get_variation_id() ? $item->get_product_id() : $item->get_variation_id(),
-				(int) $item->get_quantity(),
-				$item->get_name(),
-				$build,
-				ItemRole::of( $item ),
-				Cast::str( $item->get_meta( Options::ORDER_SLOT ) ),
-				'' === $build && KitType::is( $item->get_product_id() ),
-				'' === $snapshot ? null : $snapshot
-			);
-		}
-		return $lines;
+		return ( new LinesReader( KitType::is( ... ) ) )->of( $order );
 	}
 }

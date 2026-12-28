@@ -416,4 +416,31 @@ final class WorkshopTest extends CartTestCase {
 		self::assertArrayNotHasKey( OrdersList::COLUMN, apply_filters( 'manage_edit-shop_order_columns', $columns ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own.
 		self::assertSame( '', $cell( 'manage_shop_order_posts_custom_column', $assembled->get_id() ) );
 	}
+
+	// The 1.14.0 rotation read's ROT-S-2: a line with no build's keys is asked whether its product is a kit, and the
+	// column asked each line's product by loading it, so a page of orders loaded a product a line. The kits' IDs are
+	// read once a request instead, so five orders of five products cost what one order of one did.
+	public function test_the_assembly_column_reads_no_product_a_line(): void {
+		$this->signedInAs( 'shop_manager' );
+		$orders = array();
+		foreach ( range( 1, 6 ) as $n ) {
+			$order = wc_create_order();
+			$order->add_product( wc_get_product( self::looseProduct( 'Wax ' . $n, '5' ) ) );
+			$order->save();
+			$orders[] = $order;
+		}
+		$cells = static function ( array $orders ): int {
+			wp_cache_flush();
+			$before = get_num_queries();
+			ob_start();
+			foreach ( $orders as $order ) {
+				do_action( 'manage_woocommerce_page_wc-orders_custom_column', OrdersList::COLUMN, $order ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			}
+			ob_end_clean();
+			return get_num_queries() - $before;
+		};
+		$one  = $cells( array_slice( $orders, 0, 1 ) );
+		$five = $cells( array_slice( $orders, 1 ) );
+		self::assertLessThanOrEqual( $one, $five, 'five orders of five products against one of one' );
+	}
 }

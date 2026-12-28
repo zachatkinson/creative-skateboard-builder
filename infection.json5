@@ -496,6 +496,7 @@
 			// TicketTest in wp-env. What they show is decided in Service\OrderReading and Order\WorkshopWords and
 			// OrderBoard, which are mutated; TicketPage's ids() and pages() are unit tested but sit beside print().
 			"Order/OrderLines.php",
+			"Order/LinesReader.php",
 			"Order/WorkshopView.php",
 			"Order/BuildBox.php",
 			"Order/TicketPage.php",
