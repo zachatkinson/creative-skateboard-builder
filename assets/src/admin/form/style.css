@@ -299,9 +299,9 @@ details.cbuild-kits-own {
 	display: none;
 }
 
-.cbuild-kits-own > summary > h2 {
-	margin: 0;
+.cbuild-kits-own__title {
 	font-size: 15px;
+	font-weight: 600;
 	line-height: 20px;
 }
 

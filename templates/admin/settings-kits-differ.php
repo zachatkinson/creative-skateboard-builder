@@ -16,9 +16,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
+<?php
+// The card's heading stands before it, for a screen reader's list of headings: a summary's content is a button's name,
+// and VoiceOver leaves a heading inside it out of that list (the 1.14.0 diff audit's A-13). The summary shows the same
+// words, as DataForm's cards above it show theirs.
+?>
+<h2 class="screen-reader-text" id="cbuild-kits-own-title"><?php esc_html_e( 'Kits that set their own features', 'creative-skateboard-builder' ); ?></h2>
 <details class="cbuild-kits-own card">
 	<summary>
-		<h2 id="cbuild-kits-own-title"><?php esc_html_e( 'Kits that set their own features', 'creative-skateboard-builder' ); ?></h2>
+		<span class="cbuild-kits-own__title"><?php esc_html_e( 'Kits that set their own features', 'creative-skateboard-builder' ); ?></span>
 		<span class="cbuild-kits-own__summary"><?php echo esc_html( $summary ); ?></span>
 		<svg class="cbuild-kits-own__chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 11L12 15L17 11" /></svg>
 	</summary>

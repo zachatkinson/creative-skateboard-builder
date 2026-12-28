@@ -148,6 +148,15 @@ final class SettingsPage extends WC_Settings_Page {
 	private ?SiteCount $counted = null;
 
 	/**
+	 * The terms' rows, built for the graphics' card, which counts the graphics kept, and for every other card, in place
+	 * of once a card (the rotation read's ROT-A-403): by whether they hold the count, each with what it was built from,
+	 * so values that changed since build them again.
+	 *
+	 * @var array<int, array{from: string, rows: array<string, array<string, mixed>>}>
+	 */
+	private array $rows = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
@@ -268,7 +277,7 @@ final class SettingsPage extends WC_Settings_Page {
 	public function termsField( mixed $field ): void {
 		$card  = is_array( $field ) && is_string( $field['group'] ?? null ) ? $field['group'] : '';
 		$wrong = $this->refused?->terms() ?? array();
-		$all   = Terms::rows( $this->terms(), self::uploadCap(), GraphicTermFields::CARD === $card ? $this->counted() : null );
+		$all   = $this->termRows( GraphicTermFields::CARD === $card );
 		$rows  = array();
 		foreach ( Cards::terms( $card ) as $name ) {
 			$rows[] = $all[ $name ] + array(
@@ -280,6 +289,28 @@ final class SettingsPage extends WC_Settings_Page {
 		if ( array() !== $rows ) {
 			require CBUILD_PATH . 'templates/admin/settings-terms.php';
 		}
+	}
+
+	/**
+	 * Every term's row, as the cards draw them: built again only where what they show, or the site's upload limit,
+	 * changed since the last card's.
+	 *
+	 * @param bool $kept Whether the rows hold how many graphics the site keeps, as the graphics' card does.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function termRows( bool $kept ): array {
+		$shown = $this->terms();
+		$cap   = self::uploadCap();
+		$from  = (string) wp_json_encode( array( $shown, $cap ) );
+		$held  = $this->rows[ (int) $kept ] ?? null;
+		if ( null === $held || $from !== $held['from'] ) {
+			$held                      = array(
+				'from' => $from,
+				'rows' => Terms::rows( $shown, $cap, $kept ? $this->counted() : null ),
+			);
+			$this->rows[ (int) $kept ] = $held;
+		}
+		return $held['rows'];
 	}
 
 	/**
