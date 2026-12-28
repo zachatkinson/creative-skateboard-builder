@@ -126,6 +126,21 @@ final class GraphicReviewProofTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'The shop keeps a refused graphic 7 days after its refusal, until ' . $date . ', then deletes it.', $box, 'why it is gone, and when' );
 	}
 
+	// The 1.14.0 audit's TPHP-3: the deletion is said by the shop's own days, and not where another order holds the
+	// graphic again, which keeps it.
+	public function test_a_refused_graphic_another_order_holds_again_is_not_said_to_be_deleted(): void {
+		update_option( \CreativeBranding\SkateboardBuilder\Support\Options::SETTINGS, array( 'graphic_unordered_days' => 14 ) );
+		$this->sent( 'refuse', 1 );
+		$at   = $this->review()['at'] ?? null;
+		$date = wp_date( (string) get_option( 'date_format' ), (int) strtotime( $at . ' UTC' ) + 14 * DAY_IN_SECONDS );
+		self::assertStringContainsString( 'The shop keeps a refused graphic 14 days after its refusal, until ' . $date . ', then deletes it.', html_entity_decode( $this->box(), ENT_QUOTES ) );
+		$again = wc_create_order();
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->hold( self::TOKEN, $again->get_id() );
+		$box = html_entity_decode( $this->box(), ENT_QUOTES );
+		self::assertStringNotContainsString( 'The shop keeps a refused graphic', $box, 'held again, it is kept' );
+		self::assertStringContainsString( 'Open the original', $box );
+	}
+
 	// The 1.11.0 audit's ALL-B-1 (D-3329): the staff box's art is worked out against the shop's floor, not the plugin's
 	// own, so a graphic at 120 DPI under a floor of 150 is low there as it was in the builder.
 	public function test_the_staff_boxs_art_is_banded_against_the_shops_floor(): void {

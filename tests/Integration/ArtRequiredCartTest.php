@@ -86,7 +86,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	}
 
 	public function test_a_complete_with_its_graphic_placed_a_plain_blank_and_a_kit_that_offers_none_are_added(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$placed = $this->store(
 			array(
 				'id'     => $this->kit,
@@ -146,7 +146,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 		self::assertFalse( $view['review']['addable'] );
 		self::assertTrue( $view['review']['ready'], 'Save build is not held' );
 		self::assertTrue( $view['bar']['next']['disabled'] );
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$placed = $this->review();
 		self::assertFalse( $placed['errors']['shown'], 'with the graphic placed nothing is missing' );
 		self::assertTrue( $placed['review']['addable'] );
@@ -156,7 +156,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	}
 
 	public function test_the_deck_alone_goes_to_the_cart_by_the_store_api_with_its_graphic_as_one_deck(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$added = $this->store(
 			array(
 				'id'       => $this->parts['deck'],
@@ -200,7 +200,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	}
 
 	public function test_the_deck_alone_by_the_plain_form_counts_its_ticks_only_from_the_shops_own_pages(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
 		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ) );
 		self::assertSame( array(), WC()->cart->get_cart(), 'a form another site posts: no ticks' );
@@ -224,7 +224,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 		);
 		self::assertSame( 400, $unticked->get_status(), 'nothing placed: ' . wp_json_encode( $unticked->get_data() ) );
 		self::assertSame( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', $unticked->get_data()['message'] ?? null );
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$placed = $this->store(
 			array(
 				'id'     => $this->parts['deck'],
@@ -259,7 +259,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	// deck's own ID, nothing and an ID that is no post each get the bare refusal, with the graphic placed and ticked
 	// for the shop's kit.
 	public function test_the_deck_alone_naming_no_kit_of_its_own_gets_the_bare_refusal(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$foreign = \CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory::taking( array( 'deck' => array( $this->parts['trucks'] ) ) );
 		$named   = array(
 			'a kit that does not offer the deck' => $foreign,
@@ -285,7 +285,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	}
 
 	public function test_a_complete_with_the_same_graphic_takes_the_deck_alone_line_over(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$alone = $this->store(
 			array(
 				'id'     => $this->parts['deck'],
@@ -310,7 +310,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 
 	// #415 (D-4077): the plain form's add of the complete says the takeover too, in the shop's notices.
 	public function test_the_complete_by_the_plain_form_says_it_takes_the_deck_alone_over(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
 		$this->deckForm( array( 'proof' => '1', 'rights' => '1' ) );
 		self::assertSame( array( self::TOKEN ), self::printed() );
@@ -340,9 +340,9 @@ final class ArtRequiredCartTest extends CartTestCase {
 				'rights' => true,
 			),
 		);
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		self::assertSame( 201, $this->store( $alone )->get_status() );
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], $other, Frame::Fit );
+		$this->placed( $other );
 		$again = $this->store( $alone );
 		self::assertSame( 201, $again->get_status(), (string) wp_json_encode( $again->get_data() ) );
 		self::assertSame( array( self::TOKEN, $other ), self::printed(), 'another graphic alone is another deck' );
@@ -356,7 +356,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	// being judged, so a check after the plugin's that refused it left the cart with neither line. A refused add leaves
 	// the earlier line, by either route.
 	public function test_a_deck_alone_added_again_and_refused_by_a_later_check_leaves_the_earlier_line(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$alone = array(
 			'id'     => $this->parts['deck'],
 			'cbuild' => array(
@@ -380,6 +380,15 @@ final class ArtRequiredCartTest extends CartTestCase {
 			remove_filter( 'woocommerce_add_to_cart_validation', $refused, 50 );
 		}
 		self::assertSame( array( 1 ), array_values( array_column( WC()->cart->get_cart(), 'quantity' ) ), 'one deck' );
+	}
+
+	/**
+	 * The graphic placed on the kit's deck at Fit to deck, as the editor places it (the 1.14.0 audit's TPHP-10).
+	 *
+	 * @param string $token The graphic, or the test's own.
+	 */
+	private function placed( string $token = self::TOKEN ): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], $token, Frame::Fit );
 	}
 
 	/**
@@ -428,7 +437,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	// the Store API's update-item and the classic cart's Update cart, as LineHooks passes a line of no build through.
 	// D-3810: one deck whatever quantity is asked.
 	public function test_the_deck_alone_stays_one_deck_when_its_quantity_is_changed_on_either_route(): void {
-		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$this->placed();
 		$added = $this->store(
 			array(
 				'id'     => $this->parts['deck'],

@@ -35,10 +35,10 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 final class RollbackTest extends BuildTabCase {
 
 	/**
-	 * The kit documents of the release before, 1.12.0: each meta key and its schema's file in the fixtures, each taken
-	 * with `git show v1.12.0:schema/<file>` and held to it by PreviousSchemasTest, which reads the release from
+	 * The kit documents of the release before, 1.13.0: each meta key and its schema's file in the fixtures, each taken
+	 * with `git show v1.13.0:schema/<file>` and held to it by PreviousSchemasTest, which reads the release from
 	 * `tests/Fixtures/previous-release/reaches.json` (UPD-1, D-2034; UPD-7, D-2281; ALL-Q-1, D-2901).
-	 * 1.12.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
+	 * 1.13.0's `_cbuild_settings` lets through a key it does not know at its top, and closes the objects it has.
 	 */
 	private const array PREVIOUS = array(
 		'_cbuild_slots'    => 'kit-slots.json',
@@ -110,7 +110,8 @@ final class RollbackTest extends BuildTabCase {
 	// and each view control, are sent too (UPD-1, D-2034); from 1.9.0 the release before is 1.8.0, and Your own graphic
 	// is sent, ticked (UPD-7, D-2281); from 1.10.0 the release before is 1.9.0, and each switch here is the kit's own,
 	// so no list of those that follow the shop is stored; from 1.13.0 the release before is 1.12.0, and the kit's most
-	// common adult width is sent too (#381, D-3887). The test after this one sends Shop default (ALL-Q-1, D-2901).
+	// common adult width is sent too (#381, D-3887); from 1.14.0 the release before is 1.13.0, and 1.14.0 adds no kit
+	// setting to send. The test after this one sends Shop default (ALL-Q-1, D-2901).
 	public function test_a_kit_saved_with_every_setting_of_this_release_passes_the_schemas_of_the_release_before(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		$kit  = KitFactory::kit();
@@ -302,7 +303,8 @@ final class RollbackTest extends BuildTabCase {
 
 	// The release audit's UPD-7 (D-2281), carried to 1.10.0 (ALL-Q-1, D-2901), 1.11.0 and 1.13.0: the shop's settings as
 	// this release writes them, every one of its settings at its most or at a choice that is not the default, still pass
-	// the release before's `cbuild_settings` schema, so 1.12.0's settings page reads and saves them. Each is saved through
+	// the release before's `cbuild_settings` schema, so 1.13.0's settings page reads and saves them (1.14.0 adds no shop
+	// setting). Each is saved through
 	// its own port, as the settings page saves it: the uploads' ranges (1.9.0's seven and 1.10.0's free space to keep),
 	// the print settings (1.11.0's seven, the floor among them) and the kit switches' defaults (1.10.0's twelve).
 	public function test_the_shops_settings_with_every_setting_of_this_release_pass_the_schema_of_the_release_before(): void {
