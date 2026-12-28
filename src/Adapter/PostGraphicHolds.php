@@ -134,8 +134,11 @@ final class PostGraphicHolds implements GraphicHolds {
 			}
 			$read = get_post_meta( $id, GraphicKeys::META, true );
 			$meta = Cast::map( $read );
-			$to   = $next( self::orders( $meta ) );
-			if ( null === $to || $this->keep( $id, $read, $meta, $to[0], $to[1] ) ) {
+			$held = self::orders( $meta );
+			$to   = $next( $held );
+			// Nothing to change in the list: the parent still follows it, as a try whose meta was written and whose
+			// parent was refused leaves the next try nothing to change, and the parent naming an order gone (ROT-S-8).
+			if ( null === $to ? $this->parented( $id, $held[0] ?? 0 ) : $this->keep( $id, $read, $meta, $to[0], $to[1] ) ) {
 				return true;
 			}
 		}
@@ -184,13 +187,23 @@ final class PostGraphicHolds implements GraphicHolds {
 		if ( $new !== $meta && ! $this->meta->swap( $id, $read, $new ) ) {
 			return false;
 		}
-		if ( (int) get_post_field( 'post_parent', $id ) === $new['order'] ) {
+		return $this->parented( $id, $new['order'] );
+	}
+
+	/**
+	 * Makes the post's parent the first order holding it, or none. Whether it is.
+	 *
+	 * @param int $id    The post's ID.
+	 * @param int $order The first order holding it, or 0.
+	 */
+	private function parented( int $id, int $order ): bool {
+		if ( (int) get_post_field( 'post_parent', $id ) === $order ) {
 			return true;
 		}
 		$written = wp_update_post(
 			array(
 				'ID'          => $id,
-				'post_parent' => $new['order'],
+				'post_parent' => $order,
 			),
 			true
 		);
