@@ -4,7 +4,8 @@
  * and its variations (the mark that saves one) wait for one (docs/research/admin-handbooks-2026.md).
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { takeOver, write } from '../../assets/src/admin/form/inputs';
+import { write } from '../../assets/src/admin/form/inputs';
+import { takeOver } from '../../assets/src/admin/form/take-over';
 
 let form: HTMLFormElement;
 let changes: string[];

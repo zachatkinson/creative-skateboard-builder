@@ -91,7 +91,7 @@ describe( 'untilFrames', () => {
 	it( 'is the one wait of frames the admin writes', () => {
 		for ( const file of [
 			'part-kit.ts',
-			'form/list.ts',
+			'form/list-state.ts',
 			'form/list-actions.ts',
 		] ) {
 			const code = readFileSync(

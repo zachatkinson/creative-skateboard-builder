@@ -3,12 +3,10 @@
  * opened, so a product screen that never opens them loads none of DataForm (D-621).
  */
 import { afterFrames } from './form/frames';
+import { VARIATIONS } from './media';
 
 /** The Part specs panel, which carries the kit's addresses. */
 export const PANEL = 'cbuild_part_specs';
-
-/** The Variations tab's panel. */
-export const VARIATIONS = 'variable_product_options';
 
 /** What opens the panel: its tab, a variation's heading, or the variations' Expand. */
 const OPENS = `a[href="#${ PANEL }"], #${ VARIATIONS } .wc-metabox > h3, #${ VARIATIONS } .expand_all`;

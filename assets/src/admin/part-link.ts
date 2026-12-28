@@ -9,13 +9,16 @@
  * animation, whose end only jQuery can promise. So jQuery is used for those two and nothing else. Focus follows the
  * scroll, and a frame later what has focus is checked to be in view still.
  */
-import { PANEL, VARIATIONS, drawn } from './part-kit';
+import { VARIATIONS } from './media';
+import { PANEL, drawn } from './part-kit';
 import { REACH } from './reach-event';
 import { CONTROLS } from './form/controls';
 import { untilFrames } from './form/frames';
+import { unfold } from './form/unfold';
 import { openTab, reachControl } from './product-tab';
 import { settle } from './settle';
 import { enable } from './spec-groups';
+import { KIT } from './form/classes';
 
 /**
  * As much of a jQuery collection as this script uses.
@@ -96,9 +99,9 @@ function shown( control: HTMLElement ): boolean {
  * @param own The field.
  */
 function reachServer( doc: Document, own: HTMLElement ): void {
+	unfold( own );
 	const group = own.closest( 'details' );
 	if ( group ) {
-		group.open = true;
 		enable( group );
 	}
 	reachControl( doc, own );
@@ -127,7 +130,7 @@ function land( doc: Document, element: Element | null ): void {
 				! last &&
 				win &&
 				true === element?.isConnected &&
-				null !== element.querySelector( '.cbuild-form' )
+				null !== element.querySelector( KIT )
 			) {
 				return false;
 			}
@@ -175,7 +178,7 @@ function show( at: Opening, element: Element | null ): void {
 function reachField( at: Opening, own: HTMLElement ): void {
 	const { doc, load } = at;
 	openTab( doc, PANEL );
-	if ( ! load || ! own.closest( '.cbuild-form' ) ) {
+	if ( ! load || ! own.closest( KIT ) ) {
 		reachServer( doc, own );
 		return;
 	}

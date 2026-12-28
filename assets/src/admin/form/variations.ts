@@ -6,6 +6,9 @@
  * its markup. A kit that can't be mounted is left as the server drew it, and the others are mounted.
  */
 
+import { tried } from './each-kit';
+import { KIT } from './classes';
+
 /**
  * Watches a panel. A kit is mounted once it is ready, as a variation's is once its row is opened (D-620), and stays
  * mounted until the panel loses it.
@@ -29,17 +32,16 @@ export function watch(
 			}
 		}
 		for ( const kit of Array.from(
-			panel.querySelectorAll< HTMLElement >( '.cbuild-form' )
+			panel.querySelectorAll< HTMLElement >( KIT )
 		) ) {
 			if ( mounted.has( kit ) || ! ready( kit ) ) {
 				continue;
 			}
-			try {
-				mounted.set( kit, mountOne( kit ) );
-			} catch ( error ) {
-				// Left as the server drew it, which works alone (principle 1), and why reported, not dropped (ALL-F2-5,
-				// D-2425).
-				reportError( error );
+			// Left as the server drew it where it throws, which works alone (principle 1), and why reported, not
+			// dropped (ALL-F2-5, D-2425).
+			const giveBack = tried( kit, mountOne );
+			if ( null !== giveBack ) {
+				mounted.set( kit, giveBack );
 			}
 		}
 	};

@@ -9,7 +9,7 @@ import { Button } from '@wordpress/components';
 import type { View } from '@wordpress/dataviews';
 import { createElement } from '@wordpress/element';
 import type { Arrow, Item } from './list-actions';
-import type { Column } from './list-columns';
+import { FIXED_COLUMN, type Column } from './list-columns';
 
 /** The column's id, which no column of a list can be: ids are slugs. */
 export const MOVES = '#moves';
@@ -25,9 +25,7 @@ export function movesColumn( label: string, arrows: Arrow[] ): Column {
 	return {
 		id: MOVES,
 		label,
-		enableSorting: false,
-		enableHiding: false,
-		filterBy: false as const,
+		...FIXED_COLUMN,
 		render: ( { item }: { item: Item } ) =>
 			createElement(
 				'div',

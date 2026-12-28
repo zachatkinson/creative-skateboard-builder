@@ -1,10 +1,15 @@
+import { sent } from './form/inputs';
+
 /**
  * The media library's modal for a field that takes an attachment's ID: the Layer image field on a part (milestone 7)
  * and a preset's Photo on the kit's Build tab (D-252).
  */
 
-/** WooCommerce's variations box, where a variation's fields arrive after the page. */
-const VARIATIONS = 'variable_product_options';
+/**
+ * WooCommerce's variations box, the Variations tab's panel, where a variation's fields arrive after the page. Said here
+ * once, which the product screen's modules read (the 1.14.0 audit's ADM-604): every screen that loads them loads this.
+ */
+export const VARIATIONS = 'variable_product_options';
 /**
  * What WordPress's media modal hands back for the image chosen.
  */
@@ -86,9 +91,8 @@ function takeOff( doc: Document, remove: HTMLButtonElement ): void {
 	if ( ! input || remove.hidden ) {
 		return;
 	}
-	input.disabled = false;
 	input.value = '';
-	input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	sent( input );
 	const image = doc
 		.getElementById( `${ input.id }-preview` )
 		?.querySelector( 'img' );
@@ -135,10 +139,9 @@ function reveal( doc: Document ): void {
  * @param chosen The image chosen.
  */
 function fill( doc: Document, input: HTMLInputElement, chosen: Chosen ): void {
-	input.disabled = false;
 	input.value = String( chosen.id );
 	// WooCommerce marks a variation as changed when one of its fields is (meta-boxes-product-variation.js).
-	input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	sent( input );
 	const image = doc
 		.getElementById( `${ input.id }-preview` )
 		?.querySelector( 'img' );

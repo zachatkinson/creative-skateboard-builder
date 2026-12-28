@@ -12,11 +12,27 @@ export function eachKit(
 	mount: ( kit: HTMLElement ) => () => void
 ): Array< () => void > {
 	return Array.from( kits ).flatMap( ( kit ) => {
-		try {
-			return [ mount( kit ) ];
-		} catch ( error ) {
-			reportError( error );
-			return [];
-		}
+		const giveBack = tried( kit, mount );
+		return null === giveBack ? [] : [ giveBack ];
 	} );
+}
+
+/**
+ * One kit mounted, or left as the server drew it with why reported: the page's kits and each variation's read it (the
+ * 1.14.0 audit's ADM-606).
+ *
+ * @param kit   The kit.
+ * @param mount What mounts it.
+ * @return What gives it back, or null where it threw.
+ */
+export function tried(
+	kit: HTMLElement,
+	mount: ( kit: HTMLElement ) => () => void
+): ( () => void ) | null {
+	try {
+		return mount( kit );
+	} catch ( error ) {
+		reportError( error );
+		return null;
+	}
 }

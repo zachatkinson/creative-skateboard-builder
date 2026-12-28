@@ -5,7 +5,12 @@
 import { Modal } from '@wordpress/components';
 import { DataForm, type Form } from '@wordpress/dataviews';
 import { createElement, type FormEvent } from '@wordpress/element';
-import type { KitWords, ListDescription, Row } from './describe';
+import {
+	refusal,
+	type KitWords,
+	type ListDescription,
+	type Row,
+} from './describe';
 import { buttons } from './buttons';
 import type { Column } from './list-columns';
 import { reversed } from './list-range';
@@ -64,12 +69,7 @@ function backwards( list: ListDescription, row: Row ) {
 		? {
 				[ range.id ]: {
 					children: {
-						[ range.from ]: {
-							custom: {
-								type: 'invalid' as const,
-								message: range.message,
-							},
-						},
+						[ range.from ]: refusal( range.message ),
 					},
 				},
 			}
@@ -88,9 +88,7 @@ function apart( list: ListDescription, clash: string | null ) {
 	const { distinct } = list;
 	return undefined !== distinct && clash === distinct.message
 		? {
-				[ distinct.columns[ 0 ] as string ]: {
-					custom: { type: 'invalid' as const, message: clash },
-				},
+				[ distinct.columns[ 0 ] as string ]: refusal( clash ),
 			}
 		: undefined;
 }
