@@ -191,6 +191,8 @@ final class Additions {
 			self::adds( Service\BilledGraphics::class, static fn( Service\BilledGraphics $billed, Container $c ): object => $billed->withLogger( $c->get( Port\Logger::class ) ) ),
 			self::adds( Privacy\GraphicPrivacyHooks::class, static fn( Privacy\GraphicPrivacyHooks $hooks, Container $c ): object => $hooks->withBilled( $c->lazy( Service\BilledGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
+			// 1.14.0: a graphic the site would not move keeps the session's token, and is logged (ROT-S-7).
+			self::adds( Service\SignInGraphics::class, static fn( Service\SignInGraphics $sign_in, Container $c ): object => $sign_in->withLeft( $c->get( Port\GraphicsLeft::class ), $c->get( Port\Logger::class ) ) ),
 			// 1.10.0: a build with the shopper's own graphic shows the graphic, never the stock deck, on the order's page, in
 			// its emails, in the Build box and on the assembly ticket (#288, D-2815, D-2816), and the order's deck line and its
 			// emails' notes say the graphic, its returns notice and the days it adds (D-2817).

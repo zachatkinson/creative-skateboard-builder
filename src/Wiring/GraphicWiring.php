@@ -70,6 +70,7 @@ final class GraphicWiring {
 			Port\GraphicsUsed::class      => Adapter\WooGraphicsUsed::class,
 			Port\GraphicsCarted::class    => Adapter\WooGraphicsCarted::class,
 			Port\GraphicHandover::class   => Adapter\PostGraphicHandover::class,
+			Port\GraphicsLeft::class      => Adapter\PostGraphicsLeft::class,
 			Port\GraphicSessions::class   => Adapter\WooGraphicSessions::class,
 			Port\ReviewLocks::class       => Repository\ReviewLockRepository::class,
 			Port\GraphicStaff::class      => Adapter\WooGraphicStaff::class,

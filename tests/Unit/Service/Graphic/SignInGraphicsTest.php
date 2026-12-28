@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Service\SignInGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -31,7 +32,10 @@ final class SignInGraphicsTest extends TestCase {
 
 	private InMemoryGraphics $graphics;
 
+	private FakeLogger $logger;
+
 	protected function setUp(): void {
+		$this->logger                 = new FakeLogger();
 		$this->graphics               = new InMemoryGraphics();
 		$this->graphics->sessionToken = self::VISITOR;
 		foreach ( array( 'a', 'b' ) as $mark ) {
@@ -55,7 +59,7 @@ final class SignInGraphicsTest extends TestCase {
 	}
 
 	public function test_the_sessions_graphics_become_the_accounts_and_its_token_goes(): void {
-		self::assertSame( 2, ( new SignInGraphics( $this->graphics, $this->graphics ) )->carry( 5 ) );
+		self::assertSame( 2, ( ( new SignInGraphics( $this->graphics, $this->graphics ) )->withLeft( $this->graphics, $this->logger ) )->carry( 5 ) );
 		self::assertSame(
 			array(
 				str_repeat( 'a', 32 ) => GraphicOwner::signedIn( 5 )->key,
@@ -69,12 +73,33 @@ final class SignInGraphicsTest extends TestCase {
 		self::assertCount( 4, $this->graphics->records, 'nothing deleted, whatever the account keeps now' );
 	}
 
+	// ROT-S-7: a graphic the site would not give the account was left with a token let go, so no one could place it,
+	// and nothing was logged. The token stays, the next sign-in carries what is left, and the log says so.
+	public function test_a_graphic_the_site_will_not_move_keeps_the_token_for_the_next_sign_in_and_is_logged(): void {
+		$this->graphics->ungivable = array( str_repeat( 'b', 32 ) );
+		$sign_in                   = ( new SignInGraphics( $this->graphics, $this->graphics ) )->withLeft( $this->graphics, $this->logger );
+		self::assertSame( 1, $sign_in->carry( 5 ) );
+		self::assertSame( GraphicOwner::session( self::VISITOR )->key, $this->owners()[ str_repeat( 'b', 32 ) ] );
+		self::assertSame( self::VISITOR, $this->graphics->sessionToken, 'the token is kept' );
+		self::assertSame( array( 'graphic_not_given' ), array_keys( $this->logger->keys ) );
+		$this->graphics->ungivable = array();
+		self::assertSame( 1, $sign_in->carry( 5 ), 'the next sign-in carries the rest' );
+		self::assertNull( $this->graphics->sessionToken );
+	}
+
+	// An earlier release's container gives no count of what was left: the token goes, as it did.
+	public function test_without_the_count_the_token_goes_whatever_was_left(): void {
+		$this->graphics->ungivable = array( str_repeat( 'b', 32 ) );
+		self::assertSame( 1, ( new SignInGraphics( $this->graphics, $this->graphics ) )->carry( 5 ) );
+		self::assertNull( $this->graphics->sessionToken );
+	}
+
 	public function test_no_account_or_no_token_moves_nothing(): void {
 		$before = $this->owners();
-		self::assertSame( 0, ( new SignInGraphics( $this->graphics, $this->graphics ) )->carry( 0 ) );
+		self::assertSame( 0, ( ( new SignInGraphics( $this->graphics, $this->graphics ) )->withLeft( $this->graphics, $this->logger ) )->carry( 0 ) );
 		self::assertSame( self::VISITOR, $this->graphics->sessionToken, 'the token kept for the visitor' );
 		$this->graphics->sessionToken = null;
-		self::assertSame( 0, ( new SignInGraphics( $this->graphics, $this->graphics ) )->carry( 5 ) );
+		self::assertSame( 0, ( ( new SignInGraphics( $this->graphics, $this->graphics ) )->withLeft( $this->graphics, $this->logger ) )->carry( 5 ) );
 		self::assertSame( $before, $this->owners() );
 	}
 
@@ -82,7 +107,7 @@ final class SignInGraphicsTest extends TestCase {
 		// The release audit's SEC-2 (D-2831): wp-login.php takes a sign-in with no nonce, so another site's form can
 		// sign this browser in to an account of its own choosing; the visitor's graphics must not follow it there.
 		$before  = $this->owners();
-		$sign_in = new SignInGraphics( $this->graphics, $this->graphics );
+		$sign_in = ( new SignInGraphics( $this->graphics, $this->graphics ) )->withLeft( $this->graphics, $this->logger );
 		$sign_in->signedIn( false );
 		self::assertNull( $this->graphics->sessionToken, 'let go before WooCommerce moves the session' );
 		self::assertSame( 0, $sign_in->carry( 5 ) );
@@ -90,7 +115,7 @@ final class SignInGraphicsTest extends TestCase {
 	}
 
 	public function test_a_sign_in_sent_from_the_shops_own_pages_keeps_the_token_to_carry(): void {
-		$sign_in = new SignInGraphics( $this->graphics, $this->graphics );
+		$sign_in = ( new SignInGraphics( $this->graphics, $this->graphics ) )->withLeft( $this->graphics, $this->logger );
 		$sign_in->signedIn( true );
 		self::assertSame( self::VISITOR, $this->graphics->sessionToken );
 		self::assertSame( 2, $sign_in->carry( 5 ) );

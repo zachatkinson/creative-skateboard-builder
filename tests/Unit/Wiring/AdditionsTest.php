@@ -66,6 +66,7 @@ final class AdditionsTest extends TestCase {
 			\CreativeBranding\SkateboardBuilder\Service\BilledGraphics::class,
 			\CreativeBranding\SkateboardBuilder\Privacy\GraphicPrivacyHooks::class,
 			\CreativeBranding\SkateboardBuilder\Hooks\GraphicHooks::class,
+			\CreativeBranding\SkateboardBuilder\Service\SignInGraphics::class,
 			\CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks::class,
 			\CreativeBranding\SkateboardBuilder\Order\WorkshopView::class,
 			\CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility::class,
