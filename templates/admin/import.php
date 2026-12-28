@@ -91,7 +91,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php elseif ( 'running' === $status ) : ?>
 		<h2><?php esc_html_e( 'The import is running', 'creative-skateboard-builder' ); ?></h2>
 		<progress id="cbuild-progress" max="<?php echo esc_attr( (string) max( 1, $counts['rows'] ) ); ?>" value="<?php echo esc_attr( (string) $counts['done'] ); ?>" aria-labelledby="cbuild-progress-said"></progress>
-		<p id="cbuild-progress-said">
+		<?php // A status, so a screen reader hears the sentence change as the script rewrites it (ROT-A-602). ?>
+		<p id="cbuild-progress-said" role="status">
 			<?php
 			/* translators: 1: rows done. 2: rows in the file. */
 			echo esc_html( sprintf( _n( '%1$s of %2$s row done. It runs in the background, so this page can be left.', '%1$s of %2$s rows done. It runs in the background, so this page can be left.', $counts['rows'], 'creative-skateboard-builder' ), number_format_i18n( $counts['done'] ), number_format_i18n( $counts['rows'] ) ) );

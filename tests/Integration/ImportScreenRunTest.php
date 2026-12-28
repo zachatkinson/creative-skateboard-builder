@@ -246,6 +246,9 @@ final class ImportScreenRunTest extends IntegrationTestCase {
 
 		$page = self::drawn( $this->screen() );
 		self::assertStringContainsString( 'The import had stopped part way and has been started again from where it was.', $page );
+		// The 1.14.0 rotation read's ROT-A-602: the running sentence, which the page's script rewrites as the import
+		// goes on, is a status, so a screen reader hears it change, as the admin's other notices are.
+		self::assertStringContainsString( '<p id="cbuild-progress-said" role="status">', $page );
 		self::assertCount( 1, self::waiting( Options::JOB_IMPORT ) );
 		self::assertStringNotContainsString( 'has been started again', self::drawn( $this->screen() ), 'once: its job waits now' );
 		self::assertCount( 1, self::waiting( Options::JOB_IMPORT ) );
