@@ -80,7 +80,13 @@ final class ChartTable {
 			->searched( array( 'maker' ), __( 'Search by maker', 'creative-skateboard-builder' ) )
 			->titled( 'maker' )
 			->narrow( 'maker', '', array( 'parts' ) )
-			->opens( 'maker', __( 'Edit', 'creative-skateboard-builder' ) )
+			// Each row's Edit named by its maker for a screen reader, as the check's Fix is by its part (D-792; ROT-A-201).
+			->opens(
+				'maker',
+				__( 'Edit', 'creative-skateboard-builder' ),
+				/* translators: %s: a chart's maker, such as Independent. Read by a screen reader as a button's name. */
+				__( 'Edit %s', 'creative-skateboard-builder' )
+			)
 			->kept( self::ID )
 			->empty( __( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', 'creative-skateboard-builder' ) )
 			->listed( $rows );

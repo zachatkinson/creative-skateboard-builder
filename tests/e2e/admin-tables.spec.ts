@@ -174,8 +174,17 @@ test.describe( "The admin kit's tables fit their box", () => {
 			}
 		} );
 		await page.goto( TABLES );
-		await page
-			.locator( '[data-cbuild-table="cbuild-charts"] .cbuild-table__app' )
+		const charts = page.locator(
+			'[data-cbuild-table="cbuild-charts"] .cbuild-table__app'
+		);
+		// The 1.14.0 rotation read's ROT-A-201: each chart's Edit is named by its maker, as the check's Fix is.
+		await expect(
+			charts.getByRole( 'button', {
+				name: 'Edit Independent',
+				exact: true,
+			} )
+		).toHaveCount( 1 );
+		await charts
 			.getByRole( 'link', { name: 'Independent', exact: true } )
 			.click();
 		const kit = page.locator(
