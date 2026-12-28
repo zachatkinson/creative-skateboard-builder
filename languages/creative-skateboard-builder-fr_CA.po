@@ -1822,6 +1822,12 @@ msgstr "Dernière vérification le %1$s à %2$s"
 msgid "Edit"
 msgstr "Modifier"
 
+#. translators: %s: a chart's maker, such as Independent. Read by a screen reader as a button's name.
+#: src/Admin/SpecTables/ChartTable.php:88
+#, php-format
+msgid "Edit %s"
+msgstr "Modifier %s"
+
 #: src/Admin/Form/KitWords.php:37
 msgid "Move up"
 msgstr "Monter"
