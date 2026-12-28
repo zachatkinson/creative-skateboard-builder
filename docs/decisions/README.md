@@ -87,6 +87,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4182 · Site Health says a stuck data update's last failure, which the log never held · 2026-12-28](D-4182.md)
 - [D-4183 · The abilities answer a failure they did not expect as the state route does · 2026-12-28](D-4183.md)
 - [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](D-4184.md)
+- [D-4185 · The step that marks the orders waiting for staff keeps paging by offset · 2026-12-28](D-4185.md)
+- [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](D-4186.md)
 
 ## 1.13.0
 

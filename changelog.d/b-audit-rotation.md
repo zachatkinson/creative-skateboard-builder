@@ -9,3 +9,14 @@
 - Site Health's note on a data update that keeps failing says the last failure's message, where it said the logs held it, which they never did (ROT-A-501).
 - In the admin's lists, a short column heading is named by the words it shows, then the column's full name, so a voice user can say what they see (ROT-A-601).
 - A running import's progress sentence is a status, so a screen reader hears it change (ROT-A-602).
+- The Overview's tiles say each number inside its sentence, such as "2 orders wait for your review", show no number for a check that has not run or a shop with no kit, and name their links "List the kits" and "List the decks" (A-12, ROT-A-203).
+- The Overview's count of graphics to approve agrees with its table on the load that clears an order no line still holds (A-9).
+- The Catalogue check's notice no longer counts the parts kept out on purpose among its notes (ROT-A-202).
+- A part's chart choice says "Not set" when empty, as every other spec does (ROT-A-302).
+- The list of spec charts says the same when empty with or without its script (ROT-A-402).
+- The assembly tickets page keeps its heading and tools in its main landmark (ROT-A-401).
+- An expired form for a graphic's review, the name key or the assembly tickets has a link back (ROT-A-503).
+- Site Health names the site's own uploads folder where the composed pictures cannot be saved (ROT-A-502).
+- A failed read of the update manifest is one warning in WooCommerce's log, saying why (ROT-A-504).
+- On the Settings tab, "Kits that set their own features" is in a screen reader's list of headings (A-13).
+- A second Catalogue check link to a variation on the same product screen opens it, where it did nothing and moved focus later (ROT-A-603).

@@ -689,6 +689,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
 - [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
 - [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](decisions/D-4184.md)
+- [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](decisions/D-4186.md)
 
 ### Motion
 
@@ -1214,6 +1215,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4175 · A migration's seed keeps its values written out · 2026-12-28](decisions/D-4175.md)
 - [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](decisions/D-4176.md)
 - [D-4182 · Site Health says a stuck data update's last failure, which the log never held · 2026-12-28](decisions/D-4182.md)
+- [D-4185 · The step that marks the orders waiting for staff keeps paging by offset · 2026-12-28](decisions/D-4185.md)
 
 ### Tooling, CI and tests
 
@@ -2722,4 +2724,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4122 to D-4139
 - D-4167 to D-4169
-- D-4185 to D-4189
+- D-4187 to D-4209
