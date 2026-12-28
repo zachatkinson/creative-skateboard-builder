@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use DateTimeImmutable;
 
@@ -63,6 +64,8 @@ final class SpecIndexRepository implements SpecIndex {
 	 * @param int               $partId The part.
 	 * @param list<IndexedSpec> $rows   Its specs, one per key.
 	 * @param DateTimeImmutable $at     When they were read.
+	 *
+	 * @throws PluginException Where the database refused a write (ROT-S-4).
 	 */
 	public function replace( int $partId, array $rows, DateTimeImmutable $at ): void {
 		global $wpdb;
@@ -81,9 +84,25 @@ final class SpecIndexRepository implements SpecIndex {
 			$kept[] = $row->key->value;
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The literal statement below, then only placeholders: one group per row, each of the two literals above.
-		$wpdb->query( $wpdb->prepare( self::REPLACE . implode( ', ', $values ), $args ) );
+		self::written( $wpdb->query( $wpdb->prepare( self::REPLACE . implode( ', ', $values ), $args ) ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %s per spec kept.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . Marks::of( '%s', count( $rows ) ) . ')', $kept ) );
+		self::written( $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id = %d AND spec NOT IN (' . Marks::of( '%s', count( $rows ) ) . ')', $kept ) ) );
+	}
+
+	/**
+	 * Throw where the database refused a write: wpdb gives false and throws nothing, so a refused write would count
+	 * as done, and the part's job would neither log it nor run again (the 1.14.0 rotation read's ROT-S-4). The
+	 * message names no value: `IndexJobs::indexPart()` logs it with the part's ID, and wpdb has written the
+	 * database's own error to PHP's log.
+	 *
+	 * @param int|bool $result What `wpdb::query()` gave.
+	 *
+	 * @throws PluginException Where it gave false.
+	 */
+	private static function written( int|bool $result ): void {
+		if ( false === $result ) {
+			throw new PluginException( 'The spec index could not be written.' );
+		}
 	}
 
 	/**
@@ -92,6 +111,8 @@ final class SpecIndexRepository implements SpecIndex {
 	 * @since 0.3.0
 	 *
 	 * @param int ...$partIds The parts.
+	 *
+	 * @throws PluginException Where the database refused the delete (ROT-S-4).
 	 */
 	public function forget( int ...$partIds ): void {
 		global $wpdb;
@@ -100,7 +121,7 @@ final class SpecIndexRepository implements SpecIndex {
 			return;
 		}
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per part.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id IN (' . Marks::of( '%d', count( $partIds ) ) . ')', array( Tables::specs(), ...array_values( $partIds ) ) ) );
+		self::written( $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE part_id IN (' . Marks::of( '%d', count( $partIds ) ) . ')', array( Tables::specs(), ...array_values( $partIds ) ) ) ) );
 	}
 
 	/**

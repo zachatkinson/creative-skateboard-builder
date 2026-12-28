@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\SpecIndex;
 use CreativeBranding\SkateboardBuilder\Repository\SpecIndexRepository;
+use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SpecIndexCases;
@@ -93,6 +94,43 @@ final class SpecIndexRepositoryTest extends IntegrationTestCase {
 		self::assertNotSame( array(), $sent );
 		foreach ( $sent as $query ) {
 			self::assertStringNotContainsString( 'source', $query );
+		}
+	}
+
+	// The 1.14.0 rotation read's ROT-S-4: wpdb gives false for a statement the database refused, and throws nothing,
+	// so a refused write counted as done and the part's job neither logged nor ran again. Each write now throws, which
+	// `IndexJobs::indexPart()` logs and schedules again. It covers the REPLACE, the DELETE after it and forget().
+	public function test_a_write_the_database_refuses_throws(): void {
+		global $wpdb;
+		$index = $this->index();
+		$at    = new DateTimeImmutable( '2026-12-28 09:00:00', new DateTimeZone( 'UTC' ) );
+		$spec  = array( new IndexedSpec( SpecKey::DeckWidth, '8.0000', Origin::Attribute, 'pa_width' ) );
+		foreach ( array( 'REPLACE INTO', 'DELETE FROM' ) as $statement ) {
+			$break = static fn( string $query ): string => str_starts_with( $query, $statement ) ? 'NOT ' . $query : $query;
+			add_filter( 'query', $break );
+			$quiet = $wpdb->suppress_errors( true );
+			try {
+				$index->replace( 62, $spec, $at );
+				self::fail( 'a refused ' . $statement . ' passed as written' );
+			} catch ( PluginException $refused ) {
+				self::assertSame( 'The spec index could not be written.', $refused->getMessage(), $statement );
+			} finally {
+				remove_filter( 'query', $break );
+				$wpdb->suppress_errors( $quiet );
+			}
+			if ( 'DELETE FROM' === $statement ) {
+				add_filter( 'query', $break );
+				$quiet = $wpdb->suppress_errors( true );
+				try {
+					$index->forget( 62 );
+					self::fail( 'a refused forget() passed as written' );
+				} catch ( PluginException $refused ) {
+					self::assertSame( 'The spec index could not be written.', $refused->getMessage(), 'forget()' );
+				} finally {
+					remove_filter( 'query', $break );
+					$wpdb->suppress_errors( $quiet );
+				}
+			}
 		}
 	}
 
