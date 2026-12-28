@@ -39,7 +39,7 @@ final class PartRank {
 	 * A product's or a variation's own rank, not its parent's, or null where it has none.
 	 *
 	 * @since 1.3.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product $product The product or variation.
 	 */

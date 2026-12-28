@@ -28,6 +28,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class MigrationRepository implements MigrationStore {
 
 	/**
+	 * The lock's value while this instance holds it: the moment it was taken or last refreshed, a colon, and a token
+	 * of this process's own, so a lock is only ever refreshed or released by the run that holds it (D-033).
+	 *
+	 * @var string|null
+	 */
+	private ?string $held = null;
+
+	/**
+	 * This process's token.
+	 *
+	 * @var string|null
+	 */
+	private ?string $token = null;
+
+	/**
 	 * The installed schema version, '0' when none.
 	 *
 	 * @since 0.1.0
@@ -118,21 +133,6 @@ final class MigrationRepository implements MigrationStore {
 		$stored[ $key ] = $data;
 		update_option( Options::MIGRATIONS, $stored, false );
 	}
-
-	/**
-	 * The lock's value while this instance holds it: the moment it was taken or last refreshed, a colon, and a token
-	 * of this process's own, so a lock is only ever refreshed or released by the run that holds it (D-033).
-	 *
-	 * @var string|null
-	 */
-	private ?string $held = null;
-
-	/**
-	 * This process's token.
-	 *
-	 * @var string|null
-	 */
-	private ?string $token = null;
 
 	/**
 	 * Take the lock in one statement, or take over one older than the TTL by compare-and-swap.

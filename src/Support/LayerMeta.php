@@ -31,7 +31,7 @@ final class LayerMeta {
 	 * A product's or variation's own layer image, or 0.
 	 *
 	 * @since 1.0.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product $product The part.
 	 */
@@ -43,7 +43,7 @@ final class LayerMeta {
 	 * The layer image a part is drawn with: its own, else its parent's, or 0.
 	 *
 	 * @since 1.0.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product      $product The part.
 	 * @param WC_Product|null $owner   A variation's parent, or null for a product or a parent not read.

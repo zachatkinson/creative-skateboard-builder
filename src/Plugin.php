@@ -230,6 +230,6 @@ final class Plugin {
 		if ( ! current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
-		wp_admin_notice( Requirements::notice(), array( 'type' => 'error' ) );
+		Requirements::printNotice( Requirements::notice() );
 	}
 }

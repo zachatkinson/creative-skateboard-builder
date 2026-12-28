@@ -110,7 +110,8 @@ final class Additions {
 	}
 
 	/**
-	 * What later releases add to the services of the cart and the order.
+	 * What later releases add to the services of the cart and the order, and to the install step that marks the orders
+	 * waiting for staff, as it writes through the orders' port (D-4070).
 	 *
 	 * @return array<class-string, callable(object, Container): object>
 	 */

@@ -312,8 +312,8 @@ final class ComposedPictures {
 	 *
 	 * @since 0.7.0
 	 * @since 1.7.0 This release's pages ask `wanted()` (C-104).
-	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/members.json`), and a request that began on 1.6.0
-	 *      still runs them (D-208, D-1445).
+	 * @api 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), and a
+	 *      request that began on 1.13.0 may still run its callers (D-208, D-1445).
 	 *
 	 * @param int                $kit     The kit product's ID.
 	 * @param array<string, int> $picks   The part's ID for each slot filled.
