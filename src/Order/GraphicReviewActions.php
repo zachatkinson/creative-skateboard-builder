@@ -138,7 +138,7 @@ final class GraphicReviewActions {
 	 * @since 1.10.0
 	 */
 	public function decide(): void {
-		$order = PostedField::of( 'order' )->number(); // The line's own nonce is checked below. next, and needs its IDs.
+		$order = PostedField::of( 'order' )->number(); // The line's own nonce is checked next, and needs its IDs.
 		$item  = PostedField::of( 'item' )->number();
 		$nonce = Posted::text( '_wpnonce' );
 		self::allowed( $order );
@@ -194,11 +194,9 @@ final class GraphicReviewActions {
 	 * @return array{string, string, bool}
 	 */
 	private static function sent(): array {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- decide() checks the line's nonce before it calls this.
 		$decision = PostedField::of( 'decision' )->key();
 		$key      = PostedField::of( 'reason' )->key();
-		$paid     = isset( $_POST['paid'] ) && '1' === $_POST['paid'];
-		// phpcs:enable
+		$paid     = '1' === PostedField::of( 'paid' )->key();
 		return array( $decision, $key, $paid );
 	}
 

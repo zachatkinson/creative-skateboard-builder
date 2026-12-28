@@ -92,12 +92,12 @@ final class WooGraphicsToApprove implements GraphicsToApprove {
 				continue;
 			}
 			$placed   = $order->get_date_paid() ?? $order->get_date_created();
-			$placed   = null === $placed ? false : DateTimeImmutable::createFromFormat( 'U', (string) $placed->getTimestamp() );
+			$placed   = null === $placed ? null : DateTimeImmutable::createFromInterface( $placed );
 			$listed[] = array(
 				'order'  => $order->get_id(),
 				'number' => $order->get_order_number(),
 				'edit'   => $order->get_edit_order_url(),
-				'placed' => false === $placed ? null : $placed,
+				'placed' => $placed,
 				'decks'  => $decks,
 			);
 		}
