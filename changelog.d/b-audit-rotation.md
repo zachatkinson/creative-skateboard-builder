@@ -23,3 +23,4 @@
 - Site Health and the Catalogue check count failed background jobs to 100 in all, where three kinds of job were each counted to 100 and summed (ROT-S-9).
 - A build already in the cart whose assembly fee the shop's currency settings can no longer write stops the order, as adding it would be refused, where it was charged no fee (ROT-S-6).
 - A visitor's graphic the site would not move to the account they sign in to stays theirs to place, and is moved at their next sign-in, where it was left with no one who could place it (ROT-S-7).
+- An order email that another mail plugin may send shows no picture of the shopper's own graphic, where it showed a broken image (ROT-S-14).
