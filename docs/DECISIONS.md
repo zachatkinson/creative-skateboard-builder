@@ -690,6 +690,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](decisions/D-4101.md)
 - [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
 - [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
+- [D-4131 · The graphic editor's refusals are said again when they repeat · 2026-12-28](decisions/D-4131.md)
 
 ### Motion
 
@@ -2723,6 +2724,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4131 to D-4139
+- D-4132 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189

@@ -132,6 +132,9 @@ describe( 'the refusal’s words', () => {
 		expect( editor( shop ).said ).toBe( UNSAVED );
 		sent.mockResolvedValueOnce( answer( 404, wordpress ) );
 		await remove( shop );
+		// The same words again, said again: emptied, then back on the next frame (ROT-F-703).
+		expect( editor( shop ).said ).toBe( '' );
+		vi.advanceTimersToNextFrame();
 		expect( editor( shop ).said ).toBe( UNSAVED );
 		sent.mockResolvedValueOnce( answer( 400, wordpress ) );
 		await upload( shop, form() );

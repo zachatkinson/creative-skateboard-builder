@@ -189,6 +189,24 @@ describe( 'the drop zone', () => {
 		expect( sent ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	// The 1.14.0 rotation's ROT-F-703: a second wrong drop set the alert to the words it already held, which a screen
+	// reader does not say again. It is emptied, and the words come back on the next frame.
+	it( 'says a second wrong drop again: the alert emptied, then its words back on the next frame', async () => {
+		vi.useFakeTimers();
+		const shop = state( false );
+		const { form } = zone();
+		const pdf = new File( [ '%PDF' ], 'deck.pdf', {
+			type: 'application/pdf',
+		} );
+		await dropped( shop, drag( 'drop' ), list( pdf ), form );
+		expect( editor( shop ).said ).toBe( WRONG );
+		await dropped( shop, drag( 'drop' ), list( pdf ), form );
+		expect( editor( shop ).said ).toBe( '' );
+		vi.advanceTimersToNextFrame();
+		expect( editor( shop ).said ).toBe( WRONG );
+		vi.useRealTimers();
+	} );
+
 	it( 'sends a pasted image while the editor shows and takes an upload, and nothing else', async () => {
 		const shop = state( false );
 		const { form } = zone();

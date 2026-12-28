@@ -9,6 +9,7 @@ import { framed, moved, styles, written, type Place } from './place';
 import { artOf, asked, refusal, type Art, type Graphic } from './client';
 import { say } from './said';
 import { again, pictured } from './shown';
+import { sayAgain } from '../say-again';
 
 /** How long the editor waits after a move before it sends the placement. */
 export const PAUSE = 150;
@@ -211,7 +212,12 @@ export async function placed(
 	if ( null === art ) {
 		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
 		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
-		now.said = answer?.ok ? now.unsaved : await refusal( now, answer );
+		// Said again where the alert holds the same words, as a second placement refused (ROT-F-703, D-4131).
+		sayAgain(
+			now,
+			'said',
+			answer?.ok ? now.unsaved : await refusal( now, answer )
+		);
 		if ( null !== kept ) {
 			const back = kept;
 			drawn( now.art, back );

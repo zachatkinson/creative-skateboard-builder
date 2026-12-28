@@ -6,6 +6,7 @@
 import type { State } from '../shape';
 import { editing } from './moves';
 import { upload } from './files';
+import { sayAgain } from '../say-again';
 
 /**
  * A file chosen, dragged over, out of or dropped on the upload, or pasted.
@@ -47,7 +48,8 @@ export async function dropped(
 		'change' !== event.type &&
 		! graphic.accept.split( ',' ).includes( file.type )
 	) {
-		graphic.said = graphic.wrong;
+		// Said again where the alert holds the same words, as a second wrong drop (ROT-F-703, D-4131).
+		sayAgain( graphic, 'said', graphic.wrong );
 		return;
 	}
 	await upload( state, form, file );
