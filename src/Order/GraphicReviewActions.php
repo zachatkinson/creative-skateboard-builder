@@ -265,6 +265,14 @@ final class GraphicReviewActions {
 	 * Refuse a nonce not the line's.
 	 */
 	private static function expired(): never {
-		wp_die( esc_html__( 'This form has expired. Go back to the order and try again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
+		// With the link back it asks for (the rotation read's ROT-A-503).
+		wp_die(
+			esc_html__( 'This form has expired. Go back to the order and try again.', 'creative-skateboard-builder' ),
+			'',
+			array(
+				'response'  => 403,
+				'back_link' => true,
+			)
+		);
 	}
 }

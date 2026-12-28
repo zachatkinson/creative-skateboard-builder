@@ -307,6 +307,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 			remove_filter( 'upload_dir', $uploads );
 		}
 		self::assertSame( array( 'recommended', 'The skateboard builder cannot save composed pictures' ), array( $locked['status'], $locked['label'] ) );
+		// The folder named is the site's own, not wp-content/uploads written out (the rotation read's ROT-A-502).
+		self::assertStringContainsString( 'Your host can make /proc/cbuild-not-writable writable by the web server.', $locked['description'] );
 		// Cowork's M7 review, M4: Site Health speaks of the pictures alone, never of the emails, which it does not check.
 		foreach ( array( $result, $none, $locked ) as $said ) {
 			self::assertStringNotContainsStringIgnoringCase( 'email', $said['description'] );

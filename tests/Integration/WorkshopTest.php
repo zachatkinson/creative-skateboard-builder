@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DiedWith;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OrderScreenSubject;
 use WC_Order;
 
@@ -251,6 +252,9 @@ final class WorkshopTest extends CartTestCase {
 		self::assertStringNotContainsString( 'loading="lazy"', $page, 'a page to print loads every image before it prints' );
 
 		self::assertStringContainsString( '<title>Assembly tickets</title>', $page );
+		// The rotation read's ROT-A-401: the heading and the tools are in the page's one landmark with the tickets.
+		self::assertMatchesRegularExpression( '#<body class="cbuild-tickets">\s*<main>\s*<div class="cbuild-tickets__tools">\s*<h1>#', $page );
+		self::assertMatchesRegularExpression( '#</article>\s*</main>\s*<script#', $page );
 		self::assertStringContainsString( 'Order ' . $order->get_order_number(), $page );
 		self::assertStringContainsString( 'Sam Shopper', $page );
 		self::assertStringContainsString( 'TRK-149', $page );
@@ -316,6 +320,8 @@ final class WorkshopTest extends CartTestCase {
 		} catch ( \WPDieException $stopped ) {
 			self::assertStringContainsString( 'expired', $stopped->getMessage() );
 		}
+		// It says to go back to the order, and gives the link (the rotation read's ROT-A-503).
+		self::assertTrue( DiedWith::args( static fn(): string => self::tickets( array( $order->get_id() ), false ) )['back_link'] ?? null );
 	}
 
 	/**
