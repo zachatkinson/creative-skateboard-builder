@@ -127,11 +127,8 @@ final class PrivacyHooks implements Hookable {
 	 * @param mixed $user The user's ID.
 	 */
 	public function deleted( mixed $user ): void {
-		// Read as the network's handler reads it, and no account is user 0 (the 1.14.0 audit's ADM-515).
-		$id = Cast::int( $user );
-		if ( $id > 0 ) {
-			( $this->saved )()->forget( $id );
-		}
+		// Read as the network's handler reads it (the 1.14.0 audit's ADM-515); SavedBuilds::forget() refuses user 0.
+		( $this->saved )()->forget( Cast::int( $user ) );
 	}
 
 	/**
@@ -148,11 +145,7 @@ final class PrivacyHooks implements Hookable {
 			// The must-use file does it, in one query to find the tables and a delete each (#8, D-220).
 			return;
 		}
-		$id = Cast::int( $user );
-		if ( $id <= 0 ) {
-			// What is no user ID is no one, as on one site (the 1.14.0 audit's ADM-515).
-			return;
-		}
+		$id    = Cast::int( $user );
 		$saved = ( $this->saved )();
 		// The one walk of the sites the plugin runs on, which the graphics' handler takes too (COH-2, D-2289).
 		RunningSites::each(

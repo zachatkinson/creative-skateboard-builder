@@ -40,6 +40,7 @@ final class PostedTabTest extends TestCase {
 			'help'           => "Line one\nLine <b>two</b>",
 			'returns_notice' => "Kept\nfor 30 days",
 			'fee'            => 15,
+			'lead_time'      => "two\nweeks",
 			'rows'           => array(
 				'help' => "x\ny",
 				'note' => "p\nq",
@@ -52,6 +53,8 @@ final class PostedTabTest extends TestCase {
 				'help'           => "Line one\nLine two",
 				'returns_notice' => "Kept\nfor 30 days",
 				'fee'            => '',
+				// An assembly field described as one line loses its lines (the 1.14.0 audit's ADM-211).
+				'lead_time'      => 'two weeks',
 				'rows'           => array(
 					'help' => "x\ny",
 					'note' => 'p q',

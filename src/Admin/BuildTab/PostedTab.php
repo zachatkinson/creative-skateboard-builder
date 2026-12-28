@@ -32,7 +32,7 @@ final class PostedTab {
 	 */
 	private static function lines(): array {
 		$assembly = array_keys( array_filter( AssemblyFields::all(), static fn( array $field ): bool => 'textarea' === $field['type'] ) );
-		return array( 'help', ...$assembly );
+		return array_merge( array( 'help' ), $assembly );
 	}
 
 	/**

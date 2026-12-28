@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\CardSummaries;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -57,6 +58,8 @@ final class TermsTest extends TestCase {
 		// From 1.14.0 every note says its range after its sentence, from one pattern (the audit's ADM-403).
 		self::assertSame( 'An address that asks more often is told to wait until its minute ends. A whole number from 10 to 6,000.', $described['rate']['note'] );
 		self::assertSame( 'A file larger than this is refused before it is read. A whole number from 1 to 50.', $described['graphic_megabytes']['note'] );
+		// A note that says more than its help keeps its own sentence (ADM-403).
+		self::assertStringStartsWith( 'A graphic is refused when the disk would have less free space than this after it, and Site Health warns from twice this.', $described[ SpaceMargin::KEY ]['note'] );
 	}
 
 	// The 1.9.0 audit's D-10 (D-2259): DataForm's integer control draws no unit after the number, so the admin kit's help
