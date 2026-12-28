@@ -17,8 +17,8 @@ use PHPUnit\Framework\TestCase;
 use WP_Post;
 
 /**
- * The whole read's SRV-87 and the rotation read's ROT-S-19: the tests SpecTableHooks, GraphicHooks, KitHooks and
- * CliCommands made of WordPress's arguments, where Infection reaches them (D-2324).
+ * The whole read's SRV-87 and the rotation read's ROT-S-19: the tests SpecTableHooks, GraphicHooks and CliCommands
+ * made of WordPress's arguments, where Infection reaches them (D-2324).
  */
 final class HookGuardsTest extends TestCase {
 
@@ -36,12 +36,6 @@ final class HookGuardsTest extends TestCase {
 		self::assertTrue( HookGuards::tableSaved( Options::POST_TYPE_SPEC_TABLE, 'draft' ) );
 		self::assertFalse( HookGuards::tableSaved( Options::POST_TYPE_SPEC_TABLE, 'auto-draft' ), 'the editor opening' );
 		self::assertFalse( HookGuards::tableSaved( 'post', 'publish' ) );
-	}
-
-	public function test_woocommerce_builds_a_kit_only_for_the_kits_type(): void {
-		self::assertTrue( HookGuards::kit( Options::PRODUCT_TYPE_KIT ) );
-		self::assertFalse( HookGuards::kit( 'simple' ) );
-		self::assertFalse( HookGuards::kit( null ) );
 	}
 
 	public function test_a_wp_cli_call_reaches_the_commands_only_by_the_words_that_may(): void {

@@ -19,7 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The tests the hook classes make of WordPress's arguments before they call a service, in plain values, so Infection
  * reaches them: it leaves the hook classes out, which only add hooks and hand the arguments on (the 1.9.0 audit's
  * ALL-H4-1, D-2324). `PartTerms` holds `CardHooks`' the same way. Until 1.14.0 these were in `SpecTableHooks`,
- * `GraphicHooks`, `KitHooks` and `CliCommands` (the whole read's SRV-87 and the rotation read's ROT-S-19).
+ * `GraphicHooks` and `CliCommands`; `KitHooks` keeps its test of the kit's type, which D-2337 holds to where the
+ * type is made (the whole read's SRV-87 and the rotation read's ROT-S-19).
  *
  * @since 1.14.0
  */
@@ -59,17 +60,6 @@ final class HookGuards {
 	 */
 	public static function tableSaved( string $type, string $status ): bool {
 		return self::table( $type ) && 'auto-draft' !== $status;
-	}
-
-	/**
-	 * Whether WooCommerce is building a product of the kit's type.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param mixed $type The product's type.
-	 */
-	public static function kit( mixed $type ): bool {
-		return Options::PRODUCT_TYPE_KIT === $type;
 	}
 
 	/**

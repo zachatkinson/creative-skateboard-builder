@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\KitVisibility;
-use CreativeBranding\SkateboardBuilder\Support\HookGuards;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 
@@ -90,6 +89,6 @@ final class KitHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function productClass( mixed $name, mixed $type ): mixed {
-		return HookGuards::kit( $type ) ? $this->kit : $name;
+		return Options::PRODUCT_TYPE_KIT === $type ? $this->kit : $name;
 	}
 }

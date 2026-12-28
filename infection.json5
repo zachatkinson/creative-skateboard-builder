@@ -579,8 +579,8 @@
 			"Repository",
 			// The classes that add hooks and hand WordPress's arguments on, each named: a rule of their own goes in a class
 			// Infection reaches, as CardHooks' taxonomies (Support/PartTerms.php), InstallHooks' migrations
-			// (Install/Migrations/MigrationTurns.php) and the post types, kit type and WP-CLI words SpecTableHooks,
-			// GraphicHooks, KitHooks and CliCommands test (Support/HookGuards.php; SRV-87, ROT-S-19) are; it excluded all
+			// (Install/Migrations/MigrationTurns.php) and the post types and WP-CLI words SpecTableHooks,
+			// GraphicHooks and CliCommands test (Support/HookGuards.php; SRV-87, ROT-S-19) are; it excluded all
 			// of Hooks/ before (ALL-H4-1, D-2324).
 			// HooksRegisteredOnceTest and the integration suite prove each hook.
 			"Hooks/CardHooks.php",
