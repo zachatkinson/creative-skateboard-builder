@@ -619,6 +619,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4122 · Add artwork to this board, standing in for Add to cart, is drawn as Add to cart · 2026-12-28](decisions/D-4122.md)
 - [D-4123 · Fill to edges is a quick button beside the turns, out of Adjust · 2026-12-28](decisions/D-4123.md)
 - [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](decisions/D-4124.md)
+- [D-4130 · The editor's requests and the cart's add have LIMIT ms, as the state route's · 2026-12-28](decisions/D-4130.md)
 
 ### Accessibility
 
@@ -2722,6 +2723,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4130 to D-4139
+- D-4131 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189

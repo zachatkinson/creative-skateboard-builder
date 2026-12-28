@@ -7,7 +7,10 @@
  *   hold a stale one.
  * - **Anything but a line added is a failure,** which the store answers by sending the form as it would be sent
  *   without JavaScript, where WooCommerce says why as a notice.
+ * - **An add has LIMIT ms,** as the state route's answer (D-364); past it the add is given up, and nothing is sent,
+ *   since it may have reached the cart (D-4130).
  */
+import { inTime } from './navigate';
 
 /**
  * What the add works with, given by the store or a test.
@@ -98,7 +101,8 @@ function under( cart: string, path: string ): string {
 }
 
 /**
- * Adds a build to the cart, and says whether it was added.
+ * Adds a build to the cart, and says whether it was added: null where the cart has not answered within LIMIT ms, when
+ * the add is given up and may or may not have reached the cart (the 1.14.0 rotation's ROT-F-502, D-4130).
  *
  * @param deps   The cart and fetch.
  * @param fields The review form's fields.
@@ -106,30 +110,34 @@ function under( cart: string, path: string ): string {
 export async function add(
 	deps: CartDeps,
 	fields: Iterable< [ string, string ] >
-): Promise< boolean > {
+): Promise< boolean | null > {
 	if ( '' === deps.cart ) {
 		return false;
 	}
 	try {
-		const cart = await deps.fetch( deps.cart, {
-			credentials: 'same-origin',
-			headers: { Accept: 'application/json' },
+		return await inTime( async ( signal ) => {
+			const cart = await deps.fetch( deps.cart, {
+				credentials: 'same-origin',
+				headers: { Accept: 'application/json' },
+				signal,
+			} );
+			const nonce = cart.headers.get( 'Nonce' );
+			if ( ! cart.ok || null === nonce ) {
+				return false;
+			}
+			const added = await deps.fetch( under( deps.cart, '/add-item' ), {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					Accept: 'application/json',
+					'Content-Type': 'application/json',
+					Nonce: nonce,
+				},
+				body: JSON.stringify( body( fields ) ),
+				signal,
+			} );
+			return added.ok;
 		} );
-		const nonce = cart.headers.get( 'Nonce' );
-		if ( ! cart.ok || null === nonce ) {
-			return false;
-		}
-		const added = await deps.fetch( under( deps.cart, '/add-item' ), {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: {
-				Accept: 'application/json',
-				'Content-Type': 'application/json',
-				Nonce: nonce,
-			},
-			body: JSON.stringify( body( fields ) ),
-		} );
-		return added.ok;
 	} catch {
 		return false;
 	}
