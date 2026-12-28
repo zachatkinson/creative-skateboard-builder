@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\JudgedSize;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
@@ -102,7 +103,7 @@ final class StepShelf {
 		$ask                                  = $this->ask( $state, $query, $current, $text, $ids );
 		$width                                = null === $ask->width ? '' : SizeName::of( $ask->width );
 		// In the shop's Recommended order (D-661), read on each listing, so a change shows on the next.
-		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
+		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder, new JudgedSize( $this->fit->engine ) ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
 		$named   = array();
 		foreach ( $listing->groups as $group ) {
 			if ( isset( $labels[ $group->name ] ) && Shelf::BRAND !== $group->name ) {

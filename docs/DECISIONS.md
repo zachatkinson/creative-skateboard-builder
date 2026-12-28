@@ -1125,6 +1125,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](decisions/D-4081.md)
 - [D-4121 · The builder's styles back at 10,512 B: the release audit's dead rules paid for W3 · 2026-12-23](decisions/D-4121.md)
 - [D-4127 · A swap is checked with the whole build only once its slot judges it fits · 2026-12-28](decisions/D-4127.md)
+- [D-4128 · A shelf's cards take the step's own judgement, and its size target once a step · 2026-12-28](decisions/D-4128.md)
 - [D-4146 · The Overview has a benchmark at 2,000 parts, with HPOS on and off and 1 and 25 orders waiting · 2026-12-23](decisions/D-4146.md)
 
 ### Compatibility, upgrades and uninstall
@@ -2720,6 +2721,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4128 to D-4139
+- D-4129 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189

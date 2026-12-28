@@ -30,9 +30,9 @@ final class BoltLengthsTest extends TestCase {
 		self::assertEquals( Parts::inches( '1' ), BoltLengths::usual( null ) );
 	}
 
-	public function test_the_rule_the_risers_clearance_and_the_size_picker_ask_bolt_lengths(): void {
+	public function test_the_rule_the_risers_clearance_and_the_size_ranking_ask_bolt_lengths(): void {
 		$sums = array();
-		foreach ( array( 'Rule/BoltLengthRule.php', 'Fit/RiserClearance.php', 'Fit/SizePicker.php' ) as $file ) {
+		foreach ( array( 'Rule/BoltLengthRule.php', 'Fit/RiserClearance.php', 'Fit/JudgedSize.php' ) as $file ) {
 			$code = (string) file_get_contents( self::SRC . $file );
 			if ( preg_match_all( '/(?:BoltLengthRule|self)::(?:SHORTEST|USUAL)\b/', $code, $found ) > 0 ) {
 				$sums[] = $file . ': ' . implode( ', ', $found[0] );
