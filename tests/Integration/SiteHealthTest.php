@@ -269,7 +269,16 @@ final class SiteHealthTest extends IntegrationTestCase {
 			self::assertSame( 'The skateboard builder\'s data update cbuild_future_update has failed 2 times', $result['label'] );
 			self::assertStringContainsString( 'under creative-skateboard-builder', $result['description'] );
 			self::assertStringContainsString( 'page=wc-status&#038;tab=logs">Open the logs</a>', $result['actions'] );
-			self::assertStringNotContainsString( 'gone', $result['description'] . $result['actions'], 'the error stays in the log' );
+			self::assertStringNotContainsString( 'gone', $result['actions'] );
+			// The 1.14.0 rotation read's ROT-A-501: the note said the log held each failure's reason, which the log never
+			// does (D-1111: the class and the code). The reason is in the step's stored state alone, so the note says it,
+			// as text, and says what the log does hold.
+			self::assertStringContainsString( 'The last failure said: gone', $result['description'] );
+			self::assertStringNotContainsString( 'reason, under', $result['description'] );
+			self::assertStringContainsString( 'Logs names each failure by its step and its kind of error, under creative-skateboard-builder.', $result['description'] );
+			$quoted = new MigrationState( 'cbuild_future_update', MigrationStatus::Failed, Cursor::start(), 1_700_000_000, null, 2, 'dbDelta() did not create <b>wp_cbuild_x</b>.', 1_700_007_200 );
+			$store->save( $quoted->key, $quoted->toArray() );
+			self::assertStringContainsString( 'The last failure said: dbDelta() did not create &lt;b&gt;wp_cbuild_x&lt;/b&gt;.', $jobs()['description'], 'as text' );
 			$done = new MigrationState( 'cbuild_future_update', MigrationStatus::Done, Cursor::start(), 1_700_000_000, 1_700_010_000, 3 );
 			$store->save( $done->key, $done->toArray() );
 			self::assertSame( 'good', $jobs()['status'], 'finished, it is quiet again' );
