@@ -43,7 +43,7 @@ final class WooWaitingMark {
 		$was   = '' !== $order->get_meta( ToApproveKeys::META );
 		if ( $waits !== $was ) {
 			if ( $waits ) {
-				$order->update_meta_data( ToApproveKeys::META, '1' );
+				$order->update_meta_data( ToApproveKeys::META, ToApproveKeys::YES );
 			} else {
 				$order->delete_meta_data( ToApproveKeys::META );
 			}

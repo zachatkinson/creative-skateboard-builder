@@ -117,7 +117,7 @@ final class HelpLengthTest extends TestCase {
 			InBuilderFields::offer( true, false, array(), Inputs::product() )['note'] ?? '',
 			InBuilderFields::offer( true, true, array(), Inputs::product() )['note'] ?? '',
 			// #303: the box is for a blank deck, whose picture the shopper's graphic takes the place of.
-			'Tick for a blank deck. Where a kit\'s Your own graphic switch is on, a shopper\'s graphic is printed on it in place of this deck\'s picture.',
+			'Tick for a blank deck. Where a kit\'s "%s" switch is on, a shopper\'s graphic is printed on it in place of this deck\'s picture.',
 			'Ticked, with no wheel listed, faces come from the first four gallery photos, or from a product photo of all four in a square or a row.',
 		);
 		foreach ( $notes as $note ) {

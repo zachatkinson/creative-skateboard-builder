@@ -27,10 +27,14 @@
 			// a class only WooCommerce loads (D-4066).
 			"Admin/Overview/HealthRows.php",
 			"Admin/Overview/SetupTask.php",
-			// The lists' filters and addresses (D-4070): HPOS's OrderUtil, the order statuses, the posts list's global type
-			// and WooCommerce Home's TaskLists; the tiles link through them. OverviewScreenTest proves both in wp-env.
+			// The lists' filters and addresses (D-4070, D-4142): HPOS's OrderUtil, the order statuses, the posts list's
+			// global type and WooCommerce Home's TaskLists; the tiles link through them. OverviewScreenTest and
+			// GraphicsToApproveTest prove them in wp-env.
 			"Admin/Overview/Links.php",
+			"Admin/Overview/ListViews.php",
+			"Admin/Overview/HomeTask.php",
 			"Admin/Overview/Tiles.php",
+			"Support/OrdersListAddress.php",
 			// Each screen's form, acted on apart from its page since C-48 (D-1228): the request, the nonce and the capability.
 			"Admin/Check/CheckActions.php",
 			"Admin/Import/ImportActions.php",
@@ -69,6 +73,9 @@
 			// Its lists and its IDs, Choices and Ids, are mutated.
 			"Admin/Settings/Terms.php",
 			"Admin/Settings/TabForm.php",
+			// The card of the kits that differ, drawn (ADM-102, D-4156): its template. Its rows and summary, KitsDiffer, are mutated;
+			// SettingsPageTest and OverviewScreenTest prove the card.
+			"Admin/Settings/KitsDifferCard.php",
 			// The part's specs panel's pieces (D-1176): each reads or writes the product through WooCommerce's CRUD. Its IDs,
 			// Ids, are mutated.
 			"Admin/PartSpecs/Chart.php",
@@ -171,6 +178,9 @@
 			"Adapter/OptionReindexStore.php",
 			"Adapter/FolderDiskSpace.php",
 			"Adapter/OptionShopDefaults.php",
+			// The kits set up, read through WooCommerce's products and the edit link (SRV-3, D-4163), split from the two above:
+			// OverviewScreenTest's settings card and ShopDefaultsTest prove it.
+			"Adapter/SetUpKits.php",
 			"Adapter/OptionShopSettings.php",
 			"Adapter/PostSpecTables.php",
 			"Adapter/Products.php",

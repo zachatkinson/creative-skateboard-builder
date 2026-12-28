@@ -11,29 +11,39 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskList;
 use Automattic\WooCommerce\Admin\Features\OnboardingTasks\TaskLists;
-use CreativeBranding\SkateboardBuilder\Admin\BuilderHooks;
 use CreativeBranding\SkateboardBuilder\Admin\BuilderRequest;
+use CreativeBranding\SkateboardBuilder\Admin\Check\LastRun;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\HealthRows;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\HomeTask;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\ListViews;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\SetupTask;
 use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
+use CreativeBranding\SkateboardBuilder\Admin\SiteTime;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
+use CreativeBranding\SkateboardBuilder\Scope;
+use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\SetupKeys;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SendsSettings;
+use CreativeBranding\SkateboardBuilder\Wiring\Hookables;
 use DomainException;
 use WC_Product_Simple;
 use WP_REST_Request;
@@ -124,9 +134,52 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'No graphic is waiting.', $page );
 		self::assertStringContainsString( 'href="' . esc_url( Links::ordersUrl() ) . '"', $page );
 		self::assertStringContainsString( 'href="' . esc_url( Links::decksUrl() ) . '"', $page );
-		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'site-health.php' ) ) . '"', $page );
 		self::assertStringNotContainsString( '<script', $page, 'server markup alone' );
 		self::assertFalse( $this->service( SetupState::class )->done() );
+	}
+
+	/**
+	 * The 1.14.0 audit's TPHP-1 (D-4154): each tile's figure and line drawn from the shop's state, past nothing, so a tile
+	 * that read another figure, or said a line in the singular for two, fails.
+	 */
+	public function test_each_tile_counts_the_shops_state_with_its_line(): void {
+		$deck = DeckOrder::deck();
+		foreach ( array( 1, 2 ) as $n ) {
+			DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( (string) $n, 32 ), $this->service( GraphicsToApprove::class ) );
+		}
+		foreach ( array( $deck->get_id(), self::factory()->post->create( array( 'post_type' => 'product' ) ), self::factory()->post->create( array( 'post_type' => 'product' ) ) ) as $taking ) {
+			wp_set_object_terms( $taking, 'simple', 'product_type' );
+			update_post_meta( $taking, GraphicKeys::DECK, TakesGraphic::YES );
+		}
+		$document = ShopSwitches::set( ShopSwitches::owned( ShopSwitches::read( null )->fresh() ), 'guide', false );
+		KitFactory::kit( 'Its own', array( Options::META_KIT_SETTINGS => $document ) );
+		KitFactory::kit( 'The shop\'s' );
+		$ran = new \DateTimeImmutable( '2026-12-19 15:00:00', new \DateTimeZone( 'UTC' ) );
+		( new LastRun( $this->service( CheckRuns::class ) ) )->keep(
+			$ran,
+			array(
+				new CheckFinding( CatalogueCheck::SLOT_EMPTY, 0, 1, 'deck' ),
+				new CheckFinding( CatalogueCheck::SLOT_EMPTY, 0, 1, 'wheels' ),
+				new CheckFinding( CatalogueCheck::SLOT_EMPTY, 0, 1, 'trucks' ),
+				new CheckFinding( CatalogueCheck::LOOK_SHARED, 3 ),
+			)
+		);
+
+		$page  = self::drawn( $this->screen() );
+		$tiles = array(
+			'graphics' => array( '2', 'orders wait for your review' ),
+			'check'    => array( '3', 'Things to fix, run on ' . SiteTime::said( $ran )[0] ),
+			'kits'     => array( '2', '1 sets its own features' ),
+			'decks'    => array( '3', 'decks take a shopper&#039;s own graphic' ),
+		);
+		foreach ( $tiles as $tile => [ $figure, $line ] ) {
+			self::assertMatchesRegularExpression( '#data-tile="' . $tile . '">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . $figure . '</span>\s*<p[^>]*>' . preg_quote( $line, '#' ) . '</p>#', $page, $tile );
+		}
+		self::assertStringContainsString( '>Open it<', $page, 'a check that has run is opened, not run' );
+		self::assertStringNotContainsString( 'Not run yet', $page );
+
+		$this->service( CheckRuns::class )->changed();
+		self::assertStringContainsString( 'Things to fix, from a run the shop has changed since', self::drawn( $this->screen() ) );
 	}
 
 	public function test_each_step_is_ticked_from_the_shops_state(): void {
@@ -194,11 +247,54 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertContainsOnly( 'string', array_column( $rows, 'label' ) );
 	}
 
+	/**
+	 * The 1.14.0 audit's A-1 (D-4144): the Site Health section, its results and its link, for who may view Site Health
+	 * alone (`view_site_health_checks`, wp-includes/capabilities.php:1356 in WordPress 7.2), and no test run for anyone
+	 * else.
+	 */
+	public function test_the_site_health_section_is_for_who_may_view_site_health_alone(): void {
+		$runs  = 0;
+		$probe = static function ( mixed $tests ) use ( &$runs ): mixed {
+			if ( is_array( $tests ) ) {
+				$tests['direct']['cbuild_probe'] = array(
+					'label' => 'Probe',
+					'test'  => static function () use ( &$runs ): array {
+						++$runs;
+						return array(
+							'label'  => 'Probe',
+							'status' => 'good',
+						);
+					},
+				);
+			}
+			return $tests;
+		};
+		add_filter( 'site_status_tests', $probe );
+		try {
+			$page = self::drawn( $this->screen() );
+			self::assertStringNotContainsString( 'cbuild-overview-health', $page, 'a shop manager' );
+			self::assertStringNotContainsString( 'site-health.php', $page );
+			self::assertSame( 0, $runs, 'no test run' );
+
+			$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+			if ( is_multisite() ) {
+				grant_super_admin( $admin );
+			}
+			wp_set_current_user( $admin );
+			$page = self::drawn( $this->screen() );
+			self::assertStringContainsString( '<h2 id="cbuild-overview-health">Site Health</h2>', $page );
+			self::assertStringContainsString( 'href="' . esc_url( admin_url( 'site-health.php' ) ) . '"', $page );
+			self::assertSame( 1, $runs, 'its tests run once' );
+		} finally {
+			remove_filter( 'site_status_tests', $probe );
+		}
+	}
+
 	public function test_the_products_list_keeps_to_the_decks_that_take_a_graphic_where_asked(): void {
 		global $typenow;
 		set_current_screen( 'edit-product' );
 		$typenow = 'product'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The list's own global, as WordPress sets it.
-		$links   = $this->service( Links::class );
+		$links   = $this->service( ListViews::class );
 		$vars    = array( 'post_type' => 'product' );
 		self::assertSame( $vars, $links->request( $vars ), 'not asked' );
 		$_GET[ Links::DECKS ] = '1';
@@ -233,7 +329,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		$deck->set_name( 'Deck that takes a graphic' );
 		$deck->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
 		$deck->save();
-		$this->service( BuilderHooks::class )->register();
+		$this->service( ListViews::class )->register();
 		$all   = '<a href="edit.php?post_type=product" class="current" aria-current="page">All <span class="count">(2)</span></a>';
 		$views = apply_filters( 'views_edit-product', array( 'all' => $all ) );
 		self::assertIsArray( $views );
@@ -253,7 +349,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		}
 		$list = TaskLists::get_list( 'extended' );
 		self::assertInstanceOf( TaskList::class, $list, 'TaskLists.php:140 in WooCommerce 11.4.0' );
-		$links = $this->service( Links::class );
+		$links = $this->service( HomeTask::class );
 		$links->task();
 		$links->task();
 		$task = TaskLists::get_task( SetupTask::ID );
@@ -272,15 +368,10 @@ final class OverviewScreenTest extends IntegrationTestCase {
 	}
 
 	public function test_on_a_rest_request_the_tasks_route_that_woocommerce_home_reads_lists_the_builders_task(): void {
-		if ( null === TaskLists::get_list( 'extended' ) ) {
-			TaskLists::init();
-		}
-		$list = TaskLists::get_list( 'extended' );
-		self::assertInstanceOf( TaskList::class, $list );
-		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
+		self::extended();
 		// A REST request builds the page's hooks at `rest_api_init` (Plugin.php:175), once `init` has run, as here.
 		self::assertGreaterThan( 0, did_action( 'init' ) );
-		$this->service( BuilderHooks::class )->register();
+		$this->service( HomeTask::class )->register();
 		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wc-admin/onboarding/tasks' ) );
 		self::assertSame( 200, $answer->get_status() );
 		$ids = array();
@@ -292,13 +383,64 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertContains( SetupTask::ID, $ids, 'WooCommerce Home\'s "Things to do next", over REST' );
 	}
 
+	/**
+	 * The 1.14.0 audit's A-6 and A-2 (D-4142): on a REST request the builder's admin hookables add none of the lists'
+	 * filters, which only wp-admin's lists read, and add the Home task only for the tasks route WooCommerce Home reads,
+	 * not on every other REST request.
+	 */
+	public function test_on_a_rest_request_only_the_tasks_route_gains_the_task_and_no_list_filter_is_added(): void {
+		self::extended();
+		foreach ( Hookables::of() as $class => $scopes ) {
+			if ( in_array( Scope::Rest, $scopes, true ) && str_starts_with( $class, 'CreativeBranding\\SkateboardBuilder\\Admin\\' ) ) {
+				$this->service( $class )->register();
+			}
+		}
+		foreach ( array( 'views_edit-product', 'views_edit-shop_order', 'request', 'woocommerce_shop_order_list_table_prepare_items_query_args' ) as $hook ) {
+			self::assertSame( array(), self::ours( $hook ), $hook );
+		}
+		rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wp/v2/types' ) );
+		self::assertNull( TaskLists::get_task( SetupTask::ID ), 'another route' );
+		$answer = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wc-admin/onboarding/tasks' ) );
+		self::assertSame( 200, $answer->get_status() );
+		self::assertNotNull( TaskLists::get_task( SetupTask::ID ), 'the tasks route WooCommerce Home reads (D-4111)' );
+	}
+
+	/**
+	 * The plugin's own callbacks on a hook, by their class.
+	 *
+	 * @param string $hook The hook.
+	 * @return list<string>
+	 */
+	private static function ours( string $hook ): array {
+		global $wp_filter;
+		$found = array();
+		$added = $wp_filter[ $hook ] ?? null;
+		foreach ( $added instanceof \WP_Hook ? $added->callbacks : array() as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = $callback['function'] ?? null;
+				$owner    = is_array( $function ) && is_object( $function[0] ?? null ) ? get_class( $function[0] ) : '';
+				if ( str_starts_with( $owner, 'CreativeBranding\\' ) ) {
+					$found[] = $owner;
+				}
+			}
+		}
+		return $found;
+	}
+
 	public function test_the_settings_card_lists_only_how_each_kit_differs_from_the_shops_defaults(): void {
 		$document = ShopSwitches::owned( ShopSwitches::read( null )->fresh() );
 		$document = ShopSwitches::set( $document, 'guide', false );
 		$own      = KitFactory::kit( 'Kit & its own', array( Options::META_KIT_SETTINGS => $document ) );
 		KitFactory::kit( 'Same as the shop', array( Options::META_KIT_SETTINGS => ShopSwitches::owned( ShopSwitches::read( null )->fresh() ) ) );
+		// The 1.14.0 audit's SRV-3 (D-4163): a kit never set up, its own settings stored but no slots, is left out of
+		// both lists, the Overview's and the settings' 1.13.0 one, as SetUpKits reads them.
+		$never = KitFactory::kit( 'Never set up', array( Options::META_KIT_SETTINGS => $document ) );
+		delete_post_meta( $never->get_id(), Options::META_KIT_SLOTS );
 		$differs = $this->service( ShopStanding::class )->differing();
 		self::assertSame( array( $own->get_id() ), array_keys( $differs ), 'a kit that sets each feature at the shop\'s value differs in nothing' );
+		$overriding = array_keys( $this->service( ShopDefaults::class )->overriding() );
+		self::assertContains( $own->get_id(), $overriding );
+		self::assertNotContains( $never->get_id(), $overriding, 'the settings\' 1.13.0 list leaves out a kit never set up too' );
 		self::assertSame( array( 'guide' => false ), $differs[ $own->get_id() ]['differs'] );
 
 		$page = $this->service( SettingsPage::class );
@@ -311,5 +453,17 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		$link = '<a href="' . esc_url( get_edit_post_link( $own->get_id(), 'raw' ) . '#cbuild-kit-settings-guide' ) . '">Kit &amp; its own</a>';
 		self::assertMatchesRegularExpression( '#' . preg_quote( $link, '#' ) . '</th>\s*<td>Help me choose: Off</td>#', $html );
 		self::assertInstanceOf( ShopDefaults::class, $this->service( ShopDefaults::class ) );
+	}
+
+	/**
+	 * WooCommerce Home's "Things to do next" list, without the builder's task.
+	 */
+	private static function extended(): void {
+		if ( null === TaskLists::get_list( 'extended' ) ) {
+			TaskLists::init();
+		}
+		$list = TaskLists::get_list( 'extended' );
+		self::assertInstanceOf( TaskList::class, $list );
+		$list->tasks = array_values( array_filter( $list->tasks, static fn( object $one ): bool => ! $one instanceof SetupTask ) );
 	}
 }

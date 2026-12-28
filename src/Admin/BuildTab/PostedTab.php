@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -37,10 +38,9 @@ final class PostedTab {
 	 * @return array<mixed>|null
 	 */
 	public static function read(): ?array {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before it fires the hook that saves (includes/admin/class-wc-admin-meta-boxes.php:228).
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised in clean().
-		return isset( $_POST[ BuildTab::FIELD ] ) && is_array( $_POST[ BuildTab::FIELD ] ) ? self::each( wp_unslash( $_POST[ BuildTab::FIELD ] ) ) : null;
-		// phpcs:enable
+		// WooCommerce checks woocommerce_meta_nonce before it fires the hook that saves (includes/admin/class-wc-admin-meta-boxes.php:228); each value is sanitised in clean().
+		$sent = PostedList::of( BuildTab::FIELD );
+		return null === $sent ? null : self::each( $sent );
 	}
 
 	/**

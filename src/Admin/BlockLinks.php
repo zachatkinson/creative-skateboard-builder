@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
@@ -65,7 +66,7 @@ final class BlockLinks {
 			'shop'     => Controls::term( ShopSwitches::FIELD . SettingsKeys::START_BUTTON ),
 			'types'    => Options::productTypes(),
 			'edit'     => admin_url( 'post.php?post=%d&action=edit' ),
-			'defaults' => admin_url( 'admin.php?page=wc-settings&tab=' . SettingsTab::ID ),
+			'defaults' => Links::settingsUrl(),
 		);
 	}
 }

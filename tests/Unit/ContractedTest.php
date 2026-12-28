@@ -102,6 +102,20 @@ final class ContractedTest extends TestCase {
 		self::assertSame( array(), $optional );
 	}
 
+	// The 1.14.0 audit's SRV-8 (D-4160): D-1956 set the layer column's fallbacks for 1.6.0's import to go in 1.9.0.
+	// 1.13.0's constructions pass each, so the column requires each and the fallbacks are gone. The two withLayers()
+	// both releases call keep 1.13.0's arguments (D-1614), and pass the column over where one is null.
+	public function test_the_layer_columns_page_reads_are_required(): void {
+		$optional = array();
+		foreach ( array_slice( ( new \ReflectionMethod( \CreativeBranding\SkateboardBuilder\Service\LayerColumn::class, '__construct' ) )->getParameters(), 2 ) as $parameter ) {
+			if ( $parameter->isOptional() || $parameter->allowsNull() ) {
+				$optional[] = '$' . $parameter->getName();
+			}
+		}
+		self::assertSame( array(), $optional, 'LayerColumn\'s LayerNeeds and NamedLayers' );
+		self::assertCount( 4, ( new \ReflectionMethod( \CreativeBranding\SkateboardBuilder\Service\LayerColumn::class, '__construct' ) )->getParameters() );
+	}
+
 	// The 1.8.0 release audit's JS-4 (with DOCS-5, COH-7 and COH-8's ROWS_LIMIT, D-2021): three members 1.7.0 kept for
 	// 1.6.0's code alone, which 1.7.0's own code reaches none of (reaches.json, services.json). What 1.7.0's code does
 	// reach stays until 1.10.0 (D-1838).

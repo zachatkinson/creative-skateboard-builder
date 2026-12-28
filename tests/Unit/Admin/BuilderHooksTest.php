@@ -11,13 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuilderHooks;
 use CreativeBranding\SkateboardBuilder\Admin\InlineStyles;
-use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
-use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
-use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
-use CreativeBranding\SkateboardBuilder\Service\SetupState;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\MarkedOrders;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,29 +29,6 @@ final class BuilderHooksTest extends TestCase {
 	}
 
 	/**
-	 * The hooks with the lists' filters built by a closure that counts its calls.
-	 *
-	 * @param int $built How many times the lists were built.
-	 */
-	private function withLists( int &$built ): BuilderHooks {
-		$never = static function (): never {
-			throw new \LogicException( 'No screen is drawn here.' );
-		};
-		$setup = new SetupState( $this->createStub( Kits::class ), $this->createStub( GraphicDecks::class ), $this->createStub( CheckRuns::class ), $this->createStub( ShopStanding::class ) );
-		$standing = $this->createStub( ShopStanding::class );
-		return new BuilderHooks(
-			$never,
-			$never,
-			$never,
-			null,
-			static function () use ( &$built, $setup, $standing ): Links {
-				++$built;
-				return new Links( new MarkedOrders(), $setup, $standing );
-			}
-		);
-	}
-
-	/**
 	 * Each callback added to a hook, with its priority and its arguments, by the hooks' method it calls.
 	 *
 	 * @param string $hook The hook.
@@ -70,22 +40,10 @@ final class BuilderHooksTest extends TestCase {
 	}
 
 	/**
-	 * #391 (D-4066, D-4070): the Orders list's views with HPOS on and off, its HPOS query, the posts lists' query after
-	 * WooCommerce's own, and WooCommerce Home's task after its lists are made; none where 1.13.0's container built them.
+	 * #391: from the 1.14.0 audit's A-6 (D-4142) the lists' filters and Home's task are hookables of their own, so the
+	 * page's hooks add none of them.
 	 */
-	public function test_the_lists_hooks_are_added_where_the_lists_are_given_and_none_where_not(): void {
-		$built = 0;
-		$this->withLists( $built )->register();
-		foreach ( array( 'views_woocommerce_page_wc-orders', 'views_admin_page_wc-orders', 'views_edit-shop_order' ) as $views ) {
-			self::assertSame( array( array( 'views', 20, 1 ) ), self::added( $views ), $views );
-		}
-		self::assertSame( array( array( 'orders', 20, 1 ) ), self::added( 'woocommerce_shop_order_list_table_prepare_items_query_args' ) );
-		self::assertSame( array( array( 'request', 20, 1 ) ), self::added( 'request' ) );
-		self::assertSame( array( array( 'decks', 20, 1 ) ), self::added( 'views_edit-product' ) );
-		self::assertSame( array( array( 'task', 20, 0 ) ), self::added( 'init' ) );
-		self::assertSame( 0, $built, 'the lists are built only when a hook runs' );
-
-		unset( $GLOBALS['cbuild_test_actions'], $GLOBALS['cbuild_test_added_filters'] );
+	public function test_the_pages_hooks_add_no_list_filter_and_no_task(): void {
 		$never = static function (): never {
 			throw new \LogicException( 'No screen is drawn here.' );
 		};
@@ -93,49 +51,6 @@ final class BuilderHooksTest extends TestCase {
 		self::assertSame( array(), $GLOBALS['cbuild_test_added_filters'] ?? array() );
 		self::assertSame( array(), self::added( 'init' ) );
 		self::assertNotSame( array(), self::added( 'admin_menu' ), 'the page itself, as before' );
-	}
-
-	/**
-	 * D-4111: on a REST request the hooks are built at `rest_api_init`, once `init` has run, so the task is added at
-	 * once, before WooCommerce's tasks route reads the lists, not on an `init` that will not come again.
-	 */
-	public function test_built_after_init_the_task_is_added_at_once(): void {
-		$GLOBALS['cbuild_test_did']['init'] = 1;
-		try {
-			$built = 0;
-			$this->withLists( $built )->register();
-			self::assertSame( array(), self::added( 'init' ) );
-			self::assertSame( 1, $built, 'the lists asked for the task straight away' );
-			self::assertSame( array( array( 'decks', 20, 1 ) ), self::added( 'views_edit-product' ), 'the lists\' filters as before' );
-		} finally {
-			unset( $GLOBALS['cbuild_test_did'], $GLOBALS['cbuild_test_actions'], $GLOBALS['cbuild_test_added_filters'] );
-		}
-	}
-
-	public function test_each_list_hook_hands_its_value_to_the_lists_once_and_passes_it_on_where_there_are_none(): void {
-		$built = 0;
-		$hooks = $this->withLists( $built );
-		// No graphic waits, the query is not one the view asked for, and WooCommerce has no task lists here: each
-		// value comes back as it went, but only through the lists.
-		self::assertSame( array( 'all' => 'All' ), $hooks->views( array( 'all' => 'All' ) ) );
-		self::assertSame( 1, $built );
-		self::assertSame( 'args', $hooks->orders( 'args' ) );
-		self::assertSame( 2, $built );
-		self::assertSame( 'vars', $hooks->request( 'vars' ) );
-		self::assertSame( 3, $built );
-		$hooks->task();
-		self::assertSame( 4, $built );
-		self::assertSame( array( 'all' => 'All' ), $hooks->decks( array( 'all' => 'All' ) ), 'no deck takes a graphic' );
-		self::assertSame( 5, $built );
-
-		$never = static function (): never {
-			throw new \LogicException( 'No screen is drawn here.' );
-		};
-		$none  = new BuilderHooks( $never, $never, $never );
-		self::assertSame( 'views', $none->views( 'views' ) );
-		self::assertSame( 'args', $none->orders( 'args' ) );
-		self::assertSame( 'vars', $none->request( 'vars' ) );
-		$none->task();
 	}
 
 	/**

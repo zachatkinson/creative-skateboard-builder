@@ -11,9 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerFile;
 use CreativeBranding\SkateboardBuilder\Adapter\WpLayerImages;
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
@@ -34,6 +36,11 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\PartSpecsPanels;
 final class LayerImageFieldTest extends IntegrationTestCase {
 
 	use PartSpecsPanels;
+
+	/**
+	 * Millimetres after a number, with the shop's no-break space (D-2345).
+	 */
+	private const string MM = "\u{A0}mm";
 
 	public function set_up(): void {
 		parent::set_up();
@@ -111,7 +118,20 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		// 209.55 by 812.8 mm, at half a pixel to the millimetre, rounded up.
 		self::assertStringContainsString( '<div class="cbuild-layer__box" style="inline-size:105px;block-size:407px">', $group );
 		self::assertMatchesRegularExpression( '#<img alt="" src="" hidden>#', $group, 'nothing to show yet' );
-		self::assertStringContainsString( '<figcaption class="description" id="cbuild-spec-layer-caption">Drawn 209.6 by 812.8 mm, nose up. The image needs at least 420 pixels across or 1,626 along.</figcaption>', $group );
+		self::assertStringContainsString( '<figcaption class="description" id="cbuild-spec-layer-caption">Drawn 209.6' . self::MM . ' by 812.8' . self::MM . ', nose up. The image needs at least 420 pixels across or 1,626 along.</figcaption>', $group );
+	}
+
+	/**
+	 * The 1.14.0 audit's ADM-301 (D-4157): the caption's lengths are numbers as the site writes them and millimetres
+	 * through the unit's one pattern, as its pixels are, never the price's separator.
+	 */
+	public function test_the_captions_lengths_are_measured_as_the_site_writes_numbers_not_as_prices(): void {
+		update_option( 'woocommerce_price_decimal_sep', ',' );
+		update_option( 'woocommerce_price_thousand_sep', '.' );
+		$deck  = self::part( 'deck', array( 'deck_width' => '8.2500', 'deck_length' => '32.0000' ) );
+		$group = self::group( $this->panel( $deck ) );
+		$mm    = static fn( string $number ): string => Labels::measured( Unit::Millimetre, $number );
+		self::assertStringContainsString( 'id="cbuild-spec-layer-caption">Drawn ' . $mm( '209.6' ) . ' by ' . $mm( '812.8' ) . ', nose up. The image needs at least 420 pixels across or 1,626 along.</figcaption>', $group );
 	}
 
 	public function test_the_preview_shows_the_parts_image_on_the_chequer_and_a_wheel_is_drawn_at_its_diameter(): void {
@@ -124,7 +144,7 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'value="' . $image . '"', $group );
 		self::assertStringContainsString( '<img alt="" src="' . esc_url( (string) wp_get_attachment_image_url( $image, 'full' ) ) . '">', $group );
 		self::assertStringContainsString( 'style="inline-size:17px;block-size:27px"', $group );
-		self::assertStringContainsString( 'Drawn 32.4 by 54 mm, nose up. The image needs at least 65 pixels across or 108 along.', $group );
+		self::assertStringContainsString( 'Drawn 32.4' . self::MM . ' by 54' . self::MM . ', nose up. The image needs at least 65 pixels across or 108 along.', $group );
 	}
 
 	public function test_a_part_the_picture_does_not_draw_has_the_field_closed_with_no_preview(): void {
@@ -180,7 +200,7 @@ final class LayerImageFieldTest extends IntegrationTestCase {
 		$grip  = self::part( 'grip' );
 		$group = self::group( $this->panel( $grip ) );
 		self::assertStringContainsString( 'The whole sheet of grip, shot flat from above', $group );
-		self::assertStringContainsString( 'Drawn 228.6 by 838.2 mm, nose up. The image needs at least 458 pixels across or 1,677 along.', $group );
+		self::assertStringContainsString( 'Drawn 228.6' . self::MM . ' by 838.2' . self::MM . ', nose up. The image needs at least 458 pixels across or 1,677 along.', $group );
 
 		$sheet = LayerFiles::attachment( 460, 1687, false, 'webp' );
 		self::assertSame( (string) $sheet, $this->send( $grip, (string) $sheet )->get_meta( Options::META_LAYER, true ), 'its corners are the sheet\'s own' );

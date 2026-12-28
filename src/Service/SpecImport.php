@@ -141,8 +141,8 @@ final class SpecImport {
 	 * @param LayerCheck       $check  Checks an image as the Layer image field does.
 	 * @param PartLayers       $layers The parts' own layer images, and the Media Library's by name.
 	 * @param NamedLayers|null $named @since 1.7.0. The Media Library's images by a page's names, looked up together.
-	 *                                Null only where 1.6.0's container adds the layers, and each name is then looked
-	 *                                up alone, as 1.6.0 did (D-1352).
+	 *                                Both releases' containers pass it; it keeps 1.13.0's default (D-1614), and
+	 *                                without it the column is passed over (the 1.14.0 audit's SRV-8, D-4160).
 	 */
 	public function withLayers( LayerCheck $check, PartLayers $layers, ?NamedLayers $named = null ): self {
 		$copy          = clone $this;

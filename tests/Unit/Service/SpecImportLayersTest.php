@@ -45,10 +45,9 @@ final class SpecImportLayersTest extends TestCase {
 	/**
 	 * The import with the `layer_image` column read: part 7 a product with image 11 its own, 9 a variation with 12.
 	 *
-	 * @param bool $together Whether `withLayers()` is given `NamedLayers`, as this release's container gives it.
 	 * @return array{0: SpecImport, 1: InMemoryPartLayers, 2: InMemoryLayerImages, 3: InMemoryKits}
 	 */
-	private function layered( bool $together = true ): array {
+	private function layered(): array {
 		$layers             = new InMemoryPartLayers();
 		$layers->own        = array(
 			7 => 11,
@@ -87,7 +86,7 @@ final class SpecImportLayersTest extends TestCase {
 		$indexer       = new SpecIndexer( new InMemorySpecIndex(), new InMemoryShopSettings(), new FakeClock(), $source );
 		$check         = new LayerCheck( $images, $indexer, $kits );
 		$needs         = new LayerNeeds( $indexer, $kits );
-		$this->import  = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger, $needs )->withLayers( $check, $layers, $together ? $layers : null );
+		$this->import  = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger, $needs )->withLayers( $check, $layers, $layers );
 		return array( $this->import, $layers, $images, $kits );
 	}
 
@@ -104,28 +103,6 @@ final class SpecImportLayersTest extends TestCase {
 		self::assertSame( array( 13, SpecImport::KEEP_LAYER, 11 ), array_column( $plan, 'layer' ) );
 		self::assertSame( array( array( 'kelly.webp', 'katie.png' ) ), $layers->lookedUp, 'the names once, together, and not the part\'s own' );
 		self::assertSame( 1, $kits->read, 'the kits once for the page' );
-	}
-
-	// D-1352: given no NamedLayers, as `withLayers()` still allows where 1.6.0's container adds the layers (D-1956), the
-	// import asks the layers a name at a time and plans the same page. `LayerNeeds` is required from 1.8.0, so the kits are read once either way.
-	public function test_an_import_given_no_named_layers_asks_each_name_alone_and_plans_the_same(): void {
-		[ $import, $layers, , $kits ] = $this->layered();
-		$this->parts->add( 8, 'GR-1', array(), 0, '', 'Grip' );
-		$layers->own[8]  = 0;
-		$kits->slotsOf[8] = array( 'grip' );
-		$sheet           = "id,layer_image\n7,kelly.webp\n9,stage.webp\n8,katie.png\n";
-		self::assertSame( array(), $import->read( $sheet ) );
-		$kits->read = 0;
-		$together   = $this->plan();
-		self::assertSame( 1, $kits->read, 'built with LayerNeeds: the kits once for the page' );
-		[ , $layers, , $kits ] = $this->layered( false );
-		$layers->own[8]  = 0;
-		$kits->slotsOf[8] = array( 'grip' );
-		self::assertSame( array(), $this->import->read( $sheet ) );
-		$kits->read = 0;
-		self::assertSame( $together, $this->plan(), 'the same plan' );
-		self::assertSame( array(), $layers->lookedUp, 'without NamedLayers, each name is asked alone' );
-		self::assertSame( 1, $kits->read, 'the kits once for the page, with LayerNeeds' );
 	}
 
 	// Cowork's 1.0.0 request (D-287): the column takes an attachment's ID or an image's file name, and the change
@@ -312,7 +289,7 @@ final class SpecImportLayersTest extends TestCase {
 		$check = ( new \ReflectionProperty( LayerColumn::class, 'check' ) )->getValue( $read );
 		self::assertInstanceOf( LayerCheck::class, $check );
 		$plain = SpecImports::of( $this->parts, $this->tables, $this->store, $this->queue, $this->clock, $this->logger );
-		self::assertNotSame( $plain, $plain->withLayers( $check, $layers ) );
+		self::assertNotSame( $plain, $plain->withLayers( $check, $layers, $layers ) );
 		self::assertNull( ( new \ReflectionProperty( SpecImport::class, 'layers' ) )->getValue( $plain ), 'the import it was called on reads no layer images' );
 	}
 }

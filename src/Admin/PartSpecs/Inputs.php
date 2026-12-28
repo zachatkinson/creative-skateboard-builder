@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -103,9 +105,8 @@ final readonly class Inputs {
 		if ( null === $this->loop ) {
 			return isset( $_POST[ 'cbuild_' . $field ] ) ? wp_unslash( $_POST[ 'cbuild_' . $field ] ) : null;
 		}
-		$all = isset( $_POST[ 'cbuild_variation_' . $field ] ) && is_array( $_POST[ 'cbuild_variation_' . $field ] ) ? wp_unslash( $_POST[ 'cbuild_variation_' . $field ] ) : array();
 		// phpcs:enable
-		return is_array( $all ) ? ( $all[ $this->loop ] ?? null ) : null;
+		return PostedList::of( 'cbuild_variation_' . $field )[ $this->loop ] ?? null;
 	}
 
 	/**

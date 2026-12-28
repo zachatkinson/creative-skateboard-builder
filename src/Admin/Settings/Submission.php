@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -34,16 +35,12 @@ final class Submission {
 	 * @return array{lines: list<array{attribute: string, spec: string, unit: string}>, order: list<string>, terms: array<string, string>|null}
 	 */
 	public static function sent(): array {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- The page checked the nonce (check_admin_referer) before it asks.
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised below.
-		$lines  = isset( $_POST[ Controls::MAPPING ] ) && is_array( $_POST[ Controls::MAPPING ] ) ? wp_unslash( $_POST[ Controls::MAPPING ] ) : array();
-		$places = isset( $_POST[ Controls::ORDER ] ) && is_array( $_POST[ Controls::ORDER ] ) ? wp_unslash( $_POST[ Controls::ORDER ] ) : array();
-		$terms  = isset( $_POST[ Controls::TERMS ] ) && is_array( $_POST[ Controls::TERMS ] ) ? wp_unslash( $_POST[ Controls::TERMS ] ) : null;
-		// phpcs:enable
+		// The page checked the nonce (check_admin_referer) before it asks; each value is sanitised below.
+		$terms = PostedList::of( Controls::TERMS );
 		return array(
-			'lines' => array_values( array_map( self::line( ... ), is_array( $lines ) ? $lines : array() ) ),
-			'order' => self::order( is_array( $places ) ? $places : array() ),
-			'terms' => is_array( $terms ) ? self::terms( $terms ) : null,
+			'lines' => array_values( array_map( self::line( ... ), PostedList::of( Controls::MAPPING ) ?? array() ) ),
+			'order' => self::order( PostedList::of( Controls::ORDER ) ?? array() ),
+			'terms' => null === $terms ? null : self::terms( $terms ),
 		);
 	}
 

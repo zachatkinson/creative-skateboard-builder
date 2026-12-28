@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Admin\Labels;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\DrawnLayer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
@@ -131,7 +133,14 @@ final class Layer {
 			return '';
 		}
 		$needs = LayerImage::needs( $size );
-		/* translators: 1: a part's width in millimetres. 2: its length. 3: a number of pixels, such as 1,200 pixels. 4: a number, such as 400, the same unit. */
-		return sprintf( __( 'Drawn %1$s by %2$s mm, nose up. The image needs at least %3$s across or %4$s along.', 'creative-skateboard-builder' ), wc_format_localized_decimal( (string) round( $size[0] / 10000, 1 ) ), wc_format_localized_decimal( (string) round( $size[1] / 10000, 1 ) ), PixelWords::of( $needs[0] ), PlainNumber::of( $needs[1] ) );
+		// Each length a number as the site writes it, measured through the unit's one pattern, as the pixels are (the 1.14.0
+		// audit's ADM-301, D-4157): never the price's separator.
+		$length = static function ( int $micrometres ): string {
+			$millimetres = round( $micrometres / 10000, 1 );
+			// One decimal, none where the length is whole, as `round()` wrote it before.
+			return Labels::measured( Unit::Millimetre, PlainNumber::of( $millimetres, floor( $millimetres ) === $millimetres ? 0 : 1 ) );
+		};
+		/* translators: 1: a part's width, such as 209.6 mm. 2: its length, such as 812.8 mm. 3: a number of pixels, such as 1,200 pixels. 4: a number, such as 400, the same unit. */
+		return sprintf( __( 'Drawn %1$s by %2$s, nose up. The image needs at least %3$s across or %4$s along.', 'creative-skateboard-builder' ), $length( $size[0] ), $length( $size[1] ), PixelWords::of( $needs[0] ), PlainNumber::of( $needs[1] ) );
 	}
 }

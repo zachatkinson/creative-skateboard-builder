@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
@@ -54,7 +56,7 @@ final class GraphicBox {
 			'name'    => $inputs->name( self::FIELD ),
 			'checked' => $checked,
 			'label'   => __( 'Takes your own graphic', 'creative-skateboard-builder' ),
-			'note'    => /* translators: A field's help, 140 characters at most. */ __( 'Tick for a blank deck. Where a kit\'s Your own graphic switch is on, a shopper\'s graphic is printed on it in place of this deck\'s picture.', 'creative-skateboard-builder' ),
+			'note'    => sprintf( /* translators: A field's help, 140 characters at most. %s: the Build tab's switch, Your own graphic. */ __( 'Tick for a blank deck. Where a kit\'s "%s" switch is on, a shopper\'s graphic is printed on it in place of this deck\'s picture.', 'creative-skateboard-builder' ), Switches::label( GraphicSwitch::KEY ) ),
 		);
 	}
 

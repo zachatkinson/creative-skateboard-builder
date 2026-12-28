@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -60,18 +59,8 @@ final class MyBuildsBenchmarkTest extends CartTestCase {
 		ob_start();
 		$hooks->page();
 		ob_end_clean();
-		$times   = array();
-		$queries = array();
-		for ( $n = 0; $n < self::VIEWS; $n++ ) {
-			wp_cache_flush();
-			$this->service( Kits::class )->forget();
-			$before = get_num_queries();
-			$start  = hrtime( true );
-			ob_start();
-			$hooks->page();
-			$html      = (string) ob_get_clean();
-			$times[]   = ( hrtime( true ) - $start ) / 1e6;
-			$queries[] = get_num_queries() - $before;
+		[ 'times' => $times, 'queries' => $queries, 'pages' => $pages ] = $this->cold( self::VIEWS, static fn() => $hooks->page() );
+		foreach ( $pages as $html ) {
 			self::assertSame( SavedBuilds::MOST, substr_count( $html, 'class="cbuild-my-builds__build"' ) );
 		}
 		$p95   = self::p95( $times );

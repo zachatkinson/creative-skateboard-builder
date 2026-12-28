@@ -23,7 +23,7 @@ import {
 } from './describe';
 import { drawnEdit } from './drawn';
 import { describe } from './printed';
-import { standIn } from './stand-in';
+import { orBack, standIn } from './stand-in';
 import { post, release } from './list-post';
 import { takeOver, write } from './inputs';
 import { guard } from './leaving';
@@ -249,21 +249,6 @@ function standInHeld(
 			unhold();
 		},
 	};
-}
-
-/**
- * What a run gives, or, where it throws, the page given back before the throw goes on (ALL-H-7, D-3345).
- *
- * @param back What gives the page back.
- * @param run  The run.
- */
-function orBack< T >( back: () => void, run: () => T ): T {
-	try {
-		return run();
-	} catch ( error ) {
-		back();
-		throw error;
-	}
 }
 
 /**
