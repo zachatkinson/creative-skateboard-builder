@@ -130,6 +130,8 @@ final class Additions {
 			// refused deck owed by hand marks it paid back (#330, D-3252).
 			// 1.14.0: an order placed with a graphic is marked as waiting for staff (#391, D-4070).
 			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) )->withPayBack( $c->lazy( Service\GraphicPayBack::class ) )->withApprove( $c->lazy( Port\GraphicsToApprove::class ) ) ),
+			// 1.14.0: a decision writes the order's flag through the port, not a writer the reviews built (A-10, D-4070).
+			self::adds( Adapter\WooGraphicReviews::class, static fn( Adapter\WooGraphicReviews $reviews, Container $c ): object => $reviews->withApprove( $c->lazy( Port\GraphicsToApprove::class ) ) ),
 			// 1.14.0: the step that marks the orders placed before it, built from MigrationRegistry::CLASSES (#391, D-4070).
 			self::adds( ToApproveMigration::class, static fn( ToApproveMigration $step, Container $c ): object => $step->withApprove( $c->get( Port\GraphicsToApprove::class ) ) ),
 		);

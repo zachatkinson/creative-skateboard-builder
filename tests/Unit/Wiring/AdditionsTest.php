@@ -46,6 +46,7 @@ final class AdditionsTest extends TestCase {
 			\CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions::class,
 			\CreativeBranding\SkateboardBuilder\Service\GraphicApproval::class,
 			\CreativeBranding\SkateboardBuilder\Order\GraphicOrderHooks::class,
+			\CreativeBranding\SkateboardBuilder\Adapter\WooGraphicReviews::class,
 			\CreativeBranding\SkateboardBuilder\Install\Migrations\ToApproveMigration::class,
 			\CreativeBranding\SkateboardBuilder\Admin\PartSpecsPanel::class,
 			\CreativeBranding\SkateboardBuilder\Admin\SettingsPage::class,

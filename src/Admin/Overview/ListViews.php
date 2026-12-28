@@ -120,11 +120,12 @@ final class ListViews implements Hookable {
 	 * @return mixed
 	 */
 	public function request( mixed $vars ): mixed {
-		global $typenow;
 		if ( ! is_array( $vars ) || ! is_admin() ) {
 			return $vars;
 		}
-		$type  = is_string( $typenow ) ? $typenow : '';
+		// The list's post type from its own query, a public query variable, not WordPress's `$typenow` global (the
+		// rotation read's ROT-A-102).
+		$type  = is_string( $vars['post_type'] ?? null ) ? $vars['post_type'] : '';
 		$wants = array(
 			'shop_order' => array( ToApproveKeys::PARAM, ToApproveKeys::clause( ... ) ),
 			'product'    => array( Links::DECKS, self::deck( ... ) ),

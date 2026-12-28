@@ -146,8 +146,8 @@ final class OverviewBenchmarkTest extends IntegrationTestCase {
 		ob_end_clean();
 		[ 'times' => $times, 'queries' => $queries, 'pages' => $pages ] = $this->cold( self::VIEWS, static fn() => $screen->render() );
 		foreach ( $pages as $html ) {
-			self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . $waiting . '</span>#', $html, $store );
-			self::assertMatchesRegularExpression( '#data-tile="decks">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . self::DECKS . '</span>#', $html, $store );
+			self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>[^<]+</h2>\s*<p class="cbuild-overview__line"><span class="cbuild-overview__figure">' . $waiting . '</span>#', $html, $store );
+			self::assertMatchesRegularExpression( '#data-tile="decks">\s*<h2>[^<]+</h2>\s*<p class="cbuild-overview__line"><span class="cbuild-overview__figure">' . self::DECKS . '</span>#', $html, $store );
 			self::assertSame( min( $waiting, OverviewScreen::SHOWN ), substr_count( $html, '<td>Deck to print</td>' ), $store . ': the table' );
 		}
 		$p95   = self::p95( $times );
