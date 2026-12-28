@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeCard;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
 use PHPUnit\Framework\TestCase;
@@ -152,5 +153,19 @@ final class SwitchesTest extends TestCase {
 		self::assertSame( 'A deck whose Part specs take your own graphic lets the shopper upload an image of their own and order it printed on that deck, once they confirm its proof.', $flat[6]['note'] );
 		self::assertSame( array( 'shop', '2d', '3d', 'both' ), array_keys( $flat[3]['options'] ) );
 		self::assertSame( '3d', ( new Switches( new Fields() ) )->groups( array( 'board_view' => '3d' ) )[3]['value'] );
+	}
+
+	// The 1.14.0 audit's ADM-201: the stored settings are read by their keys' constants, not spelled again.
+	public function test_the_cards_read_the_stored_settings_by_their_keys(): void {
+		self::assertSame( array(), \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::matching( "/\\\$settings\\[\\s*'(?:board_view|view_3d|view_3d_opens)'\\s*\\]/" ) );
+	}
+
+	// The 1.14.0 audit's ADM-213: the 3D view card's labels are ThreeWords', and a key neither card has is no label.
+	public function test_the_3d_cards_labels_are_its_own_and_an_unknown_key_has_none(): void {
+		self::assertSame( 'See it at real size', \CreativeBranding\SkateboardBuilder\Admin\BuildTab\ThreeWords::of( 'ar' ) );
+		self::assertSame( 'Trick buttons', ThreeCard::label( 'tricks' ) );
+		self::assertSame( 'Help me choose', ThreeCard::label( 'guide' ), 'a switch is the switches\'' );
+		self::assertSame( '', Switches::label( 'nothing_known' ) );
+		self::assertSame( 'The 3D view opens on', Switches::label( 'view_3d_opens' ), '1.13.0\'s code asks here still' );
 	}
 }

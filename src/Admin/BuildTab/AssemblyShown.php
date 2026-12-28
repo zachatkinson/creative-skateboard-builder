@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Service\AssemblyFields as ServiceFields;
+use CreativeBranding\SkateboardBuilder\Service\AssemblyKeys;
 use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,11 +49,11 @@ final class AssemblyShown {
 	public static function values( array $assembly, array $settings ): array {
 		return array(
 			'assembly'       => self::decides( $settings ),
-			'default_on'     => true === ( $assembly['default_on'] ?? false ) ? '1' : '',
-			'fee'            => Cards::measure( $assembly['fee'] ?? '' ),
-			'lead_time'      => Cards::text( $assembly, 'lead_time' ),
+			'default_on'     => Cards::ticked( $assembly[ AssemblyKeys::DEFAULT_ON ] ?? false ),
+			'fee'            => Cards::measure( $assembly[ AssemblyKeys::FEE ] ?? '' ),
+			'lead_time'      => Cards::text( $assembly, AssemblyKeys::LEAD_TIME ),
 			'lead_days'      => Cards::text( $settings, SettingsDocumentKeys::LEAD_DAYS ),
-			'returns_notice' => Cards::text( $assembly, 'returns_notice' ),
+			'returns_notice' => Cards::text( $assembly, AssemblyKeys::RETURNS_NOTICE ),
 		);
 	}
 

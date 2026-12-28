@@ -13,6 +13,8 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -117,8 +119,8 @@ final class Switches {
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	public static function board( array $settings ): BoardView {
-		$named = $settings['board_view'] ?? null;
-		$on    = $settings['view_3d'] ?? null;
+		$named = $settings[ ShopSwitches::BOARD ] ?? null;
+		$on    = $settings[ SettingsKeys::VIEW_3D ] ?? null;
 		return BoardView::read( is_string( $named ) ? BoardView::tryFrom( $named ) : null, is_bool( $on ) ? $on : null );
 	}
 
@@ -134,14 +136,13 @@ final class Switches {
 			'guide'      => __( 'Help me choose', 'creative-skateboard-builder' ),
 			'picks'      => __( 'Ready-build picks on cards', 'creative-skateboard-builder' ),
 			'ratings'    => __( 'Ratings on cards', 'creative-skateboard-builder' ),
-			'tricks'     => __( 'Trick buttons', 'creative-skateboard-builder' ),
 			'save_build' => __( 'Save build', 'creative-skateboard-builder' ),
 			'build_link' => __( 'Link to this build', 'creative-skateboard-builder' ),
 			GraphicSwitch::KEY => __( 'Your own graphic', 'creative-skateboard-builder' ),
 			'board_view'    => self::boardLabel(),
-			'view_3d_opens' => __( 'The 3D view opens on', 'creative-skateboard-builder' ),
 			'view_3d'       => __( '3D view', 'creative-skateboard-builder' ),
-			default         => __( 'See it at real size', 'creative-skateboard-builder' ),
+			// The 3D view card's are ThreeWords' (the 1.14.0 audit's ADM-213), which 1.13.0's code still asks here.
+			default         => ThreeWords::of( $key ),
 		};
 	}
 
