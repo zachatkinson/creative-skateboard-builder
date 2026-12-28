@@ -15,7 +15,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\TabForm;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The 1.7.0 mutation run on #218: the tab draws its four cards in their order, each titled as `Cards` says it, the
+ * The 1.7.0 mutation run on #218: the tab draws its seven cards in their order, each titled as `Cards` says it, the
  * settings any build is sold on and where specs come from open, the new kits' and the visitors' shut with what they
  * hold.
  */

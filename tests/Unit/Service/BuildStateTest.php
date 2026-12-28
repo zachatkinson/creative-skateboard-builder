@@ -147,10 +147,6 @@ final class BuildStateTest extends TestCase {
 		return array_map( static fn( BuildProblem $problem ): array => array( $problem->code->value, $problem->slot, $problem->part ), $problems );
 	}
 
-	/**
-	 * A complete of the shop's parts that fits: an 8.5 deck on 149s with 54 mm wheels.
-	 */
-
 	public function test_a_kit_the_shop_does_not_have_has_no_state(): void {
 		self::assertNull( $this->state->of( 78, array() ) );
 		self::assertNull( $this->state->of( 0, Shop::COMPLETE ) );

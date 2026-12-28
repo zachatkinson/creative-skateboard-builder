@@ -366,13 +366,6 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertArrayNotHasKey( 'art', $this->view( SlotKey::TRUCKS )['picture']['items'][0], 'a deck drawn by its layer takes the graphic as a layer' );
 	}
 
-	/**
-	 * The builder's view at a step, the 8.0 in deck picked.
-	 *
-	 * @param string $step    The step.
-	 * @param bool   $offered Whether the kit offers a graphic.
-	 * @return array<string, mixed>
-	 */
 	// Cowork's 1.12.0 review, #384 (D-3842): the cart's Edit build puts the build's own graphic back on the deck as it
 	// opens, as a saved build's reopen does. Only Edit build's own link asks the cart, only a builder given the cart's
 	// graphics and the editor asks it, and giving them leaves the builder it came from as it was.
@@ -398,6 +391,13 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( '0,0,203200,0', $this->placed->kept[ self::KIT ]['at'] ?? '' );
 	}
 
+	/**
+	 * The builder's view at a step, the 8.0 in deck picked.
+	 *
+	 * @param string $step    The step.
+	 * @param bool   $offered Whether the kit offers a graphic.
+	 * @return array<string, mixed>
+	 */
 	private function view( string $step, bool $offered = true, int $deck = 101 ): array {
 		$this->graphics->offering = $offered ? array( self::KIT ) : array();
 		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );
