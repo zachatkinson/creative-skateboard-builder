@@ -326,6 +326,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4148 · An origin folds the scheme's own port, in Support\Origin · 2026-12-23](decisions/D-4148.md)
 - [D-4170 · The Catalogue check's notice and Site Health keep their own words for a run that keeps no part out · 2026-12-28](decisions/D-4170.md)
 - [D-4181 · A refused write to the spec index throws · 2026-12-28](decisions/D-4181.md)
+- [D-4191 · The failed jobs are counted to 100 in all · 2026-12-28](decisions/D-4191.md)
 
 ### Kits and their settings
 
@@ -816,6 +817,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
 - [D-4030 · An upload made after Remove cancels the view Remove asked for · 2026-12-21](decisions/D-4030.md)
 - [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
+- [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](decisions/D-4187.md)
 
 ### Cart, checkout and orders
 
@@ -906,6 +908,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4040 · A refusal email says the rest of the order goes ahead only where a line not refused goes ahead · 2026-12-21](decisions/D-4040.md)
 - [D-4070 · An order with a graphic waiting for staff carries `_cbuild_graphic_to_approve`, set from its lines' reviews · 2026-12-22](decisions/D-4070.md)
 - [D-4077 · A complete that takes over the deck bought alone says so, in the cart's notices and the builder's status · 2026-12-22](decisions/D-4077.md)
+- [D-4188 · A build in the cart is priced again when it is checked again · 2026-12-28](decisions/D-4188.md)
+- [D-4189 · An email another mailer may send carries no picture of the shopper's graphic · 2026-12-28](decisions/D-4189.md)
 
 ### Saved builds and privacy
 
@@ -954,6 +958,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4151 · The saved build's export applies the currency's decimals through MinorUnits · 2026-12-23](decisions/D-4151.md)
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
 - [D-4179 · The eraser reads the session through the shop's own session handler · 2026-12-28](decisions/D-4179.md)
+- [D-4190 · A sign-in keeps the session's token while a graphic is left with it · 2026-12-28](decisions/D-4190.md)
 
 ### SEO and sharing
 
@@ -2724,4 +2729,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4122 to D-4139
 - D-4167 to D-4169
-- D-4187 to D-4209
+- D-4192 to D-4209

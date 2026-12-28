@@ -89,6 +89,11 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](D-4184.md)
 - [D-4185 · The step that marks the orders waiting for staff keeps paging by offset · 2026-12-28](D-4185.md)
 - [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](D-4186.md)
+- [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](D-4187.md)
+- [D-4188 · A build in the cart is priced again when it is checked again · 2026-12-28](D-4188.md)
+- [D-4189 · An email another mailer may send carries no picture of the shopper's graphic · 2026-12-28](D-4189.md)
+- [D-4190 · A sign-in keeps the session's token while a graphic is left with it · 2026-12-28](D-4190.md)
+- [D-4191 · The failed jobs are counted to 100 in all · 2026-12-28](D-4191.md)
 
 ## 1.13.0
 
