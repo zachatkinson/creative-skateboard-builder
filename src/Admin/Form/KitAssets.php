@@ -75,11 +75,11 @@ final class KitAssets {
 	 * @return bool Whether the screen's build, and the script the screens share, were found.
 	 */
 	public static function enqueue( string $screen, string $dir, string $url, array $also = array() ): bool {
-		$build = self::build( $screen, $dir );
-		$kit   = BuiltScript::read( self::KIT, $dir );
-		if ( null === $build || null === $kit ) {
+		$both = self::both( $screen, $dir );
+		if ( null === $both ) {
 			return false;
 		}
+		[ $build, $kit ] = $both;
 		self::style( $url, $kit );
 		wp_register_script( self::SCRIPT, $url . self::KIT . '.js', $kit['dependencies'], $kit['version'], true );
 		wp_enqueue_script( self::handle( $screen ), $url . $build['path'] . '.js', BuiltScript::needs( array( 'dependencies' => array( self::SCRIPT ) ), array( ...$build['dependencies'], ...$also ) ), $build['version'], true );
@@ -102,11 +102,11 @@ final class KitAssets {
 	 * @return bool Whether the screen's build, the script the screens share and the script that loads them were found.
 	 */
 	public static function later( string $screen, string $dir, string $url, string $host ): bool {
-		$build = self::build( $screen, $dir );
-		$kit   = BuiltScript::read( self::KIT, $dir );
-		if ( null === $build || null === $kit ) {
+		$both = self::both( $screen, $dir );
+		if ( null === $both ) {
 			return false;
 		}
+		[ $build, $kit ] = $both;
 		if ( ! wp_script_is( $host, 'registered' ) ) {
 			return false;
 		}
@@ -133,12 +133,12 @@ final class KitAssets {
 	 * @return list<string> None where the screen's build, or the script the screens share, was not found.
 	 */
 	public static function addresses( string $screen, string $dir, string $url ): array {
-		$build = self::build( $screen, $dir );
-		$kit   = BuiltScript::read( self::KIT, $dir );
-		if ( null === $build || null === $kit ) {
+		$both = self::both( $screen, $dir );
+		if ( null === $both ) {
 			return array();
 		}
-		$address = static fn( array $built ): string => add_query_arg( 'ver', false === $built['version'] ? CBUILD_VERSION : $built['version'], $url . $built['path'] . '.js' );
+		[ $build, $kit ] = $both;
+		$address         = static fn( array $built ): string => add_query_arg( 'ver', false === $built['version'] ? CBUILD_VERSION : $built['version'], $url . $built['path'] . '.js' );
 		return array( $address( $kit ), $address( $build ) );
 	}
 
@@ -151,6 +151,20 @@ final class KitAssets {
 	private static function style( string $url, array $kit ): void {
 		wp_enqueue_style( self::STYLE, $url . self::KIT_STYLE, array( 'wp-components' ), $kit['version'] );
 		wp_style_add_data( self::STYLE, 'rtl', 'replace' );
+	}
+
+	/**
+	 * A screen's build and the script the screens share, which each of `enqueue()`, `later()` and `addresses()` needs
+	 * both of, or none (the 1.14.0 audit's ADM-311).
+	 *
+	 * @param string $screen The screen's entry: one of SCREENS' keys.
+	 * @param string $dir    The plugin's folder, with a trailing slash.
+	 * @return array{array{path: string, dependencies: list<non-empty-string>, version: string|false}, array{path: string, dependencies: list<non-empty-string>, version: string|false}}|null Null where either was not found.
+	 */
+	private static function both( string $screen, string $dir ): ?array {
+		$build = self::build( $screen, $dir );
+		$kit   = BuiltScript::read( self::KIT, $dir );
+		return null === $build || null === $kit ? null : array( $build, $kit );
 	}
 
 	/**

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
+use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -49,7 +50,7 @@ final class LimitAnswer {
 	 * @param int $wait The seconds to wait.
 	 */
 	public static function after( int $wait ): ?WP_REST_Response {
-		return $wait > 0 ? self::refusal( 'cbuild_rate_limited', BuildArguments::tooMany( $wait ), 429, $wait ) : null;
+		return $wait > 0 ? self::refusal( GraphicForm::LIMITED, BuildArguments::tooMany( $wait ), 429, $wait ) : null;
 	}
 
 	/**

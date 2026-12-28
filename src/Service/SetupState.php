@@ -80,4 +80,24 @@ final class SetupState {
 	public function done(): bool {
 		return count( SetupStep::cases() ) === SetupStep::count( $this->facts() );
 	}
+
+	/**
+	 * Whether the shop hid "Set up the builder", which is the setup's as its steps are (the 1.14.0 audit's ADM-106).
+	 *
+	 * @since 1.14.0
+	 */
+	public function hidden(): bool {
+		return $this->standing->hidden();
+	}
+
+	/**
+	 * Hide "Set up the builder" for the site, or show it again.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param bool $hidden Whether it is hidden.
+	 */
+	public function hide( bool $hidden ): void {
+		$this->standing->hide( $hidden );
+	}
 }

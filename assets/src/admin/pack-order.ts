@@ -10,7 +10,7 @@ import { moveStep } from './move-step';
 /**
  * As much of a jQuery collection as this script uses.
  */
-export interface Collection {
+interface Collection {
 	on: ( event: string, run: () => void ) => unknown;
 }
 

@@ -636,6 +636,9 @@
 			// A product's own specs through WooCommerce's CRUD, as PartSettings reads its other meta (the 1.12.0 release
 			// audit's DRY finding 6, D-3730). PartSpecsPanelTest and SpecSourcesTest prove it in wp-env.
 			"Support/PartSpecsMeta.php",
+			// A layer image written through WooCommerce's CRUD (the 1.14.0 audit's ADM-302), as WooPartLayers and LayerSave,
+			// its two callers, are left out; the import's and the Layer image field's integration tests prove it in wp-env.
+			"Support/LayerWrite.php",
 			"Support/PublicPost.php",
 			"Support/SchemaFile.php",
 			"Support/ShopCart.php",

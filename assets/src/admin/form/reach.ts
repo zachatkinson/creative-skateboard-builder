@@ -4,11 +4,13 @@
  * (`Field::at()`); this finds DataForm's own control for the same field, by its label as the summary's links do,
  * opening the card or the group it is in, and moves focus to it (D-620).
  */
-import type { Description, FieldDescription } from './describe';
+import { cardOf, type Description, type FieldDescription } from './describe';
 import { CONTROLS } from './controls';
 import { untilFrames } from './frames';
 import { control } from './labelled';
 import { describe } from './printed';
+import { unfold } from './unfold';
+import { KIT } from './classes';
 
 /**
  * A card's toggle that is shut, by the card's label.
@@ -88,14 +90,7 @@ function inPart(
  * @param found The control.
  */
 function land( found: HTMLElement ): void {
-	for (
-		let group = found.closest( 'details' );
-		group;
-		// A group inside the box has a parent.
-		group = ( group.parentElement as HTMLElement ).closest( 'details' )
-	) {
-		group.open = true;
-	}
+	unfold( found );
 	found.focus( { preventScroll: true } );
 }
 
@@ -110,7 +105,7 @@ export function reach(
 	server: Element,
 	frames = 60
 ): Promise< HTMLElement | null > {
-	const kit = server.closest< HTMLElement >( '.cbuild-form' );
+	const kit = server.closest< HTMLElement >( KIT );
 	const app = kit?.querySelector< HTMLElement >(
 		':scope > .cbuild-form__app'
 	);
@@ -123,9 +118,7 @@ export function reach(
 		return Promise.resolve( null );
 	}
 	const { field, drawn } = found;
-	const card = description.cards.find( ( one ) =>
-		one.fields.includes( field.id )
-	);
+	const card = cardOf( description, field.id );
 	return new Promise( ( done ) => {
 		untilFrames( ( last ) => {
 			const at =

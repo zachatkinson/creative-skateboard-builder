@@ -470,6 +470,26 @@ function paired( card: CardDescription ): Array< string | FormField > {
 }
 
 /**
+ * A control held invalid with the server's or the modal's message, as DataForm reads it: the refusals of a save, a
+ * range and a row kept apart each make it (the 1.14.0 audit's ADM-608).
+ *
+ * @param message Why.
+ */
+export function refusal( message: string ) {
+	return { custom: { type: 'invalid' as const, message } };
+}
+
+/**
+ * The card a field is drawn in, if any: the kit's validity and its reach each find it (the 1.14.0 audit's ADM-614).
+ *
+ * @param description The form's description.
+ * @param id          The field's id.
+ */
+export function cardOf( description: Description, id: string ) {
+	return description.cards.find( ( one ) => one.fields.includes( id ) );
+}
+
+/**
  * The validity of the server's refusals: each refused field's message, until the field is edited. A message kept past
  * an edit would hold a corrected field invalid, and the form could not be sent again. DataForm reads a field in a card
  * under the card, as `validity[card].children[field]`, and one outside any card by its own id.
@@ -489,10 +509,8 @@ export function validityOf(
 	}
 	const validity: Record< string, unknown > = {};
 	for ( const [ id, message ] of kept ) {
-		const refused = { custom: { type: 'invalid' as const, message } };
-		const card = description.cards.find( ( one ) =>
-			one.fields.includes( id )
-		);
+		const refused = refusal( message );
+		const card = cardOf( description, id );
 		if ( undefined === card ) {
 			validity[ id ] = refused;
 			continue;

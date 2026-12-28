@@ -221,6 +221,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php // The page's first form holds the field with the id; an id is not repeated. ?>
 		<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $nonce ) ); ?>" />
 		<input type="hidden" name="cbuild_action" value="reindex" />
-		<?php submit_button( \CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton::label(), 'secondary', 'submit', true, array( 'id' => 'cbuild-reindex' ) ); ?>
+		<?php submit_button( \CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton::label(), 'secondary', 'submit', true, array( 'id' => \CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton::ID ) ); ?>
 	</form>
 </div>

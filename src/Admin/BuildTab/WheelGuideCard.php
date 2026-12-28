@@ -97,19 +97,21 @@ final class WheelGuideCard {
 		$styles      = array();
 		$own         = 0;
 		foreach ( RidingStyle::cases() as $style ) {
-			$row      = $kept[ $style->value ] ?? array();
-			$span     = WheelGuide::plugins()->span( $style );
-			$own     += array() === $row ? 0 : 1;
-			$label    = GuideWords::style( $style );
-			$path     = 'settings.wheel_guide.' . $style->value;
-			$fields[] = Cards::typed( 'wheels_' . $style->value . '_from', $path . '.from', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, smallest wheel', 'creative-skateboard-builder' ), $label ), $row['from'] ?? '' )
+			$row   = $kept[ $style->value ] ?? array();
+			$span  = WheelGuide::plugins()->span( $style );
+			$own  += array() === $row ? 0 : 1;
+			$label = GuideWords::style( $style );
+			$path  = 'settings.wheel_guide.' . $style->value;
+			// Each end's field named once (the 1.14.0 audit's ADM-215), as FIRST names Street's smallest.
+			$id       = static fn( string $end ): string => 'wheels_' . $style->value . '_' . $end;
+			$fields[] = Cards::typed( $id( 'from' ), $path . '.from', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, smallest wheel', 'creative-skateboard-builder' ), $label ), $row['from'] ?? '' )
 				->suffix( $millimetres )
 				->placeholder( Labels::typed( $span->from->decimal() ) );
-			$fields[] = Cards::typed( 'wheels_' . $style->value . '_to', $path . '.to', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, largest wheel', 'creative-skateboard-builder' ), $label ), $row['to'] ?? '' )
+			$fields[] = Cards::typed( $id( 'to' ), $path . '.to', sprintf( /* translators: %s: a riding style, such as Street. */ __( '%s, largest wheel', 'creative-skateboard-builder' ), $label ), $row['to'] ?? '' )
 				->suffix( $millimetres )
 				->placeholder( Labels::typed( ( $span->to ?? $span->from )->decimal() ) );
-			$styles[] = 'wheels_' . $style->value . '_from';
-			$styles[] = 'wheels_' . $style->value . '_to';
+			$styles[] = $id( 'from' );
+			$styles[] = $id( 'to' );
 		}
 		$fields[] = Field::says(
 			'wheels_said',

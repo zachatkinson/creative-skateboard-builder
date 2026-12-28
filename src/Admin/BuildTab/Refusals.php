@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\RidingStyle;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
+use CreativeBranding\SkateboardBuilder\Service\AssemblyKeys;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\GuideWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -216,7 +217,7 @@ final class Refusals {
 	private static function labels(): array {
 		$slots    = array( 'key', 'label', 'help', 'question', 'units', 'default', 'sources.categories', 'sources.brands', 'sources.products', 'sources.attributes' );
 		$rules    = array( 'range_tolerance', 'axle_fit', 'axle_warn', 'limits.low', 'limits.mid', 'limits.high', 'over', 'riser' );
-		$assembly = array( 'fee', 'lead_time', SettingsDocumentKeys::LEAD_DAYS, 'returns_notice', 'assembly' );
+		$assembly = array( AssemblyKeys::FEE, AssemblyKeys::LEAD_TIME, SettingsDocumentKeys::LEAD_DAYS, AssemblyKeys::RETURNS_NOTICE, 'assembly' );
 		$layout   = array( 'start_button', 'swaps', 'stage_side', 'board_size', 'search', 'motion' );
 		$switches = array( ...Switches::ids(), 'view_3d' );
 		$three    = ThreeCard::ids();

@@ -7,6 +7,7 @@
  */
 import { control } from './labelled';
 import { reach } from './reach';
+import { SUMMARY } from './classes';
 
 /**
  * The server's control a summary's link names by its address, where it is in this mount (`Mount::controlId()`).
@@ -38,9 +39,7 @@ export function summarise(
 	app: HTMLElement,
 	labels: ReadonlyMap< string, string >
 ): () => void {
-	const summary = kit.querySelector< HTMLElement >(
-		':scope > .cbuild-form__summary'
-	);
+	const summary = kit.querySelector< HTMLElement >( `:scope > ${ SUMMARY }` );
 	if ( null === summary ) {
 		return () => {};
 	}

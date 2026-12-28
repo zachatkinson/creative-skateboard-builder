@@ -52,8 +52,8 @@ final class BuilderViewCardsTest extends TestCase {
 		return array_column( $words['changes'], 'text' );
 	}
 
-	// Spec: A step. The deck step asking its width lists nothing and says nothing is missing; a deck step with no
-	// shelf that lists nothing says so.
+	// Spec: A step. A deck step with no shelf that lists nothing says so. The deck step asking its width is
+	// BuilderShelfTest's.
 	public function test_a_deck_step_with_no_shelf_and_nothing_to_list_says_so(): void {
 		self::assertTrue( $this->step( array(), SlotKey::DECK )['empty'] );
 	}

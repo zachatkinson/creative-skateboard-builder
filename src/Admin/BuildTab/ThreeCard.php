@@ -10,10 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field};
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ChoiceKeys;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
-use CreativeBranding\SkateboardBuilder\Words\ControlWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,7 +56,7 @@ final class ThreeCard {
 	 * @return list<string>
 	 */
 	public static function ids(): array {
-		return array( 'tricks', ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ), 'view_3d_opens', 'ar' );
+		return array( SettingsKeys::TRICKS, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ), ChoiceKeys::VIEW_OPENS, SettingsKeys::AR );
 	}
 
 	/**
@@ -73,7 +74,7 @@ final class ThreeCard {
 		$fields = array();
 		foreach ( self::ids() as $key ) {
 			$hidden   = $flat || ( self::trick( $key ) && ! $tricks );
-			$fields[] = 'view_3d_opens' === $key
+			$fields[] = ChoiceKeys::VIEW_OPENS === $key
 				? $this->fields->field(
 					Cards::at( 'settings.' . $key ),
 					Cards::name( 'settings.' . $key ),
@@ -108,7 +109,7 @@ final class ThreeCard {
 		$fields = array();
 		$off    = 0;
 		foreach ( self::ids() as $key ) {
-			if ( 'view_3d_opens' === $key ) {
+			if ( ChoiceKeys::VIEW_OPENS === $key ) {
 				// Every place, each offered while its button is on, so the list follows the switches as they change, and
 				// a place whose button goes off gives way to the build (#260, D-2173).
 				$field = Field::of( $key, Cards::name( 'settings.' . $key ), self::label( $key ), 'text' )
@@ -146,16 +147,9 @@ final class ThreeCard {
 	 * @param string $key The field's key in the settings.
 	 */
 	public static function label( string $key ): string {
-		// A trick's and a view button's words are the shopper's button's, said once (COH-D-1, D-2351).
-		$named = ControlWords::keyed( $key );
-		if ( '' !== $named ) {
-			return $named;
-		}
-		return match ( $key ) {
-			ViewControls::ZOOM => _x( 'Zoom', 'the 3D view\'s zoom, a switch', 'creative-skateboard-builder' ),
-			ViewControls::PAN  => _x( 'Pan', 'the 3D view\'s pan, a switch', 'creative-skateboard-builder' ),
-			default            => Switches::label( $key ),
-		};
+		// The card's own words are ThreeWords' from 1.14.0 (the audit's ADM-213); a switch's are the switches'.
+		$own = ThreeWords::of( $key );
+		return '' !== $own ? $own : Switches::label( $key );
 	}
 
 	/**
@@ -248,7 +242,7 @@ final class ThreeCard {
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	private static function opening( array $settings ): string {
-		$opens = $settings['view_3d_opens'] ?? null;
+		$opens = $settings[ ChoiceKeys::VIEW_OPENS ] ?? null;
 		$place = is_string( $opens ) ? ViewOpens::tryFrom( $opens ) : null;
 		return self::controls( $settings )->opens( $place ?? ViewOpens::Build )->value;
 	}

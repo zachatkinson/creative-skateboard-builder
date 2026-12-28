@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,8 +53,8 @@ final class IndexVerdict {
 		switch ( $verdict['code'] ) {
 			case Health::INDEX_FAILED:
 				$label = __( 'The skateboard builder\'s specs index was not rebuilt', 'creative-skateboard-builder' );
-				/* translators: %s: the Catalogue check's button, Read every part again. */
-				$says = sprintf( __( 'Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with "%s" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' ), ReindexButton::label() );
+				/* translators: 1: the Catalogue check's button, Read every part again. 2: the log's source, creative-skateboard-builder. */
+				$says = sprintf( __( 'Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with "%1$s" on the Catalogue check. WooCommerce > Status > Logs has the reason, under %2$s.', 'creative-skateboard-builder' ), ReindexButton::label(), Options::LOG_SOURCE );
 				break;
 			case Health::INDEX_STALLED:
 				$label = __( 'The skateboard builder\'s specs index stopped part way', 'creative-skateboard-builder' );

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 use CreativeBranding\SkateboardBuilder\Admin\IdList;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SlotName;
 use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
@@ -48,7 +49,7 @@ final class FindingSentence {
 	 * @param string       $slotLabel The label of the slot it names, where known; its key is said otherwise.
 	 */
 	public static function of( CheckFinding $finding, string $slotLabel = '' ): string {
-		$slot = '' === $slotLabel ? $finding->slot : $slotLabel;
+		$slot = SlotName::of( $slotLabel, $finding->slot );
 		return match ( $finding->code ) {
 			CatalogueCheck::DISAGREE, CatalogueCheck::UNREAD => self::sources( $finding ),
 			CatalogueCheck::REINDEX_FAILED, CatalogueCheck::IMPORT_FAILED, CatalogueCheck::JOBS_FAILED, CatalogueCheck::KIT_UNREAD => self::work( $finding ),

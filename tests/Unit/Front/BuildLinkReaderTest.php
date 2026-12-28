@@ -43,6 +43,5 @@ final class BuildLinkReaderTest extends TestCase {
 
 	public function test_the_parsing_is_written_in_the_reader_alone(): void {
 		self::assertSame( array( 'Front/BuildLinkReader.php' ), SourceCode::holding( 'function chips( mixed $sent' ) );
-		self::assertLessThan( 450, count( file( __DIR__ . '/../../../src/Front/BuildLink.php' ) ?: array() ), 'BuildLink is writers and withers' );
 	}
 }

@@ -72,4 +72,9 @@ final class FollowShopTest extends TestCase {
 		self::assertSame( array( 'follow_shop', 'cbuild_kit[settings][follow_shop]', 'toggle', 'cbuild-kit-settings-follow_shop' ), array( $field->toArray()['id'], $field->toArray()['name'] ?? null, $field->toArray()['control'] ?? null, $field->controlId() ) );
 		self::assertStringStartsWith( 'Every feature in this card and the 3D view card', (string) ( $field->toArray()['description'] ?? '' ) );
 	}
+
+	// The 1.14.0 audit's ADM-212: a list that gives way to the box reads FollowShop::hidden(), not its own copy.
+	public function test_no_list_writes_the_rule_hidden_gives(): void {
+		self::assertSame( array(), \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::holding( 'visibleWhen( FollowShop::KEY' ) );
+	}
 }

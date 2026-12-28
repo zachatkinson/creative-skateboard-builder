@@ -147,8 +147,6 @@ final class ArtViewTest extends TestCase {
 		self::assertNotSame( '', $view['bare'], 'the rails bare near the ends: the blank is said, and the cut held back (D-3298)' );
 	}
 
-	// A frame or an outline with no size is drawn against one of a micrometre, and its ends' share of nought, so a deck
-	// whose size the scene doesn't know yet draws its graphic and guides rather than dividing by nought.
 	// The pre-audit walkthrough's defects 9 and 10 (D-3297, D-3298): a 1,000 by 4,000 px graphic as uploaded, at Fit to
 	// deck on an 8.0 by 32 in deck, is 126 DPI. Fit to deck makes it no sharper, so the advice names Smaller alone; and
 	// it leaves every edge bare, so the editor says that, not that the same edges may be cut off. Larger than Fit, the
@@ -176,6 +174,8 @@ final class ArtViewTest extends TestCase {
 		self::assertNotSame( $view( new Placement( 3175, 0, 101600, 0 ) )['spoken'], $view( new Placement( 6350, 0, 101600, 0 ) )['spoken'] );
 	}
 
+	// A frame or an outline with no size is drawn against one of a micrometre, and its ends' share of nought, so a deck
+	// whose size the scene doesn't know yet draws its graphic and guides rather than dividing by nought.
 	public function test_a_deck_with_no_size_draws_without_dividing_by_nought(): void {
 		$styles = ArtView::of( $this->placed( new DeckSize( 0, 0, array() ), new Placement( 0, 0, 6350, 0 ) ) )['styles'];
 		// The graphic, 6350 by 25400, on the deck's own box of nought by nought, measured against one by one.

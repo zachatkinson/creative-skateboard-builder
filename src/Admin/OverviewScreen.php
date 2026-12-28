@@ -21,7 +21,6 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Service\SetupState;
-use CreativeBranding\SkateboardBuilder\Support\SetupKeys;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -107,10 +106,8 @@ final class OverviewScreen {
 	 */
 	public function handle(): ?string {
 		$action = PostedAction::of( self::NONCE );
-		if ( 'hide' === $action ) {
-			update_option( SetupKeys::HIDDEN, '1', false );
-		} elseif ( 'show' === $action ) {
-			delete_option( SetupKeys::HIDDEN );
+		if ( 'hide' === $action || 'show' === $action ) {
+			$this->setup->hide( 'hide' === $action );
 		}
 		return null === $action ? null : self::url();
 	}
@@ -125,7 +122,7 @@ final class OverviewScreen {
 			return;
 		}
 		$facts   = $this->setup->facts();
-		$hidden  = '1' === get_option( SetupKeys::HIDDEN );
+		$hidden  = $this->setup->hidden();
 		$tabs    = BuilderHooks::tabs( BuilderTabs::OVERVIEW );
 		$steps   = SetupRows::of( $facts );
 		$done    = SetupRows::count( $facts );

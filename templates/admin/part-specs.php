@@ -126,10 +126,10 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 		<?php // The buttons open WordPress's media modal and take its image off; without the script the field takes an attachment's ID, and they stay hidden. From 1.6.0 the body is the admin kit's Picture card (D-1066). ?>
 		<?php $cbuild_captioned = ( null !== $layer['box'] || '' !== $layer['src'] ) && '' !== $layer['caption']; ?>
 		<details class="cbuild-layer"<?php echo $layer['open'] ? ' open' : ''; ?>>
-			<summary><?php esc_html_e( 'Picture', 'creative-skateboard-builder' ); ?></summary>
+			<summary><?php echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\CardNames::picture() ); ?></summary>
 			<div class="cbuild-layer__body" id="<?php echo esc_attr( $layer['id'] . '-picture' ); ?>">
 				<p class="<?php echo esc_attr( $cbuild_row ); ?> cbuild-layer__field">
-					<label for="<?php echo esc_attr( $layer['id'] ); ?>"><?php esc_html_e( 'Layer image', 'creative-skateboard-builder' ); ?></label>
+					<label for="<?php echo esc_attr( $layer['id'] ); ?>"><?php echo esc_html( $layer['title'] ); ?></label>
 					<input
 						type="text"
 						inputmode="numeric"
@@ -183,7 +183,7 @@ $cbuild_close = static function ( ?\CreativeBranding\SkateboardBuilder\Admin\For
 	<?php if ( null !== $cbuild_pack ) : ?>
 		<?php $cbuild_open( $kit['pack'] ?? null ); ?>
 		<details class="cbuild-pack"<?php echo $cbuild_pack['open'] ? ' open' : ''; ?>>
-			<summary><?php esc_html_e( 'Wheel pack', 'creative-skateboard-builder' ); ?></summary>
+			<summary><?php echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\PartSpecs\CardNames::pack() ); ?></summary>
 			<input type="hidden" name="<?php echo esc_attr( $cbuild_pack['marker'] ); ?>" value="1" />
 			<p class="<?php echo esc_attr( $cbuild_row ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-field' ); ?>">
 				<label for="<?php echo esc_attr( $cbuild_pack['id'] ); ?>" id="<?php echo esc_attr( $cbuild_pack['id'] . '-label' ); ?>"><?php echo esc_html( $cbuild_pack['label'] ); ?></label>

@@ -100,8 +100,8 @@ final class BuilderHooksTest extends TestCase {
 	}
 
 	/**
-	 * TEST-1 (D-2140): the screen's three tabs, each an address on the Builder's page, the first with no tab named, and
-	 * the one shown marked.
+	 * TEST-1 (D-2140): the screen's four tabs, each an address on the Builder's page, Overview first with no tab named,
+	 * and the one shown marked.
 	 */
 	public function test_the_tabs_lead_to_the_builders_page_and_mark_the_one_shown(): void {
 		self::assertSame(

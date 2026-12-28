@@ -12,6 +12,7 @@ import { mount, type Draw } from './mount';
 import { watch } from './variations';
 // DataForm's styles (style.css): wp-scripts writes them beside each screen's script, with a right-to-left copy.
 import './style.css';
+import { KIT } from './classes';
 
 /**
  * Draws DataForm into a box.
@@ -88,9 +89,9 @@ export function reveal(
  */
 export function mountAll( within: ParentNode = document ): Array< () => void > {
 	return eachKit(
-		Array.from(
-			within.querySelectorAll< HTMLElement >( '.cbuild-form' )
-		).filter( ( kit ) => null === kit.closest( VARIATIONS ) ),
+		Array.from( within.querySelectorAll< HTMLElement >( KIT ) ).filter(
+			( kit ) => null === kit.closest( VARIATIONS )
+		),
 		( kit ) => mount( kit, draw, listEdit )
 	);
 }

@@ -132,9 +132,6 @@ final class BuilderViewReviewTest extends TestCase {
 		self::assertNull( $banner( array( 'view_3d' => false ), $ready ), 'none without the 3D view' );
 	}
 
-	// Walkthrough D-4 (D-2771, D-2825): a deck sold from a kit with the deck required and the rest optional is a deck
-	// until a part besides it is picked: the picture is "Your deck", the 3D view offers no tricks, and the summary
-	// neither offers nor names assembly. With wheels on it, it is a board again.
 	// #380 (D-3891): the review's add carries who the board is for where the link holds an answer; Save build never does.
 	public function test_the_reviews_add_carries_who_the_board_is_for_and_save_build_does_not(): void {
 		$picks = array( SlotKey::DECK => 101 );
@@ -147,6 +144,9 @@ final class BuilderViewReviewTest extends TestCase {
 		}
 	}
 
+	// Walkthrough D-4 (D-2771, D-2825): a deck sold from a kit with the deck required and the rest optional is a deck
+	// until a part besides it is picked: the picture is "Your deck", the 3D view offers no tricks, and the summary
+	// neither offers nor names assembly. With wheels on it, it is a board again.
 	public function test_a_deck_alone_is_a_deck_with_no_tricks_and_no_assembly(): void {
 		$slots = KitDocuments::slots();
 		foreach ( $slots['slots'] as $at => $slot ) {

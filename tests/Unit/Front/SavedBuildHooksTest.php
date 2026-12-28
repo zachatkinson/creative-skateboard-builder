@@ -28,6 +28,27 @@ final class SavedBuildHooksTest extends TestCase {
 		self::assertNotSame( $plain, $plain->withKept( $never ), 'and given the graphic\'s line (D-2738)' );
 	}
 
+	// The 1.14.0 audit's TUNIT-8: the copy holds the session it was given, read as an answer starts, and the hooks it
+	// was made from hold none. The graphic's line is read only as a form is saved: SaveBuildTest holds it in wp-env.
+	public function test_the_copy_reads_the_session_it_was_given_and_the_hooks_before_read_none(): void {
+		$asked   = 0;
+		$session = static function () use ( &$asked ): never {
+			++$asked;
+			throw new LogicException( 'the session' );
+		};
+		$plain = self::hooks();
+		$copy  = $plain->withSession( $session );
+		self::assertNull( $plain->answer(), 'no form sent' );
+		self::assertSame( 0, $asked, 'the hooks before hold no session' );
+		try {
+			$copy->answer();
+			self::fail( 'the copy reads its session' );
+		} catch ( LogicException $read ) {
+			self::assertSame( 'the session', $read->getMessage() );
+		}
+		self::assertSame( 1, $asked );
+	}
+
 	public function test_my_builds_query_variable_is_the_address_the_shop_set(): void {
 		// #208 (D-2192): the key stays `my-builds`, so the hooks named by it stay; its address is the shop's.
 		$GLOBALS['cbuild_test_options'][ MyBuildsAddress::OPTION ] = 'mes-montages';

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Privacy;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPrivacy;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -65,7 +66,7 @@ final class GraphicPrivacyAnswers {
 			$messages[] = __( 'A graphic that is part of an order is kept with the order, and deleted on the shop\'s retention once the order is completed.', 'creative-skateboard-builder' );
 		}
 		if ( $count['failed'] > 0 ) {
-			$messages[] = __( 'A graphic\'s file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
+			$messages[] = sprintf( /* translators: %s: the log's source, creative-skateboard-builder. */ __( 'A graphic\'s file could not be deleted from the server, so it is kept and tried again each day. WooCommerce > Status > Logs has the reason, under %s.', 'creative-skateboard-builder' ), Options::LOG_SOURCE );
 		}
 		return PrivacyPage::erased( $count['removed'] > 0, $count['kept'] + $count['failed'] > 0, $messages );
 	}

@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\MatchKey;
 use CreativeBranding\SkateboardBuilder\Service\SheetMark;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
@@ -250,7 +251,7 @@ final class ImportScreen {
 							SpecSheet::SKU => __( 'SKU, the sku column', 'creative-skateboard-builder' ),
 						)
 					)
-					->value( SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID )
+					->value( MatchKey::of( $key ) )
 					->at( 'cbuild-key' ),
 			),
 			array(

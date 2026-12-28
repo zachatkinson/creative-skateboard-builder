@@ -184,6 +184,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4158 · The parts' post types are written once, in Support\PartTypes · 2026-12-23](decisions/D-4158.md)
 - [D-4161 · A posted list is read in one place, Support\PostedList · 2026-12-23](decisions/D-4161.md)
 - [D-4162 · The decks that take a graphic are asked by one filter, Adapter\DeckFilter · 2026-12-23](decisions/D-4162.md)
+- [D-4171 · The Takes your own graphic box keeps its field and its save in one class · 2026-12-28](decisions/D-4171.md)
+- [D-4172 · RowsField keeps turning a stored list's numbers into text · 2026-12-28](decisions/D-4172.md)
+- [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](decisions/D-4177.md)
+- [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
 
 ### Fit rules and pricing in the domain
 
@@ -320,6 +324,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3929 · A chart's row limit has its own code, a search counts hidden parts by size, `Health::since()` waits for 1.14.0, and the settings document's keys are named · 2026-12-21](decisions/D-3929.md)
 - [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](decisions/D-3982.md)
 - [D-4148 · An origin folds the scheme's own port, in Support\Origin · 2026-12-23](decisions/D-4148.md)
+- [D-4170 · The Catalogue check's notice and Site Health keep their own words for a run that keeps no part out · 2026-12-28](decisions/D-4170.md)
 
 ### Kits and their settings
 
@@ -414,6 +419,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3922 · `BuildArguments` and `LimitAnswer` keep their names for every route's refusals · 2026-12-21](decisions/D-3922.md)
 - [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](decisions/D-4014.md)
 - [D-4057 · A deck page's shipping line is the shop's, and reads the graphic's lead from the public setting · 2026-12-22](decisions/D-4057.md)
+- [D-4174 · The build ability and the state route keep their own refusal order · 2026-12-28](decisions/D-4174.md)
 
 ### The builder page
 
@@ -1199,6 +1205,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4120 · The route's rate limit and proxy header are written in RouteTerms from 1.14.0, so 1.15.0 can remove BuildTerms' copies · 2026-12-23](decisions/D-4120.md)
 - [D-4160 · The layer column requires its page reads; the two withLayers() keep 1.13.0's arguments · 2026-12-23](decisions/D-4160.md)
 - [D-4166 · The update check holds the services fixture to the list once narrowed the same way · 2026-12-28](decisions/D-4166.md)
+- [D-4173 · PartSpecs\Refusals, Capability::held() and Health::since() go in 1.15.0, not 1.14.0 · 2026-12-28](decisions/D-4173.md)
+- [D-4175 · A migration's seed keeps its values written out · 2026-12-28](decisions/D-4175.md)
+- [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](decisions/D-4176.md)
 
 ### Tooling, CI and tests
 
@@ -2706,3 +2715,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4122 to D-4139
+- D-4167 to D-4169
+- D-4179 to D-4189

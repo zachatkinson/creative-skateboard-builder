@@ -135,13 +135,15 @@ final class ShopChoice {
 	 * @param array<mixed> $settings The settings document to show.
 	 */
 	public static function field( string $key, string $label, array $settings ): Field {
-		return Field::of( $key, Cards::name( 'settings.' . $key ), $label, 'text' )
-			->control( 'select' )
-			->choices( self::choices( $key ) )
-			->value( self::value( $settings, $key ) )
-			->at( Cards::at( 'settings.' . $key ) )
-			// From 1.11.0 the list gives way to the Layout card's Use the shop's defaults while it is ticked (#347, D-3270).
-			->visibleWhen( FollowShop::KEY, array( 'false' ) );
+		// From 1.11.0 the list gives way to the Layout card's Use the shop's defaults while it is ticked (#347, D-3270),
+		// by FollowShop's one rule (the 1.14.0 audit's ADM-212).
+		return FollowShop::hidden(
+			Field::of( $key, Cards::name( 'settings.' . $key ), $label, 'text' )
+				->control( 'select' )
+				->choices( self::choices( $key ) )
+				->value( self::value( $settings, $key ) )
+				->at( Cards::at( 'settings.' . $key ) )
+		);
 	}
 
 	/**

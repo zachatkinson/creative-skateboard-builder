@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Service\ChartProblem;
 use CreativeBranding\SkateboardBuilder\Service\ImportProblem;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -34,9 +35,10 @@ final class ProblemShapesTest extends TestCase {
 			'ImportProblem.php' => '/array\(\s*\'key\'\s*=>[^\n]*\n\s*\'code\'\s*=>[^\n]*\n\s*\'text\'\s*=>/',
 		);
 		$copies = array();
-		foreach ( glob( __DIR__ . '/../../../src/Service/*.php' ) ?: array() as $file ) {
+		// Every file under src/Service, KitEditor/ too (the 1.14.0 audit's TUNIT-13).
+		foreach ( SourceCode::files( 'src/Service' ) as $file ) {
 			foreach ( $shapes as $home => $shape ) {
-				if ( basename( $file ) !== $home && 1 === preg_match( $shape, (string) file_get_contents( $file ) ) ) {
+				if ( basename( $file ) !== $home && 1 === preg_match( $shape, SourceCode::code( $file ) ) ) {
 					$copies[] = basename( $file ) . ': ' . $home;
 				}
 			}

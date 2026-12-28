@@ -45,7 +45,7 @@ final class BuildExport {
 		}
 		return array(
 			'group_id'          => 'cbuild-saved-builds',
-			'group_label'       => __( 'Saved builds', 'creative-skateboard-builder' ),
+			'group_label'       => PrivacyTools::savedBuilds(),
 			'group_description' => __( 'Builds saved under My builds.', 'creative-skateboard-builder' ),
 			'item_id'           => 'cbuild-build-' . $build->uuid,
 			'data'              => array(

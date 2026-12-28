@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintProblemWords;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintSummary;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\ProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
@@ -99,11 +101,11 @@ final class PrintTermFieldsTest extends TestCase {
 	}
 
 	public function test_the_shut_card_says_the_resolution_and_the_days_or_nothing(): void {
-		self::assertSame( 'Printed at 300 DPI, 21 days more', PrintTermFields::summary( array( 'graphic_print_dpi' => '300', 'graphic_lead_days' => '21' ) ) );
-		self::assertSame( 'Printed at 600 DPI, 1 day more', PrintTermFields::summary( array( 'graphic_print_dpi' => '600', 'graphic_lead_days' => '1' ) ) );
-		self::assertSame( 'Printed at 12,345 DPI, 0 days more', PrintTermFields::summary( array( 'graphic_print_dpi' => '12345', 'graphic_lead_days' => '0' ) ) );
+		self::assertSame( 'Printed at 300 DPI, 21 days more', PrintSummary::of( array( 'graphic_print_dpi' => '300', 'graphic_lead_days' => '21' ) ) );
+		self::assertSame( 'Printed at 600 DPI, 1 day more', PrintSummary::of( array( 'graphic_print_dpi' => '600', 'graphic_lead_days' => '1' ) ) );
+		self::assertSame( 'Printed at 12,345 DPI, 0 days more', PrintSummary::of( array( 'graphic_print_dpi' => '12345', 'graphic_lead_days' => '0' ) ) );
 		foreach ( array( array(), array( 'graphic_print_dpi' => '300' ), array( 'graphic_lead_days' => '21' ), array( 'graphic_print_dpi' => 'x300', 'graphic_lead_days' => '21' ), array( 'graphic_print_dpi' => '300', 'graphic_lead_days' => '21 ' ), array( 'graphic_print_dpi' => '123456', 'graphic_lead_days' => '1' ) ) as $terms ) {
-			self::assertSame( '', PrintTermFields::summary( $terms ), (string) json_encode( $terms ) );
+			self::assertSame( '', PrintSummary::of( $terms ), (string) json_encode( $terms ) );
 		}
 	}
 
@@ -116,10 +118,10 @@ final class PrintTermFieldsTest extends TestCase {
 			self::assertSame( 'Choose one from the list.', ProblemWords::of( $key . '_invalid' ) );
 		}
 		foreach ( array( 'graphic_white_invalid', 'graphic_print_type_invalid' ) as $code ) {
-			self::assertSame( 'Choose one from the list.', PrintTermFields::problem( $code ), $code );
+			self::assertSame( 'Choose one from the list.', PrintProblemWords::of( $code ), $code );
 		}
-		self::assertNull( PrintTermFields::problem( 'graphic_print_dpi' ) );
-		self::assertNull( PrintTermFields::problem( 'rate_invalid' ) );
+		self::assertNull( PrintProblemWords::of( 'graphic_print_dpi' ) );
+		self::assertNull( PrintProblemWords::of( 'rate_invalid' ) );
 		self::assertSame( 'something_else', ProblemWords::of( 'something_else' ) );
 	}
 
@@ -128,7 +130,7 @@ final class PrintTermFieldsTest extends TestCase {
 	public function test_a_whole_number_out_of_its_range_is_said_in_the_settings_one_sentence(): void {
 		$GLOBALS['cbuild_test_translations'] = array( 'Type a whole number from %1$s to %2$s.' => 'Tapez un nombre entier de %1$s à %2$s.' );
 		try {
-			self::assertSame( 'Tapez un nombre entier de 150 à 600.', PrintTermFields::problem( PrintSettings::DPI_KEY . PrintSettings::INVALID ) );
+			self::assertSame( 'Tapez un nombre entier de 150 à 600.', PrintProblemWords::of( PrintSettings::DPI_KEY . PrintSettings::INVALID ) );
 		} finally {
 			unset( $GLOBALS['cbuild_test_translations'] );
 		}
@@ -147,5 +149,19 @@ final class PrintTermFieldsTest extends TestCase {
 		} finally {
 			unset( $GLOBALS['cbuild_test_decimal'] );
 		}
+	}
+
+	// The 1.14.0 audit's ADM-408: the card's summary and its problems' words are classes of their own; 1.13.0's code
+	// reaches them through PrintTermFields still.
+	public function test_the_summary_and_the_problems_words_are_their_own_and_the_old_names_give_the_same(): void {
+		$terms = array(
+			PrintSettings::DPI_KEY  => '300',
+			PrintSettings::LEAD_KEY => '21',
+		);
+		self::assertSame( PrintSummary::of( $terms ), PrintTermFields::summary( $terms ) );
+		self::assertSame( PrintProblemWords::of( PrintSettings::BLEED_KEY . PrintSettings::INVALID ), PrintTermFields::problem( PrintSettings::BLEED_KEY . PrintSettings::INVALID ) );
+		$code = \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::code( 'src/Admin/Settings/PrintTermFields.php' );
+		self::assertStringNotContainsString( '_n(', $code );
+		self::assertStringNotContainsString( 'Choose one from the list.', $code );
 	}
 }

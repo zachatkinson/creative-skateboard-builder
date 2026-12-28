@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
-use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,7 +53,7 @@ final class SpecsSent {
 	public static function refused( array $problems ): array {
 		$refused = array();
 		foreach ( $problems as $problem ) {
-			$refused[ SpecWriter::TABLE === $problem['key'] ? Chart::KEY : $problem['key'] ] ??= ProblemWords::of( $problem['key'], $problem['code'], $problem['text'] );
+			$refused[ ChartField::of( $problem['key'] ) ] ??= ProblemWords::of( $problem['key'], $problem['code'], $problem['text'] );
 		}
 		return $refused;
 	}

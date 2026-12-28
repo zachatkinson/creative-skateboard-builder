@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartNames;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use PHPUnit\Framework\TestCase;
 
@@ -115,6 +116,6 @@ final class HeldSentencesTest extends TestCase {
 		self::assertSame( self::GONE, $words[0] );
 		self::assertCount( 3, $words, 'the one that came apart, the build\'s lead and its part' );
 		self::assertSame( ListWords::sentencesOf( $words ), $this->said->said( 1, $refused )[0] );
-		self::assertStringContainsString( 'HeldWords::sentences(', (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/Cart/LineHooks.php' ) );
+		self::assertStringContainsString( 'HeldWords::sentences(', SourceCode::code( 'src/Cart/LineHooks.php' ), 'in its code, not a comment (TUNIT-15)' );
 	}
 }

@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use CreativeBranding\SkateboardBuilder\Service\LayerCheck;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\LayerWrite;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,10 +56,8 @@ final class LayerSave {
 			HeldSettings::layer( $product ),
 			fn( int $id ): array => $check->problems( $id, $this->needs->size( $product ), $this->needs->cutOut( $product ) )
 		);
-		if ( '' === $pick['write'] ) {
-			$product->delete_meta_data( Options::META_LAYER );
-		} elseif ( null !== $pick['write'] ) {
-			$product->update_meta_data( Options::META_LAYER, $pick['write'] );
+		if ( null !== $pick['write'] ) {
+			LayerWrite::put( $product, (int) $pick['write'] );
 		}
 		foreach ( $pick['refused'] as $words ) {
 			RefusalNotice::tell( $product, PanelFields::LAYER, $words );

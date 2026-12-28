@@ -12,7 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\ProductSearch;
+use CreativeBranding\SkateboardBuilder\Admin\SlotName;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\LayoutKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Preset;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 
@@ -60,7 +62,7 @@ final class Presets {
 						Cards::FIELD . '[layout][show_presets]',
 						ControlLabels::preset( 'show_presets' ),
 						'checkbox',
-						SwitchBox::value( $layout, 'show_presets' ),
+						SwitchBox::value( $layout, LayoutKeys::SHOW_PRESETS ),
 						array( 'note' => __( 'The presets a shopper can start from, under "Start from a ready build". A preset with a part that is gone, sold out or no longer fits is left out, and the Catalogue check lists it. Off, the presets are kept as they are.', 'creative-skateboard-builder' ) )
 					),
 				)
@@ -96,7 +98,7 @@ final class Presets {
 		$presets = count( array_filter( Cards::rows( $document, 'presets' ), static fn( array $row ): bool => '' !== Cards::text( $row, 'name' ) ) );
 		return array(
 			'fields' => array(
-				Field::drawn( 'presets', CardTitles::of( Codes::PRESETS ), Cards::IDS . '-' . Codes::PRESETS ),
+				Field::drawn( 'presets', CardTitles::of( Codes::PRESETS ), RefusalPlaces::section( Codes::PRESETS ) ),
 				Field::says(
 					'presets_said',
 					CardTitles::of( Codes::PRESETS ),
@@ -198,7 +200,7 @@ final class Presets {
 			$fields[] = $this->fields->field(
 				Cards::IDS . '-presets-' . $at . '-picks-' . $key,
 				Cards::FIELD . '[presets][' . $at . '][picks][' . $key . ']',
-				'' === $label ? $key : $label,
+				SlotName::of( $label, $key ),
 				'search',
 				ChosenNames::products( array( $picks[ $key ] ?? null ) ),
 				ProductSearch::attributes( __( 'None', 'creative-skateboard-builder' ), true )

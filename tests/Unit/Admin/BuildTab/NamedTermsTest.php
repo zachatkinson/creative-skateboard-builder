@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The 1.11.0 audit's ALL-A-6 (D-3313): every term the Slots card names, each once, so the tab reads them together.
- * BuildTabTest counts the queries.
+ * BuildTabQueriesTest counts the queries.
  */
 final class NamedTermsTest extends TestCase {
 

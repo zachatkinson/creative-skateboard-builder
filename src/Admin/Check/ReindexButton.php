@@ -22,6 +22,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ReindexButton {
 
 	/**
+	 * The button's id, which the Catalogue check's link to it leads to (the 1.14.0 audit's ADM-210), as
+	 * `FindingsTable::OFFER` is the offer's.
+	 *
+	 * @since 1.14.0
+	 */
+	public const string ID = 'cbuild-reindex';
+
+	/**
 	 * The button's label.
 	 *
 	 * @since 1.14.0

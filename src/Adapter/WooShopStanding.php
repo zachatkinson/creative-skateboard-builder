@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\OwnDifferences;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\SetupKeys;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -73,5 +74,29 @@ final class WooShopStanding implements ShopStanding {
 			}
 		}
 		return $list;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.14.0
+	 */
+	public function hidden(): bool {
+		return '1' === get_option( SetupKeys::HIDDEN );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param bool $hidden Whether it is hidden.
+	 */
+	public function hide( bool $hidden ): void {
+		if ( $hidden ) {
+			update_option( SetupKeys::HIDDEN, '1', false );
+			return;
+		}
+		delete_option( SetupKeys::HIDDEN );
 	}
 }

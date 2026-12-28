@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\TakesSets;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -306,5 +307,13 @@ final class SlotsTest extends TestCase {
 		} catch ( InvalidDocument $refused ) {
 			self::assertSame( array( DocumentError::DeckNotFirst, 'slots[0].key' ), array( $refused->reason, $refused->path ) );
 		}
+	}
+
+	// The 1.14.0 audit's ADM-307: a slot takes sets where a build takes more than one unit of its part.
+	public function test_a_slot_takes_sets_where_a_build_takes_more_than_one_unit(): void {
+		$slots = Slots::fromDocument( KitDocuments::slots() );
+		self::assertFalse( TakesSets::slot( $slots->get( 'deck' ) ), 'one deck' );
+		self::assertTrue( TakesSets::slot( $slots->get( 'trucks' ) ), 'two trucks' );
+		self::assertTrue( TakesSets::slot( null ), 'a slot the kit lacks, whose units nobody knows' );
 	}
 }

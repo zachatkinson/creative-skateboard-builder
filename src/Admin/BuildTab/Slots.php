@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Admin\ProductSearch;
 use CreativeBranding\SkateboardBuilder\Admin\SlotKinds;
+use CreativeBranding\SkateboardBuilder\Admin\SlotName;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots as KitSlots;
@@ -96,11 +97,11 @@ final class Slots {
 			'id'     => $id,
 			// The empty row is the way to add a slot, so it says so, and stays last with no Move buttons (the walkthrough
 			// of M15, finding 15; D-774).
-			'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( /* translators: %s: a slot's label, such as Trucks. */ __( 'Slot: %s', 'creative-skateboard-builder' ), '' === $label ? $key : $label ),
+			'legend' => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : sprintf( /* translators: %s: a slot's label, such as Trucks. */ __( 'Slot: %s', 'creative-skateboard-builder' ), SlotName::of( $label, $key ) ),
 			'moves'  => ! $new,
 			// Each slot is a closed card headed by its label and how many a build takes (the admin styling research's
 			// Should 5, D-1065).
-			'fold'   => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : ( '' === $label ? $key : $label ),
+			'fold'   => $new ? __( 'Add a slot', 'creative-skateboard-builder' ) : ( SlotName::of( $label, $key ) ),
 			'open'   => Fields::wrong( array( ...$fields, ...$more ) ),
 			'fields' => $fields,
 			'more'   => $more,
@@ -118,7 +119,7 @@ final class Slots {
 	 */
 	public static function form(): array {
 		return array(
-			'fields' => array( Field::drawn( 'slots', CardTitles::of( Codes::SLOTS ), Cards::IDS . '-' . Codes::SLOTS ) ),
+			'fields' => array( Field::drawn( 'slots', CardTitles::of( Codes::SLOTS ), RefusalPlaces::section( Codes::SLOTS ) ) ),
 			'card'   => Card::of( 'slots_card', CardTitles::of( Codes::SLOTS ), array( 'slots' ) ),
 		);
 	}
@@ -188,7 +189,7 @@ final class Slots {
 			)
 		);
 		$fields[] = $this->fields->field( $id . '-help', $name . '[help]', ControlLabels::slot( 'help' ), 'textarea', Cards::text( $row, 'help' ), array( 'max' => Slot::MAX_HELP ) );
-		$fields[] = $this->fields->field( $id . '-required', $name . '[required]', ControlLabels::slot( 'required' ), 'checkbox', true === ( $row['required'] ?? false ) ? '1' : '' );
+		$fields[] = $this->fields->field( $id . '-required', $name . '[required]', ControlLabels::slot( 'required' ), 'checkbox', Cards::ticked( $row['required'] ?? false ) );
 		$fields[] = $this->fields->field(
 			$id . '-units',
 			$name . '[units]',

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Overview;
 
+use CreativeBranding\SkateboardBuilder\Service\Health;
 use WP_Site_Health;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,7 +30,7 @@ final class HealthRows {
 	/**
 	 * The statuses in the order they are listed, the ones that need the shop first.
 	 */
-	private const array ORDER = array( 'critical', 'recommended', 'good' );
+	private const array ORDER = array( Health::CRITICAL, Health::RECOMMENDED, Health::GOOD );
 
 	/**
 	 * The results: each test's status, `critical`, `recommended` or `good`, its words for it, and its label.
@@ -85,8 +86,8 @@ final class HealthRows {
 	 */
 	private static function said( string $status ): string {
 		return match ( $status ) {
-			'critical'    => _x( 'Critical', 'a Site Health result', 'creative-skateboard-builder' ),
-			'recommended' => _x( 'Should be improved', 'a Site Health result', 'creative-skateboard-builder' ),
+			Health::CRITICAL    => _x( 'Critical', 'a Site Health result', 'creative-skateboard-builder' ),
+			Health::RECOMMENDED => _x( 'Should be improved', 'a Site Health result', 'creative-skateboard-builder' ),
 			default       => _x( 'Good', 'a Site Health result', 'creative-skateboard-builder' ),
 		};
 	}

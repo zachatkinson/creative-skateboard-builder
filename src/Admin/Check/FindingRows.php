@@ -10,7 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
+use CreativeBranding\SkateboardBuilder\Admin\SlotName;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
@@ -86,7 +87,7 @@ final class FindingRows {
 	 */
 	public function slot( CheckFinding $finding ): string {
 		$label = isset( $this->kits[ $finding->kit ] ) ? $this->kits[ $finding->kit ]['kit']->slots->get( $finding->slot )?->label : null;
-		return null === $label || '' === $label ? $finding->slot : $label;
+		return SlotName::of( $label, $finding->slot );
 	}
 
 	/**
@@ -101,7 +102,7 @@ final class FindingRows {
 		// A preset that names a part no longer in its slot, or that no longer fits, is put right on the kit's Presets
 		// card; one that names a part sold out, on the part's stock (#5).
 		if ( CatalogueCheck::PRESET === $finding->code && Problem::PartSoldOut->value !== ( $finding->values['problem'] ?? '' ) && '' !== $build ) {
-			$row['link'] = $build . '#' . Cards::IDS . '-' . Codes::PRESETS;
+			$row['link'] = $build . '#' . RefusalPlaces::section( Codes::PRESETS );
 			if ( 0 === $finding->part ) {
 				// With no part to name, the words name where the link leads, as FindingPlace's name the Slots card (the
 				// 1.11.0 release audit's ALL-K2-2).

@@ -35,8 +35,25 @@ export interface Acts {
 }
 
 /**
+ * Whether the row at a place can move one row up or down: the one rule the arrows, the menu's moves and where focus
+ * goes after a move read (the 1.14.0 audit's ADM-602).
+ *
+ * @param acts  What the actions do, with the list's count of rows.
+ * @param place The row's place.
+ * @param by    Up, -1, or down, 1.
+ */
+export function canMove(
+	acts: Pick< Acts, 'count' >,
+	place: number,
+	by: -1 | 1
+): boolean {
+	const to = place + by;
+	return to >= 0 && to < acts.count;
+}
+
+/**
  * The arrow WordPress's icons draw for a move up or down (`@wordpress/icons`' `arrowUp` and `arrowDown`), drawn here
- * so the kit imports no package of icons for two, as table-view.ts draws Edit's pencil (D-1000, D-1063).
+ * so the kit imports no package of icons for two, as table-actions.ts draws Edit's pencil (D-1000, D-1063).
  *
  * @param which Which arrow.
  */
@@ -117,8 +134,8 @@ export function rowArrows(
 	const moving = ( item: Item, by: -1 | 1 ) => {
 		const from = at( item );
 		move( from, by );
-		const place = from + by;
-		if ( 0 === place || acts.count - 1 === place ) {
+		// At either end once it can move no further the same way.
+		if ( ! canMove( acts, from + by, by ) ) {
 			onToOther( ( -1 === by ? down : up )( item ) );
 		}
 	};
@@ -127,14 +144,14 @@ export function rowArrows(
 			id: 'move-up',
 			icon: arrow( 'arrow-up' ),
 			label: up,
-			isEligible: ( item ) => at( item ) > 0,
+			isEligible: ( item ) => canMove( acts, at( item ), -1 ),
 			callback: ( item ) => moving( item, -1 ),
 		},
 		{
 			id: 'move-down',
 			icon: arrow( 'arrow-down' ),
 			label: down,
-			isEligible: ( item ) => at( item ) < acts.count - 1,
+			isEligible: ( item ) => canMove( acts, at( item ), 1 ),
 			callback: ( item ) => moving( item, 1 ),
 		},
 	];
@@ -155,14 +172,16 @@ function moves( list: ListDescription, words: KitWords, acts: Acts ) {
 				{
 					id: 'move-up',
 					label: words.moveUp,
-					isEligible: ( item: Item ) => at( item ) > 0,
+					isEligible: ( item: Item ) =>
+						canMove( acts, at( item ), -1 ),
 					callback: ( [ item ]: Item[] ) =>
 						move( at( item as Item ), -1 ),
 				},
 				{
 					id: 'move-down',
 					label: words.moveDown,
-					isEligible: ( item: Item ) => at( item ) < acts.count - 1,
+					isEligible: ( item: Item ) =>
+						canMove( acts, at( item ), 1 ),
 					callback: ( [ item ]: Item[] ) =>
 						move( at( item as Item ), 1 ),
 				},

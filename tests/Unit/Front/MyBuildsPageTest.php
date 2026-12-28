@@ -151,8 +151,8 @@ final class MyBuildsPageTest extends TestCase {
 		self::assertNull( $page->compared( 7 ), 'none asked for' );
 		$_GET[ CompareView::PARAM ] = array( self::ONE, self::TWO );
 		$compared                   = $page->compared( 7 );
-		self::assertSame( array( self::ONE, self::TWO ), array_column( $compared['table']['builds'] ?? array(), 'uuid' ) );
 		self::assertNotNull( $compared );
+		self::assertSame( array( self::ONE, self::TWO ), array_column( $compared['table']['builds'] ?? array(), 'uuid' ) );
 		self::assertArrayHasKey( 'said', $compared );
 		self::assertNull( $compared['said'], 'two builds are compared' );
 		self::assertSame( 'Choose two or more of your saved builds to compare.', $page->compared( 8 )['said'] ?? null );

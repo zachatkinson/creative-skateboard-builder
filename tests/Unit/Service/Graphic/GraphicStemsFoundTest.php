@@ -48,7 +48,8 @@ final class GraphicStemsFoundTest extends TestCase {
 	// As 1.9.0's records loaded in the request that updates the plugin (D-1351).
 	public function test_every_name_is_kept_where_the_records_cant_say(): void {
 		$names = array( str_repeat( 'c3', 16 ) );
-		self::assertSame( $names, GraphicStemsFound::of( $this->createStub( GraphicStore::class ), $names ) );
-		self::assertSame( 0, $this->graphics->stemQueries );
+		$store = $this->createMock( GraphicStore::class );
+		$store->expects( self::never() )->method( self::anything() );
+		self::assertSame( $names, GraphicStemsFound::of( $store, $names ), 'a store that cannot name stems is asked nothing' );
 	}
 }

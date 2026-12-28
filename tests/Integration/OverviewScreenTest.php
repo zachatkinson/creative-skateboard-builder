@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Admin\SiteTime;
 use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
@@ -190,7 +191,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		$deck->set_status( 'draft' );
 		$deck->update_meta_data( GraphicKeys::DECK, TakesGraphic::YES );
 		$deck->save();
-		$facts = ( new SetupState( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicDecks::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\CheckRuns::class ), $this->service( ShopStanding::class ) ) )->facts();
+		$facts = $this->facts();
 		self::assertTrue( $facts->kit, 'a kit, ' . $kit->get_id() );
 		self::assertTrue( $facts->decks, 'a deck that takes a graphic, in any status but the bin' );
 		self::assertFalse( $facts->lead, 'no settings saved' );
@@ -200,6 +201,34 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertSame( 0, $this->service( ShopStanding::class )->decks(), 'binned' );
 		update_option( Options::SETTINGS, array( 'graphic_lead_days' => 10 ) );
 		self::assertTrue( $this->service( ShopStanding::class )->lead() );
+	}
+
+	/**
+	 * The 1.14.0 audit's TPHP-9: whether a kit is shown and offers the shopper's graphic, and what the check's last run
+	 * found and whether it is fresh, each read from the shop through its own port.
+	 */
+	public function test_the_kit_shown_the_graphic_offered_and_the_runs_findings_are_the_shops(): void {
+		$kit = KitFactory::kit( 'Draft kit', array( Options::META_KIT_SETTINGS => ShopSwitches::set( ShopSwitches::owned( ShopSwitches::read( null )->fresh() ), GraphicSwitch::KEY, true ) ) );
+		$kit->set_status( 'draft' );
+		$kit->save();
+		$facts = $this->facts();
+		self::assertSame( array( true, false, false, false, false, false ), array( $facts->kit, $facts->shown, $facts->offered, $facts->checked, $facts->emptySlot, $facts->fresh ), 'a draft kit, no run' );
+
+		$kit->set_status( 'publish' );
+		$kit->save();
+		( new LastRun( $this->service( CheckRuns::class ) ) )->keep( new \DateTimeImmutable( '2026-12-19 15:00:00', new \DateTimeZone( 'UTC' ) ), array( new CheckFinding( CatalogueCheck::SLOT_EMPTY, 0, $kit->get_id(), 'deck' ) ) );
+		$facts = $this->facts();
+		self::assertSame( array( true, true, true, true, true ), array( $facts->shown, $facts->offered, $facts->checked, $facts->emptySlot, $facts->fresh ), 'published, a run kept with an empty slot' );
+
+		$this->service( CheckRuns::class )->changed();
+		self::assertFalse( $this->facts()->fresh, 'the shop changed since' );
+	}
+
+	/**
+	 * The setup's facts as a request reads them first.
+	 */
+	private function facts(): \CreativeBranding\SkateboardBuilder\Domain\Setup\SetupFacts {
+		return ( new SetupState( $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicDecks::class ), $this->service( CheckRuns::class ), $this->service( ShopStanding::class ) ) )->facts();
 	}
 
 	public function test_the_shop_hides_the_list_for_the_site_and_shows_it_again(): void {
@@ -246,6 +275,66 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		sort( $sorted );
 		self::assertSame( $sorted, $order );
 		self::assertContainsOnly( 'string', array_column( $rows, 'label' ) );
+	}
+
+	/**
+	 * The 1.14.0 audit's TPHP-2: only the plugin's own tests are listed, each said in words, and its tests over REST,
+	 * which Site Health runs from the browser, are not run as the Overview loads.
+	 */
+	public function test_only_the_plugins_direct_tests_are_listed_each_said_in_words(): void {
+		$this->service( SiteHealth::class )->register();
+		$rest  = 0;
+		$probe = static function ( mixed $tests ) use ( &$rest ): mixed {
+			if ( is_array( $tests ) ) {
+				$tests['direct']['other_probe']  = array(
+					'label' => 'Another plugin',
+					'test'  => static fn(): array => array(
+						'status' => 'critical',
+						'label'  => 'Another plugin\'s result',
+					),
+				);
+				$tests['direct']['cbuild_probe'] = array(
+					'label' => 'Probe',
+					'test'  => static fn(): array => array(
+						'status' => 'critical',
+						'label'  => 'The <em>probe</em> failed',
+					),
+				);
+				$tests['async']['cbuild_rest']   = array(
+					'label' => 'Over REST',
+					'test'  => 'cbuild_rest_probe',
+				);
+			}
+			return $tests;
+		};
+		add_filter( 'site_status_tests', $probe );
+		add_action( 'cbuild_rest_probe', static function () use ( &$rest ): void {
+			++$rest;
+		} );
+		try {
+			$rows = HealthRows::of();
+		} finally {
+			remove_filter( 'site_status_tests', $probe );
+			remove_all_actions( 'cbuild_rest_probe' );
+		}
+		self::assertSame(
+			array(
+				'status' => 'critical',
+				'said'   => 'Critical',
+				'label'  => 'The probe failed',
+			),
+			$rows[0]
+		);
+		self::assertNotContains( 'Another plugin\'s result', array_column( $rows, 'label' ) );
+		self::assertSame( 0, $rest, 'a test over REST is not run' );
+		$words = array(
+			'critical'    => 'Critical',
+			'recommended' => 'Should be improved',
+			'good'        => 'Good',
+		);
+		foreach ( $rows as $row ) {
+			self::assertSame( $words[ $row['status'] ], $row['said'], $row['label'] );
+		}
 	}
 
 	/**
@@ -453,7 +542,6 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '1 kit differs from the shop&#039;s defaults', $html );
 		$link = '<a href="' . esc_url( get_edit_post_link( $own->get_id(), 'raw' ) . '#cbuild-kit-settings-guide' ) . '">Kit &amp; its own</a>';
 		self::assertMatchesRegularExpression( '#' . preg_quote( $link, '#' ) . '</th>\s*<td>Help me choose: Off</td>#', $html );
-		self::assertInstanceOf( ShopDefaults::class, $this->service( ShopDefaults::class ) );
 	}
 
 	/**

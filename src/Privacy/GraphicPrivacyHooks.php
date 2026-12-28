@@ -112,13 +112,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function exporters( mixed $exporters ): mixed {
-		if ( is_array( $exporters ) ) {
-			$exporters[ self::ID ] = array(
-				'exporter_friendly_name' => GraphicPrivacyAnswers::name(),
-				'callback'               => array( $this, 'export' ),
-			);
-		}
-		return $exporters;
+		return PrivacyTools::added( $exporters, 'exporter', self::ID, GraphicPrivacyAnswers::name(), array( $this, 'export' ) );
 	}
 
 	/**
@@ -130,13 +124,7 @@ final class GraphicPrivacyHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function erasers( mixed $erasers ): mixed {
-		if ( is_array( $erasers ) ) {
-			$erasers[ self::ID ] = array(
-				'eraser_friendly_name' => GraphicPrivacyAnswers::name(),
-				'callback'             => array( $this, 'erase' ),
-			);
-		}
-		return $erasers;
+		return PrivacyTools::added( $erasers, 'eraser', self::ID, GraphicPrivacyAnswers::name(), array( $this, 'erase' ) );
 	}
 
 	/**

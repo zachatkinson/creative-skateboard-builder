@@ -28,9 +28,6 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
  */
 final class BuilderStartTest extends BuilderTestCase {
 
-	// Spec, Presets: "Up to six tiles at the start ... Each shows its picture, its total and a line on who it's for".
-	// Spec, Search: presets are buttons in GET forms. #104 (R1) replaces "A preset holding a sold-out part says so on
-	// its tile": Park, whose wheels are sold out, is left out, and the Catalogue check tells the owner.
 	/**
 	 * The kit with one ready build, Street, whose trucks, 139, the shop no longer has.
 	 */
@@ -51,6 +48,9 @@ final class BuilderStartTest extends BuilderTestCase {
 		);
 	}
 
+	// Spec, Presets: "Up to six tiles at the start ... Each shows its picture, its total and a line on who it's for".
+	// Spec, Search: presets are buttons in GET forms. #104 (R1) replaces "A preset holding a sold-out part says so on
+	// its tile": Park, whose wheels are sold out, is left out, and the Catalogue check tells the owner.
 	public function test_a_blank_build_starts_with_a_tile_for_each_preset_that_starts_its_build_at_the_review(): void {
 		$this->presets();
 		$presets = $this->show( new BuildLink() )['view']['presets'];

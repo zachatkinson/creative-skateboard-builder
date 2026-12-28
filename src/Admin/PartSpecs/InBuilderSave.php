@@ -59,7 +59,7 @@ final class InBuilderSave {
 	 * @param mixed      $sent    What the box sent, unslashed, or null.
 	 */
 	public static function offer( WC_Product $product, bool $form, mixed $sent ): void {
-		if ( ! $form && null === $sent ) {
+		if ( BoxLeft::of( $form, $sent ) ) {
 			return;
 		}
 		$ticked = Ticked::sent( $sent );

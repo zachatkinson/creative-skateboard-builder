@@ -14,8 +14,8 @@ use CreativeBranding\SkateboardBuilder\Admin\PostedAction;
 use CreativeBranding\SkateboardBuilder\Admin\ScreenNotice;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Port\Uploads;
+use CreativeBranding\SkateboardBuilder\Service\MatchKey;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
-use CreativeBranding\SkateboardBuilder\Service\SpecSheet;
 use CreativeBranding\SkateboardBuilder\Support\PostedField;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,8 +68,7 @@ final class ImportActions {
 		if ( 'read' !== $action ) {
 			return new ImportAnswer();
 		}
-		$key = PostedField::of( 'cbuild_key' )->key();
-		$key = SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID;
+		$key = MatchKey::of( PostedField::of( 'cbuild_key' )->key() );
 		try {
 			$refused = $this->import->read( $this->uploads->csv( ImportScreen::FILE, SpecImport::MAX_BYTES ), $key, wc_get_price_decimal_separator(), get_current_user_id() );
 		} catch ( UploadRefused $refusal ) {

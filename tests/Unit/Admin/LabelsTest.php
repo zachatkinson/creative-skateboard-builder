@@ -174,4 +174,10 @@ final class LabelsTest extends TestCase {
 		self::assertSame( MeasureWords::measure( Measure::millimetres( 535000 ) ), Labels::value( SpecKey::TruckHeight, '53.5' ) );
 		self::assertSame( MeasureWords::measure( Measure::millimetres( 520000 ) ), Labels::measured( Unit::Millimetre, '52' ) );
 	}
+
+	// The 1.14.0 audit's ADM-306: a flag's Yes and No are said here alone; the panel's choices for a flag read them.
+	public function test_a_flags_words_are_said_here_alone_and_the_panels_choices_read_them(): void {
+		self::assertSame( array( 'Yes', 'No' ), array( Labels::value( SpecKey::BearingsIncluded, '1' ), Labels::value( SpecKey::BearingsIncluded, '0' ) ) );
+		self::assertStringNotContainsString( "'Yes'", \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::code( 'src/Admin/PartSpecs/Groups.php' ) );
+	}
 }

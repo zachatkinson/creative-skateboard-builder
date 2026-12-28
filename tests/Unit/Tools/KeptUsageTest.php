@@ -27,6 +27,22 @@ final class KeptUsageTest extends TestCase {
 	 * @return list<string>
 	 */
 	private static function said( string $config ): array {
+		// One PHPStan run a config for the class, which each test reads (the 1.14.0 audit's TUNIT-29).
+		static $runs = array();
+		if ( isset( $runs[ $config ] ) ) {
+			return $runs[ $config ];
+		}
+		$runs[ $config ] = self::analysed( $config );
+		return $runs[ $config ];
+	}
+
+	/**
+	 * What PHPStan says of a config, one line a message.
+	 *
+	 * @param string $config The neon to read.
+	 * @return list<string>
+	 */
+	private static function analysed( string $config ): array {
 		$root = dirname( __DIR__, 3 );
 		$out  = array();
 		exec( escapeshellarg( $root . '/vendor/bin/phpstan' ) . ' analyse -c ' . escapeshellarg( $config ) . ' --no-progress --error-format=json --memory-limit=1G 2>/dev/null', $out );

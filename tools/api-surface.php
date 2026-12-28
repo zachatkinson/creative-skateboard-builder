@@ -23,8 +23,8 @@
  *   `rest_routes`         register_rest_route( 'cbuild/v1' or RestNamespace::NAME, ... );
  *   `rest_route_args`     each route's arguments, and a digest of their schemas without the descriptions;
  *   `rest_error_codes`    the codes src/Rest and src/Abilities answer with, the upload's refusals
- *                         (Domain\Graphic\UploadRefusal), Rest\GraphicAnswers' STALE and Domain\Graphic\EditorRefused's
- *                         CODE;
+ *                         (Domain\Graphic\UploadRefusal), Rest\GraphicAnswers' STALE, Domain\Graphic\EditorRefused's
+ *                         CODE and Front\GraphicForm's LIMITED;
  *   `graphic_order_refusals` Domain\Graphic\OrderRefusal's cases: why the cart refuses a deck's graphic;
  *   `graphic_review_refusals` Domain\Graphic\ReviewRefusal's and PayBackRefusal's cases: why staff's review or Mark
  *                         as paid back was refused;
@@ -437,6 +437,8 @@ $cbuild_surface = array(
 			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*|LimitAnswer::refusal\\(\\s*|self::refusal\\(\\s*)'(cbuild_[a-z0-9_]+)'/" ),
 			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadRefusal' ),
 			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' ),
+			// From 1.14.0 the rate limit's code, which LimitAnswer reads from the upload form's constant (ADM-405).
+			cbuild_api_source_const( $cbuild_root . '/src/Front/GraphicForm.php', 'LIMITED' ),
 			// From 1.11.0 also the editor's refusal where the host has no image editor, a constant of the domain's (ALL-M-1).
 			cbuild_api_source_const( $cbuild_root . '/src/Domain/Graphic/EditorRefused.php', 'CODE' )
 		)

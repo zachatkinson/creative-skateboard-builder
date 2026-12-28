@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Chart;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
+use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelFields;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -35,8 +37,10 @@ final class InputsTest extends TestCase {
 	public function test_a_products_fields_are_named_alone_and_a_variations_by_its_row(): void {
 		$product   = Inputs::product();
 		$variation = Inputs::variation( 3 );
-		self::assertSame( array( 'cbuild-spec', '' ), array( $product->prefix, $product->suffix ) );
-		self::assertSame( array( 'cbuild-spec-3', '-3' ), array( $variation->prefix, $variation->suffix ) );
+		// The prefix is the class's own from 1.14.0 (the audit's ADM-314): what it gives is each control's id.
+		self::assertSame( array( 'cbuild-spec-deck-width', '' ), array( $product->id( 'deck_width' ), $product->suffix ) );
+		self::assertSame( array( 'cbuild-spec-3-deck-width', '-3' ), array( $variation->id( 'deck_width' ), $variation->suffix ) );
+		self::assertSame( 'cbuild-spec-3-' . Chart::KEY, $variation->id( PanelFields::TABLE ), 'the table is the chart' );
 		self::assertFalse( $product->variable() );
 		self::assertTrue( $variation->variable() );
 		self::assertTrue( Inputs::variation( 0 )->variable(), 'the first row is a variation too' );

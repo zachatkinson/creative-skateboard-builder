@@ -11,9 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\AskedParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\SlotSources;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -30,13 +29,7 @@ final class AskedPartsTest extends TestCase {
 	 * @param list<int> $products The products.
 	 */
 	private static function slot( string $key, array $products ): Slot {
-		$document = KitDocuments::slots();
-		foreach ( $document['slots'] as $at => $slot ) {
-			if ( $key === $slot['key'] ) {
-				$document['slots'][ $at ]['sources'] = array( 'products' => $products );
-			}
-		}
-		return Slots::fromDocument( $document )->get( $key ) ?? self::fail( 'no ' . $key );
+		return SlotSources::slot( $key, array( 'products' => $products ) );
 	}
 
 	/**

@@ -170,11 +170,6 @@ final class GraphicCheckoutTest extends TestCase {
 		self::assertTrue( $this->checkout()->gone( $line ), 'deleted since' );
 	}
 
-	/**
-	 * The checkout, over the fakes as they stand.
-	 *
-	 * @param BuildState|null $states The kit's states, or null for the shop's.
-	 */
 	// The 1.13.0 release audit's SRV-1 (D-3872): a complete's add and a deck's added alone are judged by one rule, the
 	// confirmations read from what the add sent, each as its own tick.
 	public function test_the_adds_confirmations_are_judged_each_on_its_own_tick(): void {
@@ -199,6 +194,11 @@ final class GraphicCheckoutTest extends TestCase {
 		self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, 'no add' ) );
 	}
 
+	/**
+	 * The checkout, over the fakes as they stand.
+	 *
+	 * @param BuildState|null $states The kit's states, or null for the shop's.
+	 */
 	private function checkout( ?BuildState $states = null ): GraphicCheckout {
 		$states ??= Answers::buildState( $this->kits );
 		$own      = new PlaceableGraphic( $this->graphics, $this->graphics );

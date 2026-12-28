@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\TakesSets;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleSet;
@@ -89,7 +90,7 @@ final readonly class FitEngine {
 				$findings[] = $finding;
 			}
 		}
-		if ( 1 !== $kit->slots->get( $slot )?->units && null === $part->specs->count( SpecKey::SetSize ) ) {
+		if ( TakesSets::slot( $kit->slots->get( $slot ) ) && null === $part->specs->count( SpecKey::SetSize ) ) {
 			$findings[] = Finding::missing( RuleId::R7, $slot, SpecKey::SetSize );
 		}
 		return $findings;

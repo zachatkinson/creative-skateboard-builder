@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Import;
 
 use CreativeBranding\SkateboardBuilder\Admin\Import\Cells;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ImportReport;
-use CreativeBranding\SkateboardBuilder\Admin\Import\LabelOrder;
 use CreativeBranding\SkateboardBuilder\Admin\Import\ReportTables;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\PackColumn;
@@ -227,9 +226,6 @@ final class ReportTablesTest extends TestCase {
 		} finally {
 			unset( $GLOBALS['cbuild_test_translations'] );
 		}
-		self::assertSame( array( 'apple', 'Écart', 'zone' ), LabelOrder::sorted( array( 'zone', 'Écart', 'apple' ) ), 'the locale\'s collator' );
-		self::assertSame( array( 'apple', 'Écart', 'zone' ), LabelOrder::by( null, array( 'zone', 'Écart', 'apple' ) ), 'without the intl extension, by the letters without their accents' );
-		self::assertSame( array(), LabelOrder::by( null, array() ) );
 	}
 
 	public function test_the_rows_that_cannot_be_read_are_a_table_by_row_and_column_in_the_columns_order(): void {

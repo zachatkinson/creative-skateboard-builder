@@ -154,4 +154,11 @@ final class RefusalPlacesTest extends TestCase {
 			'values'   => array(),
 		);
 	}
+
+	// The 1.14.0 audit's ADM-209: a section's address is built in RefusalPlaces alone, which the cards and the
+	// Catalogue check's links read.
+	public function test_a_sections_address_is_built_here_alone(): void {
+		self::assertSame( array( 'Admin/BuildTab/RefusalPlaces.php' ), \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::holding( "Cards::IDS . '-' . Codes::" ) );
+		self::assertSame( 'cbuild-kit-slots', RefusalPlaces::section( 'slots' ) );
+	}
 }

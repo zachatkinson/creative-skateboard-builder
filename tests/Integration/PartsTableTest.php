@@ -180,6 +180,33 @@ final class PartsTableTest extends IntegrationTestCase {
 		self::assertTrue( $this->decks()[ $this->deck ]->inStock, 'and the next visitor is offered the part' );
 	}
 
+	// The 1.14.0 audit's TPHP-6: a variation's row reads its parent too, so the job forgets the parent's cached post as
+	// well as the part's, and a parent another request took off sale is off sale in the row.
+	public function test_a_job_reads_a_variations_parent_as_the_shop_has_it_now(): void {
+		global $wpdb;
+		$parent = new \WC_Product_Variable();
+		$parent->set_name( 'Deck, one width' );
+		$parent->set_status( 'publish' );
+		$parent->save();
+		wp_set_object_terms( $parent->get_id(), array( $this->category ), 'product_cat' );
+		$one = new \WC_Product_Variation();
+		$one->set_parent_id( $parent->get_id() );
+		$one->set_regular_price( '80' );
+		$one->set_status( 'publish' );
+		$one->save();
+		$this->service( IndexJobs::class )->indexPart( $one->get_id() );
+		self::assertTrue( $this->rows( $one->get_id() )[ $one->get_id() ]->sellable );
+		// An earlier job in the batch reads the parent: its post is in this request's cache.
+		self::assertSame( 'publish', get_post_status( $parent->get_id() ) );
+
+		// Another request takes the parent off sale and forgets the variation's row.
+		$wpdb->update( $wpdb->posts, array( 'post_status' => 'draft' ), array( 'ID' => $parent->get_id() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Another request's write, which this one's cache does not see.
+		$this->service( PartFacts::class )->forget( $one->get_id() );
+
+		$this->service( IndexJobs::class )->indexPart( $one->get_id() );
+		self::assertFalse( $this->rows( $one->get_id() )[ $one->get_id() ]->sellable, 'the job reads the parent as the shop has it now' );
+	}
+
 	public function test_a_part_is_a_row_once_a_builds_state_has_asked_for_it(): void {
 		self::assertSame( array(), $this->rows( $this->deck ) );
 		$before = $this->now();

@@ -77,7 +77,7 @@ final class TabForm {
 		$fields[] = Field::says( 'kits_said', $cards[ Cards::KITS ]['title'], CardSummaries::kits( $terms['fee'] ?? '', $terms['default_on'] ?? '' ) );
 		$fields[] = Field::says( 'switches_said', $cards[ SwitchTermFields::CARD ]['title'], SwitchTermFields::summary( $terms ) );
 		$fields[] = Field::says( 'graphics_said', $cards[ GraphicTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : GraphicTermFields::summary( $terms ) );
-		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : PrintTermFields::summary( $terms ) );
+		$fields[] = Field::says( 'printing_said', $cards[ PrintTermFields::CARD ]['title'], $unused ? NoGraphicDeckWords::line() : PrintSummary::of( $terms ) );
 		$fields[] = Field::says( 'requests_said', $cards[ Cards::REQUESTS ]['title'], CardSummaries::requests( $terms[ SettingsFields::RATE ] ?? '' ) );
 		$graphics = $cards[ GraphicTermFields::CARD ]['terms'];
 		if ( null !== $kept ) {

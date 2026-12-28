@@ -7,6 +7,16 @@ import { fieldsOf, type ListDescription, type Row } from './describe';
 import { spanned } from './list-range';
 import { headed, linksOf } from './cells';
 
+/**
+ * A list's column is never sorted, hidden or filtered (list.ts): said once for its fields, its range and its arrows
+ * (the 1.14.0 audit's ADM-603).
+ */
+export const FIXED_COLUMN = {
+	enableSorting: false,
+	enableHiding: false,
+	filterBy: false as const,
+};
+
 /** A list's column, as DataForm and DataViews take it. */
 export type Column = Field< Row >;
 
@@ -25,9 +35,7 @@ export function columnsOf( list: ListDescription ): Column[] {
 		errors: {},
 	} ).map( ( field ) => ( {
 		...field,
-		enableSorting: false,
-		enableHiding: false,
-		filterBy: false as const,
+		...FIXED_COLUMN,
 	} ) );
 	const { range } = list;
 	if ( undefined !== range ) {
@@ -36,9 +44,7 @@ export function columnsOf( list: ListDescription ): Column[] {
 			label: range.label,
 			type: 'text',
 			getValue: ( { item }: { item: Row } ) => spanned( item, range ),
-			enableSorting: false,
-			enableHiding: false,
-			filterBy: false as const,
+			...FIXED_COLUMN,
 		} );
 	}
 	return columns;

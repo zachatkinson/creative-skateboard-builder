@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Words\GraphicEmailWords;
 use PHPUnit\Framework\TestCase;
 
@@ -29,13 +30,12 @@ final class WordsNumbersTest extends TestCase {
 	}
 
 	public function test_no_word_asks_wordpress_for_a_number_directly(): void {
-		foreach ( array( 'Words', 'Order' ) as $folder ) {
-			foreach ( (array) glob( __DIR__ . '/../../../src/' . $folder . '/*.php' ) as $file ) {
-				if ( 'PlainNumber.php' === basename( (string) $file ) ) {
-					continue; // The one home.
-				}
-				self::assertStringNotContainsString( 'number_format_i18n(', (string) file_get_contents( (string) $file ), $folder . '/' . basename( (string) $file ) );
+		// Every file under each folder, Order/Email/ too (the 1.14.0 audit's TUNIT-14).
+		foreach ( array_merge( SourceCode::files( 'src/Words' ), SourceCode::files( 'src/Order' ) ) as $file ) {
+			if ( 'src/Words/PlainNumber.php' === $file ) {
+				continue; // The one home.
 			}
+			self::assertStringNotContainsString( 'number_format_i18n(', SourceCode::code( $file ), $file );
 		}
 	}
 }

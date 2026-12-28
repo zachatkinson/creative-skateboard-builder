@@ -25,12 +25,14 @@ import { drawnEdit } from './drawn';
 import { describe } from './printed';
 import { orBack, standIn } from './stand-in';
 import { post, release } from './list-post';
-import { takeOver, write } from './inputs';
+import { write } from './inputs';
+import { takeOver } from './take-over';
 import { guard } from './leaving';
 import { grouped } from './radios';
 import { followed, offerAll } from './offered';
 import { summarise } from './summary';
 import { keepMenusNamed } from './row-names';
+import { SERVER } from './classes';
 
 /** What DataForm is drawn with. */
 export type Drawn = {
@@ -71,9 +73,7 @@ function listsOf( description: Description ): Map< string, ListDescription > {
  * @throws {Error} A mount with no server controls.
  */
 function serverOf( kit: HTMLElement, description: Description ): HTMLElement {
-	const server = kit.querySelector< HTMLElement >(
-		':scope > .cbuild-form__server'
-	);
+	const server = kit.querySelector< HTMLElement >( `:scope > ${ SERVER }` );
 	if ( null === server ) {
 		throw new Error(
 			`The form ${ description.id } has no server controls to write to.`

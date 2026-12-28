@@ -66,7 +66,7 @@ final class PicturesVerdict {
 			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
 		}
 		if ( PictureHealth::FAILED === $verdict['code'] ) {
-			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), sprintf( /* translators: %s: the log's source, creative-skateboard-builder. */ __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under %s. This clears once a picture is drawn.', 'creative-skateboard-builder' ), Options::LOG_SOURCE ), '' );
 		}
 		// Cowork's M7 review, F2: a part whose layer image has no resized copy is drawn from the full-size file (D-209).
 		$parts      = null === $this->renditions ? array() : ( $this->renditions )()->unrenderedParts();
@@ -81,7 +81,7 @@ final class PicturesVerdict {
 			if ( ! self::writesOne() ) {
 				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "%s" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
 			} elseif ( false !== get_transient( Options::RENDITIONS_FAILED ) ) {
-				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "%s" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
+				$says = ListWords::sentences( $says, sprintf( /* translators: 1: the log's source, creative-skateboard-builder. 2: the Catalogue check's button, Read every part again. */ __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under %1$s. Once it is fixed, "%2$s" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ), Options::LOG_SOURCE, ReindexButton::label() ) );
 			} else {
 				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( '"%s" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
 			}

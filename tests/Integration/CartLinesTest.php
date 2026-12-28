@@ -307,8 +307,11 @@ final class CartLinesTest extends CartTestCase {
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
 		do_action( 'woocommerce_check_cart_items' );
 		self::assertSame( 'Complete cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', self::errors()[0] );
-		$data = apply_filters( 'woocommerce_get_item_data', array(), WC()->cart->get_cart()[ $key ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
-		self::assertNotContains( 'cbuild_build_place', array_column( $data, 'raw_key' ) );
+		// The 1.14.0 audit's TPHP-5: named as before, and no entry under Build, as two builds' lines are checked above.
+		$item = WC()->cart->get_cart()[ $key ];
+		self::assertSame( 'Complete', apply_filters( 'woocommerce_cart_item_name', 'Complete', $item, $key ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+		$data = apply_filters( 'woocommerce_get_item_data', array(), $item ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- as above.
+		self::assertNotContains( 'Build', array_column( $data, 'key' ) );
 	}
 
 	public function test_a_build_the_shop_would_no_longer_sell_stops_the_order_and_stays(): void {

@@ -74,7 +74,7 @@ final class ListViews implements Hookable {
 	 * @return mixed
 	 */
 	public function views( mixed $views ): mixed {
-		return self::view( $views, ToApproveKeys::PARAM, Links::ordersUrl( ... ), __( 'Graphics to approve', 'creative-skateboard-builder' ), ( $this->approve )()->count() );
+		return self::view( $views, ToApproveKeys::PARAM, Links::ordersUrl( ... ), ListNames::approve(), ( $this->approve )()->count() );
 	}
 
 	/**
@@ -87,7 +87,7 @@ final class ListViews implements Hookable {
 	 * @return mixed
 	 */
 	public function decks( mixed $views ): mixed {
-		return self::view( $views, Links::DECKS, Links::decksUrl( ... ), __( 'Decks that take a graphic', 'creative-skateboard-builder' ), ( $this->standing )()->decks() );
+		return self::view( $views, Links::DECKS, Links::decksUrl( ... ), ListNames::decks(), ( $this->standing )()->decks() );
 	}
 
 	/**
