@@ -555,7 +555,7 @@ describe( 'the store', () => {
 			div.insertAdjacentHTML(
 				'beforeend',
 				( linked
-					? '<p class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></p>'
+					? '<span class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></span>'
 					: '' ) +
 					'<div class="cbuild-width__sizing"><dialog class="cbuild-width__guide" open><a class="cbuild-width__close" href="/">Close</a></dialog></div>'
 			);

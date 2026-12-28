@@ -308,7 +308,7 @@ final class BuilderStepTest extends IntegrationTestCase {
 	 */
 	public function test_the_closed_width_guide_is_a_link_to_itself_open_and_draws_neither_its_table_nor_its_help(): void {
 		$dom  = self::dom( $this->kitPage( array() ) );
-		$link = $dom->query( '//div[contains(@class,"cbuild-width__options")]/p[contains(@class,"cbuild-width__ask")][not(@hidden)]/a' )->item( 0 );
+		$link = $dom->query( '//div[contains(@class,"cbuild-width__options")]/span[contains(@class,"cbuild-width__ask")][not(@hidden)]/a' )->item( 0 );
 		self::assertInstanceOf( \DOMElement::class, $link, '"I don\'t know", among the widths' );
 		self::assertSame( 'I don\'t know', trim( $link->textContent ) );
 		self::assertSame( 'nofollow', $link->getAttribute( 'rel' ) );
@@ -329,7 +329,7 @@ final class BuilderStepTest extends IntegrationTestCase {
 			self::assertInstanceOf( \DOMElement::class, $close, $case . ': Close' );
 			self::assertSame( 'Close', trim( $close->textContent ) );
 			self::assertStringNotContainsString( '_fit', rawurldecode( $close->getAttribute( 'href' ) ), $case . ': Close goes to the step with it closed' );
-			self::assertSame( 1, $open->query( '//p[contains(@class,"cbuild-width__ask")][not(@hidden)]' )->length, $case . ': "I don\'t know" stays, for focus to come back to' );
+			self::assertSame( 1, $open->query( '//span[contains(@class,"cbuild-width__ask")][not(@hidden)]' )->length, $case . ': "I don\'t know" stays, for focus to come back to' );
 			self::assertSame( 2, $open->query( $guide . '//fieldset[contains(@class,"cbuild-width__help")]' )->length, $case . ': by shoe size and by height' );
 			self::assertGreaterThan( 0, $open->query( $guide . '//table/tbody/tr' )->length, $case . ': the table' );
 		}

@@ -64,7 +64,7 @@ let page: HTMLElement;
 beforeEach( () => {
 	page = document.createElement( 'div' );
 	page.innerHTML =
-		'<p class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></p><a class="elsewhere" href="/">Elsewhere</a>';
+		'<span class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></span><a class="elsewhere" href="/">Elsewhere</a>';
 	document.body.append( page );
 	rooted( page );
 	navigator.go.mockClear();

@@ -7,12 +7,15 @@
 @use "tokens" as *;
 
 /* The sizing chart "I don't know" opens (#420, D-4124): a modal dialog with the script, at a phone's width less a margin
-   and no taller than the screen, scrolled within. Without it, the server draws it open in the page, in place. */
+   and no taller than the screen, scrolled within. Without it, the server draws it open in the page, in place. Its
+   margin and padding are the screen's, never the text's: at 320 px with the text at 200 %, a rem's would leave the
+   table's longest French words past the screen (D-3783). The sizes are the content's: 90vw and the padding's 6vw. A
+   modal is centred in the page's width, which a phone widens to a theme's header the large text pushes past the
+   screen: its right edge is the screen's, so it is centred on what is in view. Its height is the browser's own cap. */
 :where(.cbuild-width__guide) {
-	box-sizing: border-box;
-	max-inline-size: min(36rem, calc(100vw - 2rem));
-	max-block-size: calc(100dvh - 2rem);
-	padding: var(--cbuild-gap);
+	inset-inline-end: calc(100% - 100vw);
+	max-inline-size: min(36rem, 90vw);
+	padding: min(var(--cbuild-gap), 3vw);
 	border: 1px solid var(--cbuild-line);
 	border-radius: var(--cbuild-radius);
 	background: var(--cbuild-ground);
@@ -31,11 +34,6 @@
 /* At a class's weight, as a theme's heading margins come at an element's. */
 .cbuild-width__heading {
 	margin-block: 0 var(--cbuild-gap-small);
-}
-
-/* "I don't know", a chip among the widths. */
-:where(.cbuild-width__ask) {
-	margin: 0;
 }
 
 /* Close, at the chart's top end, a target of the builder's size. */

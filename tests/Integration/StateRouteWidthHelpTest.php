@@ -93,7 +93,8 @@ final class StateRouteWidthHelpTest extends StateRouteCase {
 		self::assertSame( array(), $closed['rows'] );
 		self::assertSame( array(), $closed['help']['charts'] );
 		self::assertSame( '', $closed['caption'] );
-		self::assertSame( 'Not sure? Help me pick a width', $closed['summary'], 'the link\'s words' );
+		self::assertSame( 'I don\'t know', $closed['summary'], 'the link\'s words (#420)' );
+		self::assertSame( '', $closed['heading'], 'no chart, no heading' );
 		self::assertTrue( $closed['ask']['shown'] );
 		self::assertStringContainsString( 'cbuild[_fit]=open', rawurldecode( $closed['ask']['url'] ) );
 
@@ -105,6 +106,11 @@ final class StateRouteWidthHelpTest extends StateRouteCase {
 		self::assertStringNotContainsString( '_fit', rawurldecode( $open['url'] ), 'the open guide is not the build\'s address' );
 		$guide = $this->answer( array( 'cbuild' => array( 'step' => 'deck', '_fit' => 'open' ) ) )['view']['step']['shelf']['width']['guide'];
 		self::assertNotSame( array(), $guide['rows'] );
-		self::assertSame( array( 'shown' => false, 'url' => '' ), $guide['ask'] );
+		// From 1.14.0 "I don't know" stays beside the widths while its chart is open, for focus to come back to, and the
+		// chart, a dialog, has its heading and a Close back to the step with it closed (#420, D-4124).
+		self::assertTrue( $guide['ask']['shown'] );
+		self::assertSame( 'Help me pick a width', $guide['heading'] );
+		self::assertSame( 'Close', $guide['close']['text'] );
+		self::assertStringNotContainsString( '_fit', rawurldecode( $guide['close']['url'] ) );
 	}
 }
