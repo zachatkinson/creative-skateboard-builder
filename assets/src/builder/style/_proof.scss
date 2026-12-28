@@ -19,9 +19,11 @@
 	font-size: inherit;
 }
 
+/* Nothing on it moves, so a swipe on it scrolls the review: the editor's deck takes every touch (ROT-F-401, D-4137). */
 :where(.cbuild-proof__deck) {
 	max-inline-size: min(12rem, 100%);
 	margin-inline: 0;
+	touch-action: auto;
 }
 
 :where(.cbuild-proof__note) {

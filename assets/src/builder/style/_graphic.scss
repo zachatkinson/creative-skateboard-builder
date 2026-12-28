@@ -137,14 +137,18 @@
 	// prettier-ignore
 	--cbuild-graphic-room: max(12rem, min(70vh, 100svh - var(--cbuild-stage-size, 0px) - var(--cbuild-bar-size, 0px) - 2 * var(--cbuild-gap)));
 
-	display: grid;
-	grid-template-columns: minmax(0, max-content) minmax(min(100%, 10rem), 1fr);
+	display: flex;
+	flex-wrap: wrap;
 	gap: var(--cbuild-gap-small) var(--cbuild-gap);
 	align-items: start;
 }
 
+/* Beside the deck where 10rem of it fits, else under it, so the deck keeps its width: as a grid's second column its
+   least width was the editor's whole at 320 px with the text at 200 %, and the deck's none (WCAG 1.4.10; ROT-F-701,
+   D-4138). */
 :where(.cbuild-graphic__side) {
 	display: grid;
+	flex: 1 1 10rem;
 	gap: var(--cbuild-gap-small);
 	min-inline-size: 0;
 }
