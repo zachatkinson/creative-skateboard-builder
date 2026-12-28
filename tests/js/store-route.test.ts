@@ -341,6 +341,31 @@ describe( 'the store', () => {
 		expect( replaced ).not.toHaveBeenCalled();
 	} );
 
+	// The 1.14.0 rotation's ROT-F-501: the skip link, a link to the step's heading, makes a history entry, and the
+	// browser fires popstate for it, so the builder asked the route again for the build it shows, and moved focus to
+	// any error summary. An entry whose address differs only in its fragment is the page it shows: nothing is asked.
+	it( 'asks nothing when the shopper goes back or on to an address that differs only in its fragment', async () => {
+		link( '/?cbuild%5Bstep%5D=deck' );
+		actions.follow(
+			new MouseEvent( 'click', { cancelable: true, button: 0 } )
+		);
+		await settle();
+		const asked = fetched.length;
+		state.status = 'As it was.';
+		const shown = window.location.pathname + window.location.search;
+		window.history.pushState( null, '', shown + '#cbuild-heading' );
+		actions.back();
+		window.history.replaceState( null, '', shown );
+		actions.back();
+		await settle();
+		expect( fetched ).toHaveLength( asked );
+		expect( state.status ).toBe( 'As it was.' );
+		// An address that moved is asked as ever.
+		window.history.replaceState( null, '', '/?page_id=25' );
+		actions.back();
+		expect( fetched ).toHaveLength( asked + 1 );
+	} );
+
 	it( 'reloads the page it went back to when the route fails', async () => {
 		route.reply = () => answer( null, 500 );
 		const reloaded = vi

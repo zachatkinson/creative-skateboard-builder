@@ -38,6 +38,9 @@ test.describe( 'The builder without JavaScript', () => {
 		await next( page, 'Next: Trucks' );
 		const summary = page.locator( '.cbuild-errors' );
 		await expect( summary ).toBeVisible();
+		// The 1.14.0 rotation's ROT-F-402: the summary takes focus on the page the server answers with, as the spec's
+		// "an error summary that takes focus" has it, not only after a move in the page.
+		await expect( summary ).toBeFocused();
 		await expect(
 			summary.getByRole( 'link', {
 				name: 'Deck: nothing is chosen yet. Choose a part.',

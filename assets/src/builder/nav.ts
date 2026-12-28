@@ -57,6 +57,37 @@ let narrowing: boolean | undefined;
 let picking = false;
 
 /**
+ * The address the builder shows, as its path and query and its fragment apart: noted at the start and at each entry
+ * the navigator makes, so a Back or Forward that changes the fragment alone, to or from the skip link's entry, asks
+ * nothing (ROT-F-501, D-4133). Unknown until then, when every Back asks.
+ */
+let shownAt: { page: string; fragment: string } | undefined;
+
+/**
+ * Note the address the builder shows now.
+ */
+export function noteAddress(): void {
+	shownAt = {
+		page: window.location.pathname + window.location.search,
+		fragment: window.location.hash,
+	};
+}
+
+/**
+ * Whether a Back or Forward is to another page of the builder than the one it shows, noting the address: not where the
+ * fragment alone has changed.
+ */
+export function moved(): boolean {
+	const was = shownAt;
+	noteAddress();
+	return (
+		undefined === was ||
+		was.page !== shownAt?.page ||
+		was.fragment === shownAt.fragment
+	);
+}
+
+/**
  * The page's config, as the server wrote it for the builder: the navigator's and the add's (F3-10).
  */
 export function pageConfig(): Partial< Config > {
@@ -139,8 +170,14 @@ export function nav( state: State ): Navigator {
 				// The same words twice, a second late answer's, are said again (F3-3).
 				sayAgain( state, 'status', message );
 			},
-			push: ( url ) => window.history.pushState( null, '', url ),
-			replace: ( url ) => window.history.replaceState( null, '', url ),
+			push: ( url ) => {
+				window.history.pushState( null, '', url );
+				noteAddress();
+			},
+			replace: ( url ) => {
+				window.history.replaceState( null, '', url );
+				noteAddress();
+			},
 		} );
 	}
 	return navigator;
@@ -186,5 +223,6 @@ export function picks(): void {
 export function resetNav(): void {
 	navigator = undefined;
 	picking = false;
+	shownAt = undefined;
 	narrowing = undefined;
 }

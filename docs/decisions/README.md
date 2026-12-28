@@ -55,6 +55,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4129 · A kept time that names no real time reads as none, and an order still holds a graphic whose time does not read · 2026-12-28](D-4129.md)
 - [D-4130 · The editor's requests and the cart's add have LIMIT ms, as the state route's · 2026-12-28](D-4130.md)
 - [D-4131 · The graphic editor's refusals are said again when they repeat · 2026-12-28](D-4131.md)
+- [D-4132 · The error summary takes focus on a page drawn with it · 2026-12-28](D-4132.md)
+- [D-4133 · A Back or Forward that changes the fragment alone asks the state route nothing · 2026-12-28](D-4133.md)
 - [D-4140 · The Orders list's screens and address are written once, in Support\OrdersListAddress · 2026-12-23](D-4140.md)
 - [D-4141 · The Overview's product, new-product and settings addresses are written once, in Links · 2026-12-23](D-4141.md)
 - [D-4142 · The list views are a hookable of their own, Admin scope, their services waiting for their first ask, and the boot ceiling is 63 · 2026-12-23](D-4142.md)

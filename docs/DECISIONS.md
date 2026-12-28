@@ -620,6 +620,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4123 · Fill to edges is a quick button beside the turns, out of Adjust · 2026-12-28](decisions/D-4123.md)
 - [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](decisions/D-4124.md)
 - [D-4130 · The editor's requests and the cart's add have LIMIT ms, as the state route's · 2026-12-28](decisions/D-4130.md)
+- [D-4133 · A Back or Forward that changes the fragment alone asks the state route nothing · 2026-12-28](decisions/D-4133.md)
 
 ### Accessibility
 
@@ -691,6 +692,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
 - [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
 - [D-4131 · The graphic editor's refusals are said again when they repeat · 2026-12-28](decisions/D-4131.md)
+- [D-4132 · The error summary takes focus on a page drawn with it · 2026-12-28](decisions/D-4132.md)
 
 ### Motion
 
@@ -2724,6 +2726,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4132 to D-4139
+- D-4134 to D-4139
 - D-4167 to D-4169
 - D-4179 to D-4189
