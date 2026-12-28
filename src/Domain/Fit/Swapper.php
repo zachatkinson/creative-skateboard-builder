@@ -239,10 +239,8 @@ final readonly class Swapper {
 	 * @param Part   $part   The part.
 	 */
 	private function may( Kit $kit, Picks $others, string $slot, Part $part ): bool {
-		if ( ! $part->inStock ) {
-			return false;
-		}
 		$quantity = $this->engine->quantity( $kit, $slot, $part );
+		// Available first: a part sold out or short is no swap, and is judged by no rule.
 		return ( new Option( $part, array(), $quantity ) )->available() && Severity::Fits === ( new Option( $part, $this->engine->judge( $kit, $slot, $part, $others ), $quantity ) )->severity;
 	}
 
