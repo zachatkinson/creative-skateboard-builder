@@ -6260,6 +6260,12 @@ msgstr "Ajoutez votre image"
 msgid "Add your artwork to “%s”"
 msgstr "Ajoutez votre image à « %s »"
 
+#. translators: 1: the button's words, "Add artwork to this board", 2: a deck's name.
+#: src/Words/ArtRequiredWords.php:53
+#, php-format
+msgid "%1$s: “%2$s”"
+msgstr "%1$s : « %2$s »"
+
 #: src/Words/ArtRequiredWords.php:61
 msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
 msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l’étape de la planche, puis ajoutez la planche complète au panier."
