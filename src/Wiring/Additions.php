@@ -59,7 +59,7 @@ final class Additions {
 			self::saved(),
 			self::health(),
 			self::graphics(),
-			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
+			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) )->withLogger( $c->lazy( Port\Logger::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}
 

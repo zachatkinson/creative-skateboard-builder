@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\AbilityAssertions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
 use WP_Ability;
 use WP_Error;
@@ -107,6 +108,34 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 		self::assertSame( array_fill( 0, 25, 'ok' ), $runs( 'creative-skateboard-builder/price-build', 25 ), 'the shop\'s own tools are never counted' );
+	}
+
+	// The 1.14.0 rotation read's ROT-A-301: a throw the abilities did not expect reached WordPress's own catch, which
+	// answers with the failure's message to anyone signed in, and the plugin logged nothing. Each build ability answers
+	// `cbuild_unavailable` as the state route does (D-1120), and logs the class and code once, never the message.
+	public function test_a_failure_the_abilities_did_not_expect_is_answered_unavailable_and_logged_once(): void {
+		$broken = static function (): never {
+			throw new \RuntimeException( 'internal detail' );
+		};
+		add_filter( 'cbuild_price_context', $broken );
+		LogCollector::$lines = array();
+		try {
+			$answers = array(
+				self::ability( CheckBuildAbility::NAME )->execute( array( 'kit' => $this->kit ) ),
+				self::ability( PriceBuildAbility::NAME )->execute( array( 'kit' => $this->kit ) ),
+			);
+		} finally {
+			remove_filter( 'cbuild_price_context', $broken );
+		}
+		foreach ( $answers as $answer ) {
+			self::assertInstanceOf( WP_Error::class, $answer );
+			self::assertSame( 'cbuild_unavailable', $answer->get_error_code() );
+			self::assertStringNotContainsString( 'internal detail', $answer->get_error_message() );
+		}
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'An ability could not answer.' ) ) );
+		self::assertCount( 1, $logged, 'logged once an hour for its class' );
+		self::assertStringContainsString( 'RuntimeException', $logged[0] );
+		self::assertStringNotContainsString( 'internal detail', $logged[0] );
 	}
 
 	public function test_both_are_registered_read_only_in_the_plugins_category_and_take_a_kit_and_its_picks(): void {
