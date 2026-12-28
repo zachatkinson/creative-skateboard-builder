@@ -160,4 +160,67 @@ final class BuildTabQueriesTest extends BuildTabCase {
 		$this->panel( KitFactory::kit( 'Warm' ) );
 		self::assertSame( $queries( $one, 'Category 1-0' ), $queries( $seven, 'Ply 6' ), 'twenty-one terms ask what one asks' );
 	}
+
+	// The rotation read's ROT-A-101: each preset's rider photo asked its thumbnail alone, its attachment and its meta
+	// read a preset at a time. They are read with the products the tab names, so six photos ask what one asks.
+	public function test_the_presets_photos_are_read_together_however_many_there_are(): void {
+		$this->signedInAs( 'shop_manager' );
+		$photos = array();
+		for ( $n = 0; $n < 6; $n++ ) {
+			$photo = self::factory()->attachment->create_object(
+				array(
+					'file'           => 'rider-' . $n . '.jpg',
+					'post_mime_type' => 'image/jpeg',
+				)
+			);
+			wp_update_attachment_metadata(
+				$photo,
+				array(
+					'width'  => 1200,
+					'height' => 800,
+					'file'   => 'rider-' . $n . '.jpg',
+					'sizes'  => array(
+						'thumbnail' => array(
+							'file'      => 'rider-' . $n . '-150x150.jpg',
+							'width'     => 150,
+							'height'    => 150,
+							'mime-type' => 'image/jpeg',
+						),
+					),
+				)
+			);
+			$photos[] = $photo;
+		}
+		$kit     = static function ( int $presets ) use ( $photos ): \WC_Product {
+			$rows = array();
+			for ( $n = 0; $n < $presets; $n++ ) {
+				$rows[] = array(
+					'name'  => 'Rider ' . $n,
+					'image' => (string) $photos[ $n ],
+					'picks' => array(),
+				);
+			}
+			return KitFactory::kit(
+				'Riders ' . $presets,
+				array(
+					Options::META_KIT_PRESETS => array(
+						'schema_version' => 1,
+						'presets'        => $rows,
+					),
+				)
+			);
+		};
+		$queries = function ( \WC_Product $product, string $thumbnail ): int {
+			global $wpdb;
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			self::assertStringContainsString( $thumbnail, $this->panel( $product ) );
+			return $wpdb->num_queries - $before;
+		};
+		$one = $kit( 1 );
+		$six = $kit( 6 );
+		// The first draw in the process reads what later draws keep in memory, whichever kit it is.
+		$this->panel( KitFactory::kit( 'Warm' ) );
+		self::assertSame( $queries( $one, 'rider-0-150x150.jpg' ), $queries( $six, 'rider-5-150x150.jpg' ), 'six photos ask what one asks' );
+	}
 }

@@ -28,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NamedTerms;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Page;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Picture;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PostedTab;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\PresetPhotos;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Presets;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Rules;
@@ -289,8 +290,9 @@ final class BuildTab {
 		}
 		$this->shown = $shown;
 		$known       = array_column( Cards::rows( $stored[ Codes::SLOTS ] ?? null, 'slots' ), 'key' );
-		// Every product the Slots and Presets cards name, read together before they draw (ALL-A-2, D-2970).
-		Primed::posts( NamedProducts::ids( $shown[ Codes::SLOTS ], $shown[ Codes::PRESETS ] ), true, true );
+		// Every product the Slots and Presets cards name, read together before they draw (ALL-A-2, D-2970), and from
+		// 1.14.0 the presets' rider photos with them, whose thumbnails read their meta (ROT-A-101).
+		Primed::posts( array( ...NamedProducts::ids( $shown[ Codes::SLOTS ], $shown[ Codes::PRESETS ] ), ...PresetPhotos::ids( $shown[ Codes::PRESETS ] ) ), true, true );
 		// And every term the Slots card names: a slot's one category, brand or value no longer asks a query of its own
 		// (the 1.11.0 audit's ALL-A-6, D-3313).
 		Primed::terms( NamedTerms::ids( $shown[ Codes::SLOTS ] ) );
