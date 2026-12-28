@@ -133,7 +133,7 @@ final class ReviewWarningTest extends IntegrationTestCase {
 		self::assertCount( 1, $said, 'the wheels\' warning, once' );
 		self::assertSame( 'Wheels', $said[0]['key'] );
 		self::assertSame( "Needs \u{00BC}\u{2033} risers with your trucks", $said[0]['value'] );
-		self::assertSame( 1, preg_match( '#\ANeeds ¼″ risers with your trucks <a href="([^"]+)">Choose risers</a>\z#u', $said[0]['display'], $found ), $said[0]['display'] );
+		self::assertSame( 1, preg_match( '#\ANeeds ¼″ risers with your trucks <a href="([^"]+)" aria-label="Choose risers: [^"]*">Choose risers</a>\z#u', $said[0]['display'], $found ), $said[0]['display'] );
 		self::assertStringContainsString( 'cbuild%5Bstep%5D=risers', $found[1], 'to the risers step' );
 		self::assertSame( array(), $this->said( $this->picks ), 'nothing to say with the riser' );
 	}
