@@ -121,4 +121,14 @@ final class BuildExportTest extends TestCase {
 		self::assertSame( 'JPY 6.05/3', self::item( new SavedPrices( 'JPY', array(), 6050, 3 ), true, 2 )['data'][5]['value'] ?? null );
 		self::assertSame( array( 'Name', 'Kit', 'Parts', 'Assembly', 'Saved first', 'Saved last' ), array_column( self::item( null )['data'], 'name' ) );
 	}
+
+	/**
+	 * A build saved with decimals below nothing, as only a forged or broken row holds, is read as `MinorUnits::to()`
+	 * reads any amount, at none, where the export took it times ten (the 1.14.0 audit's DOM-10; D-1211, one place
+	 * applies the currency's decimals). It covers the total and a line; the shop's own decimals are the test above.
+	 */
+	public function test_prices_saved_with_decimals_below_nothing_are_read_at_none(): void {
+		$data = self::item( new SavedPrices( 'JPY', array( 'deck' => 6050 ), 6050, -1 ), true, 2 )['data'];
+		self::assertSame( array( 'Product 101: JPY 6050.0/0', 'JPY 6050.0/0' ), array( $data[4]['value'] ?? null, $data[5]['value'] ?? null ) );
+	}
 }

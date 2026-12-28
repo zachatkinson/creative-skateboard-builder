@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
 use CreativeBranding\SkateboardBuilder\Admin\Import\DryRunWords;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
@@ -166,8 +167,7 @@ final class SpecsCommand {
 				array(
 					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
 					DryRunWords::changed( $changed ),
-					/* translators: %s: how many parts the file would leave as they are. */
-					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), PlainNumber::of( $same ) ),
+					ImportCountWords::same( $same ),
 					/* translators: %s: how many of the file's rows cannot be read. */
 					sprintf( _n( '%s row cannot be read.', '%s rows cannot be read.', $summary['rows'], 'creative-skateboard-builder' ), PlainNumber::of( $summary['rows'] ) ),
 				)
@@ -185,10 +185,8 @@ final class SpecsCommand {
 		$said      = ListWords::sentencesOf(
 			array(
 				__( 'Imported.', 'creative-skateboard-builder' ),
-				/* translators: %s: how many parts the import changed. */
-				sprintf( _n( '%s part changed.', '%s parts changed.', $state->changed, 'creative-skateboard-builder' ), PlainNumber::of( $state->changed ) ),
-				/* translators: %s: how many parts were already as the file has them. */
-				sprintf( _n( '%s part was already as the file has it.', '%s parts were already as the file has them.', $state->same, 'creative-skateboard-builder' ), PlainNumber::of( $state->same ) ),
+				ImportCountWords::changedDone( $state->changed ),
+				ImportCountWords::sameDone( $state->same ),
 				/* translators: %s: how many of the file's rows were not written. */
 				sprintf( _n( '%s row was not written.', '%s rows were not written.', $unwritten, 'creative-skateboard-builder' ), PlainNumber::of( $unwritten ) ),
 			)

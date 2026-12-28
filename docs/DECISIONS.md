@@ -204,6 +204,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-2371 · A kit's slot order changes no answer: the riser is judged with the wheels, and the bundled bearings are found on both slots · 2026-12-08](decisions/D-2371.md)
 - [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](decisions/D-3967.md)
 - [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](decisions/D-4095.md)
+- [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](decisions/D-4117.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -371,6 +372,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4111 · WooCommerce Home's task is added at once where the builder's admin hooks are built after `init`, amending D-4073 · 2026-12-23](decisions/D-4111.md)
 - [D-4112 · The Products list names its view of the decks that take a graphic, as the Orders list does · 2026-12-23](decisions/D-4112.md)
 - [D-4113 · Kits that set their own features is drawn as the shut cards above it, amending D-4075 · 2026-12-23](decisions/D-4113.md)
+- [D-4118 · A kit with no settings stored differs from the shop where the defaults it reads do · 2026-12-23](decisions/D-4118.md)
 - [D-4149 · The Build tab's rules are the domain's fit rules, in RuleKeys · 2026-12-23](decisions/D-4149.md)
 - [D-4156 · The kits that differ card is its own class, Settings\KitsDiffer · 2026-12-23](decisions/D-4156.md)
 - [D-4159 · The kit's document keys are listed once, by their names · 2026-12-23](decisions/D-4159.md)
@@ -607,6 +609,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4100 · The editor draws the bare deck in the proof's maple, whatever the theme · 2026-12-23](decisions/D-4100.md)
 - [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](decisions/D-4105.md)
 - [D-4107 · A riser card says whether it is enough for the wheels · 2026-12-23](decisions/D-4107.md)
+- [D-4116 · A middle brought back past seven digits moves toward the deck's middle, so a kept placement is kept again · 2026-12-23](decisions/D-4116.md)
 
 ### Accessibility
 
@@ -1111,6 +1114,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4002 · Past the start the page draws neither the guided start nor the ready builds, and the store loads the page for a view that shows one · 2026-12-21](decisions/D-4002.md)
 - [D-4050 · The stage shows once its own markup is read, before the panel's, and the board's layer is not preloaded · 2026-12-21](decisions/D-4050.md)
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](decisions/D-4081.md)
+- [D-4121 · The builder's styles back at 10,512 B: the release audit's dead rules paid for W3 · 2026-12-23](decisions/D-4121.md)
 - [D-4146 · The Overview has a benchmark at 2,000 parts, with HPOS on and off and 1 and 25 orders waiting · 2026-12-23](decisions/D-4146.md)
 
 ### Compatibility, upgrades and uninstall
@@ -1191,6 +1195,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3911 · A photo reading's transient names have one home the uninstall loads below the floor · 2026-12-21](decisions/D-3911.md)
 - [D-3912 · Install's repeated read, table names and the network file's mark each get one home on a 1.13.0 class · 2026-12-21](decisions/D-3912.md)
 - [D-3913 · Site Health escapes the space's action line where it writes it, from a 1.13.0 class · 2026-12-21](decisions/D-3913.md)
+- [D-4119 · The previous release's services list leaves off a class it names nowhere but its own file · 2026-12-23](decisions/D-4119.md)
+- [D-4120 · The route's rate limit and proxy header are written in RouteTerms from 1.14.0, so 1.15.0 can remove BuildTerms' copies · 2026-12-23](decisions/D-4120.md)
 - [D-4160 · The layer column requires its page reads; the two withLayers() keep 1.13.0's arguments · 2026-12-23](decisions/D-4160.md)
 
 ### Tooling, CI and tests
@@ -2697,4 +2703,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4097 to D-4099
 - D-4102 to D-4104
 - D-4109 to D-4110
-- D-4114 to D-4164
+- D-4114 to D-4115
+- D-4122 to D-4139

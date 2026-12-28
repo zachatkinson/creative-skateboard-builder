@@ -243,20 +243,27 @@ function cbuild_calls_walk( array $tokens ): Generator {
  * What one file's code reaches from outside each class.
  *
  * @param string $code The file's code.
- * @return array{names: array<string, true>, statics: array<string, true>, news: list<array{0: string, 1: int}>, declared: array<string, string>}
+ * @return array{names: array<string, true>, statics: array<string, true>, news: list<array{0: string, 1: int}>, declared: array<string, string>, classes: array<string, true>}
  *     The methods called by name on any receiver but `$this`, lower case; each `class::method` called statically on
  *     that exact class, lower case; each `new Name(` outside that class, the class lower case with the number of
- *     arguments passed; and the classes the file declares, lower case to as written.
+ *     arguments passed; the classes the file declares, lower case to as written; and every name it writes, resolved
+ *     as a class, lower case, with each namespaced name a string holds (DOM-8).
  */
 function cbuild_calls_in( string $code ): array {
 	$names    = array();
 	$statics  = array();
 	$news     = array();
 	$declared = array();
+	$written  = array();
 	$tokens   = cbuild_calls_tokens( $code );
 	$names_t  = cbuild_calls_name_tokens();
 	foreach ( cbuild_calls_walk( $tokens ) as $i => $at ) {
 		[ 'token' => $token, 'prev' => $prev, 'next' => $next, 'after' => $after, 'space' => $space, 'uses' => $uses, 'classes' => $classes ] = $at;
+		if ( $token->is( $names_t ) ) {
+			$written[ cbuild_calls_resolve( $token, $space, $uses ) ] = true;
+		} elseif ( $token->is( T_CONSTANT_ENCAPSED_STRING ) && 1 === preg_match( '/^\\\\?((?:[A-Za-z_]\w*\\\\+)+[A-Za-z_]\w*)/', substr( $token->text, 1, -1 ), $string ) ) {
+			$written[ strtolower( (string) preg_replace( '/\\\\+/', '\\', $string[1] ) ) ] = true;
+		}
 		if ( null !== $at['declares'] ) {
 			$declared[ $at['declares'][0] ] = $at['declares'][1];
 		} elseif ( $token->is( T_NEW ) && null !== $next && $next->is( $names_t ) && null !== $after && $after->is( '(' ) && ! in_array( strtolower( $next->text ), array( 'self', 'static', 'parent' ), true ) ) {
@@ -296,6 +303,7 @@ function cbuild_calls_in( string $code ): array {
 		'statics'  => $statics,
 		'news'     => $news,
 		'declared' => $declared,
+		'classes'  => $written,
 	);
 }
 
@@ -369,11 +377,17 @@ function cbuild_calls_constructions( string $root ): array {
 function cbuild_calls_narrow( array $services, string $root ): array {
 	$names   = array();
 	$statics = array();
+	$classes = array();
 	foreach ( cbuild_calls_files( $root ) as $file ) {
 		$found   = cbuild_calls_in( (string) file_get_contents( $file ) );
 		$names   = $found['names'] + $names;
 		$statics = $found['statics'] + $statics;
+		// The classes the file names, less those it declares: a class naming itself asks nothing of the container.
+		$classes = array_diff_key( $found['classes'], $found['declared'] ) + $classes;
 	}
+	// A class the release names in no file but its own is no service a callback can ask for: the container builds it,
+	// but nothing asks. Listed, it would keep itself, and its file, on every later release's list (DOM-8, D-4119).
+	$services = array_filter( $services, static fn( string $class ): bool => isset( $classes[ strtolower( $class ) ] ), ARRAY_FILTER_USE_KEY );
 	foreach ( $services as $class => $methods ) {
 		$services[ $class ] = array_filter(
 			$methods,

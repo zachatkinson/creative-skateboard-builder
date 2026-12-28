@@ -18,7 +18,8 @@ use function in_array;
  * The warnings in a validated build, by slot, in step order: what the step's cards, the review and the cart all say, so
  * none of them says a part fits that another says needs care (#410, D-4095). A rule's finding reads more than one slot,
  * and each part it reads carries it: it is said once, by its code, on the last of them in step order, the part picked
- * against the others (R3's on the wheels, not the trucks). Slot keys begin with a letter (`KeyPattern`), so reversing
+ * against the others: R3's on the wheels, not the trucks, and on the risers where risers too thin are picked and follow
+ * the wheels, as in the fresh kit's order, so the risers row says it in the riser's own words (D-4117). Slot keys begin with a letter (`KeyPattern`), so reversing
  * keeps them. A warning never keeps the build from the cart, so
  * `Validation::isValid()` does not read it. A class of its own, as `Validation` shipped before (D-1351).
  *

@@ -60,14 +60,8 @@ $-settle: 4s;
 
 /* The shelf's chips (D-241, D-247): a width is a button in the step's form, a chip a checkbox's label. Each is a
    pill, its count in the muted colour, drawn second to the step's one action whatever a theme does to a button.
-   Pressed or checked, it takes the accent; a width with nothing in stock is dimmed but stays a button. */
-:where(.cbuild-width, .cbuild-chips__group) {
-	margin: 0;
-	padding: 0;
-	border: 0;
-	min-inline-size: 0;
-}
-
+   Pressed or checked, it takes the accent; a width with nothing in stock is dimmed but stays a button. Their fieldsets'
+   reset is the base sheet's (FRT-802). */
 :where(.cbuild-width__legend, .cbuild-chips__legend, .cbuild-search__label) {
 	margin-block-end: var(--cbuild-gap-small);
 	padding: 0;

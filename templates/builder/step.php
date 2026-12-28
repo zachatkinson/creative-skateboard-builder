@@ -35,71 +35,7 @@ defined( 'ABSPATH' ) || exit;
 			<?php endforeach; ?>
 		</div>
 	</fieldset>
-	<fieldset class="cbuild-width" data-wp-bind--hidden="!state.view.step.shelf.width.shown" data-wp-class--cbuild-width--asking="state.view.step.shelf.width.asking">
-		<legend class="cbuild-width__legend" data-wp-text="state.view.step.shelf.width.legend"></legend>
-		<?php // Open while the step asks; once a width is chosen, its summary is that width with Change (spec: The deck's width first). ?>
-		<details class="cbuild-width__pick" data-wp-bind--open="state.view.step.shelf.width.asking">
-			<summary class="cbuild-width__chosen" data-wp-bind--hidden="state.view.step.shelf.width.asking"><span class="cbuild-width__text" data-wp-text="state.view.step.shelf.width.chosen"></span> <span class="cbuild-width__change" data-wp-text="state.view.step.shelf.width.change"></span></summary>
-			<?php // With a deck picked, Change says first what a new width does to it (#381, D-3966). ?>
-			<p class="cbuild-width__clears" data-wp-bind--hidden="!state.view.step.shelf.width.clears" data-wp-text="state.view.step.shelf.width.clears"></p>
-			<div class="cbuild-width__options">
-				<template data-wp-each--width="state.view.step.shelf.width.options" data-wp-each-key="context.width.value">
-					<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said" data-wp-bind--aria-pressed="context.width.pressed" data-wp-bind--disabled="context.width.disabled"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>
-				</template>
-			</div>
-			<?php // One way past the width for a shopper who knows the deck: every width's decks, at the search (#381, D-3801). ?>
-			<p class="cbuild-width__search" data-wp-bind--hidden="!state.view.step.shelf.width.search.shown"><span data-wp-text="state.view.step.shelf.width.search.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.search.url" data-wp-text="state.view.step.shelf.width.search.link"></a></p>
-			<?php
-			// "Not sure? Help me pick a width", by shoe size (spec: The deck's width first). Closed, a link to it open, which
-			// the store follows in place and works without the script; its table and help are drawn only open, so a page
-			// whose shopper never opens it does not send them (D-4000).
-			?>
-			<p class="cbuild-width__ask" data-wp-bind--hidden="!state.view.step.shelf.width.guide.ask.shown"><a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.guide.ask.url" data-wp-text="state.view.step.shelf.width.guide.summary"></a></p>
-			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.open" data-wp-bind--open="state.view.step.shelf.width.guide.open">
-				<summary data-wp-text="state.view.step.shelf.width.guide.summary"></summary>
-				<table class="cbuild-width__table">
-					<caption class="screen-reader-text" data-wp-text="state.view.step.shelf.width.guide.caption"></caption>
-					<thead>
-						<tr>
-							<th scope="col" data-wp-text="state.view.step.shelf.width.guide.shoe"></th>
-							<th scope="col" data-wp-text="state.view.step.shelf.width.guide.width"></th>
-						</tr>
-					</thead>
-					<tbody>
-						<template data-wp-each--row="state.view.step.shelf.width.guide.rows" data-wp-each-key="context.row.shoe">
-							<tr>
-								<th scope="row" data-wp-text="context.row.shoe"></th>
-								<td data-wp-text="context.row.width"></td>
-							</tr>
-						</template>
-					</tbody>
-				</table>
-				<?php // "Help me pick a width": a button of the step's form for each row, and the server's answer (#381, D-3885). ?>
-				<p data-wp-text="state.view.step.shelf.width.guide.help.intro"></p>
-				<template data-wp-each--chart="state.view.step.shelf.width.guide.help.charts" data-wp-each-key="context.chart.key">
-					<fieldset class="cbuild-width__help">
-						<legend class="cbuild-width__legend" data-wp-text="context.chart.legend"></legend>
-						<div class="cbuild-width__fits">
-							<template data-wp-each--fit="context.chart.options" data-wp-each-key="context.fit.value">
-								<button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.shelf.width.guide.help.name" data-wp-bind--value="context.fit.value" data-wp-bind--aria-pressed="context.fit.pressed" data-wp-text="context.fit.text"></button>
-							</template>
-						</div>
-					</fieldset>
-				</template>
-				<p class="cbuild-width__fits"><button class="cbuild-chip" type="submit" data-wp-bind--name="state.view.step.shelf.width.guide.help.name" data-wp-bind--value="state.view.step.shelf.width.guide.help.common.value" data-wp-bind--aria-pressed="state.view.step.shelf.width.guide.help.common.pressed" data-wp-text="state.view.step.shelf.width.guide.help.common.text"></button></p>
-				<?php // The answer takes the page's focus where the page is drawn with it, as a reply without the script is (D-3885). ?>
-				<div class="cbuild-width__said" data-wp-bind--hidden="!state.view.step.shelf.width.guide.help.said.shown">
-					<p class="cbuild-width__why" tabindex="-1" data-wp-bind--autofocus="state.view.step.shelf.width.guide.help.said.shown" data-wp-text="state.view.step.shelf.width.guide.help.said.text"></p>
-					<p data-wp-text="state.view.step.shelf.width.guide.help.said.nearest"></p>
-					<div class="cbuild-width__fits">
-						<template data-wp-each--near="state.view.step.shelf.width.guide.help.said.widths" data-wp-each-key="context.near.value">
-							<?php require __DIR__ . '/width-button.php'; ?>
-						</template>
-					</div>
-				</div>
-			</details>
-		</details>
-	</fieldset>
+	<?php require __DIR__ . '/step-width.php'; ?>
 	<div class="cbuild-search" role="search" data-wp-bind--hidden="!state.view.step.shelf.search.shown">
 		<label class="cbuild-search__label" for="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::SEARCH ); ?>" data-wp-text="state.view.step.shelf.search.label"></label>
 		<span class="cbuild-search__row">
@@ -107,61 +43,7 @@ defined( 'ABSPATH' ) || exit;
 			<button class="cbuild-button cbuild-search__go" type="submit" data-wp-bind--hidden="state.live" data-wp-text="state.view.step.shelf.search.button"></button>
 		</span>
 	</div>
-	<?php // The chips and Sort: what narrows the list and what orders it, on one line on a desktop (#122). ?>
-	<div class="cbuild-step__tools">
-		<div class="cbuild-chips" data-wp-bind--hidden="!state.view.step.shelf.chips.shown" data-wp-class--cbuild-chips--folded="state.folded">
-			<?php // On a phone the cards come first: the chips wait behind this button once the script runs (spec: Phone). ?>
-			<button class="cbuild-button cbuild-chips__toggle" type="button" aria-controls="cbuild-chips-body" hidden data-wp-bind--hidden="!state.live" data-wp-bind--aria-expanded="!state.folded" data-wp-on--click="actions.filters" data-wp-text="state.view.step.shelf.chips.toggle"></button>
-			<div class="cbuild-chips__body" id="cbuild-chips-body">
-				<template data-wp-each--group="state.view.step.shelf.chips.groups" data-wp-each-key="context.group.key">
-					<fieldset class="cbuild-chips__group">
-						<legend class="cbuild-chips__legend" data-wp-text="context.group.legend"></legend>
-						<?php
-						// On a desktop the brand chips sit in one row, and "N more" opens the rest in place; without the script every
-						// chip shows (#98). Until the store has laid out chips an answer brought, the row shows its first line alone (D-405).
-						?>
-						<div class="cbuild-chips__options" data-wp-bind--id="context.group.more.id" data-wp-class--cbuild-chips__options--row="context.group.more.shown" data-wp-class--cbuild-chips__options--laying="state.laying" data-wp-watch="callbacks.row">
-							<template data-wp-each--chip="context.group.inputs" data-wp-each-key="context.chip.value">
-								<span class="cbuild-chips__chip" data-wp-class--cbuild-chips__chip--past="state.past">
-									<input class="cbuild-chips__control" type="checkbox" data-wp-bind--id="context.chip.id" data-wp-bind--name="context.chip.name" data-wp-bind--value="context.chip.value" data-wp-bind--checked="context.chip.checked" data-wp-bind--aria-label="context.chip.said" data-wp-on--change="actions.narrow">
-									<label class="cbuild-chip" data-wp-bind--for="context.chip.id"><span class="cbuild-chip__text" data-wp-text="context.chip.text"></span> <span class="cbuild-chip__count" data-wp-text="context.chip.count"></span></label>
-								</span>
-							</template>
-							<button class="cbuild-chips__more" type="button" hidden data-wp-bind--hidden="!state.rests" data-wp-class--cbuild-chips__more--idle="state.idle" data-wp-bind--aria-controls="context.group.more.id" data-wp-bind--aria-expanded="state.open" data-wp-on--click="actions.more" data-wp-text="state.rest"></button>
-						</div>
-					</fieldset>
-				</template>
-				<button class="cbuild-button cbuild-chips__apply" type="submit" data-wp-bind--hidden="state.live" data-wp-text="state.view.step.shelf.chips.apply"></button>
-			</div>
-		</div>
-		<?php
-		// Sort, on the chips' line on a desktop, the brands' on the deck step (#122). The count is said once, at the foot
-		// beside Show more (spec: 30 at a time).
-		?>
-		<div class="cbuild-step__bar" data-wp-bind--hidden="!state.view.step.shelf.sort.shown">
-			<label class="cbuild-sort">
-				<span class="cbuild-sort__label" data-wp-text="state.view.step.shelf.sort.label"></span>
-				<select class="cbuild-sort__select" data-wp-bind--name="state.view.step.shelf.sort.name" data-wp-bind--disabled="!state.view.step.shelf.sort.shown" data-wp-on--change="actions.narrow">
-					<template data-wp-each--sort="state.view.step.shelf.sort.options" data-wp-each-key="context.sort.value">
-						<option data-wp-bind--value="context.sort.value" data-wp-bind--selected="context.sort.selected" data-wp-text="context.sort.text"></option>
-					</template>
-				</select>
-			</label>
-			<button class="cbuild-button cbuild-sort__apply" type="submit" data-wp-bind--hidden="state.live" data-wp-text="state.view.step.shelf.sort.apply"></button>
-		</div>
-	</div>
-	<details class="cbuild-filters" data-wp-bind--open="state.view.step.filters.open" data-wp-bind--hidden="!state.view.step.filters.shown">
-		<summary class="cbuild-filters__heading" data-wp-text="state.view.step.filters.heading"></summary>
-		<template data-wp-each--group="state.view.step.filters.groups" data-wp-each-key="context.group.key">
-			<fieldset class="cbuild-filters__group">
-				<legend data-wp-text="context.group.legend"></legend>
-				<template data-wp-each--choice="context.group.options" data-wp-each-key="context.choice.value">
-					<button class="cbuild-filters__option" type="submit" data-wp-bind--name="context.group.name" data-wp-bind--value="context.choice.value" data-wp-bind--aria-pressed="context.choice.pressed" data-wp-text="context.choice.text"></button>
-				</template>
-				<button class="cbuild-filters__clear" type="submit" value="" data-wp-bind--name="context.group.name" data-wp-bind--hidden="!context.group.clear.shown" data-wp-text="context.group.clear.text"></button>
-			</fieldset>
-		</template>
-	</details>
+	<?php require __DIR__ . '/step-tools.php'; ?>
 	<?php
 	// The step's heading names its group: the count and the question, one name for the eye and the ear (D-269). While
 	// the deck step asks the width, there is nothing in it to show (spec: The deck's width first).

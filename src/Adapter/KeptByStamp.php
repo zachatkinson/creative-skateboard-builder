@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeepRules;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -75,7 +76,8 @@ final class KeptByStamp {
 			$this->facts,
 			static fn( string $key ): mixed => wp_cache_get( $key, Options::CACHE_GROUP ),
 			static function ( string $key, array $entry ): void {
-				wp_cache_set( $key, $entry, Options::CACHE_GROUP, HOUR_IN_SECONDS );
+				// phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime.CacheTimeUndetermined -- KeepRules::FOR, an hour, as the parts table believes an entry (D-289).
+				wp_cache_set( $key, $entry, Options::CACHE_GROUP, KeepRules::FOR );
 			}
 		) )->of( $kind, $context, $stamps, $read, $fresh );
 	}

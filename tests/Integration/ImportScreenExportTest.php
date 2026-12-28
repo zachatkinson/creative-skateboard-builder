@@ -74,7 +74,7 @@ final class ImportScreenExportTest extends IntegrationTestCase {
 		// Read back, it changes nothing.
 		[ $screen ] = $this->read( $file );
 		self::assertStringContainsString( '0 parts would change.', self::drawn( $screen ) );
-		self::assertStringContainsString( '4 rows are the same as the shop has now.', self::drawn( $screen ) );
+		self::assertStringContainsString( '4 parts would stay as they are.', self::drawn( $screen ) );
 		self::assertStringContainsString( '0 rows cannot be read', self::drawn( $screen ) );
 		self::assertStringNotContainsString( 'value="confirm"', self::drawn( $screen ) );
 	}

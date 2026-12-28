@@ -50,4 +50,21 @@ final class OwnDifferencesTest extends TestCase {
 	public function test_a_kit_whose_settings_do_not_read_differs_in_nothing(): void {
 		self::assertSame( array(), OwnDifferences::of( ShopSwitches::read( null ), array( 'schema_version' => 2 ) ) );
 	}
+
+	/**
+	 * A kit with slots and no settings stored reads `KitSettings`' defaults, as the 1.10.0 update writes for it
+	 * (`ShopSwitches::owned( null )`) and Settings counts it: 2D and no own graphic differ from the shop's defaults,
+	 * where an empty document read as none (the 1.14.0 audit's DOM-1, D-4118). It covers the shop's defaults as
+	 * fresh; not a shop that set its own.
+	 */
+	public function test_a_kit_with_no_settings_stored_differs_where_the_defaults_it_reads_do(): void {
+		self::assertSame(
+			array(
+				'board_view'  => '2d',
+				'own_graphic' => false,
+			),
+			array_intersect_key( OwnDifferences::of( ShopSwitches::read( null ), null ), array_flip( array( 'board_view', 'own_graphic' ) ) )
+		);
+		self::assertSame( OwnDifferences::of( ShopSwitches::read( null ), ShopSwitches::owned( null ) ), OwnDifferences::of( ShopSwitches::read( null ), null ), 'as the update writes it' );
+	}
 }

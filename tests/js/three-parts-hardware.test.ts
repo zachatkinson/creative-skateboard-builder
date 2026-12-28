@@ -242,6 +242,18 @@ describe( 'bolts', () => {
 			top - 11 - BOLT.hex / 2,
 			6
 		);
+		// Risers picked with no trucks are not drawn (they take the baseplate's size), so the nut sits under the deck,
+		// not a riser's thickness below it with nothing there (the 1.14.0 audit's FRT-701).
+		const unheld = {
+			...scene(),
+			trucks: null,
+			risers: { part: 9, thickness: 6000 },
+			bolts: { ...scene().bolts!, length: 31750 },
+		};
+		expect( nuts( unheld )[ 0 ]!.position.z ).toBeCloseTo(
+			top - 11 - BOLT.hex / 2,
+			6
+		);
 		// 21.8 mm reaches through the deck, the plate and a nylock nut; a little less holds none.
 		const exact = scene();
 		exact.bolts!.length = 21810;

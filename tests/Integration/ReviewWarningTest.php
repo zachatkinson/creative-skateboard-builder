@@ -137,4 +137,30 @@ final class ReviewWarningTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'cbuild%5Bstep%5D=risers', $found[1], 'to the risers step' );
 		self::assertSame( array(), $this->said( $this->picks ), 'nothing to say with the riser' );
 	}
+
+	/**
+	 * Risers picked too thin, ⅛″ where the wheels need ¼″: the warning lands on the risers row, the last the rule reads
+	 * in the kit's order, and the review and the cart both say the riser's own words there, as its card does (D-4107),
+	 * where both said the wheels' "Needs ¼″ risers with your trucks" (the 1.14.0 audit's DOM-2, DOM-3, FRT-401 and
+	 * FRT-402, D-4117). It covers a kit whose risers follow its wheels, the fresh kit's order; not one with them first.
+	 */
+	public function test_risers_picked_too_thin_say_so_on_the_risers_row_in_the_review_and_the_cart(): void {
+		$thin = new WC_Product_Simple( $this->picks[ SlotKey::RISERS ] );
+		$thin->update_meta_data(
+			Options::META_SPECS,
+			array(
+				'riser_thickness' => '0.1250',
+				'set_size'        => '2',
+			)
+		);
+		$thin->save();
+		$this->service( SpecIndexer::class )->index( $thin->get_id() );
+		$words = "Too thin for your wheels, which need \u{00BC}\u{2033}";
+		$rows  = $this->rows( $this->picks );
+		self::assertSame( $words, $rows[ SlotKey::RISERS ]['fit'], 'the riser\'s own words on its row' );
+		self::assertSame( 'Fits', $rows[ SlotKey::WHEELS ]['fit'], 'said once' );
+		self::assertSame( 'Choose risers', $rows[ SlotKey::RISERS ]['swaps'][0]['text'] ?? null );
+		$said = $this->said( $this->picks );
+		self::assertSame( array( array( 'Risers', $words ) ), array_map( static fn( array $entry ): array => array( $entry['key'], $entry['value'] ), $said ), 'the cart says what the review does' );
+	}
 }

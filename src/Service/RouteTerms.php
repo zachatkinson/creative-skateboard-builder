@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use function is_int;
+use function is_string;
+use function preg_match;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * How often one address may ask the state route, and the header a trusted proxy names the visitor's address in. They
  * are the route's, not the shop's commerce, so they sit outside the domain (the 1.6.0 audit's S1-17, D-1633). The
  * settings hold them beside the build terms, and a setting that is missing or malformed reads as its default.
- * Until 1.15.0 the rules stay written once, in `Domain\Kit\BuildTerms`, which 1.13.0's copy of this class still reads
- * (`reaches.json`), and this class asks them; 1.15.0 moves them here (D-1956, D-3686).
+ * From 1.14.0 the rules are written here, and this class reads nothing of `Domain\Kit\BuildTerms`, so 1.15.0, whose
+ * previous release is this one, can remove that class's copies, which 1.13.0's copy of this class still reads
+ * (`reaches.json`). Until then both hold them, and `RouteTermsTest` holds them equal (D-1956, D-3686, D-4120).
  *
  * @since 1.7.0
  */
@@ -31,8 +34,8 @@ final readonly class RouteTerms {
 	 *
 	 * @since 1.7.0
 	 */
-	public const string RATE  = BuildTerms::RATE;
-	public const string PROXY = BuildTerms::PROXY;
+	public const string RATE  = 'rate_limit';
+	public const string PROXY = 'trusted_proxy_header';
 
 	/**
 	 * How many times a minute one address may ask the state route: the default, and the least and the most a shop
@@ -40,9 +43,14 @@ final readonly class RouteTerms {
 	 *
 	 * @since 1.7.0
 	 */
-	public const int RATE_DEFAULT = BuildTerms::RATE_DEFAULT;
-	public const int RATE_MIN     = BuildTerms::RATE_MIN;
-	public const int RATE_MAX     = BuildTerms::RATE_MAX;
+	public const int RATE_DEFAULT = 120;
+	public const int RATE_MIN     = 10;
+	public const int RATE_MAX     = 6000;
+
+	/**
+	 * A request header's name of up to 64 characters.
+	 */
+	private const string HEADER = '/\A[A-Za-z][A-Za-z0-9-]{0,63}\z/D';
 
 	/**
 	 * Constructor.
@@ -72,7 +80,7 @@ final readonly class RouteTerms {
 	 * @param mixed $value The setting.
 	 */
 	public static function rateFrom( mixed $value ): ?int {
-		return BuildTerms::rateFrom( $value );
+		return is_int( $value ) && $value >= self::RATE_MIN && $value <= self::RATE_MAX ? $value : null;
 	}
 
 	/**
@@ -83,6 +91,9 @@ final readonly class RouteTerms {
 	 * @param mixed $value The setting.
 	 */
 	public static function headerFrom( mixed $value ): ?string {
-		return BuildTerms::headerFrom( $value );
+		if ( '' === $value ) {
+			return '';
+		}
+		return is_string( $value ) && 1 === preg_match( self::HEADER, $value ) ? $value : null;
 	}
 }

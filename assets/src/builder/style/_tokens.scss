@@ -58,6 +58,10 @@ $panel-inset: max(var(--cbuild-gap), (100% - var(--cbuild-measure)) / 2);
 // out again (D-2429).
 $accent: var(--cbuild-accent, var(--cbuild-accent-own));
 
+// The stage's height, a theme's or the usual third of the screen (D-284), said once: the scroll padding and the 3D
+// view's room follow it (FRT-807).
+$stage-height: var(--cbuild-stage-height, 34svh);
+
 // The deck's maple where nothing covers it, the theme's or the usual (D-601), said once (COH-D-7, D-2352).
 $maple: var(--cbuild-maple, #dcbf8f);
 

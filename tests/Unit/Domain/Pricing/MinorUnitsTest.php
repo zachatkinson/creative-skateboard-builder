@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Pricing;
 
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +33,12 @@ final class MinorUnitsTest extends TestCase {
 			'dollars, a float'       => array( 59.95, 2, 5995, '59.95' ),
 			'dollars, half a cent'   => array( '10.005', 2, 1001, '10.01' ),
 			'dollars, whole'         => array( '12', 2, 1200, '12.00' ),
+			'dollars, a hair over'   => array( '1.10', 2, 110, '1.10' ),
 			'dinars, three'          => array( '4.125', 3, 4125, '4.125' ),
 			'nothing'                => array( '0', 2, 0, '0.00' ),
 			'a negative'             => array( '-3.50', 2, -350, '-3.50' ),
 			'not a number'           => array( 'free', 2, 0, '0.00' ),
+			'a number, then words'   => array( '12 dollars', 2, 0, '0.00' ),
 			'decimals below nothing' => array( '7.4', -1, 7, '7' ),
 		);
 	}
@@ -44,5 +47,38 @@ final class MinorUnitsTest extends TestCase {
 	public function test_an_amount_is_turned_into_minor_units_and_back( string|float $amount, int $decimals, int $minor, string $back ): void {
 		self::assertSame( $minor, MinorUnits::from( $amount, $decimals ) );
 		self::assertSame( $back, MinorUnits::to( $minor, $decimals ) );
+	}
+
+	/**
+	 * Half a minor unit goes up, away from zero, at every amount below a thousand at two and three decimals, as
+	 * `round()` and the `number_format()` that `wc_price()` shows a price with take it; the float product alone took
+	 * 1.005 to 100 (the 1.14.0 audit's TDOM-A1). It covers amounts written as strings and as floats, both signs; it
+	 * does not cover amounts of a thousand or more, nor currencies of four decimals. The sweep is in the group
+	 * `invariant`, which the domain's path coverage and Infection leave out, as D-059 has it; the next test pins 1.005.
+	 */
+	#[Group( 'invariant' )]
+	public function test_half_a_minor_unit_rounds_away_from_zero_at_every_amount(): void {
+		$low = array();
+		foreach ( array( 2, 3 ) as $decimals ) {
+			$scale = 10 ** $decimals;
+			for ( $units = 0; $units < 1000 * $scale; ++$units ) {
+				$amount = sprintf( '%d.%0' . $decimals . 'd5', intdiv( $units, $scale ), $units % $scale );
+				$minor  = MinorUnits::from( $amount, $decimals );
+				if ( $units + 1 !== $minor || number_format( (float) $amount, $decimals, '.', '' ) !== MinorUnits::to( $minor, $decimals ) ) {
+					$low[] = $amount;
+				}
+			}
+		}
+		self::assertSame( array(), array_slice( $low, 0, 5 ), count( $low ) . ' amounts rounded wrong.' );
+	}
+
+	/**
+	 * 1.005 is 101 cents, written as a string or a float, either sign, where the float product alone took it to 100
+	 * (TDOM-A1).
+	 */
+	public function test_one_and_half_a_cent_is_a_hundred_and_one_cents(): void {
+		self::assertSame( 101, MinorUnits::from( '1.005', 2 ) );
+		self::assertSame( 101, MinorUnits::from( 1.005, 2 ) );
+		self::assertSame( -101, MinorUnits::from( '-1.005', 2 ) );
 	}
 }

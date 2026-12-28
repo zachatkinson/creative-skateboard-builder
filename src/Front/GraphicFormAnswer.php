@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
+use CreativeBranding\SkateboardBuilder\Support\PostedField;
 use CreativeBranding\SkateboardBuilder\Support\SentFile;
 use Throwable;
 
@@ -74,9 +75,9 @@ final class GraphicFormAnswer {
 			return OverflowedUpload::back();
 		}
 		$back = wp_validate_redirect( self::address(), home_url( '/' ) );
-		$ask  = sanitize_key( Posted::text( GraphicForm::ASK ) );
-		$kit  = absint( Posted::text( GraphicForm::KIT ) );
-		$deck = absint( Posted::text( GraphicForm::DECK ) );
+		$ask  = PostedField::of( GraphicForm::ASK )->key();
+		$kit  = PostedField::of( GraphicForm::KIT )->number();
+		$deck = PostedField::of( GraphicForm::DECK )->number();
 		$sent = Posted::text( GraphicForm::NONCE );
 		if ( false === wp_verify_nonce( $sent, GraphicAnswers::NONCE ) || ! SameOrigin::is() ) {
 			// Stale, not a lost session: the page was open too long, or the shopper signed in or out (audit #11, D-2229).

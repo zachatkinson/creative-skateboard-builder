@@ -36,8 +36,8 @@ function first( view: Shown ): string {
 	return view.step.artwork ? EDITOR : '.cbuild__heading';
 }
 
-/** The editor on the stage, by its anchor. */
-const EDITOR = '#cbuild-graphic';
+/** The editor on the stage, by its block's class, which only its section carries: the server writes its anchor once (FRT-301). */
+const EDITOR = '.cbuild-graphic';
 
 /**
  * Focus what the template's selector finds once the page shows the new view, as the Interactivity API renders it

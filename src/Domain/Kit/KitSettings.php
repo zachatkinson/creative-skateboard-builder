@@ -172,7 +172,7 @@ final readonly class KitSettings {
 		// turned the 3D view off or on, or where board_view names a view this release does not know, view_3d wins.
 		$board = BoardView::read( self::board( $root ), $root->has( SettingsKeys::VIEW_3D ) ? $view3d : null );
 		// One with no assembly, as every kit saved before 1.5.0, leaves it to the shopper (D-651).
-		$chooses = AssemblyChoice::from( $root->choice( 'assembly', array_column( AssemblyChoice::cases(), 'value' ) ) );
+		$chooses = AssemblyChoice::from( $root->choice( ChoiceKeys::ASSEMBLY, array_column( AssemblyChoice::cases(), 'value' ) ) );
 		// One with no slot_questions, as every kit saved before 1.5.0, asks each step in the builder's words (D-652).
 		$asked     = $root->objectOrEmpty( SettingsDocumentKeys::SLOT_QUESTIONS );
 		$questions = KeyedFields::of( $asked, static fn( string $slot ): string => $asked->text( $slot, self::MAX_QUESTION ) );
@@ -215,7 +215,7 @@ final readonly class KitSettings {
 	 */
 	private static function opens( Fields $root ): string {
 		try {
-			return $root->choice( 'view_3d_opens', ViewOpens::values() );
+			return $root->choice( ChoiceKeys::VIEW_OPENS, ViewOpens::values() );
 		} catch ( InvalidDocument ) {
 			return ViewOpens::Build->value;
 		}
@@ -230,7 +230,7 @@ final readonly class KitSettings {
 	 */
 	private static function board( Fields $root ): ?BoardView {
 		try {
-			return BoardView::from( $root->choice( 'board_view', array_column( BoardView::cases(), 'value' ) ) );
+			return BoardView::from( $root->choice( ShopSwitches::BOARD, array_column( BoardView::cases(), 'value' ) ) );
 		} catch ( InvalidDocument ) {
 			return null;
 		}

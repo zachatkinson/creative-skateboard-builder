@@ -63,7 +63,7 @@ final class WooShopStanding implements ShopStanding {
 		$shop = OptionShopDefaults::stored();
 		$list = array();
 		foreach ( SetUpKits::of() as $kit => $found ) {
-			$differs = OwnDifferences::of( $shop, $found['settings'] ?? array() );
+			$differs = OwnDifferences::of( $shop, $found['settings'] );
 			if ( array() !== $differs ) {
 				$list[ $kit ] = array(
 					'name'    => $found['name'],

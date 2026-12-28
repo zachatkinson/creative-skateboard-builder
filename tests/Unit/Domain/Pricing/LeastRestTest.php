@@ -65,4 +65,16 @@ final class LeastRestTest extends TestCase {
 		self::assertNull( LeastRest::of( array( $hidden ), 0 ), 'every part blocked' );
 		self::assertSame( 800, LeastRest::of( array( $mixed ), 0 ), 'one with no price beside one with a price' );
 	}
+
+	/**
+	 * A part in stock but short of what a build takes, one truck where a build takes two, is no least: `Option::
+	 * available()` is the one stock rule (D-3876), where `inStock` alone took the short pair's cost (the 1.14.0 audit's
+	 * DOM-4). It covers a counted stock; a part with no stock counted is the tests above.
+	 */
+	public function test_a_part_short_of_the_quantity_a_build_takes_is_no_least(): void {
+		$truck  = Builds::truck( '149' );
+		$short  = new Option( new Part( 201, $truck->brand, $truck->specs, 1000, true, 1 ), array(), 2 );
+		$dearer = new Option( new Part( 202, $truck->brand, $truck->specs, 3000, true, 10 ), array(), 2 );
+		self::assertSame( 6000, LeastRest::of( array( new SlotOptions( SlotKey::TRUCKS, array( $short, $dearer ), array() ) ), 0 ) );
+	}
 }

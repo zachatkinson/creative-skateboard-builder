@@ -94,7 +94,8 @@ final class BuildExport {
 			return array();
 		}
 		// The decimals it was saved in, from 1.7.0; a build saved before kept none, and is read in the shop's now (D-1771).
-		$decimals = $prices->decimals ?? $decimals;
+		// Through `MinorUnits::to()`, the one place the decimals are applied (D-1211), which reads any below nothing as none.
+		$decimals = max( 0, $prices->decimals ?? $decimals );
 		$money    = static fn( int $amount ): string => $price( (float) MinorUnits::to( $amount, $decimals ), $prices->currency, $decimals );
 		$lines    = array();
 		foreach ( $prices->lines as $slot => $amount ) {
