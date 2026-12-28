@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Adapter\WooCommerceLogger;
 use CreativeBranding\SkateboardBuilder\Support\Requirements;
 use CreativeBranding\SkateboardBuilder\Updates\HttpManifestSource;
 use CreativeBranding\SkateboardBuilder\Updates\Updater;
@@ -162,7 +163,7 @@ final class Plugin {
 		add_action( 'upgrader_process_complete', array( self::class, 'completed' ), 10, 1 );
 
 		// Updates come from the agency's releases, also while WooCommerce is missing, so a fix still arrives (D-003).
-		( new Updater( new HttpManifestSource( Updater::MANIFEST_URL ), plugin_basename( CBUILD_FILE ) ) )->register();
+		( new Updater( new HttpManifestSource( Updater::MANIFEST_URL, new WooCommerceLogger() ), plugin_basename( CBUILD_FILE ) ) )->register();
 
 		if ( null !== Requirements::woocommerceShortfall( self::woocommerceVersion() ) ) {
 			add_action( 'admin_notices', array( self::class, 'floorsNotice' ) );

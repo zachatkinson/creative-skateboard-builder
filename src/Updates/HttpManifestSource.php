@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Updates;
 
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,7 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Fetches the manifest with WordPress's HTTP API, at most once every 12 hours (once an hour after a failure), and
  * sends nothing about the site beyond what any https request carries: the user agent names only the plugin
- * (docs/PRIVACY.md). The one outbound request the plugin makes (CLAUDE.md; tools/gates.sh, gate 5).
+ * (docs/PRIVACY.md). The one outbound request the plugin makes (CLAUDE.md; tools/gates.sh, gate 5). From 1.14.0 a read
+ * that fails is one warning in the log, with why in a word or a status, so a shop that hears of no update can see why
+ * (the rotation read's ROT-A-504); the hour it is cached for keeps it to one line an hour.
  */
 final class HttpManifestSource implements ManifestSource, ManifestCache {
 
@@ -31,9 +34,12 @@ final class HttpManifestSource implements ManifestSource, ManifestCache {
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param string $url The manifest's https address.
+	 * @since 1.14.0 The log, `$logger`, a failed read's warning goes to; none writes nothing.
+	 *
+	 * @param string      $url    The manifest's https address.
+	 * @param Logger|null $logger The log.
 	 */
-	public function __construct( private string $url ) {}
+	public function __construct( private string $url, private ?Logger $logger = null ) {}
 
 	/**
 	 * The latest release, cached for the network.
@@ -47,6 +53,9 @@ final class HttpManifestSource implements ManifestSource, ManifestCache {
 		}
 		$data     = $this->fetch();
 		$manifest = Manifest::fromArray( $data );
+		if ( null === $manifest && null !== $data ) {
+			$this->failed( 'unreadable' );
+		}
 		set_site_transient( Options::UPDATE_MANIFEST, array( 'data' => $data ), null !== $manifest ? self::TTL : self::RETRY );
 		return $manifest;
 	}
@@ -76,6 +85,7 @@ final class HttpManifestSource implements ManifestSource, ManifestCache {
 	private function fetch(): mixed {
 		// Only over https: a manifest read in the clear could be rewritten on the way to name another release.
 		if ( 'https' !== wp_parse_url( $this->url, PHP_URL_SCHEME ) ) {
+			$this->failed( 'not_https' );
 			return null;
 		}
 		$response = wp_safe_remote_get(
@@ -90,9 +100,30 @@ final class HttpManifestSource implements ManifestSource, ManifestCache {
 				'headers'             => array( 'Accept' => 'application/json' ),
 			)
 		);
-		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+		if ( is_wp_error( $response ) ) {
+			// WordPress's code for it, such as `http_request_failed`, never its message, which names the address.
+			$this->failed( (string) $response->get_error_code() );
 			return null;
 		}
-		return json_decode( wp_remote_retrieve_body( $response ), true );
+		$status = wp_remote_retrieve_response_code( $response );
+		if ( 200 !== $status ) {
+			$this->failed( 'status_' . (string) $status );
+			return null;
+		}
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( null === $data ) {
+			$this->failed( 'unreadable' );
+		}
+		return $data;
+	}
+
+	/**
+	 * Say in the log that the manifest could not be read, and why.
+	 *
+	 * @param string $reason Why, in a word: `not_https`, WordPress's error code, `status_` and the answer's status, or
+	 *                       `unreadable` for an answer that is not a manifest.
+	 */
+	private function failed( string $reason ): void {
+		$this->logger?->log( Logger::WARNING, 'The release manifest could not be read, so no update is offered until it is read again within the hour.', array( 'reason' => $reason ) );
 	}
 }
