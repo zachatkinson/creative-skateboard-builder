@@ -177,13 +177,6 @@ test.describe( "The admin kit's tables fit their box", () => {
 		const charts = page.locator(
 			'[data-cbuild-table="cbuild-charts"] .cbuild-table__app'
 		);
-		// The 1.14.0 rotation read's ROT-A-201: each chart's Edit is named by its maker, as the check's Fix is.
-		await expect(
-			charts.getByRole( 'button', {
-				name: 'Edit Independent',
-				exact: true,
-			} )
-		).toHaveCount( 1 );
 		await charts
 			.getByRole( 'link', { name: 'Independent', exact: true } )
 			.click();
@@ -576,6 +569,20 @@ test.describe( "The admin kit's tables look as core's do", () => {
 			await page.setExtraHTTPHeaders( {} );
 			importWaiting( 'discard' );
 		} );
+	} );
+
+	// The 1.14.0 rotation read's ROT-A-201: each chart's Edit is named by its maker, as the check's Fix is. At 1,440
+	// pixels, where DataViews draws the primary action in its row; at a phone's width it is in the row's menu, which
+	// the test after the next names by its row.
+	test( "each chart's Edit is named by its maker", async ( { page } ) => {
+		await page.setViewportSize( WIDTHS[ 0 ]! );
+		await login( page );
+		await page.goto( TABLES );
+		const edit = page
+			.locator( '[data-cbuild-table="cbuild-charts"] .cbuild-table__app' )
+			.getByRole( 'button', { name: 'Edit Independent', exact: true } );
+		await expect( edit ).toHaveCount( 1 );
+		await expect( edit ).toHaveText( 'Edit' );
 	} );
 
 	// Must 1: the Fix action, primary, was drawn with no opacity until its row was hovered, so the Actions column
