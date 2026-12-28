@@ -6417,10 +6417,10 @@ msgstr "au rail droit"
 msgid "Assembly time: %s"
 msgstr "Délai d’assemblage : %s"
 
-#. translators: "Fill to edges" and "Adjust" are the editor's button and disclosure of those names.
+#. translators: "Fill to edges" is the editor's button of that name.
 #: src/Words/BareWords.php:44
-msgid "The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck."
-msgstr "Le reste de la planche reste en érable nu. Remplir jusqu’aux bords, dans Réglages, couvre toute la planche."
+msgid "The rest of the deck stays bare maple. Fill to edges covers the whole deck."
+msgstr "Le reste de la planche reste en érable nu. Remplir jusqu’aux bords couvre toute la planche."
 
 #: src/Words/BrandWords.php:30
 msgid "Brand"
