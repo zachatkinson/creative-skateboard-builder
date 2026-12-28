@@ -201,6 +201,8 @@ case "$said" in *Success:*) ;; *) fail "the services were not listed" ;; esac
 # The list names the WooCommerce methods the old release calls, so it is the newest pair's: on the oldest
 # (.wp-env.override.json, npm run env:oldest) WooCommerce 11.2 lacks 11.3's customs methods, and it is not checked (D-1023).
 # From 1.7.0 the container reads its lists in src/Wiring/, kept beside it as Wiring/<class>.php.txt (D-1113, D-1950).
+# The fixture's services are held to the list once narrowed as the list is: kept as its release made it, it may still
+# name a class the narrowing now leaves off, which the next release's fixture drops (tools/upgrade/same-services.php, D-4166).
 same_wiring() {
 	local old="tmp/upgrade/old/$copy/src/Wiring" kept=tests/Fixtures/previous-release/Wiring file
 	[ -d "$old" ] || { [ ! -d "$kept" ] && return 0; return 1; }
@@ -210,7 +212,7 @@ same_wiring() {
 		cmp -s "$file" "$kept/$(basename "$file").txt" || return 1
 	done
 }
-if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && same_wiring && cmp -s tmp/upgrade/services.json tests/Fixtures/previous-release/services.json; }; then
+if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && same_wiring && php tools/upgrade/same-services.php "tmp/upgrade/old/$copy" tests/Fixtures/previous-release/services.json tmp/upgrade/services.json; }; then
 	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt, each file of its src/Wiring/ to Wiring/<name>.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json and members.json with php tools/upgrade/calls.php (D-1450, D-1351) and its reaches.json with php tests/Support/write-previous-reaches.php, and run the unit suite (D-880)"
 fi
 # A shopper's page begun on the previous release and drawn after the files are replaced (tools/upgrade/straddle.php,
