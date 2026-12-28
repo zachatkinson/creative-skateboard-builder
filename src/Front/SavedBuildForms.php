@@ -34,12 +34,16 @@ final class SavedBuildForms {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Closure(): SavedBuilds              $saved The customer's builds.
-	 * @param UndoStore|null                      $undo  Where a build just deleted is kept for Undo; none, and Undo is not offered.
-	 * @param (Closure(int, string): string)|null $kept @since 1.10.0. What saving a build says of its graphic, by the
-	 *                                                  customer and the build's UUID, or none (#299, D-2738).
+	 * @param Closure(): SavedBuilds                                         $saved The customer's builds.
+	 * @param UndoStore|null                                                 $undo  Where a build just deleted is kept for Undo; none, and Undo is not offered.
+	 * @param (Closure(int, string): string)|null                            $kept @since 1.10.0. What saving a build says of its graphic, by the
+	 *                                                                             customer and the build's UUID, or none (#299, D-2738).
+	 * @param (Closure(int, array<string, int>, bool, string): ?string)|null $back @since 1.14.0. The kit's review
+	 *                                                  with a build, by the kit, its picks, its assembly and the build
+	 *                                                  it was opened from; null where no visitor may see the kit
+	 *                                                  (ROT-F-201, D-4139).
 	 */
-	public function __construct( private Closure $saved, private ?UndoStore $undo, private ?Closure $kept = null ) {}
+	public function __construct( private Closure $saved, private ?UndoStore $undo, private ?Closure $kept = null, private ?Closure $back = null ) {}
 
 	/**
 	 * Do what a form asked, add its notice, and say where to go: My builds. Null where no form of the plugin's was sent
@@ -56,18 +60,40 @@ final class SavedBuildForms {
 		$uuid = self::uuid();
 		if ( false === wp_verify_nonce( Posted::text( SavedBuildHooks::NONCE ), SavedBuildNonce::action( $sent, $uuid ) ) ) {
 			wc_add_notice( __( 'That form has expired. Try again.', 'creative-skateboard-builder' ), 'error' );
-			return SavedBuildHooks::url();
+			return $this->landing( $sent, true, $uuid );
 		}
-		$acts = new SavedBuildActs(
+		$refused = false;
+		$acts    = new SavedBuildActs(
 			$this->saved,
 			$this->undo,
-			static function ( string $words, string $type ): void {
+			static function ( string $words, string $type ) use ( &$refused ): void {
+				$refused = $refused || 'error' === $type;
 				wc_add_notice( $words, $type );
 			},
 			$this->kept
 		);
 		$acts->act( $sent, $user, $uuid, Posted::text( SavedBuildHooks::NAME ), self::kit(), self::build() );
-		return SavedBuildHooks::url();
+		return $this->landing( $sent, $refused, $uuid );
+	}
+
+	/**
+	 * Where a form goes after it is answered: My builds, but a save refused goes back to its kit's review with the
+	 * picks it posted, so the build is not lost and the review says why (ROT-F-201, D-4139). A kit no visitor may see
+	 * goes to My builds, as before.
+	 *
+	 * @param string $sent    The form sent.
+	 * @param bool   $refused Whether it was refused.
+	 * @param string $uuid    The build a save was opened from, or none.
+	 */
+	private function landing( string $sent, bool $refused, string $uuid ): string {
+		$back = $this->back;
+		if ( ! $refused || SavedBuildHooks::SAVE !== $sent || null === $back ) {
+			return SavedBuildHooks::url();
+		}
+		// Read only to build the address back, which the builder checks again as it does any link (D-217).
+		$build = self::build();
+		$on    = BuildLink::read( array( 'assembly' => $build['assembly'] ?? null ) )->assembly ?? true;
+		return $back( self::kit(), BuildLink::read( $build['picks'] ?? null )->picks, $on, $uuid ) ?? SavedBuildHooks::url();
 	}
 
 	/**

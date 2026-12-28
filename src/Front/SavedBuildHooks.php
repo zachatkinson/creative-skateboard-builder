@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ShopperSession;
@@ -343,7 +344,12 @@ final class SavedBuildHooks implements Hookable {
 		return ( new SavedBuildForms(
 			$this->saved,
 			$this->undo(),
-			null === $kept ? null : fn( int $user, string $uuid ): string => $kept()->saving( ( $this->saved )()->find( $user, $uuid )?->art )
+			null === $kept ? null : fn( int $user, string $uuid ): string => $kept()->saving( ( $this->saved )()->find( $user, $uuid )?->art ),
+			// A save refused goes back to the kit's review, the address My builds opens a build at (ROT-F-201, D-4139).
+			function ( int $kit, array $picks, bool $assembly, string $uuid ): ?string {
+				$at = ( $this->view )()->open( new SavedBuild( $uuid, get_current_user_id(), $kit, $picks, $assembly, '', $this->clock->now(), $this->clock->now() ) );
+				return null === $at || '' !== $uuid ? $at : remove_query_arg( MyBuildsView::PARAM, $at );
+			}
 		) )->answer();
 	}
 

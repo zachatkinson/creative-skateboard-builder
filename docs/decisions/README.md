@@ -62,6 +62,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4136 · The review's fields are bounded in the words' own colour · 2026-12-28](D-4136.md)
 - [D-4137 · A swipe on the proof's deck scrolls the review · 2026-12-28](D-4137.md)
 - [D-4138 · The editor's side wraps under the deck where it does not fit beside it · 2026-12-28](D-4138.md)
+- [D-4139 · A save refused goes back to the kit's review with the build · 2026-12-28](D-4139.md)
 - [D-4140 · The Orders list's screens and address are written once, in Support\OrdersListAddress · 2026-12-23](D-4140.md)
 - [D-4141 · The Overview's product, new-product and settings addresses are written once, in Links · 2026-12-23](D-4141.md)
 - [D-4142 · The list views are a hookable of their own, Admin scope, their services waiting for their first ask, and the boot ceiling is 63 · 2026-12-23](D-4142.md)
