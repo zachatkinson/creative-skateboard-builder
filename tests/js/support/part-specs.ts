@@ -31,6 +31,17 @@ export function jQuery() {
 		return {
 			one: ( event: string, run: () => void ) =>
 				heard.push( { element: target, event, run } ),
+			// Drops what this element waits for under the event's name, as jQuery's `off()` does (ROT-A-603).
+			off: ( event: string ) => {
+				for ( let at = heard.length - 1; at >= 0; at-- ) {
+					if (
+						heard[ at ]?.element === target &&
+						heard[ at ]?.event === event
+					) {
+						heard.splice( at, 1 );
+					}
+				}
+			},
 			// The Mixed pack's order listens with it (pack-order.ts); part-link.ts never does.
 			on: () => undefined,
 			promise: () => ( {
