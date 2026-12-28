@@ -175,7 +175,8 @@ final class GraphicOrderHooks implements Hookable {
 		unset( $key );
 		if ( $item instanceof WC_Order_Item_Product && is_array( $values ) ) {
 			GraphicOrderLine::keep( $item, $values[ GraphicLineKeys::CART ] ?? null );
-			if ( null !== $this->lead ) {
+			// The shop's days are a read of its settings: asked only for a line that keeps a graphic (ROT-S-13).
+			if ( null !== $this->lead && null !== ItemGraphic::of( $item ) ) {
 				GraphicLineLead::keep( $item, ( $this->lead )()->shop() );
 			}
 		}
