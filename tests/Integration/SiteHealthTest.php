@@ -335,8 +335,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 			public function library( string $type ): ?string {
 				return $this->real->library( $type );
 			}
-			public function used( string $name, int $now ): void {
-				$this->real->used( $name, $now );
+			public function used( string $name, int $now ): bool {
+				return $this->real->used( $name, $now );
 			}
 			public function prune( int $before, int $mostBytes ): int {
 				return 0;

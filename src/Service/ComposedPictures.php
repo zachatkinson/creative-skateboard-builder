@@ -357,8 +357,8 @@ final class ComposedPictures {
 	 */
 	private function found( Composition $composition ): ?string {
 		$url = $this->files->url( $composition->name() );
-		if ( null !== $url ) {
-			$this->files->used( $composition->name(), $this->clock->now()->getTimestamp() );
+		if ( null !== $url && ! $this->files->used( $composition->name(), $this->clock->now()->getTimestamp() ) ) {
+			$this->logger->hourly( 'picture_not_touched', Logger::WARNING, 'A build\'s picture could not be marked as shown, so the daily pruning may delete it while it is in use, and it is drawn again when next asked. Its file may belong to another user of the server.' );
 		}
 		return $url;
 	}

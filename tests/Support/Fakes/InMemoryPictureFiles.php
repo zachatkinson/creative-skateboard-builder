@@ -51,6 +51,11 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	public ?string $refuse = null;
 
 	/**
+	 * Whether the host refuses to touch a picture's file, as for one another user of the server owns.
+	 */
+	public bool $untouchable = false;
+
+	/**
 	 * The calls to draw() and prune(), in order.
 	 *
 	 * @var list<string>
@@ -100,8 +105,9 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	 */
 	public bool $writable = true;
 
-	public function used( string $name, int $now ): void {
+	public function used( string $name, int $now ): bool {
 		$this->used[ $name ] = $now;
+		return ! $this->untouchable;
 	}
 
 	public function prune( int $before, int $mostBytes ): int {

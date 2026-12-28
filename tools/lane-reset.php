@@ -51,6 +51,7 @@ if ( ! function_exists( 'cbuild_lane_reset' ) ) {
 			'graphic_site_full',
 			'graphic_view_not_saved',
 			'graphic_view_resize',
+			'picture_not_touched',
 		);
 	}
 
