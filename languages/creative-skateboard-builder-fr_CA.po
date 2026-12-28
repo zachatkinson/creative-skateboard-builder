@@ -5520,6 +5520,29 @@ msgid_plural "The skateboard builder's data update %1$s has failed %2$s times"
 msgstr[0] "La mise à jour des données %1$s du configurateur de planches à roulettes a échoué %2$s fois"
 msgstr[1] "La mise à jour des données %1$s du configurateur de planches à roulettes a échoué %2$s fois"
 
+#. translators: %s: the log's source, creative-skateboard-builder.
+#: src/Health/StuckWords.php:38
+#, php-format
+msgid "WooCommerce > Status > Logs names each failure by its step and its kind of error, under %s."
+msgstr "WooCommerce > État > Journaux nomme chaque échec par son étape et son type d’erreur, sous %s."
+
+#: src/Health/StuckWords.php:39
+msgid "An update to the builder's data is tried again each hour until it finishes. Until then, the builder may show what it held before."
+msgstr "Une mise à jour des données du configurateur est relancée chaque heure jusqu’à ce qu’elle se termine. D’ici là, le configurateur peut afficher ce qu’il contenait auparavant."
+
+#. translators: 1: that the update is tried again, and what the builder shows until then. 2: where the log is.
+#: src/Health/StuckWords.php:42
+#, php-format
+msgctxt "a data update that keeps failing: its note, then where the log is"
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
+#. translators: 1: that the update is tried again, and what the builder shows until then. 2: the last failure's message, as the update gave it. 3: where the log is.
+#: src/Health/StuckWords.php:45
+#, php-format
+msgid "%1$s The last failure said: %2$s %3$s"
+msgstr "%1$s Le dernier échec indiquait : %2$s %3$s"
+
 #: src/Health/JobsVerdict.php:65
 msgid "Open the logs"
 msgstr "Ouvrir les journaux"
