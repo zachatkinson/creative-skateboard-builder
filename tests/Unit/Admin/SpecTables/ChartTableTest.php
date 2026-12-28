@@ -92,7 +92,7 @@ final class ChartTableTest extends TestCase {
 	public function test_an_empty_list_says_what_a_chart_is_for_and_offers_to_add_one_with_the_headers_link(): void {
 		$described = ChartTable::of( array() )->toArray();
 		self::assertSame( array(), $described['rows'] );
-		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $described['empty'] ?? null );
+		self::assertSame( 'There are no charts yet. A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $described['empty'] ?? null );
 		self::assertSame(
 			array(
 				'label' => 'Add a chart',

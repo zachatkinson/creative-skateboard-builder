@@ -200,7 +200,9 @@ final class PartSpecsPanelTest extends PartSpecsCase {
 		self::assertSame( 3, substr_count( $panel, '<details open>' ), 'open where the part has a value: deck, bearings and sets' );
 		self::assertStringNotContainsString( '<fieldset', $panel, 'the tab names its panel; WooCommerce lays out a fieldset\'s labels differently' );
 		self::assertStringContainsString( '<optgroup label="Independent">', $panel );
-		self::assertStringContainsString( '<option value=""  selected=\'selected\'>None</option>', $panel );
+		// The chart's empty choice is named as every other spec's (the rotation read's ROT-A-302).
+		self::assertStringContainsString( '<option value=""  selected=\'selected\'>Not set</option>', $panel );
+		self::assertStringNotContainsString( '>None</option>', $panel );
 		self::assertStringNotContainsString( 'Leave as it is', $panel );
 		self::assertStringNotContainsString( 'In use:', $panel, 'every value in use is the part\'s own' );
 	}

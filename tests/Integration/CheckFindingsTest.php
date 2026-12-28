@@ -423,6 +423,9 @@ final class CheckFindingsTest extends IntegrationTestCase {
 
 		$page  = self::checked( $screen );
 		$table = self::table() ?? array();
+		// The rotation read's ROT-A-202: the notice's notes are the 3D view's sizes alone, the part kept out left out of
+		// them as it is of the result; it counted two.
+		self::assertStringContainsString( 'The check found 1 thing to fix. It also found 1 note that keeps no part out', $page );
 		self::assertSame( 'cbuild-findings', $table['id'] ?? null );
 		self::assertSame( 'What it found', $table['label'] ?? null );
 		$columns = array_column( is_array( $table['columns'] ?? null ) ? $table['columns'] : array(), null, 'id' );

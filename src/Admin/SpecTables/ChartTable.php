@@ -44,26 +44,7 @@ final class ChartTable {
 	 * @param list<array<string, mixed>> $charts The charts, by name, as ChartList::charts() gives them.
 	 */
 	public static function of( array $charts ): TableExtras {
-		$rows  = array();
-		$asked = array();
-		$days  = array();
-		foreach ( $charts as $chart ) {
-			$id     = self::text( $chart['id'] ?? '' );
-			$rows[] = array(
-				'id'    => $id,
-				'maker' => self::text( $chart['name'] ?? '' ),
-				'url'   => self::text( $chart['url'] ?? '' ),
-				'sizes' => self::text( $chart['sizes'] ?? 0 ),
-				'parts' => self::text( $chart['parts'] ?? 0 ),
-				'read'  => self::text( $chart['read'] ?? $chart['read_on'] ?? '' ),
-			);
-			// Read on sorts by the day as kept, not by its words (D-1826).
-			$days[ $id ]  = self::text( $chart['read_on'] ?? '' );
-			$asked[ $id ] = array(
-				'question' => self::text( $chart['question'] ?? '' ),
-				'said'     => self::text( $chart['lose'] ?? '' ),
-			);
-		}
+		[ 'rows' => $rows, 'asked' => $asked, 'days' => $days ] = ChartRows::of( $charts );
 		$table = Table::of(
 			self::ID,
 			__( 'Charts', 'creative-skateboard-builder' ),
@@ -88,7 +69,8 @@ final class ChartTable {
 				__( 'Edit %s', 'creative-skateboard-builder' )
 			)
 			->kept( self::ID )
-			->empty( __( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', 'creative-skateboard-builder' ) )
+			// The same words as the page with no script draws for no chart, which reads them here (ROT-A-402).
+			->empty( __( 'There are no charts yet. A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', 'creative-skateboard-builder' ) )
 			->listed( $rows );
 		return TableExtras::of( $table )
 			// Its heading, short, so it keeps to one line; the whole name stays its name for a screen reader (D-1000).
@@ -106,14 +88,5 @@ final class ChartTable {
 				)
 			)
 			->offers( __( 'Add a chart', 'creative-skateboard-builder' ), '#cbuild-add' );
-	}
-
-	/**
-	 * A row's value as words.
-	 *
-	 * @param mixed $value The value.
-	 */
-	private static function text( mixed $value ): string {
-		return is_scalar( $value ) ? (string) $value : '';
 	}
 }
