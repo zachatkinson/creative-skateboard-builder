@@ -1,8 +1,9 @@
 <?php
 /**
  * The deck step's width question, a fieldset of the step's form (spec: The deck's width first): open while the step
- * asks, its summary with Change once a width is chosen, the way past it to every width, and the width help. Drawn by
- * `step.php`, a piece of its own as the step outgrew one file (the 1.14.0 audit's FRT-502).
+ * asks, its summary with Change once a width is chosen, the way past it to every width, and "I don't know", which opens
+ * the sizing chart (#420, D-4124). Drawn by `step.php`, a piece of its own as the step outgrew one file (the 1.14.0
+ * audit's FRT-502).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -22,17 +23,24 @@ defined( 'ABSPATH' ) || exit;
 				<template data-wp-each--width="state.view.step.shelf.width.options" data-wp-each-key="context.width.value">
 					<button class="cbuild-chip cbuild-width__option" type="submit" data-wp-bind--name="state.view.step.shelf.width.name" data-wp-bind--value="context.width.value" data-wp-bind--aria-label="context.width.said" data-wp-bind--aria-pressed="context.width.pressed" data-wp-bind--disabled="context.width.disabled"><span class="cbuild-chip__text" data-wp-text="context.width.text"></span> <span class="cbuild-chip__count" data-wp-text="context.width.count"></span></button>
 				</template>
+				<?php
+				// "I don't know", a choice beside the widths (#420, D-4124): a link to the sizing chart open, which the store
+				// follows in place and a page without the script loads (D-4000). Shown while the chart is open, for focus to
+				// come back to.
+				?>
+				<p class="cbuild-width__ask" data-wp-bind--hidden="!state.view.step.shelf.width.guide.ask.shown"><a class="cbuild-chip" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.guide.ask.url" data-wp-text="state.view.step.shelf.width.guide.summary"></a></p>
 			</div>
 			<?php // One way past the width for a shopper who knows the deck: every width's decks, at the search (#381, D-3801). ?>
 			<p class="cbuild-width__search" data-wp-bind--hidden="!state.view.step.shelf.width.search.shown"><span data-wp-text="state.view.step.shelf.width.search.text"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.search.url" data-wp-text="state.view.step.shelf.width.search.link"></a></p>
 			<?php
-			// "Not sure? Help me pick a width", by shoe size (spec: The deck's width first). Closed, a link to it open, which
-			// the store follows in place and works without the script; its table and help are drawn only open, so a page
-			// whose shopper never opens it does not send them (D-4000).
+			// The sizing chart, drawn only open (D-4000): a dialog, open in the markup for a page without the script, which
+			// the store opens as a modal, so focus stays in it and Escape closes it (#420, D-4124). Its Close is a link to the
+			// step with it closed. Inside the step's form, so its buttons are the form's.
 			?>
-			<p class="cbuild-width__ask" data-wp-bind--hidden="!state.view.step.shelf.width.guide.ask.shown"><a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.guide.ask.url" data-wp-text="state.view.step.shelf.width.guide.summary"></a></p>
-			<details class="cbuild-width__guide" data-wp-bind--hidden="!state.view.step.shelf.width.guide.open" data-wp-bind--open="state.view.step.shelf.width.guide.open">
-				<summary data-wp-text="state.view.step.shelf.width.guide.summary"></summary>
+			<div class="cbuild-width__sizing" data-wp-bind--hidden="!state.view.step.shelf.width.guide.open">
+			<dialog class="cbuild-width__guide" open aria-labelledby="cbuild-width-sizing" data-wp-watch="callbacks.sizing" data-wp-on--close="actions.sizingClosed">
+				<a class="cbuild-width__close" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.guide.close.url" data-wp-text="state.view.step.shelf.width.guide.close.text"></a>
+				<h3 class="cbuild-width__heading" id="cbuild-width-sizing" data-wp-text="state.view.step.shelf.width.guide.heading"></h3>
 				<table class="cbuild-width__table">
 					<caption class="screen-reader-text" data-wp-text="state.view.step.shelf.width.guide.caption"></caption>
 					<thead>
@@ -73,6 +81,7 @@ defined( 'ABSPATH' ) || exit;
 						</template>
 					</div>
 				</div>
-			</details>
+			</dialog>
+			</div>
 		</details>
 	</fieldset>

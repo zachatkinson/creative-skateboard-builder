@@ -25,29 +25,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WidthHelpWords {
 
 	/**
-	 * The deck step's question, where it asks for a width: the rider's, so a gift's asks what width they ride (the M23
-	 * walkthrough's W7, D-4036), and a first board's, for someone who does not ride yet, which width suits them (#407,
-	 * D-4091). From 1.14.0 it takes the second argument, optional, so a caller from 1.13.0 is answered as before (D-1351).
+	 * The deck step's question, where it asks for a width. Until 1.14.0 it was worded for who the board is for, a
+	 * gift's asking what width they ride (D-4036) and, in 1.14.0's work, a first board's which width suits them
+	 * (D-4091); from 1.14.0 there is no such answer, so it is asked one way (#420, D-4124). It still takes the
+	 * argument a caller from 1.13.0 passes, in the request that replaces the files (D-208), and reads it not.
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 Asks one way.
 	 *
-	 * @param bool $gift  Whether the board is a gift.
-	 * @param bool $first Whether the board is the shopper's first, from 1.14.0.
+	 * @param bool $gift Until 1.14.0, whether the board is a gift. Read by nothing.
 	 */
-	public static function question( bool $gift = false, bool $first = false ): string {
-		if ( $gift ) {
-			return __( 'What width do they ride?', 'creative-skateboard-builder' );
-		}
-		return $first ? __( 'Which width suits you?', 'creative-skateboard-builder' ) : __( 'What width do you ride?', 'creative-skateboard-builder' );
+	public static function question( bool $gift = false ): string {
+		unset( $gift );
+		return __( 'What width do you ride?', 'creative-skateboard-builder' );
 	}
 
 	/**
-	 * The guide's summary, which opens it.
+	 * The guide's label, which opens it: from 1.14.0 "I don't know", a choice beside the widths that opens the sizing
+	 * chart (#420, D-4124).
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 Says "I don't know".
 	 */
 	public static function summary(): string {
-		return __( 'Not sure? Help me pick a width', 'creative-skateboard-builder' );
+		return __( 'I don\'t know', 'creative-skateboard-builder' );
 	}
 
 	/**

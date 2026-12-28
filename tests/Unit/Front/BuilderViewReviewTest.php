@@ -136,14 +136,14 @@ final class BuilderViewReviewTest extends TestCase {
 	// until a part besides it is picked: the picture is "Your deck", the 3D view offers no tricks, and the summary
 	// neither offers nor names assembly. With wheels on it, it is a board again.
 	// #380 (D-3891): the review's add carries who the board is for where the link holds an answer; Save build never does.
-	public function test_the_reviews_add_carries_who_the_board_is_for_and_save_build_does_not(): void {
+	// #420 (D-4124): no add carries who the board is for, whatever a link from 1.13.0 says.
+	public function test_the_reviews_add_carries_no_answer_of_who_the_board_is_for(): void {
 		$picks = array( SlotKey::DECK => 101 );
-		foreach ( array( 'gift' => array( 'cbuild[for]' => 'gift' ), 'first' => array( 'cbuild[for]' => 'first' ), 'skip' => array(), 'ask' => array(), '' => array() ) as $answer => $sent ) {
+		foreach ( array( 'gift', 'first', 'skate', 'skip', '' ) as $answer ) {
 			$review = Cast::map( $this->view( array(), 'review', new BuildLink( $picks, null, 'review', boardFor: $answer ) )['review'] ?? null );
 			$fields = array_column( Cast::items( $review['fields'] ?? null ), 'value', 'name' );
-			self::assertSame( $sent, array_intersect_key( $fields, array( 'cbuild[for]' => true ) ), 'the add, for ' . $answer );
+			self::assertSame( array( 'add-to-cart', 'cbuild[assembly]' ), array_keys( $fields ), 'the add, for ' . $answer );
 			self::assertNotContains( 'cbuild[for]', array_column( Cast::items( $review['saveFields'] ?? null ), 'name' ), 'Save build, for ' . $answer );
-			self::assertSame( array_merge( array( 'add-to-cart', 'cbuild[assembly]' ), array_keys( $sent ) ), array_keys( $fields ), 'after the build\'s own fields, for ' . $answer );
 		}
 	}
 

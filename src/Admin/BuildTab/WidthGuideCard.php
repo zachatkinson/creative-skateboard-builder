@@ -200,8 +200,8 @@ final class WidthGuideCard {
 	 * The note under the most common adult width (1.13.0, #381, D-3887).
 	 */
 	private static function commonNote(): string {
-		/* translators: 1: the deck step's guide, as the builder labels it: Not sure? Help me pick a width. 2: the deck widths it takes, such as 5″ to 12″. 3: a deck width, such as 8.25″. */
-		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, under "%1$s", from %2$s. Leave it empty for %3$s.', 'creative-skateboard-builder' ), WidthHelpWords::summary(), self::widths(), self::common() );
+		/* translators: 1: the choice beside the deck step's widths that opens the sizing chart, as the builder labels it: I don't know. 2: the deck widths it takes, such as 5″ to 12″. 3: a deck width, such as 8.25″. */
+		return sprintf( __( 'The width the deck step suggests to a shopper who does not know their size, in the sizing chart "%1$s" opens, from %2$s. Leave it empty for %3$s.', 'creative-skateboard-builder' ), WidthHelpWords::summary(), self::widths(), self::common() );
 	}
 
 	/**

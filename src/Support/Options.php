@@ -415,15 +415,16 @@ final class Options {
 
 	/**
 	 * Every key the plugin puts on an order item that the order screen hides (`OrderLineWords`). Left out on purpose,
-	 * as staff read them on the line: `Order\LineKeys::ASSEMBLY` and `::TOLD` (D-1177), and `BoardForKeys::ORDER`
-	 * (D-3891). A key added here is hidden from staff (the 1.13.0 whole read's W5-10).
+	 * as staff read them on the line: `Order\LineKeys::ASSEMBLY` and `::TOLD` (D-1177). A key added here is hidden from
+	 * staff (the 1.13.0 whole read's W5-10). From 1.14.0 it holds `BoardForKeys::ORDER`, the answer an order placed on
+	 * 1.13.0 holds, which nothing words for staff any more (#420, D-4124).
 	 *
 	 * @since 0.5.0
 	 *
 	 * @return list<string>
 	 */
 	public static function orderItemKeys(): array {
-		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT, GraphicLineKeys::LINE, GraphicLineKeys::REVIEW, GraphicLineKeys::PRINT, DeckLineKeys::LEAD_DAYS, DeckLineKeys::PAID_BACK );
+		return array( self::ORDER_BUILD, self::ORDER_ROLE, self::ORDER_PARENT, self::ORDER_CHILDREN, self::ORDER_SLOT, self::ORDER_SNAPSHOT, GraphicLineKeys::LINE, GraphicLineKeys::REVIEW, GraphicLineKeys::PRINT, DeckLineKeys::LEAD_DAYS, DeckLineKeys::PAID_BACK, BoardForKeys::ORDER );
 	}
 
 	/**

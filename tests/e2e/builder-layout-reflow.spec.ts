@@ -603,7 +603,6 @@ test.describe( 'The builder at 320 px with the text at 200 % (D-3783, #404)', ()
 			// The width help, a height answered with the nearest width that has decks (#381).
 			const help = new URL( shelf().page );
 			help.searchParams.set( 'cbuild[step]', 'deck' );
-			help.searchParams.set( 'cbuild[_for]', 'first' );
 			help.searchParams.set( 'cbuild[_fit]', 'height-0' );
 			const pages: [ string, string ][] = [
 				...[

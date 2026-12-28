@@ -6,18 +6,44 @@
 
 @use "tokens" as *;
 
-/* The width guide, under the width question: a small disclosure with a plain table. */
-:where(.cbuild-width__guide, .cbuild-width__ask) {
+/* The sizing chart "I don't know" opens (#420, D-4124): a modal dialog with the script, at a phone's width less a margin
+   and no taller than the screen, scrolled within. Without it, the server draws it open in the page, in place. */
+:where(.cbuild-width__guide) {
+	box-sizing: border-box;
+	max-inline-size: min(36rem, calc(100vw - 2rem));
+	max-block-size: calc(100dvh - 2rem);
+	padding: var(--cbuild-gap);
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: inherit;
 	font-size: var(--cbuild-small);
 }
 
-/* Closed, the summary is a link to the guide open (D-4000), and looks as the summary does. */
-:where(.cbuild-width__guide > summary, .cbuild-width__ask > a) {
+:where(.cbuild-width__guide:not(:modal)) {
+	position: static;
+}
+
+:where(.cbuild-width__guide)::backdrop {
+	background: rgb(0 0 0 / 50%);
+}
+
+/* At a class's weight, as a theme's heading margins come at an element's. */
+.cbuild-width__heading {
+	margin-block: 0 var(--cbuild-gap-small);
+}
+
+/* "I don't know", a chip among the widths. */
+:where(.cbuild-width__ask) {
+	margin: 0;
+}
+
+/* Close, at the chart's top end, a target of the builder's size. */
+:where(.cbuild-width__close) {
+	float: inline-end;
 	display: inline-flex;
 	align-items: center;
 	min-block-size: var(--cbuild-target);
-	text-decoration: underline;
-	cursor: pointer;
 }
 
 :where(.cbuild-width__table) {

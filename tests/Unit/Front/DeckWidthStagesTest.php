@@ -158,21 +158,13 @@ final class DeckWidthStagesTest extends TestCase {
 		self::assertSame( '', $this->step( array() )['shelf']['width']['clears'], 'the width still asked' );
 	}
 
-	// The M23 walkthrough's W7: a gift was asked "What width do you ride?". The question is the rider's, worded by who the
-	// board is for, as "I don't know the size" is (F11, D-4036).
-	public function test_the_width_question_asks_what_width_they_ride_for_a_gift(): void {
-		self::assertSame( 'What width do they ride?', $this->step( array( '_for' => 'gift' ) )['shelf']['width']['legend'] );
-		foreach ( array( 'skate', 'skip', '' ) as $for ) {
+	// The M23 walkthrough's W7 worded the question for a gift (D-4036) and #407 for a first board (D-4091). From 1.14.0
+	// no one is asked who the board is for, so the question is asked one way, whatever a 1.13.0 link says (#420, D-4124).
+	public function test_the_width_question_is_asked_one_way_whoever_the_board_is_for(): void {
+		foreach ( array( 'gift', 'first', 'skate', 'skip', '' ) as $for ) {
 			self::assertSame( 'What width do you ride?', $this->step( array( '_for' => $for ) )['shelf']['width']['legend'], $for );
 		}
 		self::assertSame( 'Width', $this->step( array( '_for' => 'gift', '_width' => '8in' ) )['shelf']['width']['legend'], 'once chosen, the width\'s line' );
-	}
-
-	// #407, from Cowork's 1.13.0 review: "Me, it's my first board" was asked "What width do you ride?", of someone who does
-	// not ride yet. A first board's question asks which width suits them, as shops' size guides ask (D-4091).
-	public function test_the_width_question_asks_which_width_suits_a_first_board(): void {
-		self::assertSame( 'Which width suits you?', $this->step( array( '_for' => 'first' ) )['shelf']['width']['legend'] );
-		self::assertSame( 'Width', $this->step( array( '_for' => 'first', '_width' => '8in' ) )['shelf']['width']['legend'], 'once chosen, the width\'s line' );
 	}
 
 	// #381: "A deck link, a preset, a saved build and Edit build open at stage 2 with their deck's width" (spec review

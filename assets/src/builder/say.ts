@@ -189,12 +189,6 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	if ( more ) {
 		focusOn( `.cbuild-cards > li:nth-child(${ shown + 1 }) input` );
 	}
-	// The width guide's link, followed, gives way to the guide open, which takes focus at its summary (D-4000). Read
-	// before the view is drawn, while the link still has it.
-	const ask = root?.querySelector( '.cbuild-width__ask a' );
-	if ( ask && ask === ask.ownerDocument.activeElement ) {
-		focusOn( '.cbuild-width__guide > summary' );
-	}
 	// Choose a different deck ends the artwork state, its link gone with it: focus goes to the picked deck's card in the
 	// cards it brings back (the M23 walkthrough's W6, D-4034).
 	if ( before.step.artwork && ! view.step.artwork ) {

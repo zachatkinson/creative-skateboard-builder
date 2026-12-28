@@ -20,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
@@ -28,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
+use CreativeBranding\SkateboardBuilder\Tests\Support\NoWidthGuide;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -182,7 +182,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_the_width_question_has_a_guide_by_shoe_size_that_a_shop_can_replace(): void {
 		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
-		self::assertSame( 'Not sure? Help me pick a width', $guide['summary'] );
+		self::assertSame( 'I don\'t know', $guide['summary'], 'from 1.14.0 (#420)' );
 		self::assertSame( array( 'Shoe size (US)', 'Deck width' ), array( $guide['shoe'], $guide['width'] ) );
 		self::assertSame(
 			array(
@@ -242,21 +242,7 @@ final class BuilderShelfTest extends TestCase {
 		$this->kits->add( self::KIT, $kit( array( 'shown' => false, 'rows' => array( array( 'shoe' => 'EU 38 to 40', 'from' => '7.75' ) ) ) ), Shop::parts() );
 		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertSame(
-			array(
-				'open'    => false,
-				'shown'   => false,
-				'ask'     => array(
-					'shown' => false,
-					'url'   => '',
-				),
-				'summary' => '',
-				'caption' => '',
-				'shoe'    => '',
-				'width'   => '',
-				'rows'    => array(),
-				// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
-				'help'    => WidthHelpView::none(),
-			),
+			NoWidthGuide::view(),
 			$guide,
 			'nothing of the guide left to draw or to read'
 		);

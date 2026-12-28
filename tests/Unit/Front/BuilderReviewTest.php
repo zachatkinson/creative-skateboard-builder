@@ -12,9 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Tests\Support\NoWidthGuide;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -74,22 +74,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 					'widths'  => array(),
 				),
 				// A guide not shown has no words either, from 1.2.0 (#114).
-				'guide'   => array(
-					'open'    => false,
-					'shown'   => false,
-					// From 1.13.0 its closed summary is a link to it open, gone with it (D-4000).
-					'ask'     => array(
-						'shown' => false,
-						'url'   => '',
-					),
-					'summary' => '',
-					'caption' => '',
-					'shoe'    => '',
-					'width'   => '',
-					'rows'    => array(),
-					// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
-					'help'    => WidthHelpView::none(),
-				),
+				'guide'   => NoWidthGuide::view(),
 			),
 			'search'  => array(
 				'shown'  => false,
@@ -139,12 +124,6 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'before'    => array(),
 				'after'     => array(),
 				'tail'      => array(),
-				'for'       => array(
-					'shown'   => false,
-					'legend'  => '',
-					'name'    => 'cbuild[_for]',
-					'options' => array(),
-				),
 				'artwork'   => false,
 				'away'      => false,
 				'stage'     => 'cbuild-picture-heading',

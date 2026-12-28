@@ -67,7 +67,8 @@ final class BuildLinkReader {
 			self::matching( $sent[ LinkKeys::SAVED ] ?? null, UuidPattern::PATTERN ),
 			GuideAnswers::read( $sent[ LinkKeys::GUIDE ] ?? null ),
 			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
-			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? '',
+			// Who the board is for, `_for`, is read no more (#420, D-4124).
+			'',
 			PostId::of( $sent[ ArtworkState::KEY ] ?? null ),
 			true === self::onOff( $sent[ FromCart::KEY ] ?? null ),
 			true === self::onOff( $sent[ AloneMode::KEY ] ?? null ),

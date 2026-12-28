@@ -612,6 +612,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4116 · A middle brought back past seven digits moves toward the deck's middle, so a kept placement is kept again · 2026-12-23](decisions/D-4116.md)
 - [D-4122 · Add artwork to this board, standing in for Add to cart, is drawn as Add to cart · 2026-12-28](decisions/D-4122.md)
 - [D-4123 · Fill to edges is a quick button beside the turns, out of Adjust · 2026-12-28](decisions/D-4123.md)
+- [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](decisions/D-4124.md)
 
 ### Accessibility
 
@@ -2706,4 +2707,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4124 to D-4139
+- D-4125 to D-4139

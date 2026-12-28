@@ -846,12 +846,12 @@ export interface CbuildState {
 					};
 					guide: {
 						/**
-						 * Whether the guide is open: a first board or a gift (1.13.0, #380), once the help is asked, or by its link (D-4000). Its table and help are drawn only open.
+						 * Whether the sizing chart is open: once "I don't know" is followed, or the help asked, and only while the width is asked (1.14.0, #420, D-4124). Its table and help are drawn only open (D-4000).
 						 */
 						open: boolean;
 						shown: boolean;
 						/**
-						 * The closed guide's summary, a link to the guide open, which the store follows in place (1.13.0, D-4000). Not shown, and no address, while it is open or not shown.
+						 * "I don't know", beside the widths: a link to the sizing chart open, which the store follows in place (1.13.0, D-4000). From 1.14.0 shown wherever the guide is, open or not, so focus can come back to it (#420, D-4124).
 						 */
 						ask: {
 							shown: boolean;
@@ -859,6 +859,18 @@ export interface CbuildState {
 							[k: string]: unknown;
 						};
 						summary: string;
+						/**
+						 * The sizing chart's heading, which names its dialog (1.14.0, #420, D-4124). Empty while it is closed.
+						 */
+						heading: string;
+						/**
+						 * The sizing chart's Close: a link to the step with it closed (1.14.0, #420, D-4124). Empty while it is closed.
+						 */
+						close: {
+							text: string;
+							url: string;
+							[k: string]: unknown;
+						};
 						caption: string;
 						shoe: string;
 						width: string;
@@ -995,20 +1007,6 @@ export interface CbuildState {
 			 * From 1.13.0: the id of the title that names the stage, the picture's, or the editor's in the deck step's artwork state (D-3970).
 			 */
 			stage?: string;
-			/**
-			 * Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).
-			 */
-			for: {
-				shown: boolean;
-				legend: string;
-				name: string;
-				options: {
-					value: string;
-					text: string;
-					[k: string]: unknown;
-				}[];
-				[k: string]: unknown;
-			};
 			[k: string]: unknown;
 		};
 		review: {
@@ -1194,20 +1192,6 @@ export interface CbuildState {
 			[k: string]: unknown;
 		};
 		bar?: {
-			/**
-			 * Who the board is for, with Change, which asks again with every pick kept; Skip says nothing (1.13.0, #380, D-3803).
-			 */
-			for: {
-				shown: boolean;
-				text: string;
-				change: string;
-				/**
-				 * Change's name, for a list of links (1.13.0).
-				 */
-				label: string;
-				url: string;
-				[k: string]: unknown;
-			};
 			/**
 			 * The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).
 			 */

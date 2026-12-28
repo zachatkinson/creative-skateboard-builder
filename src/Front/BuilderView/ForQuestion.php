@@ -1,6 +1,6 @@
 <?php
 /**
- * The deck step's "Who's this board for?", and the bar's line that says the answer.
+ * What is left of the deck step's "Who's this board for?", for the previous release's code.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -9,79 +9,70 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
-use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * #380 (D-3803): at the top of the deck step's form while no deck is picked and nothing is answered, or when the bar's
- * Change asks again. Each answer is a button of the step's GET form, as a width is, so it works with no script; the
- * width question stays under it, never gated.
+ * #380 (D-3803) asked "Who's this board for?" at the top of the deck step, and the bar said the answer with Change.
+ * From 1.14.0 the deck step starts on the width alone and the question is gone (#420, D-4124): every answer led to the
+ * same width page. This release's code calls none of these. 1.13.0's `StepView` and `BuilderView` call each, in the
+ * request that replaces the files (D-208), and are answered with no question and no line. The class goes in 1.15.0 if
+ * 1.14.0's code no longer reaches it.
  *
  * @since 1.13.0
  */
 final class ForQuestion {
 
 	/**
-	 * Whether the step asks: the deck step with no answer while the width is asked and no deck counted, or with Change
-	 * pressed. A width or a deck pressed passes it by, with no answer in the address; the builder hides it at the press,
-	 * while busy, so it never moves the page when the answer comes (D-3803).
+	 * Whether the step asks: never, from 1.14.0.
 	 *
 	 * @since 1.13.0
 	 *
-	 * @param string    $slot    The step's slot.
-	 * @param BuildLink $link    The address.
-	 * @param bool      $decked  Whether the build counts a deck.
+	 * @param string    $slot   The step's slot.
+	 * @param BuildLink $link   The address.
+	 * @param bool      $decked Whether the build counts a deck.
 	 */
 	public static function asks( string $slot, BuildLink $link, bool $decked ): bool {
-		return SlotKey::DECK === $slot && ( BoardFor::Ask->value === LinkAdded::boardFor( $link ) || ( '' === LinkAdded::boardFor( $link ) && '' === $link->shelf->width && ! $decked ) );
+		unset( $slot, $link, $decked );
+		return false;
 	}
 
 	/**
-	 * The question, as the step's view holds it.
+	 * The question, as 1.13.0's step view holds it: not shown, with nothing to say.
 	 *
 	 * @since 1.13.0
 	 *
-	 * @param bool $asks Whether the step asks.
+	 * @param bool $asks Whether the step asks. Read by nothing.
 	 * @return array{shown: bool, legend: string, name: string, options: list<array{value: string, text: string}>}
 	 */
 	public static function question( bool $asks ): array {
+		unset( $asks );
 		return array(
-			'shown'   => $asks,
-			'legend'  => $asks ? __( 'Who\'s this board for?', 'creative-skateboard-builder' ) : '',
-			'name'    => LinkKeys::field( BoardFor::KEY ),
-			'options' => $asks ? array(
-				self::option( BoardFor::Skate, __( 'Me, I already skate', 'creative-skateboard-builder' ) ),
-				self::option( BoardFor::First, __( 'Me, it\'s my first board', 'creative-skateboard-builder' ) ),
-				self::option( BoardFor::Gift, __( 'Someone else, as a gift', 'creative-skateboard-builder' ) ),
-				self::option( BoardFor::Skip, __( 'Skip', 'creative-skateboard-builder' ) ),
-			) : array(),
+			'shown'   => false,
+			'legend'  => '',
+			'name'    => '',
+			'options' => array(),
 		);
 	}
 
 	/**
-	 * The answer the step's form carries: the link's own, or nothing while it is asked, so a width or a deck pressed
-	 * leaves no answer in the address.
+	 * The answer the step's form carries: none.
 	 *
 	 * @since 1.13.0
 	 *
 	 * @param BuildLink $link The address.
-	 * @return list<array{name: string, value: string}> The field, or none.
+	 * @return list<array{name: string, value: string}>
 	 */
 	public static function carried( BuildLink $link ): array {
-		$value = BoardFor::Ask->value === LinkAdded::boardFor( $link ) ? '' : LinkAdded::boardFor( $link );
-		return '' === $value ? array() : array( FormFields::pair( LinkKeys::field( BoardFor::KEY ), $value ) );
+		unset( $link );
+		return array();
 	}
 
 	/**
-	 * The bar's line: "For: first board" with Change, which opens the deck step and asks again with every pick kept.
-	 * Skip, and no answer, say nothing.
+	 * The bar's line: not shown.
 	 *
 	 * @since 1.13.0
 	 *
@@ -90,43 +81,13 @@ final class ForQuestion {
 	 * @return array{shown: bool, text: string, change: string, label: string, url: string}
 	 */
 	public static function said( BuildLink $link, callable $url ): array {
-		$text = match ( BoardFor::tryFrom( LinkAdded::boardFor( $link ) ) ) {
-			BoardFor::Skate => __( 'For: me', 'creative-skateboard-builder' ),
-			BoardFor::First => __( 'For: first board', 'creative-skateboard-builder' ),
-			BoardFor::Gift  => __( 'For: a gift', 'creative-skateboard-builder' ),
-			default         => '',
-		};
+		unset( $link, $url );
 		return array(
-			'shown'  => '' !== $text,
-			'text'   => $text,
-			'change' => __( 'Change', 'creative-skateboard-builder' ),
-			// Change's name in a list of links, where "Change" alone says nothing (the 1.13.0 whole read's F7-13).
-			'label'  => __( 'Change who the board is for', 'creative-skateboard-builder' ),
-			'url'    => '' === $text ? '' : $url( self::again( $link ) ),
-		);
-	}
-
-	/**
-	 * The link Change goes to: the deck step, every pick, the assembly, the preset, the build replaced and the width
-	 * kept, and the question asked again. Made here, as `BuildLink` shipped before it and gains no method (D-1351).
-	 *
-	 * @param BuildLink $link The address.
-	 */
-	private static function again( BuildLink $link ): BuildLink {
-		return DeckStepLink::of( $link, BoardFor::Ask->value, 0 );
-	}
-
-	/**
-	 * An answer's button.
-	 *
-	 * @param BoardFor $answer The answer.
-	 * @param string   $text   Its words.
-	 * @return array{value: string, text: string}
-	 */
-	private static function option( BoardFor $answer, string $text ): array {
-		return array(
-			'value' => $answer->value,
-			'text'  => $text,
+			'shown'  => false,
+			'text'   => '',
+			'change' => '',
+			'label'  => '',
+			'url'    => '',
 		);
 	}
 }
