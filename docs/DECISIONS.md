@@ -610,6 +610,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4105 · The builder's styles keep 10,512 B; D-4093's raise was not needed · 2026-12-23](decisions/D-4105.md)
 - [D-4107 · A riser card says whether it is enough for the wheels · 2026-12-23](decisions/D-4107.md)
 - [D-4116 · A middle brought back past seven digits moves toward the deck's middle, so a kept placement is kept again · 2026-12-23](decisions/D-4116.md)
+- [D-4122 · Add artwork to this board, standing in for Add to cart, is drawn as Add to cart · 2026-12-28](decisions/D-4122.md)
 
 ### Accessibility
 
@@ -2704,4 +2705,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4122 to D-4139
+- D-4123 to D-4139

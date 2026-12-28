@@ -1691,6 +1691,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - Return an array to choose the kit or the part, word the button or move it to another action; return false to leave it out.
 - A kit a visitor may not see shows no button, and the builder checks the part as it checks any link.
 - The link carries `rel="nofollow"`, as the rail's do.
+- From 1.14.0 (#419, D-4122), where the page draws no Add to cart (a deck sold only with artwork, or a shop that took it off), the button is drawn as the page's main action, WooCommerce's `button alt`, with no match script; beside Add to cart it is the theme's second button, as before (D-377).
 
 ### Adding a build: `replace`
 

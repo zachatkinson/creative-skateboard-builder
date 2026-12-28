@@ -35,6 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   `alt`. A script after it gives it Add to cart's font and height as the page draws them, and where the theme draws
  *   it in Add to cart's fill it takes Add to cart's colour as an outline, so it reads as the page's second action.
  *   Words that do not read on its own fill take Add to cart's, or black or white with the outline (#149, D-416).
+ *   Where the page draws no Add to cart, on a deck sold only with artwork, it stands in for it as the page's main
+ *   action, WooCommerce's `button alt` (#419, D-4122).
  *
  * @since 1.0.0
  */
@@ -133,7 +135,9 @@ final class StartButton implements Hookable {
 			$url    = AloneMode::onto( $url );
 			$starts = array_map( AloneMode::onto( ... ), $starts );
 		}
-		self::print( $chosen['hook'], $chosen['priority'], $url, $chosen['text'], $starts );
+		// From 1.14.0 drawn as the page's main action where it stands in for Add to cart (#419, D-4122).
+		$drawn = new StartPrint( $url, $chosen['text'], $starts, $found instanceof \WC_Product && ! CartShown::on( $found ) );
+		self::print( $chosen['hook'], $chosen['priority'], $drawn, array() !== $starts );
 	}
 
 	/**
@@ -141,19 +145,17 @@ final class StartButton implements Hookable {
 	 * product's page, the script that follows the variation chosen too. Each callback is a named method of
 	 * `StartPrint`, which holds what this page prints (the 1.11.0 audit's NF-6, D-3645).
 	 *
-	 * @param string             $hook     The action it prints on.
-	 * @param int                $priority Its priority there.
-	 * @param string             $url      The builder's address with the part picked.
-	 * @param string             $text     Its words.
-	 * @param array<int, string> $starts   Each variation's address, by its ID, or none.
+	 * @param string     $hook     The action it prints on.
+	 * @param int        $priority Its priority there.
+	 * @param StartPrint $start    What the page prints.
+	 * @param bool       $follows  Whether the page is a variable product's, with each variation's address.
 	 */
-	private static function print( string $hook, int $priority, string $url, string $text, array $starts ): void {
-		$print = new StartPrint( $url, $text, $starts );
-		add_action( $hook, array( $print, 'button' ), $priority );
-		add_action( 'wp_enqueue_scripts', array( $print, 'styles' ) );
-		if ( array() !== $starts ) {
+	private static function print( string $hook, int $priority, StartPrint $start, bool $follows ): void {
+		add_action( $hook, array( $start, 'button' ), $priority );
+		add_action( 'wp_enqueue_scripts', array( $start, 'styles' ) );
+		if ( $follows ) {
 			// After WooCommerce registers its variation script (class-wc-frontend-scripts.php:56, :238 in 11.3.0).
-			add_action( 'wp_enqueue_scripts', array( $print, 'follow' ), 20 );
+			add_action( 'wp_enqueue_scripts', array( $start, 'follow' ), 20 );
 		}
 	}
 }

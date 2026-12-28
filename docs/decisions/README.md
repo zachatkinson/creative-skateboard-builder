@@ -45,6 +45,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4119 · The previous release's services list leaves off a class it names nowhere but its own file · 2026-12-23](D-4119.md)
 - [D-4120 · The route's rate limit and proxy header are written in RouteTerms from 1.14.0, so 1.15.0 can remove BuildTerms' copies · 2026-12-23](D-4120.md)
 - [D-4121 · The builder's styles back at 10,512 B: the release audit's dead rules paid for W3 · 2026-12-23](D-4121.md)
+- [D-4122 · Add artwork to this board, standing in for Add to cart, is drawn as Add to cart · 2026-12-28](D-4122.md)
 - [D-4140 · The Orders list's screens and address are written once, in Support\OrdersListAddress · 2026-12-23](D-4140.md)
 - [D-4141 · The Overview's product, new-product and settings addresses are written once, in Links · 2026-12-23](D-4141.md)
 - [D-4142 · The list views are a hookable of their own, Admin scope, their services waiting for their first ask, and the boot ceiling is 63 · 2026-12-23](D-4142.md)
