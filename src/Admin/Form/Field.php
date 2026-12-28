@@ -228,13 +228,9 @@ final class Field {
 	 */
 	public function choices( array $choices, array $when = array() ): self {
 		$elements = array();
-		foreach ( $choices as $value => $label ) {
-			$element = array(
-				'value' => (string) $value,
-				'label' => $label,
-			);
-			if ( isset( $when[ $value ] ) ) {
-				$element['when'] = $when[ $value ];
+		foreach ( Elements::of( $choices ) as $element ) {
+			if ( isset( $when[ $element['value'] ] ) ) {
+				$element['when'] = $when[ $element['value'] ];
 			}
 			$elements[] = $element;
 		}

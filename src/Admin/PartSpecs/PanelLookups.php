@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\TakesSets;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
@@ -154,7 +155,7 @@ final class PanelLookups {
 	public function inSets( array $slots ): bool {
 		foreach ( $this->kits() as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
-				if ( $slot->units > 1 && in_array( $slot->key, $slots, true ) ) {
+				if ( TakesSets::slot( $slot ) && in_array( $slot->key, $slots, true ) ) {
 					return true;
 				}
 			}

@@ -71,7 +71,7 @@ final class GraphicBox {
 	 */
 	public static function store( WC_Product $product, Inputs $inputs ): void {
 		$sent = $inputs->sent( self::FIELD );
-		if ( $inputs->variable() || ( ! $inputs->formSent() && null === $sent ) ) {
+		if ( $inputs->variable() || BoxLeft::of( $inputs->formSent(), $sent ) ) {
 			return;
 		}
 		if ( Ticked::sent( $sent ) ) {

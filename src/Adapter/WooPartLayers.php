@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\LayerWrite;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 
@@ -112,11 +112,7 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 		if ( ! $product instanceof WC_Product ) {
 			return;
 		}
-		if ( $attachment > 0 ) {
-			$product->update_meta_data( Options::META_LAYER, (string) $attachment );
-		} else {
-			$product->delete_meta_data( Options::META_LAYER );
-		}
+		LayerWrite::put( $product, $attachment );
 		$product->save();
 	}
 }

@@ -38,7 +38,7 @@ final readonly class Inputs {
 	 * @param string   $suffix What follows each form's ID: '' or a hyphen and the row's number.
 	 * @param int|null $loop   The variation's row number, or null for the product's tab.
 	 */
-	private function __construct( public string $prefix, public string $suffix, private ?int $loop ) {}
+	private function __construct( private string $prefix, public string $suffix, private ?int $loop ) {}
 
 	/**
 	 * The product's tab.
@@ -58,7 +58,7 @@ final readonly class Inputs {
 	 * @param string $key The spec key, or `PanelFields::TABLE`.
 	 */
 	public function id( string $key ): string {
-		return $this->prefix . '-' . ( PanelFields::TABLE === $key ? Chart::KEY : str_replace( '_', '-', $key ) );
+		return $this->prefix . '-' . str_replace( '_', '-', ChartField::of( $key ) );
 	}
 
 	/**

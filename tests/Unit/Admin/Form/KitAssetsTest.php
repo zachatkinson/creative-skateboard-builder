@@ -23,4 +23,9 @@ final class KitAssetsTest extends TestCase {
 		$callers = SourceCode::matching( '/Admin\\\\Form\\\\Assets\b/' );
 		self::assertSame( array(), $callers );
 	}
+
+	// The 1.14.0 audit's ADM-311: the screen's build and the shared script are read together in one place.
+	public function test_the_shared_script_is_read_once(): void {
+		self::assertSame( 1, substr_count( \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::code( 'src/Admin/Form/KitAssets.php' ), 'BuiltScript::read( self::KIT' ) );
+	}
 }

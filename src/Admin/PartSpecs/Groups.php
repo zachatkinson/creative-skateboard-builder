@@ -160,9 +160,10 @@ final class Groups {
 	 */
 	private static function options( SpecKey $key ): ?array {
 		if ( SpecKind::Flag === $key->kind() ) {
+			// A flag's words are the ones a value shown reads (the 1.14.0 audit's ADM-306).
 			return array(
-				'1' => __( 'Yes', 'creative-skateboard-builder' ),
-				'0' => __( 'No', 'creative-skateboard-builder' ),
+				'1' => Labels::value( $key, '1' ),
+				'0' => Labels::value( $key, '0' ),
 			);
 		}
 		if ( SpecKind::Choice !== $key->kind() ) {
