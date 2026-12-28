@@ -76,13 +76,7 @@ final class PrivacyHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function exporters( mixed $exporters ): mixed {
-		if ( is_array( $exporters ) ) {
-			$exporters[ self::ID ] = array(
-				'exporter_friendly_name' => __( 'Saved builds', 'creative-skateboard-builder' ),
-				'callback'               => array( $this, 'export' ),
-			);
-		}
-		return $exporters;
+		return PrivacyTools::added( $exporters, 'exporter', self::ID, PrivacyTools::savedBuilds(), array( $this, 'export' ) );
 	}
 
 	/**
@@ -94,13 +88,7 @@ final class PrivacyHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function erasers( mixed $erasers ): mixed {
-		if ( is_array( $erasers ) ) {
-			$erasers[ self::ID ] = array(
-				'eraser_friendly_name' => __( 'Saved builds', 'creative-skateboard-builder' ),
-				'callback'             => array( $this, 'erase' ),
-			);
-		}
-		return $erasers;
+		return PrivacyTools::added( $erasers, 'eraser', self::ID, PrivacyTools::savedBuilds(), array( $this, 'erase' ) );
 	}
 
 	/**
@@ -139,8 +127,10 @@ final class PrivacyHooks implements Hookable {
 	 * @param mixed $user The user's ID.
 	 */
 	public function deleted( mixed $user ): void {
-		if ( is_numeric( $user ) ) {
-			( $this->saved )()->forget( (int) $user );
+		// Read as the network's handler reads it, and no account is user 0 (the 1.14.0 audit's ADM-515).
+		$id = Cast::int( $user );
+		if ( $id > 0 ) {
+			( $this->saved )()->forget( $id );
 		}
 	}
 
@@ -158,7 +148,11 @@ final class PrivacyHooks implements Hookable {
 			// The must-use file does it, in one query to find the tables and a delete each (#8, D-220).
 			return;
 		}
-		$id    = Cast::int( $user );
+		$id = Cast::int( $user );
+		if ( $id <= 0 ) {
+			// What is no user ID is no one, as on one site (the 1.14.0 audit's ADM-515).
+			return;
+		}
 		$saved = ( $this->saved )();
 		// The one walk of the sites the plugin runs on, which the graphics' handler takes too (COH-2, D-2289).
 		RunningSites::each(

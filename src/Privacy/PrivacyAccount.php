@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The account an email address names, read one way by the graphics' privacy tools (the whole service read's W1-11,
- * D-3926).
+ * The account an email address names, read one way by the saved builds' and the graphics' privacy tools (the whole
+ * service read's W1-11, D-3926; the 1.14.0 audit's ADM-514).
  *
  * @since 1.13.0
  */

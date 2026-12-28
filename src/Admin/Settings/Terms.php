@@ -127,16 +127,12 @@ final class Terms {
 	 * @return array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string}
 	 */
 	private static function rate(): array {
+		$help = /* translators: A field's help, 140 characters at most. */ __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' );
 		return array(
 			'label' => __( 'Requests a minute from one address', 'creative-skateboard-builder' ),
 			'type'  => 'text',
-			'note'  => sprintf(
-				/* translators: 1: the least the limit may be, such as 10. 2: the most it may be, such as 6000. */
-				__( 'A whole number from %1$s to %2$s. An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
-				PlainNumber::of( RouteTerms::RATE_MIN ),
-				PlainNumber::of( RouteTerms::RATE_MAX )
-			),
-			'help'  => /* translators: A field's help, 140 characters at most. */ __( 'An address that asks more often is told to wait until its minute ends.', 'creative-skateboard-builder' ),
+			'note'  => WholeNote::of( $help, PlainNumber::of( RouteTerms::RATE_MIN ), PlainNumber::of( RouteTerms::RATE_MAX ) ),
+			'help'  => $help,
 			'max'   => strlen( (string) RouteTerms::RATE_MAX ),
 			'min'   => RouteTerms::RATE_MIN,
 			'most'  => RouteTerms::RATE_MAX,

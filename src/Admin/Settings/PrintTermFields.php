@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypedWhole;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
@@ -70,13 +69,13 @@ final class PrintTermFields {
 		[ $floor_least, $floor_most ] = PrintSettings::WHOLE[ PrintFloor::KEY ];
 		[ $lead_least, $lead_most ]   = PrintSettings::WHOLE[ PrintSettings::LEAD_KEY ];
 		$soft_most                    = PlainNumber::of( PrintBand::SHARP - 1 );
+		$dpi_help                     = /* translators: A field's help, 140 characters at most. */ __( 'The pixels an inch of the print file, as the print supplier asks.', 'creative-skateboard-builder' );
 		return array(
 			PrintSettings::DPI_KEY  => array(
 				'label' => __( 'Print resolution', 'creative-skateboard-builder' ),
 				'type'  => 'text',
-				/* translators: 1: the least the setting may be, such as 150. 2: the most it may be, such as 600. */
-				'note'  => sprintf( __( 'The pixels an inch of the print file, as the print supplier asks. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), PlainNumber::of( $dpi_least ), PlainNumber::of( $dpi_most ) ),
-				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'The pixels an inch of the print file, as the print supplier asks.', 'creative-skateboard-builder' ),
+				'note'  => WholeNote::of( $dpi_help, PlainNumber::of( $dpi_least ), PlainNumber::of( $dpi_most ) ),
+				'help'  => $dpi_help,
 				'max'   => strlen( (string) $dpi_most ),
 				'min'   => $dpi_least,
 				'most'  => $dpi_most,
@@ -88,8 +87,8 @@ final class PrintTermFields {
 			PrintFloor::KEY         => array(
 				'label' => __( 'Least resolution to order', 'creative-skateboard-builder' ),
 				'type'  => 'text',
-				/* translators: 1: the least the setting may be, such as 50. 2: the most it may be, such as 200. 3: the most a graphic that may print a little soft has, such as 199. */
-				'note'  => sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to %3$s the shopper confirms that it may print a little soft. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), PlainNumber::of( $floor_least ), PlainNumber::of( $floor_most ), $soft_most ),
+				/* translators: %s: the most a graphic that may print a little soft has, such as 199. */
+				'note'  => WholeNote::of( sprintf( __( 'The fewest dots an inch a shopper\'s graphic may have at its printed size. Under it the cart refuses the graphic; from it to %s the shopper confirms that it may print a little soft.', 'creative-skateboard-builder' ), $soft_most ), PlainNumber::of( $floor_least ), PlainNumber::of( $floor_most ) ),
 				/* translators: A field's help, 140 characters at most. %s: the most a graphic that may print a little soft has, such as 199. */
 				'help'  => sprintf( __( 'Under it the cart refuses a graphic; from it to %s the shopper confirms it may print a little soft.', 'creative-skateboard-builder' ), $soft_most ),
 				'max'   => strlen( (string) $floor_most ),
@@ -102,8 +101,7 @@ final class PrintTermFields {
 			PrintSettings::LEAD_KEY => array(
 				'label' => __( 'Days a one-off deck adds', 'creative-skateboard-builder' ),
 				'type'  => 'text',
-				/* translators: 1: the least the setting may be, such as 0. 2: the most it may be, such as 120. */
-				'note'  => sprintf( __( 'Added to the build\'s lead time where the shopper puts their own graphic on the deck, for approval and printing. A whole number from %1$s to %2$s.', 'creative-skateboard-builder' ), PlainNumber::of( $lead_least ), PlainNumber::of( $lead_most ) ),
+				'note'  => WholeNote::of( __( 'Added to the build\'s lead time where the shopper puts their own graphic on the deck, for approval and printing.', 'creative-skateboard-builder' ), PlainNumber::of( $lead_least ), PlainNumber::of( $lead_most ) ),
 				'help'  => /* translators: A field's help, 140 characters at most. */ __( 'Added to the lead time of a build with the shopper\'s own graphic, for approval and printing.', 'creative-skateboard-builder' ),
 				'max'   => strlen( (string) $lead_most ),
 				'min'   => $lead_least,
@@ -177,9 +175,9 @@ final class PrintTermFields {
 				'label' => __( 'Print bleed', 'creative-skateboard-builder' ),
 				'type'  => 'text',
 				/* translators: 1: an example bleed in inches, such as 0.125. 2: the most it may be, such as 0.5. */
-				'note'  => sprintf( __( 'How far the print file runs past the cut line on every side, in inches, such as %1$s for 1/8 in. From 0 to %2$s, with up to three decimals.', 'creative-skateboard-builder' ), self::example(), self::most() ),
+				'note'  => sprintf( __( 'How far the print file runs past the cut line on every side, in inches, such as %1$s for 1/8 in. From 0 to %2$s, with up to three decimals.', 'creative-skateboard-builder' ), PrintProblemWords::example(), PrintProblemWords::most() ),
 				/* translators: 1: an example bleed in inches, such as 0.125. A field's help, 140 characters at most. */
-				'help'  => sprintf( __( 'How far the print file runs past the cut line on every side, such as %s for 1/8 in.', 'creative-skateboard-builder' ), self::example() ),
+				'help'  => sprintf( __( 'How far the print file runs past the cut line on every side, such as %s for 1/8 in.', 'creative-skateboard-builder' ), PrintProblemWords::example() ),
 				// The longest bleed typed, under 1/2 in: a nought, a point and three decimals, thousandths as it is kept.
 				'max'   => strlen( '0.000' ),
 				'mode'  => 'decimal',
@@ -198,66 +196,26 @@ final class PrintTermFields {
 	}
 
 	/**
-	 * What the shut card says it holds: the resolution and the days a one-off deck adds, or nothing where either is not
-	 * a whole number, as a refused one may be.
+	 * What the shut card says it holds: `PrintSummary::of()`'s from 1.14.0 (the audit's ADM-408), which 1.13.0's code
+	 * reaches here.
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param array<string, string> $terms The terms as shown.
 	 */
 	public static function summary( array $terms ): string {
-		$dpi  = $terms[ PrintSettings::DPI_KEY ] ?? '';
-		$days = $terms[ PrintSettings::LEAD_KEY ] ?? '';
-		if ( ! TypedWhole::is( $dpi ) || ! TypedWhole::is( $days ) ) {
-			return '';
-		}
-		return sprintf(
-			/* translators: 1: the print file's dots an inch, such as 300. 2: the days a one-off deck adds to the lead time, such as 21. */
-			_n( 'Printed at %1$s DPI, %2$s day more', 'Printed at %1$s DPI, %2$s days more', (int) $days, 'creative-skateboard-builder' ),
-			PlainNumber::of( (int) $dpi ),
-			PlainNumber::of( (int) $days )
-		);
+		return PrintSummary::of( $terms );
 	}
 
 	/**
-	 * What a problem with one of these settings says, or null for another code.
+	 * What a problem with one of these settings says, or null for another code: `PrintProblemWords::of()`'s from 1.14.0
+	 * (the audit's ADM-408), which 1.13.0's code reaches here.
 	 *
 	 * @since 1.10.0
 	 *
 	 * @param string $code The problem's code.
 	 */
 	public static function problem( string $code ): ?string {
-		foreach ( PrintSettings::WHOLE as $key => [ $least, $most ] ) {
-			if ( $key . PrintSettings::INVALID === $code ) {
-				return WholeNumberWords::problem( $least, $most );
-			}
-		}
-		foreach ( array_keys( PrintSettings::CHOICES ) as $key ) {
-			if ( $key . PrintSettings::INVALID === $code ) {
-				return __( 'Choose one from the list.', 'creative-skateboard-builder' );
-			}
-		}
-		return match ( $code ) {
-			/* translators: 1: the most the bleed may be, such as 0.5. 2: an example bleed in inches, such as 0.125. */
-			PrintSettings::BLEED_KEY . PrintSettings::INVALID   => sprintf( __( 'Type the bleed in inches, from 0 to %1$s, with up to three decimals, such as %2$s.', 'creative-skateboard-builder' ), self::most(), self::example() ),
-			/* translators: 1: the most reasons, such as 10. 2: the most characters in a reason, such as 200. */
-			PrintSettings::REASONS_KEY . PrintSettings::INVALID => sprintf( __( 'Type up to %1$s reasons, one a line, each %2$s characters or fewer.', 'creative-skateboard-builder' ), PlainNumber::of( PrintSettings::REASONS_MOST ), PlainNumber::of( PrintSettings::REASON_LONGEST ) ),
-			default                                             => null,
-		};
-	}
-
-	/**
-	 * The bleed's example, an eighth of an inch, as the language writes it: French writes 0,125, which the field takes
-	 * (the 1.12.0 walkthrough, D-3732).
-	 */
-	private static function example(): string {
-		return PlainNumber::of( 0.125, 3 );
-	}
-
-	/**
-	 * The most a bleed may be, half an inch, as the language writes it.
-	 */
-	private static function most(): string {
-		return PlainNumber::of( 0.5, 1 );
+		return PrintProblemWords::of( $code );
 	}
 }

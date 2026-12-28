@@ -54,7 +54,9 @@ final class TermsTest extends TestCase {
 		self::assertSame( 'Days an ordered graphic is kept', $described['graphic_ordered_days']['label'] );
 		self::assertStringEndsWith( 'A whole number from 1 to 3,650.', $described['graphic_ordered_days']['note'] );
 		// ALL-B-3 (D-2394): a limit over 999 is written as the language writes numbers, 3,650 and 6,000.
-		self::assertStringStartsWith( 'A whole number from 10 to 6,000.', $described['rate']['note'] );
+		// From 1.14.0 every note says its range after its sentence, from one pattern (the audit's ADM-403).
+		self::assertSame( 'An address that asks more often is told to wait until its minute ends. A whole number from 10 to 6,000.', $described['rate']['note'] );
+		self::assertSame( 'A file larger than this is refused before it is read. A whole number from 1 to 50.', $described['graphic_megabytes']['note'] );
 	}
 
 	// The 1.9.0 audit's D-10 (D-2259): DataForm's integer control draws no unit after the number, so the admin kit's help
@@ -135,5 +137,10 @@ final class TermsTest extends TestCase {
 		} finally {
 			unset( $GLOBALS['cbuild_test_translated'] );
 		}
+	}
+
+	// The 1.14.0 audit's ADM-403: a note's range is said by WholeNote's one pattern, in no note's own words.
+	public function test_a_notes_range_is_said_by_one_pattern(): void {
+		self::assertSame( array( 'Admin/Settings/WholeNote.php' ), \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::holding( 'A whole number from' ) );
 	}
 }
