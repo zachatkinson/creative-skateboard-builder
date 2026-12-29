@@ -124,11 +124,31 @@ final class BuildCheck {
 		if ( null === $kit ) {
 			return Verdict::refused( CartRefusal::KitNotFound );
 		}
-		[ $problems, , , $options ] = $this->examine( $kit, $build->picks, 0 );
+		$problems = $this->examine( $kit, $build->picks, 0 )[0];
 		if ( array() !== $problems ) {
 			return Verdict::refused( CartRefusal::BuildRefused, $problems );
 		}
-		return $this->priced( $kit, $options, $build->assembly ) ? null : Verdict::refused( CartRefusal::NoPrice );
+		return $this->feeWritten( $kit, $build->assembly ) ? null : Verdict::refused( CartRefusal::NoPrice );
+	}
+
+	/**
+	 * Whether the assembly fee, where the shop assembles the build, can be written in the shop's decimals: what of a
+	 * carted build's price can change once it is carted. The discount `BuildTerms` reads is below 100 % and not below
+	 * 0, so it never refuses a price, and the cart's every read is spared the settings' option (CartBenchmarkTest).
+	 *
+	 * @param Kit  $kit      The kit.
+	 * @param bool $assembly Whether the shop assembles it.
+	 */
+	private function feeWritten( Kit $kit, bool $assembly ): bool {
+		if ( ! $assembly ) {
+			return true;
+		}
+		try {
+			$kit->assembly->fee( ShopDecimals::of( $this->money ) );
+		} catch ( InvalidMoney ) {
+			return false;
+		}
+		return true;
 	}
 
 	/**

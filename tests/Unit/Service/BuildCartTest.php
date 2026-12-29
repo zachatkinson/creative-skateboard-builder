@@ -270,6 +270,12 @@ final class BuildCartTest extends TestCase {
 		$this->money->decimals = 9;
 		self::assertSame( CartRefusal::NoPrice, $this->builds->recheck( $build )?->refusal );
 		self::assertSame( array(), $this->builds->recheck( $build )->problems ?? null );
+		// Only the fee is out of the shop's decimals: a build the shop does not assemble is priced as it was carted.
+		$this->money->decimals = 2;
+		$alone                 = $this->consider( array(), array( 'assembly' => false ) )->build;
+		self::assertNotNull( $alone );
+		$this->money->decimals = 9;
+		self::assertNull( $this->builds->recheck( $alone ) );
 	}
 
 	public function test_the_hooks_that_ask_twice_are_answered_once_and_two_builds_alike_are_two(): void {

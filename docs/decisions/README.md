@@ -99,6 +99,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4194 · Wave B2b's Infection reds: seven calls into WordPress left out, the rest killed or taken away · 2026-12-28](D-4194.md)
 - [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](D-4195.md)
 - [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](D-4196.md)
+- [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](D-4197.md)
 
 ## 1.13.0
 
