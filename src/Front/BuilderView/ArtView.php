@@ -63,7 +63,8 @@ final class ArtView {
 			'kit'       => $placed->kit,
 			'deck'      => $placed->deck,
 			'token'     => $placed->graphic->token,
-			'src'       => self::shown( $placed->graphic->token ),
+			// Its display copy, wherever the builder shows it; the print file is for print (PERF-3, D-2297).
+			'src'       => GraphicShown::address( $placed->graphic->token ),
 			'at'        => $at->written(),
 			'place'     => array(
 				'x'      => $at->x,
@@ -152,18 +153,6 @@ final class ArtView {
 			}
 		}
 		return ListWords::sentencesOf( $said );
-	}
-
-	/**
-	 * The address a graphic is shown from: its display copy, at about the size shown, wherever the builder shows it, the
-	 * layer, the 3D underside and the editor; the print file is for print (PERF-3, D-2297).
-	 *
-	 * @since 1.9.0
-	 *
-	 * @param string $token The graphic's token.
-	 */
-	private static function shown( string $token ): string {
-		return GraphicShown::address( $token );
 	}
 
 	/**

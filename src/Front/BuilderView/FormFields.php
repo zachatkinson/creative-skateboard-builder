@@ -66,10 +66,7 @@ final class FormFields {
 		parse_str( $parts[1] ?? '', $query );
 		foreach ( $query as $name => $value ) {
 			if ( is_string( $value ) ) {
-				$carry[] = array(
-					'name'  => (string) $name,
-					'value' => $value,
-				);
+				$carry[] = self::pair( (string) $name, $value );
 			}
 		}
 		return array( $parts[0], $carry );
