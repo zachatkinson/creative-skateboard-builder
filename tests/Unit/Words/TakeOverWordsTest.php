@@ -32,4 +32,15 @@ final class TakeOverWordsTest extends TestCase {
 		self::assertSame( ListWords::sentences( 'Your cart has it.', TakeOverWords::notice() ), TakeOverWords::added( 'Your cart has it.' ) );
 		self::assertSame( array(), SourceCode::holding( 'in your cart. The deck already' ) );
 	}
+
+	// The 1.14.0 re-read's RR-F-4: whether an add says the takeover was decided in `AloneInCart`, a class that reads the
+	// cart; it is the notice's own rule, said here.
+	public function test_an_add_that_took_lines_over_says_so_unless_it_is_a_deck_bought_alone_again(): void {
+		self::assertSame( TakeOverWords::notice(), TakeOverWords::said( array( 'a' ), false ) );
+		self::assertNull( TakeOverWords::said( array( 'a' ), true ), 'the same deck bought alone again' );
+		self::assertNull( TakeOverWords::said( array(), false ), 'nothing taken over' );
+		self::assertStringNotContainsString( 'function told(', SourceCode::code( 'src/Cart/AloneInCart.php' ) );
+		self::assertStringContainsString( 'TakeOverWords::said(', SourceCode::code( 'src/Cart/DeckAloneHooks.php' ) );
+		self::assertStringNotContainsString( 'array() !== $over', SourceCode::code( 'src/Cart/DeckAloneHooks.php' ), 'nor decided in the hook (SRV-65)' );
+	}
 }

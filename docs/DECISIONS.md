@@ -193,6 +193,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4210 · Sixteen domain members only their own class reads go private · 2026-12-29](decisions/D-4210.md)
 - [D-4212 · The Catalogue check keeps its own table, its lists said by CheckLists · 2026-12-29](decisions/D-4212.md)
 - [D-4216 · WordPress's and WooCommerce's page globals are read where their hooks pass nothing · 2026-12-29](decisions/D-4216.md)
+- [D-4218 · The takeover notice's rule with its words, and a refused save's way back in a class of its own · 2026-12-29](decisions/D-4218.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
 
@@ -2772,7 +2773,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4168 to D-4169
 - D-4201 to D-4209
-- D-4218
 - D-4223 to D-4224
 - D-4227
 - D-4229
