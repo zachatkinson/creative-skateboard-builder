@@ -60,8 +60,9 @@ final class ProofDeckTest extends TestCase {
 	public function test_the_editor_and_the_proof_draw_their_guides_from_one_partial_as_spans(): void {
 		$guides = self::read( 'templates/graphic/guides.php' );
 		foreach ( array( 'bleed', 'cut', 'safe', 'hole' ) as $guide ) {
-			self::assertMatchesRegularExpression( '/<span class="cbuild-graphic__guide cbuild-graphic__guide--(' . $guide . '|<\?php)/', $guides, $guide );
+			self::assertMatchesRegularExpression( '/cbuild-graphic__guide--' . $guide . '[\'"]/', $guides, $guide );
 		}
+		self::assertSame( 4, preg_match_all( '/<span class="cbuild-graphic__guide /', $guides ), 'each guide a span: the three lines, bound or printed, and the holes, bound or printed' );
 		self::assertStringNotContainsString( '<div', $guides, 'no guide a div, whose outline wp-admin takes' );
 		foreach ( array( 'templates/builder/graphic.php' => "'/../graphic/guides.php'", self::PARTIAL => "'/guides.php'" ) as $template => $path ) {
 			$own = self::read( $template );

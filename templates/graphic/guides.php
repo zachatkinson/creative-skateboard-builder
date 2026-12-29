@@ -18,18 +18,24 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
+// Each guide's class written whole, so a search for it finds it here (StylesheetClassesTest).
+$cbuild_guides       = array(
+	'bleed' => 'cbuild-graphic__guide--bleed',
+	'cut'   => 'cbuild-graphic__guide--cut',
+	'safe'  => 'cbuild-graphic__guide--safe',
+);
 $cbuild_guides_holes = is_array( $cbuild_guides_drawn['holes'] ?? null ) ? $cbuild_guides_drawn['holes'] : array();
 ?>
 <?php if ( null !== $cbuild_guides_bound ) : ?>
-	<?php foreach ( array( 'bleed', 'cut', 'safe' ) as $cbuild_guide ) : ?>
-		<span class="cbuild-graphic__guide cbuild-graphic__guide--<?php echo esc_attr( $cbuild_guide ); ?>" data-wp-bind--style="<?php echo esc_attr( $cbuild_guides_bound . '.' . $cbuild_guide ); ?>"></span>
+	<?php foreach ( $cbuild_guides as $cbuild_guide => $cbuild_class ) : ?>
+		<span class="cbuild-graphic__guide <?php echo esc_attr( $cbuild_class ); ?>" data-wp-bind--style="<?php echo esc_attr( $cbuild_guides_bound . '.' . $cbuild_guide ); ?>"></span>
 	<?php endforeach; ?>
 	<template data-wp-each--hole="<?php echo esc_attr( $cbuild_guides_bound . '.holes' ); ?>" data-wp-each-key="context.hole.key">
 		<span class="cbuild-graphic__guide cbuild-graphic__guide--hole" data-wp-bind--style="context.hole.style"></span>
 	</template>
 <?php else : ?>
-	<?php foreach ( array( 'bleed', 'cut', 'safe' ) as $cbuild_guide ) : ?>
-		<span class="cbuild-graphic__guide cbuild-graphic__guide--<?php echo esc_attr( $cbuild_guide ); ?>" style="<?php echo esc_attr( (string) ( $cbuild_guides_drawn[ $cbuild_guide ] ?? '' ) ); ?>"></span>
+	<?php foreach ( $cbuild_guides as $cbuild_guide => $cbuild_class ) : ?>
+		<span class="cbuild-graphic__guide <?php echo esc_attr( $cbuild_class ); ?>" style="<?php echo esc_attr( (string) ( $cbuild_guides_drawn[ $cbuild_guide ] ?? '' ) ); ?>"></span>
 	<?php endforeach; ?>
 	<?php foreach ( $cbuild_guides_holes as $cbuild_hole ) : ?>
 		<span class="cbuild-graphic__guide cbuild-graphic__guide--hole" style="<?php echo esc_attr( is_array( $cbuild_hole ) ? (string) ( $cbuild_hole['style'] ?? '' ) : '' ); ?>"></span>
