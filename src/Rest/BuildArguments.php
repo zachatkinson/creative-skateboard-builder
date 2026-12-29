@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
-use CreativeBranding\SkateboardBuilder\Domain\Look\Chips;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
@@ -170,7 +169,7 @@ final class BuildArguments {
 			'chips' => array(
 				'description'          => __( 'The chips chosen: each group\'s name to the values chosen in it.', 'creative-skateboard-builder' ),
 				'type'                 => 'object',
-				'maxProperties'        => Chips::MOST,
+				'maxProperties'        => ChipLimits::GROUPS,
 				'patternProperties'    => array(
 					self::KEY => array(
 						'type'     => 'array',

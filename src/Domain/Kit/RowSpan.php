@@ -33,15 +33,8 @@ final class RowSpan {
 	public static function of( Fields $row, int $least, int $most ): array {
 		$from = $row->amount( 'from' );
 		$to   = $row->amountOrNull( 'to' );
-		foreach ( array(
-			'from' => $from,
-			'to'   => $to,
-		) as $key => $size ) {
-			if ( null !== $size && ( $size < $least || $size > $most ) ) {
-				$refused = InvalidDocument::because( DocumentError::OutOfRange, $row->path( $key ) );
-				throw $refused;
-			}
-		}
+		AmountRange::hold( $row, 'from', $from, $least, $most );
+		AmountRange::hold( $row, 'to', $to, $least, $most );
 		if ( null !== $to && $to < $from ) {
 			$refused = InvalidDocument::because( DocumentError::OutOfOrder, $row->path( 'to' ) );
 			throw $refused;

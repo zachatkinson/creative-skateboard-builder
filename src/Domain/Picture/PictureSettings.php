@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Picture;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\AmountRange;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
@@ -61,10 +61,7 @@ final readonly class PictureSettings {
 		$root      = Fields::document( $document );
 		$order     = $root->keys( 'order', Slots::MAX );
 		$wheelbase = $root->amountOrNull( 'wheelbase' );
-		if ( null !== $wheelbase && ( $wheelbase < self::MIN_WHEELBASE || $wheelbase > self::MAX_WHEELBASE ) ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $root->path( 'wheelbase' ) );
-			throw $refused;
-		}
+		AmountRange::hold( $root, 'wheelbase', $wheelbase, self::MIN_WHEELBASE, self::MAX_WHEELBASE );
 		return new self( $order, null === $wheelbase ? null : Measure::inches( $wheelbase ) );
 	}
 
