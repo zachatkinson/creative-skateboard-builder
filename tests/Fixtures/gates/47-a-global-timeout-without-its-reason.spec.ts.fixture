@@ -1,0 +1,5 @@
+import { test } from '@playwright/test';
+
+test( 'waits on a global timer', async ( { page } ) => {
+	await page.evaluate( () => new Promise( ( done ) => globalThis.setTimeout( done, 500 ) ) );
+} );
