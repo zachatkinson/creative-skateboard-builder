@@ -134,8 +134,9 @@ test.describe( 'Help me pick a width (#381)', () => {
 			await expect( page.locator( '.cbuild__status' ) ).toHaveText(
 				( await why.textContent() ) ?? 'none'
 			);
-			await expect( page, 'the answer is not the build' ).not.toHaveURL(
-				/_fit/
+			// The address is the chart's own, open, and holds nothing of what was asked (#425, D-4230).
+			await expect( page, 'the answer is not the build' ).toHaveURL(
+				/cbuild(%5B|\[)_fit(%5D|\])=open$/
 			);
 		} else {
 			// A new page: focus lands on the answer.

@@ -642,6 +642,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4217 · A brand with no name has one rule, and is no filter · 2026-12-29](decisions/D-4217.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 - [D-4224 · The graphic editor's held room is timed by a delay, which a reduced-motion reset leaves · 2026-12-29](decisions/D-4224.md)
+- [D-4230 · The sizing chart has its own history entry, and closing it goes Back from it · 2026-12-29](decisions/D-4230.md)
 
 ### Accessibility
 

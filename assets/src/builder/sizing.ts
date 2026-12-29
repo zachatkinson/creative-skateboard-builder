@@ -8,6 +8,7 @@ import { getElement } from '@wordpress/interactivity';
 import { browser } from './forms';
 import { nav } from './nav';
 import { root } from './root';
+import { onChart, shown } from './sizing-entry';
 import { state } from './store-state';
 
 /**
@@ -15,14 +16,6 @@ import { state } from './store-state';
  * closed, says nothing of a close and takes no focus.
  */
 let modal = false;
-
-/**
- * Whether the view says the chart is open: the width asked, and the guide open.
- */
-function shown(): boolean {
-	const width = state.view.step.shelf?.width;
-	return true === width?.asking && true === width.guide.open;
-}
 
 /**
  * Forget the chart opened as a modal: for tests, which give each its own page (D-2023's pattern; RR-J-7).
@@ -94,9 +87,18 @@ export const sizingActions = {
 		const url = new URL( guide.close.url, window.location.href );
 		// Closed now, as the answer will have it, so nothing opens it again while the answer is awaited.
 		guide.open = false;
+		// Closed on its own entry, made here: Back to the step's, as it was before the chart opened (#425, D-4230).
+		if ( onChart() ) {
+			window.history.back();
+			return;
+		}
+		// Closed on the page's own entry, the page drawn with the chart open: the entry becomes the step's with it closed,
+		// so one Back leaves the step. Replaced, not pushed: an "I don't know" pressed before the shop answers takes the
+		// entry over, at the same address, and its close replaces it in turn, so no entry is left with the chart open
+		// (D-4230).
 		nav( state ).go( {
 			fields: [ ...url.searchParams ],
-			history: 'push',
+			history: 'replace',
 			fallback: () => browser.assign( url.href ),
 		} );
 	},

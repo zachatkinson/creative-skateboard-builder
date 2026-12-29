@@ -51,9 +51,15 @@ function dialog( open: boolean, isModal = false ): Held {
 function view(
 	asking: boolean,
 	open: boolean,
-	close = CLOSE
+	close = CLOSE,
+	said = ''
 ): { guide: { open: boolean; close: { url: string } } } {
-	const guide = { open, close: { text: 'Close', url: close } };
+	// The help's answer, as the server sends it: its words empty until a size is asked.
+	const guide = {
+		open,
+		close: { text: 'Close', url: close },
+		help: { said: { text: said } },
+	};
 	hold( {
 		view: { step: { shelf: { width: { asking, guide } } } },
 	} as unknown as State );
@@ -156,7 +162,7 @@ describe( 'the sizing chart', () => {
 		expect( sizingState.sizingStatus ).toBe( '' );
 	} );
 
-	it( 'closed by Escape, gives focus back to I don’t know and asks for the step with it closed', () => {
+	it( 'closed by Escape on an entry it was drawn open on, gives focus back to I don’t know and asks for the step with it closed in that entry’s place', () => {
 		const { guide } = view( true, true );
 		const element = opened();
 		element.close();
@@ -175,7 +181,8 @@ describe( 'the sizing chart', () => {
 			[ 'cbuild[step]', 'deck' ],
 			[ 'cbuild[_on]', 'deck' ],
 		] );
-		expect( asked.history ).toBe( 'push' );
+		// Replaced, so Back from it leaves the step, as after any view (#425, D-4230).
+		expect( asked.history ).toBe( 'replace' );
 		const assign = vi
 			.spyOn( browser, 'assign' )
 			.mockImplementation( () => undefined );
@@ -225,7 +232,11 @@ describe( 'the sizing chart', () => {
 					shelf: {
 						width: {
 							asking: true,
-							guide: { open: true, close: { url: CLOSE } },
+							guide: {
+								open: true,
+								close: { url: CLOSE },
+								help: { said: { text: '' } },
+							},
 						},
 					},
 				},
