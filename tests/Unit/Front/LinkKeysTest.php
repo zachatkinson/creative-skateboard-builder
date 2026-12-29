@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\AloneMode;
-use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\FromCart;
@@ -63,7 +62,7 @@ final class LinkKeysTest extends TestCase {
 	// classes that shipped gain no constant (D-1351); each is a field of the link, none another's, and none the add's
 	// own `alone` field, a different key from the link's `_alone`.
 	public function test_the_keys_1_13_0_adds_are_front_link_fields_apart_from_each_other_and_the_adds(): void {
-		$added = array( BoardFor::KEY, AloneMode::KEY, WidthHelp::KEY, ArtworkState::KEY, FromCart::KEY );
+		$added = array( AloneMode::KEY, WidthHelp::KEY, ArtworkState::KEY, FromCart::KEY );
 		$keys  = array_values( ( new ReflectionClass( LinkKeys::class ) )->getConstants() );
 		foreach ( $added as $key ) {
 			self::assertMatchesRegularExpression( '/\A_[a-z]+\z/', $key );

@@ -194,28 +194,4 @@ final class PrintTermFields {
 			),
 		);
 	}
-
-	/**
-	 * What the shut card says it holds: `PrintSummary::of()`'s from 1.14.0 (the audit's ADM-408), which 1.13.0's code
-	 * reaches here.
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param array<string, string> $terms The terms as shown.
-	 */
-	public static function summary( array $terms ): string {
-		return PrintSummary::of( $terms );
-	}
-
-	/**
-	 * What a problem with one of these settings says, or null for another code: `PrintProblemWords::of()`'s from 1.14.0
-	 * (the audit's ADM-408), which 1.13.0's code reaches here.
-	 *
-	 * @since 1.10.0
-	 *
-	 * @param string $code The problem's code.
-	 */
-	public static function problem( string $code ): ?string {
-		return PrintProblemWords::of( $code );
-	}
 }

@@ -27,35 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Container {
 
 	/**
-	 * Port to adapter. `tools/upgrade/graph.php` asks a previous release's container for each key, by this name.
-	 *
-	 * @return array<class-string, class-string>
-	 */
-	private static function bindings(): array {
-		return Wiring\Bindings::of();
-	}
-
-	/**
-	 * Services built by hand: each layer's factories, one class a layer. `tools/upgrade/graph.php` asks a previous
-	 * release's container for each key, by this name.
-	 *
-	 * @return array<class-string, callable(Container): object>
-	 */
-	private static function factories(): array {
-		return array_merge( Wiring\InstallWiring::of(), Wiring\AdminWiring::of(), Wiring\RouteWiring::of(), Wiring\HooksWiring::of(), Wiring\CartWiring::of(), Wiring\OrderWiring::of(), Wiring\FrontWiring::of(), Wiring\ServiceWiring::of() );
-	}
-
-	/**
-	 * Hookable classes in registration order, each with its scopes. `tools/upgrade/graph.php` asks a previous release's
-	 * container for each key, by this name.
-	 *
-	 * @return array<class-string<Hookable>, list<Scope>>
-	 */
-	private static function hookableClasses(): array {
-		return Wiring\Hookables::of();
-	}
-
-	/**
 	 * Built instances by class name.
 	 *
 	 * @var array<string, object>
@@ -93,6 +64,35 @@ final class Container {
 	 */
 	public function __construct( ?array $hookableClasses = null ) {
 		$this->hookableClasses = $hookableClasses ?? self::hookableClasses();
+	}
+
+	/**
+	 * Port to adapter. `tools/upgrade/graph.php` asks a previous release's container for each key, by this name.
+	 *
+	 * @return array<class-string, class-string>
+	 */
+	private static function bindings(): array {
+		return Wiring\Bindings::of();
+	}
+
+	/**
+	 * Services built by hand: each layer's factories, one class a layer. `tools/upgrade/graph.php` asks a previous
+	 * release's container for each key, by this name.
+	 *
+	 * @return array<class-string, callable(Container): object>
+	 */
+	private static function factories(): array {
+		return array_merge( Wiring\InstallWiring::of(), Wiring\AdminWiring::of(), Wiring\RouteWiring::of(), Wiring\HooksWiring::of(), Wiring\CartWiring::of(), Wiring\OrderWiring::of(), Wiring\FrontWiring::of(), Wiring\ServiceWiring::of() );
+	}
+
+	/**
+	 * Hookable classes in registration order, each with its scopes. `tools/upgrade/graph.php` asks a previous release's
+	 * container for each key, by this name.
+	 *
+	 * @return array<class-string<Hookable>, list<Scope>>
+	 */
+	private static function hookableClasses(): array {
+		return Wiring\Hookables::of();
 	}
 
 	/**
@@ -142,7 +142,7 @@ final class Container {
 	 * docs/HOOKS.md.
 	 *
 	 * @since 0.1.0
-	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.12.0 calls a `set()` by name, on
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.13.0 calls a `set()` by name, on
 	 *      the shopper's session.
 	 *
 	 * @param string $id       Service class or interface.
@@ -156,7 +156,7 @@ final class Container {
 	 * Whether a service has been built or set.
 	 *
 	 * @since 0.1.0
-	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.12.0 calls a `has()` by name, on
+	 * @api The previous release's container pins it (PreviousContainerTest, D-1271): 1.13.0 calls a `has()` by name, on
 	 *      a document's fields.
 	 *
 	 * @param string $id Service class or interface.

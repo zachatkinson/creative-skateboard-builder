@@ -32,10 +32,12 @@ final class PreviousContainerTest extends TestCase {
 	/**
 	 * The classes that extend WooCommerce's and so cannot load without it. Their constructors are WooCommerce's or have
 	 * not changed since 1.4.0, and `npm run upgrade` builds them on a site. From 1.10.0's list, the refusal's email,
-	 * which extends `WC_Email` through `GraphicEmail` (D-3180).
+	 * which extends `WC_Email` through `GraphicEmail` (D-3180). From 1.14.0's, WooCommerce Home's setup task, which
+	 * extends WooCommerce's `Task` (D-4066).
 	 */
 	private const WOOCOMMERCE_BOUND = array(
 		'CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct',
+		'CreativeBranding\\SkateboardBuilder\\Admin\\Overview\\SetupTask',
 		'CreativeBranding\\SkateboardBuilder\\Admin\\SettingsPage',
 		'CreativeBranding\\SkateboardBuilder\\Cart\\LinesIntegration',
 		'CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicApprovedEmail',

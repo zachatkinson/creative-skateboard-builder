@@ -53,8 +53,8 @@ final class RouteTermsTest extends TestCase {
 		}
 	}
 
-	// Until 1.15.0 the build terms read the same two settings for 1.13.0's copy of the route terms (D-1956, D-3686);
-	// both give the same answer.
+	// The build terms still read and write the same two settings, which the route terms read through them, though no
+	// previous release's copy of the route terms reads them from 1.15.0 (D-1956, D-4120); both give the same answer.
 	public function test_the_build_terms_read_them_the_same_way(): void {
 		foreach ( array( array(), array( 'rate_limit' => 9, 'trusted_proxy_header' => 'X-A' ), array( 'rate_limit' => 6000, 'trusted_proxy_header' => '1' ) ) as $stored ) {
 			$route = RouteTerms::read( $stored );
@@ -65,8 +65,8 @@ final class RouteTermsTest extends TestCase {
 
 	/**
 	 * The route's rules are written here and read nothing of `BuildTerms`, so the next release's previous release, this
-	 * one, reaches none of `BuildTerms`' copies and 1.15.0 can remove them; until this release they delegated, as
-	 * 1.13.0's did (the 1.14.0 audit's DOM-9, D-4120). Their values agreeing with `BuildTerms`' is the test above; this
+	 * one, reaches none of `BuildTerms`' copies, and 1.15.0's analysis finds them called by `BuildTerms` alone; until
+	 * 1.14.0 they delegated, as 1.13.0's did (the 1.14.0 audit's DOM-9, D-4120). Their values agreeing with `BuildTerms`' is the test above; this
 	 * one is structural.
 	 */
 	public function test_the_route_s_rules_read_nothing_of_the_build_terms(): void {
