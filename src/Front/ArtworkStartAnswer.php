@@ -28,39 +28,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArtworkStartAnswer {
 
 	/**
-	 * The page keeps WooCommerce's form: the deck is not sold only with artwork.
-	 *
-	 * @since 1.13.0
-	 */
-	public const string KEPT = 'kept';
-
-	/**
 	 * A simple deck's form is left out, its stock line kept.
 	 *
 	 * @since 1.13.0
 	 */
-	public const string SIMPLE = 'simple';
+	public const string SIMPLE = DeckPageForm::Simple->value;
 
 	/**
 	 * A variable deck's form keeps its choices and loses its button.
 	 *
 	 * @since 1.13.0
 	 */
-	public const string VARIABLE = 'variable';
+	public const string VARIABLE = DeckPageForm::Variable->value;
 
 	/**
 	 * What the deck's page does with WooCommerce's form.
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 `DeckPageForm::of()` says it; kept for 1.13.0's `ArtworkStart` (D-208, FRT-107).
 	 *
 	 * @param bool $bare     Whether the deck is sold only with artwork (`ArtRequired::bare()`).
 	 * @param bool $variable Whether it is a variable product.
 	 */
 	public static function form( bool $bare, bool $variable ): string {
-		if ( ! $bare ) {
-			return self::KEPT;
-		}
-		return $variable ? self::VARIABLE : self::SIMPLE;
+		return DeckPageForm::of( $bare, $variable )->value;
 	}
 
 	/**
