@@ -11,10 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Cart\StoreVariation;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
-use WC_Product_Attribute;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SizedDeck;
 use WC_Product_Data_Store_CPT;
-use WC_Product_Variable;
-use WC_Product_Variation;
 
 /**
  * The 1.14.0 rotation read's ROT-S-15: `StoreVariation` made its own `WC_Product_Data_Store_CPT`, so a shop whose
@@ -29,20 +27,8 @@ final class StoreVariationTest extends IntegrationTestCase {
 	 * @return array{int, int} The product's and the variation's IDs.
 	 */
 	private static function sizes(): array {
-		$size = new WC_Product_Attribute();
-		$size->set_name( 'Size' );
-		$size->set_options( array( '8.0', '8.25' ) );
-		$size->set_visible( true );
-		$size->set_variation( true );
-		$product = new WC_Product_Variable();
-		$product->set_name( 'Deck ' . wp_generate_password( 4, false ) );
-		$product->set_attributes( array( $size ) );
-		$parent    = $product->save();
-		$variation = new WC_Product_Variation();
-		$variation->set_parent_id( $parent );
-		$variation->set_regular_price( '60' );
-		$variation->set_attributes( array( 'size' => '8.25' ) );
-		return array( $parent, $variation->save() );
+		[ $parent, $made ] = SizedDeck::made( array( '8.25' ) );
+		return array( $parent, $made[0] );
 	}
 
 	public function test_the_variation_is_found_by_its_attributes_and_a_product_with_none_is_itself(): void {
