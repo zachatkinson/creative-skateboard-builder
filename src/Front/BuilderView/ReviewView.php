@@ -52,6 +52,9 @@ final class ReviewView {
 	 * @return array<string, mixed>
 	 */
 	public static function review( State $state, array $answer, BuildLink $link, callable $url, array $steps, array $counted, array $lines, callable $label, array $summary, array $swaps = array() ): array {
+		// Whether the build will be assembled, and whether it can go to the cart, each read once (FRT-406).
+		$on    = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
+		$ready = Cast::bool( $answer['ready'] ?? null );
 		return array(
 			'heading'   => self::heading(),
 			'items'     => ReviewRows::rows( $state, $answer, $link, $url, $steps, $counted, $lines, $label, $swaps ),
@@ -61,7 +64,7 @@ final class ReviewView {
 				'text'  => __( 'Add risers', 'creative-skateboard-builder' ),
 				'url'   => $url( $link->at( SlotKey::RISERS ) ),
 			),
-		) + self::before( $answer, $summary ) + self::cart( $state, $answer, $link, $url, $counted, $summary ) + self::keep( $state, $link, $url, Cast::bool( $answer['ready'] ?? null ) );
+		) + self::before( $answer, $summary, $on ) + self::cart( $state, $link, $url, $counted, $summary, $on, $ready ) + self::keep( $state, $link, $url, $ready );
 	}
 
 	/**
@@ -71,13 +74,13 @@ final class ReviewView {
 	 *
 	 * @param array<string, mixed> $answer  The state's answer.
 	 * @param array<string, mixed> $summary The summary.
+	 * @param bool                 $on      Whether the build will be assembled.
 	 * @return array<string, mixed>
 	 */
-	private static function before( array $answer, array $summary ): array {
+	private static function before( array $answer, array $summary, bool $on ): array {
 		$texts = Cast::map( $answer['texts'] ?? null );
 		// The lead time and the returns notice are about an assembled build alone: said where the build will be
 		// assembled, the shopper's choice or the kit's Always, as the order's snapshot keeps them (D-1288).
-		$on     = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
 		$lead   = AssemblyWords::said( $on ? Cast::str( $texts['lead_time'] ?? null ) : '' );
 		$said   = Cast::bool( $summary['hasAssembly'] ?? null );
 		$notice = $on ? Cast::str( $texts['returns_notice'] ?? null ) : '';
@@ -100,20 +103,19 @@ final class ReviewView {
 	 * to the cart on any request it comes with (includes/class-wc-form-handler.php).
 	 *
 	 * @param State                       $state   The build's state.
-	 * @param array<string, mixed>        $answer  The state's answer.
 	 * @param BuildLink                   $link    The address of what is shown.
 	 * @param callable(BuildLink): string $url     Makes an address.
 	 * @param array<string, int>          $counted The part the total counts in each slot.
 	 * @param array<string, mixed>        $summary The summary.
+	 * @param bool                        $on      Whether the build will be assembled.
+	 * @param bool                        $ready   Whether the build can go to the cart.
 	 * @return array<string, mixed>
 	 */
-	private static function cart( State $state, array $answer, BuildLink $link, callable $url, array $counted, array $summary ): array {
-		$on        = Cast::bool( Cast::map( $answer['total'] ?? null )['assembly'] ?? null );
+	private static function cart( State $state, BuildLink $link, callable $url, array $counted, array $summary, bool $on, bool $ready ): array {
 		$picks     = array_merge( FormFields::fields( LinkKeys::field( BuildRequestKeys::PICKS ), $counted, array(), $state->kit->slots->keys() ), array( FormFields::pair( LinkKeys::field( BuildRequestKeys::ASSEMBLY ), $on ? '1' : '0' ) ) );
 		$fields    = array_merge( array( FormFields::pair( CartFormKeys::ADD, (string) $state->id ) ), $picks );
 		$replacing = '' !== $link->replace;
 		$add       = $replacing ? __( 'Save changes', 'creative-skateboard-builder' ) : OwnerWords::text( __( 'Add to cart', 'creative-skateboard-builder' ), 'add_to_cart', $state->id );
-		$ready     = Cast::bool( $answer['ready'] ?? null );
 		return array(
 			'ready'      => $ready,
 			// From 1.11.0 Add to cart's own: ready, unless the shopper's own graphic can't be ordered as placed, which
@@ -149,10 +151,11 @@ final class ReviewView {
 	 */
 	private static function keep( State $state, BuildLink $link, callable $url, bool $ready ): array {
 		$shared = $link->shared();
+		$review = $url( $shared->at( State::REVIEW ) );
 		return array(
 			// The build's link needs no account to open (P12, D-156). It is BuildLink::shared(): the parts, the step
 			// and assembly, and nothing of the shopper's cart or the builder's own keys (spec: Share links; D-157).
-			'link'       => $url( $shared->at( State::REVIEW ) ),
+			'link'       => $review,
 			// From 1.8.0 what AR's QR code and Quick Look's page carry: the same build, at its review once it is ready
 			// and at the step shown until then, which the page has already landed on, so a phone opens the build as it
 			// stands and never on an error (F1, D-1850).
@@ -169,7 +172,7 @@ final class ReviewView {
 			'save'       => __( 'Save build', 'creative-skateboard-builder' ),
 			'saveName'   => __( 'Name it (optional)', 'creative-skateboard-builder' ),
 			// From 1.7.0 the shop's My account page, which comes back to the build (D-1702, D-1825).
-			'signIn'     => SignInReturn::address( $url( $link->shared()->at( State::REVIEW ) ) ),
+			'signIn'     => SignInReturn::address( $review ),
 			'signInText' => __( 'Sign in to save this build', 'creative-skateboard-builder' ),
 		);
 	}

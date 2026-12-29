@@ -26,6 +26,8 @@ final class StylesheetClassesTest extends TestCase {
 		'cbuild-board__layer--deck'    => 'LayerKey: ThemeClasses::CLASS_LAYER and the slot',
 		'cbuild-board__layer--grip'    => 'LayerKey: ThemeClasses::CLASS_LAYER and the slot',
 		'cbuild-board__layer--graphic' => 'LayerKey: ThemeClasses::CLASS_LAYER and LayerKey::GRAPHIC (FRT-307)',
+		'cbuild-card--sold-out'        => 'PartCard: ThemeClasses::CLASS_CARD and "sold-out" (FRT-407)',
+		'cbuild-card--chosen'          => 'PartCard: ThemeClasses::CLASS_CARD and "chosen" (FRT-407)',
 		'cbuild-review__item--wrong'   => 'ReviewRows: ThemeClasses::CLASS_REVIEW_ITEM and "wrong"',
 	);
 
