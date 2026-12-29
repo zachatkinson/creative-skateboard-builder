@@ -27,18 +27,23 @@ function told( extensions: Extensions ): Told {
 	return extensions?.[ SPACE ] ?? {};
 }
 
+/**
+ * Whether a line is of a build: its kit's or one of its parts'.
+ *
+ * @param role The line's role, as the server tells it.
+ */
+function ofBuild( role: unknown ): role is 'kit' | 'part' {
+	return role === 'kit' || role === 'part';
+}
+
 export const filters: Filters = {
 	cartItemClass( value, extensions ) {
 		const { role } = told( extensions );
-		return role === 'kit' || role === 'part'
-			? `${ value } cbuild-${ role }`.trim()
-			: value;
+		return ofBuild( role ) ? `${ value } cbuild-${ role }`.trim() : value;
 	},
 	itemName( value, extensions ) {
 		const { role, name } = told( extensions );
-		return ( role === 'part' || role === 'kit' ) &&
-			typeof name === 'string' &&
-			name !== ''
+		return ofBuild( role ) && typeof name === 'string' && name !== ''
 			? name
 			: value;
 	},

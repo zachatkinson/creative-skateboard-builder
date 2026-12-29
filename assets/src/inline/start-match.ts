@@ -116,12 +116,13 @@ function readable( colours: string[], ground: string ): string {
 }
 
 /**
- * Whether a computed colour is no fill at all.
+ * Whether a computed colour is no fill at all: `transparent`, or a colour whose alpha is nothing, in either syntax
+ * the browser computes (FRT-507).
  *
  * @param colour The colour.
  */
 function clear( colour: string ): boolean {
-	return /^(transparent|rgba\(.*, 0\))$/.test( colour );
+	return 'transparent' === colour || 0 === channels( colour )?.[ 3 ];
 }
 
 /**
@@ -132,8 +133,7 @@ function clear( colour: string ): boolean {
 function behind( from: Element ): string {
 	for ( let node: Element | null = from; node; node = node.parentElement ) {
 		const colour = getComputedStyle( node ).backgroundColor;
-		const rgb = channels( colour );
-		if ( rgb && 0 !== rgb[ 3 ] ) {
+		if ( channels( colour ) && ! clear( colour ) ) {
 			return colour;
 		}
 	}
