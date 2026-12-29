@@ -4,7 +4,7 @@ The release audit of milestone 24, tiered as D-3687 sets: DRY and SOLID (with th
 
 **The first pass** read `m24-ux2` at 91865b5bd on 23 December 2026 (the diff audit, the spec review and the whole reads) and at 925c254a3 on 28 December (the rotation's whole reads). Fresh verifiers told to disprove each finding checked every one; where a verifier corrected a finding, the corrected form stands. After verification: 0 blockers, 96 should-fixes and 449 minors, with 16 refuted. The walkthrough at 78740b7ee found six more, listed apart.
 
-**The re-read**, on 29 December, read the fix waves' diff (91865b5bd..c2ac5f5ba) with four fresh auditors, then verifiers: 1 blocker, 7 should-fixes and 17 minors, none refuted. Lane B fixed its share in `m24-b11` (landed in e132814d6); lane A's share, the blocker among it, is in `m24-a10`, pushed and landing when this was written.
+**The re-read**, on 29 December, read the fix waves' diff (91865b5bd..c2ac5f5ba) with four fresh auditors, then verifiers: 1 blocker, 7 should-fixes and 17 minors, none refuted. Lane B fixed its share in `m24-b11` (landed in e132814d6); lane A's share, the blocker among it, in `m24-a10` (landed in c839c2531). Killing the mutants StrykerJS had left in the graphic editor (`m24-b12`, landed in 104058f60) found one more should-fix, D-4202, fixed with its test.
 
 ## Contents
 
@@ -83,13 +83,14 @@ Every dimension reads whole before 2.0.0. Security's whole read was the diff aud
 | A2b | A, `m24-a9` | Every minor in the domain, front, test-domain, test-js and rotation reads | D-4210 to D-4212, D-4216, D-4219 to D-4222, D-4225, D-4226, D-4228 | 2b735fb47 |
 | B5 | B, `m24-b10` | The handed-over SRV, ROT-S, ADM, TUNIT minors and TINT-1's check | D-4199, D-4200 | fe53eee57 |
 | B6 | B, `m24-b11` | RR-S-1 to S-6, RR-D-2 to D-6 | D-4201 | e132814d6 |
-| A3 | A, `m24-a10` | RR-J-1, RR-D-1, RR-J-2, RR-F-1 to F-5, RR-J-3 to J-8 | D-4213 to D-4215, D-4217, D-4218, D-4223, D-4224, D-4227 | Landing |
+| A3 | A, `m24-a10` | RR-J-1, RR-D-1, RR-J-2, RR-F-1 to F-5, RR-J-3 to J-8 | D-4213 to D-4215, D-4217, D-4218, D-4223, D-4224, D-4227 | c839c2531 |
+| B7 | B, `m24-b12` | StrykerJS's `moves.ts` mutants, and the defect killing them found | D-4202 | 104058f60 |
 
-**CI.** The full run 52522982572 on c2ac5f5ba (`job=all`) was green on its second attempt, 74 of 74 jobs, after its first attempt's Redis leg stopped at its runner check. Lane B's last wave was green in run 52531371830 at c44b2ec45. Lane A's last wave is run 52551801314 at 781ff46de, on its third attempt, with two jobs (an integration shard and the Redis benchmarks) running again when this was written; its run before, 52542657845 at 241131f75, was red. Earlier reds met on the way: run 52485008609, five browser specs wrong since wave A2b (fixed); run 52435527889, Lighthouse on a slow runner (D-4198); runs 52388922536 and 52425991160, the update step and the Redis benchmarks (D-4166, D-4197).
+**CI.** The full run 52522982572 on c2ac5f5ba (`job=all`) was green on its second attempt, 74 of 74 jobs, after its first attempt's Redis leg stopped at its runner check. Lane B's last wave was green in run 52531371830 at c44b2ec45. Lane A's last wave was green in run 52551801314 at 781ff46de on its third attempt, after a slow-runner benchmark and an infrastructure composer download were run again; lane A's handback was green at 781ff46de against it. Its run before, 52542657845 at 241131f75, was red on three browser tests on every project: the chart's status copied the builder's words while the chart was closed, so the specs found two status regions. 781ff46de fixed it (D-4227 amends D-4214), with its break recorded there. Earlier reds met on the way: run 52485008609, five browser specs wrong since wave A2b (fixed); run 52435527889, Lighthouse on a slow runner (D-4198); runs 52388922536 and 52425991160, the update step and the Redis benchmarks (D-4166, D-4197).
 
 ## Scores
 
-The rubric (Zach, 8 December): **10** no finding; **9** minors only; **7 to 8** should-fixes, none systemic; **5 to 6** several should-fixes or a systemic gap; **3 to 4** a blocker; **0 to 2** several blockers. "As found" rolls up the first pass's verified findings, each under the dimension its verifier or its rule gives it: the whole reads filed every finding as DRY or testing, and the three whose rule is a translation rule (TUNIT-4, ADM-301, SRV-74) and the two whose rule is the update's (DOM-8, DOM-9) are counted there. The area reports' own scores are in each row's reason. "After" is the lead's, from the fixed reports, the re-read and the code at the release's head with `m24-a10` counted, not a fresh audit's. The earlier columns are from `docs/AUDIT-1.11.0.md`; 1.12.0 scored 99 as found and 116 after, and 1.13.0's review scored most dimensions only after its fixes.
+The rubric (Zach, 8 December): **10** no finding; **9** minors only; **7 to 8** should-fixes, none systemic; **5 to 6** several should-fixes or a systemic gap; **3 to 4** a blocker; **0 to 2** several blockers. "As found" rolls up the first pass's verified findings, each under the dimension its verifier or its rule gives it: the whole reads filed every finding as DRY or testing, and the three whose rule is a translation rule (TUNIT-4, ADM-301, SRV-74) and the two whose rule is the update's (DOM-8, DOM-9) are counted there. The area reports' own scores are in each row's reason. "After" is the lead's, from the fixed reports, the re-read and the code at the release's head (c55b27853, every wave landed), not a fresh audit's. The earlier columns are from `docs/AUDIT-1.11.0.md`; 1.12.0 scored 99 as found and 116 after, and 1.13.0's review scored most dimensions only after its fixes.
 
 | # | Dimension | 1.14.0 as found | 1.14.0 after | 1.11.0 as found | 1.11.0 after | Why, as found (should-fix, minor) |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -97,28 +98,28 @@ The rubric (Zach, 8 December): **10** no finding; **9** minors only; **7 to 8** 
 | 2 | Anti-patterns | 9 | 9.5 | 9 | 9.5 | 0, 5. Minors only: page globals read in place (ROT-F-203, ROT-A-102), a mapping in a hook (ROT-S-19), styles (ROT-F-506). Areas 9.5, 9.5, 9.5 and 10 |
 | 3 | Security | 8 | 9.5 | 8 | 9 | 1, 1. A-1: the Overview ran Site Health's tests for shop managers, whom WordPress does not let see them. A-2, downgraded: the Home task on REST requests |
 | 4 | Privacy and data handling | 8 | 9.5 | 9 | 8.5 | 2, 3. ROT-S-1: the eraser read the session past a site's own handler; A-3: an option with no PRIVACY.md row. Areas 9, 9.5, 10 and 9.5 |
-| 5 | Accessibility | 6 | 8.5 | 9 | 8 | 10, 5. Several should-fixes across three areas: controls named by too little or by words they don't show (ROT-A-201, ROT-A-601, ROT-F-101), the import's progress and the editor's refusals unannounced (ROT-A-602, ROT-F-703), the error summary without focus (ROT-F-402), fields under 3:1 (ROT-F-704). Areas 8, 8, 9.5, and 10 for the domain where it does not apply |
+| 5 | Accessibility | 6 | 9 | 9 | 8 | 10, 5. Several should-fixes across three areas: controls named by too little or by words they don't show (ROT-A-201, ROT-A-601, ROT-F-101), the import's progress and the editor's refusals unannounced (ROT-A-602, ROT-F-703), the error summary without focus (ROT-F-402), fields under 3:1 (ROT-F-704). Areas 8, 8, 9.5, and 10 for the domain where it does not apply |
 | 6 | Internationalisation | 7 | 9.5 | 6 | 9 | 3, 1. TUNIT-4 (the English singular, D-2920), ADM-301 (a length's unit in the msgid), SRV-74 (two sentences in one msgid); A-12 (a figure set apart from its `_n()` line). Read on the diff |
 | 7 | SEO | 10 | 10 | 9 | 9.5 | 0, 0. No finding; the front reader marked parts of its scope 9.5 with nothing filed |
 | 8 | Performance | 7 | 8.5 | 6 | 8.5 | 5, 11. ROT-D-1 and ROT-D-2 (the fit engine judging twice), ROT-S-2 (a query a line in the Assembly column), ROT-F-602 (upgraded: an image kept for a part already replaced), A-5 (the Overview's benchmark claimed and missing). Areas 9, 9.5, 9 and 8 |
-| 9 | Testing | 6 | 8.5 | 5 | 9 | 11, 141. Should-fixes in all five test areas, and one pattern through the minors: checks that pass with nothing measured (TJS-3, TJS-4, TJS-7, TJS-19, TPHP's three, TINT's two). Behind two should-fixes, real faults: a one-cent rounding at large amounts (TDOM-A1) and a placement not idempotent (TDOM-C1). Areas 8.5, 8.5, 8, 8 and 8 |
-| 10 | Upgrades and compatibility | 7.5 | 9 | 6 | 8.5 | 3, 0. A-4 (the new order meta missing from HOOKS.md), DOM-8 and DOM-9 (the update checks pushing removals back every release). Read on the diff |
+| 9 | Testing | 6 | 9 | 5 | 9 | 11, 141. Should-fixes in all five test areas, and one pattern through the minors: checks that pass with nothing measured (TJS-3, TJS-4, TJS-7, TJS-19, TPHP's three, TINT's two). Behind two should-fixes, real faults: a one-cent rounding at large amounts (TDOM-A1) and a placement not idempotent (TDOM-C1). Areas 8.5, 8.5, 8, 8 and 8 |
+| 10 | Upgrades and compatibility | 7.5 | 9.5 | 6 | 8.5 | 3, 0. A-4 (the new order meta missing from HOOKS.md), DOM-8 and DOM-9 (the update checks pushing removals back every release). Read on the diff |
 | 11 | Resilience and error handling | 6 | 9 | 8 | 9.5 | 6, 18. Several should-fixes across three areas: a refused write counted as done (ROT-S-4), the abilities' failures shown raw (ROT-A-301), a stuck update's reason in no log (ROT-A-501), requests with no limit (ROT-F-502, ROT-F-702), a refused save's landing (ROT-F-201). ROT-F-501, filed under both, is counted with accessibility. Areas 8.5, 8.5, 8 and 9 |
 | 12 | UX and content | 7 | 9 | 6 | 9 | 3, 16, and the walkthrough's three should-fixes (W1 to W3). ROT-F-401 (the proof's swipe trapped the review), and the documents still the plan's (A-7, S-3); the minors are wording and the plan's stale lines (S-5 to S-8). Areas 9.5, 9, 8.5 and 10 |
-| | **Total** | **87.5** | **109.5** | **86** | **106.5** | |
+| | **Total** | **87.5** | **111** | **86** | **106.5** | |
 
-**Against 1.11.0.** As found, 1.5 points higher. DRY, testing, internationalisation, performance and upgrades start higher; accessibility and resilience lower, as the rotation read the admin's and the front end's controls and failures whole for the first time since 1.11.0, and found should-fixes there that the diff reads of 1.12.0 and 1.13.0 could not see. After the fixes, 3 points higher.
+**Against 1.11.0.** As found, 1.5 points higher. DRY, testing, internationalisation, performance and upgrades start higher; accessibility and resilience lower, as the rotation read the admin's and the front end's controls and failures whole for the first time since 1.11.0, and found should-fixes there that the diff reads of 1.12.0 and 1.13.0 could not see. After the fixes, 4.5 points higher.
 
 **What keeps the after scores from 10:**
 
 - **DRY and SOLID, 9:** the copies kept by decision where a layer may not reach the one home (D-4200) or where moving costs more than it saves (D-4170 to D-4178, D-4212, D-4219 to D-4222); StepShelf's search words still fold a slug where a brand has no name, a different rule (`m24-a10`'s handback).
 - **Security, 9.5:** the whole read was the diff auditor's, not a reader of its own.
 - **Privacy, 9.5:** the who-for meta 1.13.0's orders hold is exported but no longer written; the exporter stays until those orders go.
-- **Accessibility, 8.5:** the re-read found a blocker in code the first pass never saw (#420's modal, RR-J-1), fixed in `m24-a10`; the manual screen-reader pass waits (D-4168).
+- **Accessibility, 9:** the re-read found a blocker in code the first pass never saw (#420's modal, RR-J-1). It is fixed and landed, read in the accessibility tree on three engines, but its first fix copied the builder's words into a second status region, which only CI's full run caught; and the manual screen-reader pass waits (D-4168).
 - **Performance, 8.5:** the builder's styles have 11 B left; Twenty Twenty-Five's LCP is 2,453 ms against the 2,500 ms gate on CI's runner.
-- **Testing, 8.5:** CI's StrykerJS run against main at c2ac5f5ba left 2 survived and 1 uncovered mutant in `assets/src/builder/graphic/moves.ts` (99.61 %, floor 98 %), not recorded as killed or marked equivalent; `tests/e2e/support/settle.ts`'s docblock left stale by lane A with no decision.
-- **Upgrades, 9:** `npm run upgrade:all -- --release` for 1.14.0 is not recorded.
-- **Resilience, 9:** the re-read's RR-J-2, a drag lost to a second finger, shows the editor's touch paths were held by one-pointer tests.
+- **Testing, 9:** the mutants StrykerJS left in `graphic/moves.ts` are killed (6184f3f12) and `settle.ts`'s docblock is right (781ff46de), but killing them found a defect the editor's tests had passed over (D-4202), so the editor's race tests held less than their score said.
+- **Upgrades, 9.5:** read on the diff, not whole (due at 1.15.0). `npm run upgrade:all -- --release` is green: seven releases from 1.0.0 to 1.13.0 update to 1.14.0 with their data.
+- **Resilience, 9:** the re-read's RR-J-2, a drag lost to a second finger, and D-4202, an earlier answer drawn over a drag, show the editor's gesture paths were held by tests of one thing at a time.
 - **UX and content, 9:** the owner's notes #419 to #421 landed after the walkthrough and were not walked by hand, and the walk ran on Chromium alone.
 
 ## 1. DRY and SOLID
@@ -241,7 +242,7 @@ The re-read's blocker, RR-J-1, is in [The re-read](#the-re-read). The manual scr
 
 ## 9. Testing
 
-**What holds:** every 1.14.0 fix's test checked by the readers carried a red run; the domain at 100 % of lines and branches; Infection at 100 % on the changed lines and the domain.
+**What holds:** every 1.14.0 fix's test checked by the readers carried a red run; the domain at 100 % of lines and branches; Infection at 100 % on the changed lines and the domain; StrykerJS at 100 % on `graphic/moves.ts` and `gestures.ts`, 199 killed, once the mutants run 52522982572 left were killed.
 
 | ID | Severity | Finding | Fix |
 | --- | --- | --- | --- |
@@ -257,9 +258,13 @@ The re-read's blocker, RR-J-1, is in [The re-read](#the-re-read). The manual scr
 
 The 141 minors are fixed in waves A2b (TDOM, TJS), B2a (TUNIT, TPHP), B2b (TINT) and B5 (TUNIT-31), with TJS-30's set-up kept in part by D-4226 and TINT-7 by D-4196. The re-read's RR-S-1 is below.
 
+| ID | Severity | Finding | Fix |
+| --- | --- | --- | --- |
+| StrykerJS | note | CI's run 52522982572 left 2 survived and 1 uncovered mutant in `assets/src/builder/graphic/moves.ts` (99.61 %, floor 98 %); a local run found a fourth, `clearTimeout( sending )` at 145:2 | 6184f3f12 (`m24-b12`, tests only), each test red with its mutant applied; `moves.ts` 100 %, 103 killed |
+
 ## 10. Upgrades and compatibility
 
-**What holds:** 1.13.0 updates to 1.14.0 through the upload screen, and its container fits 1.14.0's files (CI's update job); the members 1.13.0's code reaches stay (D-1351, `PreviousReachesTest`).
+**What holds:** 1.13.0 updates to 1.14.0 through the upload screen, and its container fits 1.14.0's files (CI's update job); the members 1.13.0's code reaches stay (D-1351, `PreviousReachesTest`). `npm run upgrade:all -- --release` ran green on lane 1 on 29 December at fb4e79f66: 1.0.0, 1.2.0, 1.7.0, 1.8.0, 1.10.0, 1.12.0 and 1.13.0 update to 1.14.0 with their data, orders, kits, presets, saved builds and placed graphics read back alike.
 
 | ID | Severity | Finding | Fix |
 | --- | --- | --- | --- |
@@ -277,6 +282,7 @@ The 141 minors are fixed in waves A2b (TDOM, TJS), B2a (TUNIT, TPHP), B2b (TINT)
 | ROT-F-502, ROT-F-702 | should-fix | The cart's add and the editor's requests had no time limit | c37534e23 (D-4130) |
 | ROT-F-501 | should-fix | A fragment's Back or Forward asked the route | fafdb6bed (D-4133) |
 | ROT-F-201 | should-fix | A refused save landed on My builds without the build | 817347bf3 (D-4139), `SaveBuildTest` |
+| D-4202 | should-fix (found killing mutants) | An earlier placement's answer arriving mid-drag drew over the drag: the graphic snapped back, and a lift with no move after lost the drag | 08345d385 (D-4202, `m24-b12`, landed in 104058f60): `touched()` counted from `drag()`; "keeps a drag drawn when the placement before it is answered mid-drag, and sends where it was dragged" red on the old code (`expected '1,1,215900,0' to be '10000,-3175,215900,0'`) and again with `touched()` removed; StrykerJS on `moves.ts` and `gestures.ts` 100 %, 199 killed |
 | ROT-S-6 to ROT-S-15, ROT-A-504, ROT-A-603, ROT-D-4 to ROT-D-6, ROT-F-603, ROT-F-705, ROT-F-707 | minor | Edge reads, retries and logs | Waves A2b and B2b (D-4129, D-4188 to D-4191, D-4211, D-4228) |
 
 ## 12. UX and content
@@ -298,7 +304,7 @@ At c2ac5f5ba, once every first-pass wave had landed (`rr-findings.md`). Verified
 
 | ID | Severity | Finding | Fix |
 | --- | --- | --- | --- |
-| RR-J-1 | blocker | The sizing chart's `showModal()` made the builder's only live region inert, so "Help me pick a width" said nothing to a screen reader (WCAG 4.1.3) | A status inside the dialog while it is a modal (c5c344ed9, 241131f75, 781ff46de; D-4214, D-4227); `builder-width-help.spec.ts` reads the accessibility tree; break red 6 of 6 on three engines. `m24-a10` |
+| RR-J-1 | blocker | The sizing chart's `showModal()` made the builder's only live region inert, so "Help me pick a width" said nothing to a screen reader (WCAG 4.1.3) | A status inside the dialog while it is a modal (c5c344ed9, 241131f75, 781ff46de; D-4214, D-4227); `builder-width-help.spec.ts` reads the accessibility tree; break red 6 of 6 on three engines. Run 52542657845 red while the closed chart's status copied the builder's words, fixed in 781ff46de. `m24-a10`, landed in c839c2531 |
 | RR-D-1 | should-fix | All widths ranked every step's sizes against their own width | The deck's alone (e17228f96, D-4213); `ShelfTest`. `m24-a10` |
 | RR-D-2 | should-fix | `NameLength` used `mb_strlen()` in the domain, against `TextLength` | 7159ce5cd, `NameLengthTest`. `m24-b11` |
 | RR-D-3 | should-fix | Two callers decided "takes one unit" past `TakesSets` | c59683ea6, `SlotsTest`. `m24-b11` |
@@ -307,7 +313,7 @@ At c2ac5f5ba, once every first-pass wave had landed (`rr-findings.md`). Verified
 | RR-J-2 | should-fix | A drag lost when a second finger lands and lifts without moving | Judged from the first pointer down at the last lift (a934944fe, D-4215); `graphic-editor-move.test.ts`. `m24-a10` |
 | RR-S-1 | should-fix | Gate 47's new patterns had no fixtures | e2530eae4; four rejecting fixtures and a clean one. `m24-b11` |
 | RR-D-4 to D-6, RR-S-2 to S-6 | minor | A code's wording, a third digits check, Infection's citations, a cap that measured nothing, ports' docblocks | `m24-b11` (d5c848b02, 4ecff519e, 5482b1338, 1fdf6ced2, 5a606a336; D-4201) |
-| RR-F-3 to F-5, RR-J-3 to J-8 | minor | A filter with no chip, logic in hooks, focus after a chart pick, a reduced-motion reset, two unmeasured fields, a view not forgotten, a loose focus-trap test | `m24-a10` (8dfdd421a, 8368a478f, 29a1c63db, a20c69c0e; D-4218, D-4223, D-4224) |
+| RR-F-3 to F-5, RR-J-3 to J-8 | minor | A filter with no chip, logic in hooks, focus after a chart pick, a reduced-motion reset, two unmeasured fields, a view not forgotten, a loose focus-trap test | `m24-a10` (8dfdd421a, 8368a478f, 29a1c63db, a20c69c0e; D-4218, D-4223, D-4224); `tests/e2e/support/settle.ts`'s docblock brought up to date in 781ff46de |
 
 ## Counts
 
@@ -330,6 +336,7 @@ At c2ac5f5ba, once every first-pass wave had landed (`rr-findings.md`). Verified
 | **First pass** | **96** | **449** | **16** |
 | The walkthrough | 3 | 3 | |
 | The re-read | 7, and 1 blocker | 17 | 0 |
+| Killing StrykerJS's mutants | 1 (D-4202) | 0 | |
 
 By the scores' dimensions, the first pass's should-fix and minor: DRY and SOLID 52 and 249; anti-patterns 0 and 5; security 1 and 1; privacy 2 and 3; accessibility 10 and 5; internationalisation 3 and 1; SEO 0 and 0; performance 5 and 11; testing 11 and 141; upgrades 3 and 0; resilience 6 and 18; UX and content 3 and 16. That is 96 and 450, the 450 counting ROT-S-11's note with resilience. A finding filed under two dimensions is counted once, under the first the scores name; the diff's documents (A-7, S-3, S-5 to S-8) are counted with UX and content.
 
@@ -344,7 +351,7 @@ There is no `AUDIT-1.12.0.md` or `AUDIT-1.13.0.md`: those releases recorded thei
 | The release's manual accessibility passes (A11Y.md step 24) | Still owed; waits on Zach's sign-off of the final UX, then a tester he arranges (D-4168). Open |
 | #340, #318, #93 | Closed in milestone 22 (19 and 20 December). Closed |
 | #334's timing under heavy local load | Closed 15 December. Closed |
-| WooCommerce 11.4.0's deprecation in the canary | Fixed in 1.12.0 (D-3683). Closed. The canary was red again on 28 December (run 52241221308, WordPress trunk with WooCommerce 11.4.1), and #95 is open; its first failed step is the one that starts the sites. Not recorded as looked into in M24's papers. Open |
+| WooCommerce 11.4.0's deprecation in the canary | Fixed in 1.12.0 (D-3683). Closed. The canary was red again on 28 December (run 52241221308): its failed step is "The dev toolchain has no high or critical advisory", Dependabot's alerts 22 (high), 21 and 18 (moderate) on `domutils` in main's `package-lock.json`, patched in 4.1.0. `m24-ux2` holds `domutils` at 4.1 by an npm override (D-4064), and `npm audit` there finds none, so the canary goes green once 1.14.0 merges; #95 closes on the next green canary |
 | Creative Checkout's issues (#344, #352) | Both closed 15 December; Creative Checkout 1.8.2 reads the builder's meta (`docs/reviews/M22.md`). Closed |
 | Not walked in M21: a refunding gateway, the light schemes, WebKit and Firefox, the 3D view and the print file against a dragged placement, Hebrew, a real phone | M24's walk covered the light and dark schemes and a dragged placement's words in Chromium. A refunding gateway, WebKit and Firefox by hand, Hebrew and a real phone are still not walked; the browser suites cover WebKit, Firefox and right to left. Open in part |
 | The signed manifest; the screen reader passes | The signed manifest is not touched in M24's papers: as before. The screen reader passes as above. Open |
@@ -353,11 +360,7 @@ There is no `AUDIT-1.12.0.md` or `AUDIT-1.13.0.md`: those releases recorded thei
 
 | Item | Status | Owner | When |
 | --- | --- | --- | --- |
-| `m24-a10` (RR-J-1, RR-D-1, RR-J-2, RR-F-1 to F-5, RR-J-3 to J-8) | Pushed; CI run 52551801314 rerunning two jobs | Lead | Before the tag |
-| `npm run upgrade:all -- --release` for 1.14.0 | Not recorded | Lead | Before the tag |
-| StrykerJS's 2 survived and 1 uncovered mutant in `graphic/moves.ts` (run 52522982572, against main) | Not recorded as killed or marked equivalent | Lead | Milestone 25 |
-| `tests/e2e/support/settle.ts`'s stale docblock | Left by lane A with no decision | Lead | Milestone 25 |
-| The canary red on 28 December (#95) | Open | Lead | Milestone 25 |
+| #95, the canary red on `domutils` | Fixed by D-4064 in 1.14.0 | Lead | Closes on the first green canary after the merge |
 | The manual screen-reader pass (D-4168) | Owed | Zach, then a tester he arranges | After the final UX |
 | Not walked by hand: #419 to #421, WebKit, Firefox, a phone's touch drag, a refunding gateway | Open | Lead | Milestone 25's walkthrough |
 | Internationalisation and upgrades read whole | Due by the rotation | Lead | 1.15.0 |
@@ -366,6 +369,6 @@ There is no `AUDIT-1.12.0.md` or `AUDIT-1.13.0.md`: those releases recorded thei
 ## For Zach
 
 - As found, the first pass scored 1.14.0 at 87.5 of 120, against 86 for 1.11.0. No blocker in the first pass; 96 should-fixes, most of them a rule written in two homes and the accessibility and resilience of the admin's and the front end's controls, which the rotation read whole for the first time since 1.11.0.
-- Every verified finding is fixed or kept by a decision with its reason. The re-read of the fixes found one blocker, in the sizing chart #420 added after the first pass: a screen reader heard nothing the builder said while the chart was open. Its fix is in `m24-a10`, landing before the tag.
-- After fixes: 109.5 of 120, the lead's score, not a fresh reviewer's.
+- Every verified finding is fixed or kept by a decision with its reason. The re-read of the fixes found one blocker, in the sizing chart #420 added after the first pass: a screen reader heard nothing the builder said while the chart was open. Its fix landed in c839c2531. Killing the last StrykerJS mutants found one more should-fix, an answer drawn over a drag in the graphic editor, fixed (D-4202).
+- After fixes: 111 of 120, the lead's score, not a fresh reviewer's.
 - The manual screen-reader pass waits on your sign-off of the final UX (D-4168).
