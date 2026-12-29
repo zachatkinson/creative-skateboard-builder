@@ -96,10 +96,15 @@ export type Shown = {
 	};
 };
 
+/**
+ * The editor's routes. The placeholder is not the server's own, so a script that wrote its own copy of it would send
+ * the placement to the placeholder's address (FRT-311).
+ */
 export const ROUTES = {
 	upload: 'https://shop.example/wp-json/cbuild/v1/graphics',
-	place: 'https://shop.example/wp-json/cbuild/v1/graphics/TOKEN/placement',
+	place: 'https://shop.example/wp-json/cbuild/v1/graphics/{graphic}/placement',
 	remove: 'https://shop.example/wp-json/cbuild/v1/graphics/placement',
+	token: '{graphic}',
 };
 
 /**

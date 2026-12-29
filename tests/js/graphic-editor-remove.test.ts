@@ -106,7 +106,7 @@ describe( 'Remove graphic', () => {
 		} );
 		await upload( shop, form );
 		expect( sent.mock.calls[ 2 ]?.[ 0 ] ).toBe(
-			ROUTES.place.replace( 'TOKEN', token )
+			ROUTES.place.replace( ROUTES.token, token )
 		);
 		expect( editor( shop ).art.shown ).toBe( true );
 		expect( editor( shop ).art.token ).toBe( token );

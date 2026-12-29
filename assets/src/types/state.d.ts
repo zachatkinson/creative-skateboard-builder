@@ -1589,12 +1589,16 @@ export interface CbuildState {
 				};
 			};
 			/**
-			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.
+			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `token`, and Remove graphic.
 			 */
 			routes: {
 				upload: string;
 				place: string;
 				remove: string;
+				/**
+				 * From 1.14.0 (FRT-311): the placeholder the placement's address holds where the graphic's token goes, said once by the server.
+				 */
+				token: string;
 			};
 		};
 		/**

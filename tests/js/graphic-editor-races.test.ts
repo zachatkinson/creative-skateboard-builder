@@ -173,7 +173,7 @@ describe( 'Remove graphic, then a new image before it is answered', () => {
 		expect( asked() ).toEqual( [
 			ROUTES.remove,
 			ROUTES.upload,
-			ROUTES.place.replace( 'TOKEN', TOKEN ),
+			ROUTES.place.replace( ROUTES.token, TOKEN ),
 		] );
 		expect( editor( shop ).art.token ).toBe( TOKEN );
 		expect( editor( shop ).art.shown ).toBe( true );
@@ -246,7 +246,9 @@ describe( 'Remove graphic, then a new image before it is answered', () => {
 		};
 		upload1.release( answer( 201, { token: TOKEN } ) );
 		await uploading;
-		expect( asked()[ 1 ] ).toBe( ROUTES.place.replace( 'TOKEN', TOKEN ) );
+		expect( asked()[ 1 ] ).toBe(
+			ROUTES.place.replace( ROUTES.token, TOKEN )
+		);
 		expect( editor( shop ).art.shown ).toBe( true );
 	} );
 } );
