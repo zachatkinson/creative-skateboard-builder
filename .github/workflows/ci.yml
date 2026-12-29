@@ -643,12 +643,6 @@ jobs:
       - name: The object cache removed
         if: ${{ always() && env.CBUILD_PASSED != 'true' && (matrix.part == 'benchmarks-redis') }}
         run: bash tools/object-cache.sh down
-      # A benchmark job whose runner said it is too slow for the budgets (D-3778) is marked by this step, by its name,
-      # which tools/rerun-slow-runner.mjs looks for: rerun.yml reruns a marked job by itself, at most twice a run
-      # (D-3862, D-3866). Only tools/benchmark-integration.sh's runner check writes the file it reads.
-      - name: Runner too slow, marked for one rerun
-        if: ${{ failure() && hashFiles('tmp/runner-slow.txt') != '' }}
-        run: bash tools/runner-slow-mark.sh
       # A variant a job, about ten minutes each (D-3864), and Yoast's few seconds beside HPOS syncing. Its marker, once
       # it has passed, is what the `variants` job reads for its half's check.
       - name: The integration suite's variants
@@ -674,10 +668,22 @@ jobs:
         id: lhci
         if: ${{ env.CBUILD_PASSED != 'true' && (matrix.part == 'lighthouse') }}
         run: npm run lhci
-      # Lighthouse CI prints values only for a gate that failed, so the medians go to the job's summary either way (#74).
+      # Lighthouse CI prints values only for a gate that failed, so the medians go to the job's summary either way (#74),
+      # with the runner's median benchmarkIndex beside them. Where the step failed on LCP or TBT and that index is under
+      # tools/lhci-runner.mjs's floor, it writes tmp/runner-slow.txt, the slow runner's mark (D-4198).
       - name: Lighthouse's medians in the job's summary
         if: ${{ env.CBUILD_PASSED != 'true' && (!cancelled() && steps.lhci.outcome != 'skipped' && matrix.part == 'lighthouse') }}
-        run: php tools/lhci-summary.php tmp/lhci | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          OUTCOME: ${{ steps.lhci.outcome }}
+        run: |
+          { php tools/lhci-summary.php tmp/lhci; node tools/lhci-runner.mjs tmp/lhci "$OUTCOME"; } | tee -a "$GITHUB_STEP_SUMMARY"
+      # A benchmark job whose runner said it is too slow for the budgets (D-3778), or a Lighthouse job red on its timings
+      # on a slow runner (D-4198), is marked by this step, by its name, which tools/rerun-slow-runner.mjs looks for:
+      # rerun.yml reruns a marked job by itself, at most twice a run (D-3862, D-3866). Only tools/benchmark-integration.sh's
+      # runner check and tools/lhci-runner.mjs write the file it reads.
+      - name: Runner too slow, marked for one rerun
+        if: ${{ failure() && hashFiles('tmp/runner-slow.txt') != '' }}
+        run: bash tools/runner-slow-mark.sh
       # On a job that ran out of time as well: a cancelled run prints no failure, so the traces are all there is.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ env.CBUILD_PASSED != 'true' && (failure() || cancelled()) }}

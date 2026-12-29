@@ -1,10 +1,11 @@
 name: Rerun a slow runner
 
 # CI's jobs that failed because their runner said it was too slow, rerun by themselves (D-3862, D-3866): the
-# integration benchmarks' runner check (D-3778) and the browser jobs' (D-3741), whose step "Runner too slow, marked for
-# one rerun" in ci.yml is the mark tools/rerun-slow-runner.mjs looks for, and a browser group that failed with its
-# shard. Never on a judgement: a job that failed any other way, the browser tests and Lighthouse among them, is never
-# rerun here, as a real red there can look like load. Where only marked jobs failed, the failed jobs rerun together;
+# integration benchmarks' runner check (D-3778), the browser jobs' (D-3741) and Lighthouse's, a red on LCP or TBT with
+# the reports' median benchmarkIndex under tools/lhci-runner.mjs's floor (D-4198), whose step "Runner too slow, marked
+# for one rerun" in ci.yml is the mark tools/rerun-slow-runner.mjs looks for, and a browser group that failed with its
+# shard. Never on a judgement: a job that failed any other way, the browser tests and a Lighthouse red on a runner at
+# normal speed among them, is never rerun here, as a real red there can look like load. Where only marked jobs failed, the failed jobs rerun together;
 # where another failed beside them, the first marked job alone, so that red still shows. Attempts 1 and 2 alone are
 # rerun, so a run is rerun by itself at most twice. Every action is pinned to a commit SHA (docs/STANDARDS.md: CI
 # hygiene).

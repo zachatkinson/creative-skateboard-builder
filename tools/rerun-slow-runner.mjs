@@ -1,7 +1,8 @@
 /**
  * Which of CI's failed jobs are rerun by themselves (D-3862, D-3866): only a job that said its runner was too slow,
  * never one on a judgement. A job says so with the step MARK, which ci.yml runs where the runner's own check failed
- * with its verdict (tools/runner-check.php, the benchmarks' by tools/benchmark-integration.sh), and nowhere else. A
+ * with its verdict (tools/runner-check.php, the benchmarks' by tools/benchmark-integration.sh), where Lighthouse was red
+ * on its timings on a slow runner (tools/lhci-runner.mjs, D-4198), and nowhere else. A
  * browser group's job whose shard said so carries FOLLOW instead: it failed because the shard did, and is rerun
  * with it. A run is rerun by itself at most twice: attempts 1 and 2 may be, attempt 3 is a person's.
  *
