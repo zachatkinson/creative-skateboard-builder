@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PickIds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
@@ -122,14 +123,7 @@ final readonly class GuidedBuilds {
 			// Priced as the cart prices a build: each part with the quantity the engine gives it.
 			$built    = $engine->build( $kit, $build->picks );
 			$totals[] = $pricer->quote( $kit, $built, BuildAssembly::of( $kit, null, $built ), $state->discount, $decimals )->total;
-			$picks    = array();
-			foreach ( $kit->slots->keys() as $slot ) {
-				$part = $build->picks->part( $slot );
-				if ( null !== $part ) {
-					$picks[ $slot ] = $part->id;
-				}
-			}
-			$made[] = array( $build->tier, $picks );
+			$made[]   = array( $build->tier, PickIds::of( $kit, $build->picks ) );
 		}
 		// The budget is a whole amount; the totals are in the currency's smallest units (COH-A12, D-2336).
 		[ 'budget' => $budget, 'kept' => $kept, 'over' => $over ] = BudgetCover::of( $totals, $budget, $decimals );
