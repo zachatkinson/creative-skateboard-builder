@@ -299,7 +299,7 @@
 			"Cart/DeckAloneTakeOver.php",
 			// From 1.14.0 whether the cart holds a deck bought alone with a graphic (#415, D-4077): the cart's lines.
 			// ArtRequiredCartTest proves it in wp-env; what the review says of it is Front\BuilderView\TakeOverSaid's, mutated.
-			"Cart/AloneHeld.php",
+			"Cart/AloneInCart.php",
 			// The variation a Store API add names by its product and its attributes, read through wc_get_product(), the
 			// attributes' WooCommerce functions and the product data store (the 1.13.0 audit's TST-2, D-3874).
 			// ArtRequiredCartTest proves it in wp-env, with a deliberate break.

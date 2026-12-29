@@ -87,7 +87,7 @@ final class CartLineExtension {
 	 */
 	public function extension( mixed $item = null ): array {
 		$product = is_array( $item ) ? ( $item['data'] ?? null ) : null;
-		return ( new LineShown( $this->line->told( ... ), static fn( array $item ): array => KitPlace::of( $item ) ) )->extension( $item, $product instanceof WC_Product ? $product->get_title() : null );
+		return KitPlace::shown( $this->line )->extension( $item, $product instanceof WC_Product ? $product->get_title() : null );
 	}
 
 	/**

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Support;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\PlainDecimal;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +28,14 @@ final class LayerPlaceTest extends TestCase {
 
 	public function test_a_decimal_is_written_with_a_point_and_no_trailing_zeros(): void {
 		self::assertSame( array( '100', '0.5', '0.3333', '0' ), array_map( LayerPlace::decimal( ... ), array( 100.0, 0.5, 1 / 3, 0.00001 ) ) );
+	}
+
+	// The 1.14.0 whole read's SRV-34: the support layer reaches nothing of the builder's, so it keeps its own trim, held
+	// to the domain's here (D-4200).
+	public function test_a_decimal_is_trimmed_as_the_domain_trims_one(): void {
+		foreach ( array( 100.0, 0.5, 1 / 3, 0.00001, 8.25, 54.0, 0.0625, 1234.56789 ) as $number ) {
+			self::assertSame( PlainDecimal::of( sprintf( '%.4F', $number ) ), LayerPlace::decimal( $number ), (string) $number );
+		}
 	}
 
 	public function test_the_boards_ratio_is_its_width_over_its_height(): void {

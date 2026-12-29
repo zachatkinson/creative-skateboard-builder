@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
-use CreativeBranding\SkateboardBuilder\Cart\AloneHeld;
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\AloneView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
@@ -56,15 +56,17 @@ final readonly class BuilderExtras {
 	 *
 	 * @since 1.13.0
 	 *
-	 * @param array<string, mixed> $view     The builder's view.
-	 * @param State                $state    The build's state, at the step shown.
-	 * @param array<string, mixed> $answer   The state's answer.
-	 * @param BuildLink            $link     The address shown.
-	 * @param string               $base     The builder page's address.
-	 * @param int                  $choosing The deck the request asks the cards in place of, or 0 (#375).
+	 * @param array<string, mixed>         $view     The builder's view.
+	 * @param State                        $state    The build's state, at the step shown.
+	 * @param array<string, mixed>         $answer   The state's answer.
+	 * @param BuildLink                    $link     The address shown.
+	 * @param string                       $base     The builder page's address.
+	 * @param int                          $choosing The deck the request asks the cards in place of, or 0 (#375).
+	 * @param (Closure(string): bool)|null $alone Whether the cart holds a deck bought alone with a graphic, by its token
+	 *                                            (from 1.14.0, #415); none says no takeover (SRV-86).
 	 * @return array<string, mixed>
 	 */
-	public function onto( array $view, State $state, array $answer, BuildLink $link, string $base, int $choosing ): array {
+	public function onto( array $view, State $state, array $answer, BuildLink $link, string $base, int $choosing, ?Closure $alone = null ): array {
 		if ( null !== $this->guided && $link->guide->asked && BuildStart::is( $state, $link ) && Shown::guide( $state->id, $state->kit->settings ) ) {
 			$view['guide'] = GuideView::guide( $state, $answer, $link, $base, $this->guided->of( $state, $link->guide ) );
 		}
@@ -73,7 +75,7 @@ final readonly class BuilderExtras {
 		if ( null !== $this->scene && $state->kit->settings->view3d ) {
 			$view['scene'] = $this->scene->of( $state );
 		}
-		$view = $this->drawnGraphic( $view, $state, $link, $base, $choosing );
+		$view = $this->drawnGraphic( $view, $state, $link, $base, $choosing, $alone ?? static fn(): bool => false );
 		// The proof of the shopper's own graphic (A3, D-2203); under the shop's floor it holds Add to cart, saying why (D-3300).
 		if ( null !== $this->proof ) {
 			$view['proof'] = $this->proof->of( $state, LinkAdded::alone( $link ) );
@@ -111,14 +113,15 @@ final readonly class BuilderExtras {
 	/**
 	 * The editor of the shopper's own graphic and what it draws, said and puts away on the deck step.
 	 *
-	 * @param array<string, mixed> $view     The builder's view.
-	 * @param State                $state    The build's state, at the step shown.
-	 * @param BuildLink            $link     The address shown.
-	 * @param string               $base     The builder page's address.
-	 * @param int                  $choosing The deck the request asks the cards in place of, or 0 (#375).
+	 * @param array<string, mixed>  $view     The builder's view.
+	 * @param State                 $state    The build's state, at the step shown.
+	 * @param BuildLink             $link     The address shown.
+	 * @param string                $base     The builder page's address.
+	 * @param int                   $choosing The deck the request asks the cards in place of, or 0 (#375).
+	 * @param Closure(string): bool $alone   Whether the cart holds a deck bought alone with a graphic, by its token.
 	 * @return array<string, mixed>
 	 */
-	private function drawnGraphic( array $view, State $state, BuildLink $link, string $base, int $choosing ): array {
+	private function drawnGraphic( array $view, State $state, BuildLink $link, string $base, int $choosing, Closure $alone ): array {
 		// The editor of the shopper's own graphic, on the deck step where the kit offers one (Module A, D-2154), and the
 		// graphic placed, on the picture's deck and the 3D deck's underside on every step (D-2162).
 		if ( null === $this->graphic ) {
@@ -129,7 +132,7 @@ final readonly class BuilderExtras {
 		$view['graphic'] = $editor;
 		$view            = ArtDrawn::onto( $view, $art, true === $editor['shown'] );
 		// The review says a takeover of the deck bought alone once the add is done (#415, D-4077).
-		$view         = TakeOverSaid::onto( $view, $state, $art, AloneHeld::of( ... ) );
+		$view         = TakeOverSaid::onto( $view, $state, $art, $alone );
 		$view['step'] = UploadLink::onto( $this->graphic->marked( $state, Cast::map( $view['step'] ?? null ) ), $editor );
 		// The deck step's artwork state: the picked deck a summary, the cards away (#375, D-3804).
 		$view['step'] = ArtworkState::onto( $view['step'], $choosing, $link, static fn( BuildLink $to ): string => $to->address( $base, $state->kit->slots ) );

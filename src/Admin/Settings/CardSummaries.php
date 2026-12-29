@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
-use CreativeBranding\SkateboardBuilder\Service\TypedDigits;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\TypedDigits;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -4050,24 +4050,6 @@ msgstr "Fait partie de"
 msgid "%s was removed from your cart."
 msgstr "Article retiré de votre panier : %s."
 
-#. translators: %s: a kit's name, such as Build a complete.
-#: src/Cart/Refusals.php:84
-#, php-format
-msgid "%s is no longer sold. Remove it from your cart to check out."
-msgstr "%s : cet article n’est plus en vente. Retirez-le de votre panier pour passer la commande."
-
-#. translators: %s: a kit's name, such as Build a complete.
-#: src/Cart/Refusals.php:85
-#, php-format
-msgid "%s cannot be bought as it is now. Remove it from your cart to check out."
-msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Retirez-le de votre panier pour passer la commande."
-
-#. translators: %s: a kit's name, such as Build a complete.
-#: src/Cart/Refusals.php:89
-#, php-format
-msgid "%s cannot be bought as it is now. Use Edit build to change it, or remove it to check out."
-msgstr "%s : cet article ne peut pas être acheté dans son état actuel. Utilisez Modifier le montage pour le changer, ou retirez-le pour passer la commande."
-
 #. translators: %s: how many parts a batch reads, such as 100.
 #: src/Cli/ReindexCommand.php:65
 #, php-format
@@ -7449,10 +7431,6 @@ msgstr "Cette planche est déjà marquée comme remboursée. Rechargez la comman
 msgid "This deck is being marked or decided in another window. Reload the order in a moment to see how it went."
 msgstr "Cette planche est en train d’être marquée ou décidée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
 
-#: src/Words/PaidBackWords.php:100
-msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back. Check the order's notes, then try again."
-msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée. Consultez les notes de la commande, puis réessayez."
-
 #: src/Words/PaidBackWords.php:101
 msgid "Tick the box to say you have paid the shopper back, then press Mark as paid back."
 msgstr "Cochez la case pour dire que vous avez remboursé le client, puis appuyez sur Marquer comme remboursée."
@@ -8263,10 +8241,6 @@ msgstr "La planche et sa taxe ont été retirées de la commande, dont le total 
 #: src/Words/TakeOverWords.php:30
 msgid "The deck already in your cart is now part of this build."
 msgstr "La planche déjà dans votre panier fait maintenant partie de ce montage."
-
-#: src/Words/TakeOverWords.php:39
-msgid "The build is in your cart. The deck already in your cart is now part of this build."
-msgstr "Le montage est dans votre panier. La planche déjà dans votre panier fait maintenant partie de ce montage."
 
 #. translators: %s: the page's heading, such as "Step 2 of 7: Trucks".
 #: src/Words/TitleWords.php:33
@@ -9395,3 +9369,29 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: %s: a kit's name, such as Build a complete.
+#, php-format
+msgid "%s cannot be bought as it is now."
+msgstr "%s : cet article ne peut pas être acheté dans son état actuel."
+
+#. translators: %s: a kit's name, such as Build a complete.
+#, php-format
+msgid "%s is no longer sold."
+msgstr "%s : cet article n’est plus en vente."
+
+msgid "Remove it from your cart to check out."
+msgstr "Retirez-le de votre panier pour passer la commande."
+
+#. translators: "Edit build" is the cart line's link of that name; word it as the link is.
+msgid "Use Edit build to change it, or remove it to check out."
+msgstr "Utilisez Modifier le montage pour le changer, ou retirez-le pour passer la commande."
+
+msgid "Start another build from the shop."
+msgstr "Commencez un autre montage dans la boutique."
+
+msgid "Try again in a moment."
+msgstr "Réessayez dans un moment."
+
+msgid "Check the order's notes, then try again."
+msgstr "Consultez les notes de la commande, puis réessayez."

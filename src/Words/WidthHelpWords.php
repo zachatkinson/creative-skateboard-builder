@@ -99,7 +99,7 @@ final class WidthHelpWords {
 	 */
 	public static function common( ?string $width, string $widths ): string {
 		if ( null === $width ) {
-			/* translators: %s: a deck width, such as 8.25″. */
+			/* translators: %s: deck widths, such as 8″ to 8.25″. */
 			return sprintf( __( 'The shop\'s most common width for adults is %s, and none is in stock right now.', 'creative-skateboard-builder' ), $widths );
 		}
 		/* translators: %s: a deck width, such as 8.25″. */

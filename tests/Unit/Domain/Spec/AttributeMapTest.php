@@ -11,7 +11,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Spec;
 
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\NameLength;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,6 +29,16 @@ final class AttributeMapTest extends TestCase {
 		self::assertSame( SpecKey::DeckWidth, $map->spec );
 		self::assertSame( Unit::Millimetre, $map->unit );
 		self::assertSame( $line, $map->toArray() );
+	}
+
+	// The 1.14.0 whole read's SRV-9: the length was counted in bytes, so a name the form takes was refused.
+	public function test_a_name_is_kept_to_190_characters_not_bytes(): void {
+		$cyrillic = str_repeat( 'ш', 150 );
+		self::assertSame( $cyrillic, AttributeMap::read( array( 'attribute' => $cyrillic, 'spec' => 'deck_width' ) )?->attribute );
+		self::assertNull( AttributeMap::read( array( 'attribute' => str_repeat( 'ш', 191 ), 'spec' => 'deck_width' ) ) );
+		self::assertFalse( NameLength::over( str_repeat( 'ш', 190 ) ) );
+		self::assertTrue( NameLength::over( str_repeat( 'a', 191 ) ) );
+		self::assertSame( array(), SourceCode::matching( '/(?<!mb_)strlen\\( \\$\\w+ \\) > (?:self|AttributeMap|SpecTableEditor)::MAX_NAME/' ) );
 	}
 
 	public function test_no_unit_or_one_that_is_not_a_unit_is_the_specs_own(): void {

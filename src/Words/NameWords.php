@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
+use CreativeBranding\SkateboardBuilder\Service\CaseChange;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -130,14 +132,13 @@ final class NameWords {
 		if ( 'lowercase' !== _x( 'lowercase', 'a slot label inside a sentence', 'creative-skateboard-builder' ) ) {
 			return $label;
 		}
-		// mb_substr() is WordPress's where PHP has no mbstring; the case changes are not, so without it a letter outside
-		// ASCII keeps its case, as WpTextFolding folds (#72).
+		// mb_substr() is WordPress's where PHP has no mbstring; the case changes are not (#72, `CaseChange`).
 		$second = mb_substr( $label, 1, 1 );
-		$upper  = function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $second, 'UTF-8' ) : strtoupper( $second );
+		$upper  = CaseChange::upper( $second );
 		if ( '' === $second || $upper === $second ) {
 			return $label;
 		}
 		$first = mb_substr( $label, 0, 1 );
-		return ( function_exists( 'mb_strtolower' ) ? mb_strtolower( $first, 'UTF-8' ) : strtolower( $first ) ) . mb_substr( $label, 1 );
+		return CaseChange::lower( $first ) . mb_substr( $label, 1 );
 	}
 }

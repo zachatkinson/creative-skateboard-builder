@@ -35,11 +35,12 @@ final class RefusalWords {
 			case CartRefusal::NoBuild:
 				return __( 'Choose the parts for this build first, then add it to the cart.', 'creative-skateboard-builder' );
 			case CartRefusal::KitNotFound:
-				return __( 'This build is no longer sold. Nothing was added to the cart.', 'creative-skateboard-builder' );
+				// Each refusal says what to do next, as `UnavailableWords` does (the 1.14.0 rotation read's ROT-S-18).
+				return ListWords::sentences( __( 'This build is no longer sold. Nothing was added to the cart.', 'creative-skateboard-builder' ), __( 'Start another build from the shop.', 'creative-skateboard-builder' ) );
 			case CartRefusal::BuildRefused:
 				return __( 'This build cannot be sold as it is. Nothing was added to the cart.', 'creative-skateboard-builder' );
 			case CartRefusal::NoPrice:
-				return __( 'This build cannot be priced at the moment. Nothing was added to the cart.', 'creative-skateboard-builder' );
+				return ListWords::sentences( __( 'This build cannot be priced at the moment. Nothing was added to the cart.', 'creative-skateboard-builder' ), __( 'Try again in a moment.', 'creative-skateboard-builder' ) );
 			case CartRefusal::NotAdded:
 				return __( 'One of the parts could not be added, so nothing of the build was. Check the parts and add the build again.', 'creative-skateboard-builder' );
 			case CartRefusal::PartLocked:

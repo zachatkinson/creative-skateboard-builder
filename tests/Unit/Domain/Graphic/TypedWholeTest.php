@@ -44,6 +44,9 @@ final class TypedWholeTest extends TestCase {
 	 * release audit's ALL-K3-15).
 	 */
 	public function test_no_file_writes_the_pattern_of_its_own(): void {
-		self::assertSame( array( 'Domain/Graphic/TypedWhole.php' ), SourceCode::matching( '/(?:\\\\d|\[0-9\]|\[\\\\d\])\{1,5\}/' ) );
+		// From 1.14.0 it asks `Measure\TypedDigits` with its cap of five, as every reader of a typed whole number does
+		// (SRV-33), so no file writes the five-digit pattern itself.
+		self::assertSame( array(), SourceCode::matching( '/(?:\\\\d|\[0-9\]|\[\\\\d\])\{1,5\}/' ) );
+		self::assertStringContainsString( 'TypedDigits::are( $typed, 5 )', SourceCode::code( 'src/Domain/Graphic/TypedWhole.php' ) );
 	}
 }

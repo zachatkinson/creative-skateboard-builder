@@ -20,16 +20,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class ApiReasonsTest extends TestCase {
 
-	/**
-	 * The shopper's files whose reasons wave B2b of 1.14.0 left to their lane: each still names 1.6.0 or 1.9.0, and
-	 * the lead rewords them as these were reworded, then empties this list, at the lanes' landing.
-	 */
-	private const LANE_A = array(
-		'src/Front/BuildLink.php',
-		'src/Front/BuilderPage.php',
-		'src/Front/PageTitle.php',
-		'src/Front/StateAnswer.php',
-	);
 
 	/**
 	 * The previous release, the last `tools/upgrade-releases.sh` lists.
@@ -66,7 +56,7 @@ final class ApiReasonsTest extends TestCase {
 				if ( 1 !== preg_match( '/services\.json|members\.json|reaches\.json|Previous(?:Container|Members|Reaches)Test/', $reason ) ) {
 					continue;
 				}
-				if ( ! str_contains( $reason, $previous . "'s" ) && ! str_contains( strtolower( $reason ), "the previous release's" ) && ! in_array( $file, self::LANE_A, true ) ) {
+				if ( ! str_contains( $reason, $previous . "'s" ) && ! str_contains( strtolower( $reason ), "the previous release's" ) ) {
 					$stale[] = $file . ': ' . strtok( $reason, "\n" );
 				}
 			}

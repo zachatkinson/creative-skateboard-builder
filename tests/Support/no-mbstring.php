@@ -2,9 +2,8 @@
 /**
  * A PHP without mbstring, for the words the builder writes and the names the charts are told apart by (#72).
  *
- * Words\NameWords asks function_exists() for mb_strtoupper() and mb_strtolower() before it changes a letter's case,
- * Service\SpecTableEditor for mb_strtolower() before it folds a chart's name, and Adapter\WpTextFolding before it folds
- * search's text (ALL-K-3); these functions answer in those namespaces first, so a test can take mbstring away and
+ * Service\CaseChange asks function_exists() for mb_strtoupper() and mb_strtolower() before it changes a letter's case,
+ * for the words and the charts' names (SRV-52), and Adapter\WpTextFolding before it folds search's text (ALL-K-3); these functions answer in those namespaces first, so a test can take mbstring away and
  * read the fallback. Each answers as PHP does unless $GLOBALS['cbuild_test_no_mbstring'] is true. Loaded by the
  * bootstrap, before any call resolves to PHP's own function and keeps it.
  *

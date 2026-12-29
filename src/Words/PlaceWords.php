@@ -128,6 +128,6 @@ final class PlaceWords {
 	 * @param int $eighths How many.
 	 */
 	private static function length( int $eighths ): string {
-		return MeasureWords::measure( ArtSize::inches( $eighths * self::EIGHTH ), true );
+		return ArtInches::of( $eighths * self::EIGHTH );
 	}
 }

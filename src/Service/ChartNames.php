@@ -32,15 +32,6 @@ final class ChartNames {
 	 * @param string $other Another.
 	 */
 	public static function same( string $one, string $other ): bool {
-		return self::folded( $one ) === self::folded( $other );
-	}
-
-	/**
-	 * A name in one case.
-	 *
-	 * @param string $name The name.
-	 */
-	private static function folded( string $name ): string {
-		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $name ) : strtolower( $name );
+		return CaseChange::lower( $one ) === CaseChange::lower( $other );
 	}
 }

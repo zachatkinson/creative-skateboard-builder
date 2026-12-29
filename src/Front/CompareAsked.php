@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,8 +37,8 @@ final class CompareAsked {
 		if ( ! isset( $_GET[ CompareView::PARAM ] ) ) {
 			return null;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- As above; each is checked against a UUID's form below.
-		$sent  = is_array( $_GET[ CompareView::PARAM ] ) ? wp_unslash( $_GET[ CompareView::PARAM ] ) : array();
+		// Each is checked against a UUID's form below (SRV-85).
+		$sent  = PostedList::asked( CompareView::PARAM ) ?? array();
 		$uuids = array();
 		foreach ( $sent as $uuid ) {
 			if ( is_string( $uuid ) && 1 === preg_match( UuidPattern::PATTERN, $uuid ) && ! in_array( $uuid, $uuids, true ) ) {

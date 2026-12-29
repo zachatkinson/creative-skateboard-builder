@@ -37,4 +37,21 @@ final class PostedList {
 		// phpcs:enable
 		return is_array( $sent ) ? $sent : null;
 	}
+
+	/**
+	 * A field asked for as a list in the address, unslashed, or none where it was not sent or is not a list: the
+	 * storefront's compare reads it (SRV-85).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param string $field The field's name.
+	 * @return array<mixed>|null
+	 */
+	public static function asked( string $field ): ?array {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- A reader of a GET view that changes nothing.
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised by the reader that takes it.
+		$sent = isset( $_GET[ $field ] ) && is_array( $_GET[ $field ] ) ? wp_unslash( $_GET[ $field ] ) : null;
+		// phpcs:enable
+		return is_array( $sent ) ? $sent : null;
+	}
 }

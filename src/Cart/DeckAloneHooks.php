@@ -206,11 +206,11 @@ final class DeckAloneHooks implements Hookable {
 		foreach ( $over as $line ) {
 			( $this->cart )()->remove( $line );
 		}
-		// A complete's deck line says so, once, in the shop's notices; a deck alone again is the same deck (#415, D-4077).
-		if ( array() !== $over && null === AloneLine::graphic( $item ) ) {
+		$alone = AloneLine::graphic( $item );
+		if ( AloneInCart::told( $over, $alone ) ) {
 			wc_add_notice( esc_html( TakeOverWords::notice() ), 'notice' );
 		}
-		if ( null !== AloneLine::graphic( $item ) ) {
+		if ( null !== $alone ) {
 			( $this->cart )()->setQuantity( Cast::str( $key ), 1 );
 		}
 	}

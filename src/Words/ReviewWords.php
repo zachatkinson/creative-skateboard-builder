@@ -305,6 +305,7 @@ final class ReviewWords {
 	 * @since 1.10.0
 	 */
 	public static function byHand(): string {
+		/* translators: "Mark as paid back" is the button in the order screen's "Your own graphic box"; word both as they are there. */
 		return __( 'The deck isn\'t refunded yet, as the payment method can\'t send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund.', 'creative-skateboard-builder' );
 	}
 
@@ -318,23 +319,23 @@ final class ReviewWords {
 	 */
 	public static function printed( PrintOutcome $outcome, string $deck ): string {
 		return match ( $outcome ) {
-			/* translators: %s: the deck's name. */
+			/* translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is. */
 			PrintOutcome::Made        => sprintf( __( 'The print file for %s is made. Download it from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
 			/* translators: %s: the deck's name. */
 			PrintOutcome::NotApproved => sprintf( __( 'No print file was made for %s, as its graphic isn\'t approved.', 'creative-skateboard-builder' ), $deck ),
 			/* translators: %s: the deck's name. */
 			PrintOutcome::Missing     => sprintf( __( 'No print file was made for %s: the shopper\'s graphic is gone from the server.', 'creative-skateboard-builder' ), $deck ),
-			/* translators: %s: the deck's name. */
+			/* translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is. */
 			PrintOutcome::TooLarge    => sprintf( __( 'No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
-			/* translators: %s: the deck's name. */
+			/* translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is. */
 			PrintOutcome::Failed      => sprintf( __( 'No print file was made for %s: the server couldn\'t read the graphic or write the file. Make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
-			/* translators: %s: the deck's name. */
+			/* translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is. */
 			PrintOutcome::NoMemory    => sprintf( __( 'No print file was made for %s: the server hasn\'t the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
-			/* translators: %s: the deck's name. */
+			/* translators: %s: the deck's name. "Free space to keep" is the setting of that name, and "Your own graphic box" the order screen's box; word each as it is there. */
 			PrintOutcome::NoSpace     => sprintf( __( 'No print file was made for %s: the server hasn\'t the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ), $deck ),
-			/* translators: %s: the deck's name. */
+			/* translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is. */
 			PrintOutcome::PastSide    => sprintf( __( 'No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are.', 'creative-skateboard-builder' ), $deck ),
-			/* translators: %s: the deck's name. */
+			/* translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is. */
 			PrintOutcome::PastRoom    => sprintf( __( 'No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick\'s memory and disk limits, then make it again from the Your own graphic box. Site Health says more.', 'creative-skateboard-builder' ), $deck ),
 		};
 	}
@@ -352,7 +353,7 @@ final class ReviewWords {
 	 */
 	public static function noMemory( string $deck, int $width, int $height, int $megabytes ): string {
 		return sprintf(
-			/* translators: 1: the deck's name. 2: the print file's size, such as 2,700 by 9,900 pixels. 3: the memory it needs, in megabytes. */
+			/* translators: 1: the deck's name. 2: the print file's size, such as 2,700 by 9,900 pixels. 3: the memory it needs, in megabytes. "Your own graphic box" is the order screen's box of that name; word it as the box is. */
 			__( 'No print file was made for %1$s: at %2$s it needs about %3$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box.', 'creative-skateboard-builder' ),
 			$deck,
 			PixelWords::by( $width, $height ),

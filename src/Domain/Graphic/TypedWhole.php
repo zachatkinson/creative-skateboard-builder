@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\TypedDigits;
+
 /**
  * What the graphics' and the printing's number fields take as a whole number: one to five digits and nothing else,
  * so no sign, no space, no decimal and nothing a cast would round. The pattern was written in five places, two that
@@ -26,9 +28,7 @@ final class TypedWhole {
 	 * @param string $typed What was typed, or what a field shows.
 	 */
 	public static function is( string $typed ): bool {
-		// `\preg_match()` is named in full: PHP 8.4 and later look a frameless function's unqualified name up in the
-		// namespace first, a branch no input takes.
-		return 1 === \preg_match( '/\A\d{1,5}\z/', $typed );
+		return TypedDigits::are( $typed, 5 );
 	}
 
 	/**

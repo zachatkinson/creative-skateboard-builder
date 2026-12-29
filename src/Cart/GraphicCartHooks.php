@@ -110,7 +110,7 @@ final class GraphicCartHooks implements Hookable {
 	 */
 	public function checked(): void {
 		foreach ( ShopCart::items() as $item ) {
-			if ( isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
+			if ( $this->gone( $item ) ) {
 				GraphicRefused::notice( OrderRefusal::NotOnDeck );
 				return;
 			}
@@ -129,7 +129,7 @@ final class GraphicCartHooks implements Hookable {
 	 */
 	public function validated( mixed $product, mixed $item = null ): void {
 		unset( $product );
-		if ( is_array( $item ) && isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] ) ) {
+		if ( is_array( $item ) && $this->gone( $item ) ) {
 			$error = GraphicRefused::error( OrderRefusal::NotOnDeck );
 			throw $error;
 		}
@@ -254,5 +254,15 @@ final class GraphicCartHooks implements Hookable {
 			return null;
 		}
 		return $answer;
+	}
+
+	/**
+	 * Whether a cart line is a deck's whose graphic is gone since it was carted: the classic checkout and the Store API
+	 * each asked it (the 1.14.0 whole read's SRV-67).
+	 *
+	 * @param array<mixed> $item The cart item.
+	 */
+	private function gone( array $item ): bool {
+		return isset( $item[ GraphicLineKeys::CART ] ) && ( $this->checkout )()->gone( $item[ GraphicLineKeys::CART ] );
 	}
 }

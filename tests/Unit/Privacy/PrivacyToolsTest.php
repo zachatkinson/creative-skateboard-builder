@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Privacy;
 
+use CreativeBranding\SkateboardBuilder\Privacy\BoardForExport;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyTools;
+use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
@@ -35,8 +37,14 @@ final class PrivacyToolsTest extends TestCase {
 
 	public function test_the_saved_builds_tools_are_named_once_and_added_here(): void {
 		self::assertSame( array( 'Privacy/PrivacyTools.php' ), SourceCode::holding( "__( 'Saved builds'" ) );
-		// Lane A's BoardFor* files are left for its own wave.
-		$added = array_values( array_filter( SourceCode::holding( "_friendly_name'" ), static fn( string $file ): bool => ! str_contains( $file, 'BoardFor' ) ) );
-		self::assertSame( array( 'Privacy/PrivacyTools.php' ), $added );
+		self::assertSame( array( 'Privacy/PrivacyTools.php' ), SourceCode::holding( "__( 'Who ordered boards are for'" ) );
+		self::assertSame( array( 'Privacy/PrivacyTools.php' ), SourceCode::holding( "_friendly_name'" ) );
+	}
+
+	// The 1.14.0 whole read's ADM-503: the board-for export and the graphics' each wrote WooCommerce's page of ten
+	// orders, under the same words. The board-for export reads the graphics' page.
+	public function test_the_exports_page_through_the_orders_by_one_size(): void {
+		self::assertSame( array( 'Service/BilledGraphics.php' ), SourceCode::holding( 'PAGE = 10;' ) );
+		self::assertSame( BilledGraphics::PAGE, BoardForExport::PAGE );
 	}
 }

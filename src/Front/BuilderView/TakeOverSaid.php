@@ -37,7 +37,7 @@ final class TakeOverSaid {
 	 * @param State                     $state The build's state, at its step.
 	 * @param array<string, mixed>|null $art   The graphic placed on the build's deck, as `ArtView::of()` gives it, or null.
 	 * @param Closure(string): bool     $held  Whether the cart holds a deck bought alone with a graphic, by its token
-	 *                                         (`Cart\AloneHeld::of()`).
+	 *                                         (`Cart\AloneInCart::of()`).
 	 * @return array<string, mixed>
 	 */
 	public static function onto( array $view, State $state, ?array $art, Closure $held ): array {
@@ -46,7 +46,7 @@ final class TakeOverSaid {
 		if ( State::REVIEW !== $state->step || '' === $token || true === ( $review['replacing'] ?? null ) || ! $held( $token ) ) {
 			return $view;
 		}
-		$review['added'] = TakeOverWords::added();
+		$review['added'] = TakeOverWords::added( Cast::str( $review['added'] ?? null ) );
 		$view['review']  = $review;
 		return $view;
 	}

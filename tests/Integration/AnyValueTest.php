@@ -20,10 +20,8 @@ use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SizedDeck;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
-use WC_Product_Attribute;
-use WC_Product_Variable;
-use WC_Product_Variation;
 
 /**
  * The 1.9.0 audit's ALL-E3 (D-2377): WooCommerce's cart refuses a variation set to "Any" of an attribute unless the
@@ -38,23 +36,7 @@ final class AnyValueTest extends IntegrationTestCase {
 	 * @return array{int, int, int} The product's, the 8.25's and the "Any" variation's IDs.
 	 */
 	private static function sizes(): array {
-		$size = new WC_Product_Attribute();
-		$size->set_name( 'Size' );
-		$size->set_options( array( '8.0', '8.25' ) );
-		$size->set_visible( true );
-		$size->set_variation( true );
-		$product = new WC_Product_Variable();
-		$product->set_name( 'Deck ' . wp_generate_password( 4, false ) );
-		$product->set_attributes( array( $size ) );
-		$parent = $product->save();
-		$made   = array();
-		foreach ( array( '8.25', '' ) as $value ) {
-			$variation = new WC_Product_Variation();
-			$variation->set_parent_id( $parent );
-			$variation->set_regular_price( '60' );
-			$variation->set_attributes( array( 'size' => $value ) );
-			$made[] = $variation->save();
-		}
+		[ $parent, $made ] = SizedDeck::made( array( '8.25', '' ) );
 		return array( $parent, $made[0], $made[1] );
 	}
 

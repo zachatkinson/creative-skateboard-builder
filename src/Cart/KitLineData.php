@@ -1,6 +1,6 @@
 <?php
 /**
- * A kit's line's assembly and its Edit build link.
+ * A kit's line's assembly, its Edit build link and the engine's warnings.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -25,10 +25,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the build in its address and the build it replaces, so that the add there takes this one's place (spec: Review and
  * add to cart; D-157; the 1.6.0 audit's S4-4 and S4-15, D-1217). It places both entries for each cart that prints
  * them, so it is named for the line's data, not for the link alone (the cohesion review's C-75). What it adds is
- * KitLineEntries', from the product's name and price this reads through WooCommerce (TEST-1, D-2141). Where the cart
+ * BuildLineEntries', from the product's name and price this reads through WooCommerce (TEST-1, D-2141). Where the cart
  * holds more than one build of the kit, the name Edit build is said by has the build's place among them, "Complete
  * skateboard (1 of 2)", as the line's own name has (#412, D-4083). From 1.13.0 to its replacement in 1.14.0, the line
- * said the place in an entry of its own, "Build: 1 of 2" (#388, D-3845).
+ * said the place in an entry of its own, "Build: 1 of 2" (#388, D-3845). From 1.14.0 the line also carries what the engine
+ * warns of, as the step and the review say it, with Choose risers where the wheels need them (`KitLineFits`, #410,
+ * D-4095).
  *
  * @since 1.7.0 From 0.5.0 to 1.6.0, in `ShowHooks`.
  */
@@ -62,11 +64,14 @@ final class KitLineData {
 		$line    = $item['data'] ?? null;
 		$product = $line instanceof WC_Product ? $line : null;
 		$name    = KitPlace::named( (string) $product?->get_name(), $item );
-		$kits    = ( $this->kits )();
-		$entries = KitLineEntries::of( $data, $item, $kits, $this->address, $name, (float) $product?->get_price() > 0, null === $product ? '' : (string) ShopCart::held()?->get_product_price( $product ) );
 		$build   = LineRoles::build( $item );
-		$kit     = null === $build ? null : $kits->kit( $build->kit );
-		if ( null === $this->builds || null === $build || null === $kit ) {
+		$kit     = null === $build ? null : ( $this->kits )()->kit( $build->kit );
+		if ( null === $build || null === $kit ) {
+			return $data;
+		}
+		// Read once, for the entries and the warnings (the 1.14.0 whole read's SRV-63).
+		$entries = BuildLineEntries::of( $data, $build, $kit, $this->address, $name, (float) $product?->get_price() > 0, null === $product ? '' : (string) ShopCart::held()?->get_product_price( $product ) );
+		if ( null === $this->builds ) {
 			return $entries;
 		}
 		// What the engine warns of, as the step and the review say it (#410, D-4095).

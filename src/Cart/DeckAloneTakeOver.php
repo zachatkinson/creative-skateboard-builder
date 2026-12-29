@@ -43,7 +43,7 @@ final class DeckAloneTakeOver {
 	public static function over( string $key, mixed $item ): array {
 		$item  = Cast::map( $item );
 		$token = SlotKey::DECK === ( $item[ Options::CART_SLOT ] ?? null ) ? GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null )?->token : AloneLine::graphic( $item )?->token;
-		return null === $token ? array() : AloneHeld::lines( $token, $key );
+		return null === $token ? array() : AloneInCart::lines( $token, $key );
 	}
 
 	/**
@@ -56,6 +56,6 @@ final class DeckAloneTakeOver {
 	 * @return list<string>
 	 */
 	public static function again( GraphicLine $line ): array {
-		return AloneHeld::lines( $line->token, '' );
+		return AloneInCart::lines( $line->token, '' );
 	}
 }

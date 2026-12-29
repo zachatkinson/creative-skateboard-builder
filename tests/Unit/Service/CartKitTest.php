@@ -30,9 +30,9 @@ final class CartKitTest extends TestCase {
 		self::assertNull( CartKit::of( $kits, 8 ) );
 	}
 
-	public function test_the_services_ask_it(): void {
-		foreach ( array( 'src/Service/CartWarnings.php', 'src/Service/BuildCheck.php' ) as $file ) {
-			self::assertStringNotContainsString( '->isPublic(', SourceCode::code( $file ), $file );
+	public function test_the_services_and_the_start_ask_it(): void {
+		foreach ( array( 'src/Service/CartWarnings.php', 'src/Service/BuildCheck.php', 'src/Front/StartChoice.php' ) as $file ) {
+			self::assertDoesNotMatchRegularExpression( '/->isPublic\( [^)]+ \) \? \$\w+->kit\(/', SourceCode::code( $file ), $file );
 		}
 	}
 }

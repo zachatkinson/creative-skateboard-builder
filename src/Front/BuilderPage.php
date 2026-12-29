@@ -372,7 +372,8 @@ final class BuilderPage {
 	 * (`services.json`), so it stays; it goes in 1.15.0 if 1.14.0's list no longer names it (D-1838, D-3686).
 	 *
 	 * @since 0.6.0
-	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
+	 * @api 1.6.0's hooks called it, and 1.13.0's container still lists the class (PreviousContainerTest), so a request
+	 *      that began on 1.13.0 may run it while an update runs (D-208).
 	 */
 	public static function sent(): mixed {
 		return RequestedBuild::sent();

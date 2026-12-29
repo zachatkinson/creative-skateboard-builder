@@ -94,6 +94,7 @@ final class CountWords {
 	 * @since 1.10.0
 	 */
 	public static function action(): string {
+		/* translators: "Graphics the site keeps" and "Days a graphic is kept" are the settings of those names; word them, and the settings' path, as they are there. */
 		return __( 'Raise Graphics the site keeps, or lower Days a graphic is kept, in WooCommerce > Settings > Builder, Shoppers\' own graphics.', 'creative-skateboard-builder' );
 	}
 }
