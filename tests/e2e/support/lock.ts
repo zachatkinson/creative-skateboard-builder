@@ -30,6 +30,7 @@ const pause = new Int32Array( new SharedArrayBuffer( 4 ) );
  * @param ms How long, in milliseconds.
  */
 function sleep( ms: number ): void {
+	// Fixed wait: the span between looks at the lock is the caller's, and there is no signal to wait on.
 	Atomics.wait( pause, 0, 0, ms );
 }
 

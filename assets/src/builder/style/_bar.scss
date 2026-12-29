@@ -122,8 +122,9 @@
 	list-style: none;
 }
 
-/* "Total" over the sum, as the prototype's footer has it (D-285). A screen reader hears the total in its own words. */
-:where(.cbuild-bar__label) {
+/* "Total" over the sum, as the prototype's footer has it (D-285). A screen reader hears the total in its own words.
+   The estimate and "Show the parts" are as quiet, in the one rule (FRT-817). */
+:where(.cbuild-bar__label, .cbuild-bar__estimate, .cbuild-bar__more) {
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
 	font-weight: 400;
@@ -140,9 +141,6 @@
 }
 
 :where(.cbuild-bar__estimate) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
-	font-weight: 400;
 	line-height: 1.25;
 }
 
@@ -158,9 +156,6 @@
 }
 
 :where(.cbuild-bar__more) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
-	font-weight: 400;
 	white-space: nowrap;
 }
 

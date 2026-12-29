@@ -70,7 +70,6 @@ export type Action = {
 	isEligible?: ( item: Row ) => boolean;
 	callback: ( items: Row[] ) => void;
 	isPrimary?: boolean;
-	icon?: { props: { 'data-icon'?: string } };
 };
 
 /**

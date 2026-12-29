@@ -2,7 +2,7 @@ import { axe } from './support/axe';
 import { tab } from './support/keys';
 import { frames, probe, still } from './support/probe';
 import { build, fixture, open, viewTests } from './support/three-d';
-import { drawsWebGL, scanShot } from './support/webgl';
+import { scanShot, needsWebGL } from './support/webgl';
 import { readKitSettings, writeKitSettings } from './support/kit-settings';
 import { expect, test } from './support/test';
 
@@ -209,6 +209,12 @@ test.describe( '3D view (milestone 14)', () => {
 			close.below,
 			'the close-up: the wheels clear of the foot'
 		).toBeGreaterThan( 0 );
+		// And it is close: the board fills more of the canvas's width than Side's, which keeps the nose and the tail
+		// inside it (TJS-26).
+		expect(
+			close.before + close.after,
+			`the close-up runs wider than Side: ${ close.before } and ${ close.after } px clear, against ${ side.before } and ${ side.after }`
+		).toBeLessThan( side.before + side.after );
 	} );
 
 	// F49 (#188, Cowork's review of 1.4.0; D-589): a turn by a step and a zoom were a drag, a pinch, the wheel or the
@@ -474,11 +480,9 @@ test.describe( '3D view (milestone 14)', () => {
 			page: browser,
 		} ) => {
 			await browser.emulateMedia( { reducedMotion: 'reduce' } );
+			// Asked before the page opens (D-3775, TJS-22).
+			await needsWebGL( browser );
 			await browser.goto( build( fixture().three[ page ] ) );
-			test.skip(
-				! ( await drawsWebGL( browser ) ),
-				'This browser has no WebGL 2 here; the fallback tests cover it.'
-			);
 			await browser.getByRole( 'button', { name: 'View in 3D' } ).click();
 			const places = browser.getByRole( 'group', {
 				name: 'Views of the board',

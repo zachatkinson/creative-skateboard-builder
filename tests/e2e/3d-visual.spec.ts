@@ -1,7 +1,8 @@
 import type { BrowserContext } from '@playwright/test';
 import { probing, still } from './support/probe';
 import { test, expect, Page, SITE } from './support/test';
-import { threeKitAtWheels } from './support/fixture';
+import { atWheels } from './support/builds';
+import { builderFixture } from './support/fixture';
 
 /**
  * Milestone 14: the 3D view's canvas at its fixed places, top, underside, three-quarter and the graphic close-up; side
@@ -38,7 +39,7 @@ async function opened(
 	await probing( page );
 	await page.emulateMedia( { reducedMotion: 'reduce', colorScheme: scheme } );
 	await page.setViewportSize( { width: 1280, height: 900 } );
-	await page.goto( threeKitAtWheels() );
+	await page.goto( atWheels( builderFixture().three.page ) );
 	await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 	await still( page );
 }

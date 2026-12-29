@@ -150,6 +150,21 @@ export async function shiftsOf(
 }
 
 /**
+ * Whether the engine reports layout shifts: Chromium's does; WebKit's and Firefox's don't, and there `recordShifts`
+ * records nothing, so a sum of none would pass a test whatever moved (TJS-7). A caller asks first, and skips, or leaves
+ * out its shift line, with that reason. The same on a blank page as on the builder's (D-3775).
+ *
+ * @param page The page.
+ */
+export function measuresShifts( page: Page ): Promise< boolean > {
+	return page.evaluate(
+		() =>
+			true ===
+			PerformanceObserver.supportedEntryTypes?.includes( 'layout-shift' )
+	);
+}
+
+/**
  * The shifts' sum, as CLS sums one window.
  *
  * @param shifts The shifts counted.

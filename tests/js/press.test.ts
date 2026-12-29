@@ -5,6 +5,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../assets/src/builder/view';
 import { cross } from '../../assets/src/builder/motion';
+import { putBack } from './support/put-back';
+
+// What a test gives the document to find under the pointer is put back after it, passed or not (TJS-29).
+beforeEach( () => {
+	putBack( document, 'elementFromPoint' );
+} );
 
 /**
  * The element the pointer comes up over, as `document.elementFromPoint()` would find it.

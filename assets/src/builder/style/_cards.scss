@@ -107,11 +107,6 @@ $-deck-block: 7rem;
 	margin-block-start: $gap-tight;
 }
 
-:where(.cbuild-card__brand) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
-}
-
 :where(.cbuild-card__name) {
 	font-weight: 700;
 }
@@ -138,12 +133,15 @@ $-deck-block: 7rem;
 	content: "\a0";
 }
 
+// The card's quiet words, and a hidden part's reasons, in one rule.
 :where(
+	.cbuild-card__brand,
 	.cbuild-card__also,
 	.cbuild-card__stock,
 	.cbuild-card__fit,
 	.cbuild-card__recommended,
-	.cbuild-card__notes
+	.cbuild-card__notes,
+	.cbuild-hidden__reasons
 ) {
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
@@ -395,11 +393,6 @@ $-deck-block: 7rem;
 
 .cbuild.cbuild :where(.cbuild-hidden__groups, .cbuild-hidden__parts) {
 	margin-block-start: var(--cbuild-gap-small);
-}
-
-:where(.cbuild-hidden__reasons) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
 }
 
 /* The room a pick's answer may need, from its press until the shopper's next press (#228, D-2213, D-2616): the step's

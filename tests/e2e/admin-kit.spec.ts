@@ -3,6 +3,7 @@ import { submit } from './support/admin-kit/rows';
 import { axe } from './support/axe';
 import { login } from './support/login';
 import { wp } from './support/cli';
+import { forgetView } from './support/admin-kit/views';
 
 /**
  * The admin kit (M15, docs/ADMIN-KIT.md), on its fixture page (tests/e2e/mu-plugins/cbuild-e2e-admin-kit.php): the
@@ -317,6 +318,10 @@ test.describe( 'The admin kit', () => {
 				`user meta update 1 wp_persisted_preferences '{"_modified":"2026-12-01T00:00:00.000Z"}' --format=json`
 			);
 		}
+		// The view this test keeps is forgotten before the page opens, and again after: set to nothing in the page, the
+		// reset went through core's debounced write, never waited for, so a test after it could read the old view
+		// (TJS-25).
+		forgetView( 'e2e' );
 		await login( page );
 		await page.goto( PAGE );
 		const scope = 'creative-skateboard-builder/e2e';
@@ -367,13 +372,7 @@ test.describe( 'The admin kit', () => {
 		// With a kept record the store holds it by the page's load, from what the page preloads, as a table reads its
 		// view once as it is drawn: so it is read once, not waited for (D-1059).
 		expect( await read() ).toEqual( { type: 'table', perPage: 50 } );
-		await page.evaluate(
-			( where ) =>
-				( window as unknown as Preferences ).wp.data
-					.dispatch( 'core/preferences' )
-					.set( where, 'view', undefined ),
-			scope
-		);
+		forgetView( 'e2e' );
 	} );
 
 	test( "the table's own words are core's, in the site's language", async ( {

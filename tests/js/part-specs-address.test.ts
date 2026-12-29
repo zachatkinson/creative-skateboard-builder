@@ -265,7 +265,7 @@ describe( 'a variation', () => {
 		open( document, '#cbuild_variation_7', $ );
 		expect( heard ).toEqual( [] );
 		expect( seen ).toEqual( [ '#variable_product_options', 'H3' ] );
-		promised[ 0 ]?.finish();
+		promised[ 0 ]!.finish();
 		const row = document.getElementById( 'row-7' ) as HTMLElement;
 		expect( scrolled ).toEqual( [
 			[ row.querySelector( '.cbuild-part-specs' ), { block: 'start' } ],
@@ -279,7 +279,7 @@ describe( 'a variation', () => {
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
 		const seen = clicks();
-		heard[ 0 ]?.run();
+		heard[ 0 ]!.run();
 		expect( seen ).toEqual( [ 'H3' ] );
 		const row = document.getElementById( 'row-7' ) as HTMLElement;
 		expect( promised ).toHaveLength( 1 );
@@ -287,7 +287,7 @@ describe( 'a variation', () => {
 			row.querySelector( '.wc-metabox-content' )
 		);
 		expect( scrolled ).toEqual( [] );
-		promised[ 0 ]?.finish();
+		promised[ 0 ]!.finish();
 		expect( scrolled ).toEqual( [
 			[ row.querySelector( '.cbuild-part-specs' ), { block: 'start' } ],
 		] );
@@ -298,8 +298,8 @@ describe( 'a variation', () => {
 		document.querySelector( '#row-7 h3' )?.remove();
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
-		expect( () => heard[ 0 ]?.run() ).not.toThrow();
-		promised[ 0 ]?.finish();
+		expect( () => heard[ 0 ]!.run() ).not.toThrow();
+		promised[ 0 ]!.finish();
 		expect( scrolled ).toHaveLength( 1 );
 	} );
 
@@ -308,9 +308,9 @@ describe( 'a variation', () => {
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
 		const seen = clicks();
-		heard[ 0 ]?.run();
+		heard[ 0 ]!.run();
 		expect( seen ).toEqual( [] );
-		promised[ 0 ]?.finish();
+		promised[ 0 ]!.finish();
 		expect( scrolled ).toHaveLength( 1 );
 	} );
 
@@ -318,8 +318,8 @@ describe( 'a variation', () => {
 		screen( variation( 7, true, false ) );
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
-		heard[ 0 ]?.run();
-		promised[ 0 ]?.finish();
+		heard[ 0 ]!.run();
+		promised[ 0 ]!.finish();
 		expect( scrolled ).toEqual( [
 			[ document.getElementById( 'row-7' ), { block: 'start' } ],
 		] );
@@ -329,7 +329,7 @@ describe( 'a variation', () => {
 		screen( variation( 7, false, true, false ) );
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
-		heard[ 0 ]?.run();
+		heard[ 0 ]!.run();
 		expect( promised ).toEqual( [] );
 		expect( scrolled ).toEqual( [
 			[
@@ -344,7 +344,7 @@ describe( 'a variation', () => {
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
 		const seen = clicks();
-		heard[ 0 ]?.run();
+		heard[ 0 ]!.run();
 		expect( seen ).toEqual( [] );
 		expect( promised ).toEqual( [] );
 		expect( scrolled ).toEqual( [] );

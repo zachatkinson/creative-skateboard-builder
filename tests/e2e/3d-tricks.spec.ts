@@ -1,7 +1,7 @@
 import { axe } from './support/axe';
 import { frames, probe, still } from './support/probe';
 import { build, fixture, open, viewTests } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
 
@@ -97,10 +97,7 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.quiet ) );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await expect(
@@ -413,18 +410,19 @@ test.describe( '3D view (milestone 14)', () => {
 			page.getByRole( 'group', { name: 'Tricks' } )
 		).toHaveCount( 0 );
 		const before = await frames( page );
-		const played = await page.evaluate( () => {
-			const probed = (
-				window as Window & {
-					cbuildProbe?: {
-						play: ( trick: unknown ) => Promise< boolean >;
-						tricks: Record< string, unknown >;
-					};
-				}
-			 ).cbuildProbe!;
-			return probed.play( probed.tricks.ollie );
-		} );
-		expect( played ).toBe( false );
+		const play = () =>
+			page.evaluate( () => {
+				const probed = (
+					window as Window & {
+						cbuildProbe?: {
+							play: ( trick: unknown ) => Promise< boolean >;
+							tricks: Record< string, unknown >;
+						};
+					}
+				 ).cbuildProbe!;
+				return probed.play( probed.tricks.ollie );
+			} );
+		expect( await play(), 'reduced motion plays no trick' ).toBe( false );
 		// Fixed wait: a trick refused draws nothing over a span a trick would draw through.
 		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( before );
@@ -443,5 +441,7 @@ test.describe( '3D view (milestone 14)', () => {
 			.locator( '.cbuild' )
 			.evaluate( ( root ) => root.classList.add( 'cbuild--subtle' ) );
 		await expect( page.locator( '.cbuild-3d__tricks' ) ).toBeHidden();
+		// And none plays under it, asked as under reduced motion (TJS-26).
+		expect( await play(), 'Motion subtle plays no trick' ).toBe( false );
 	} );
 } );

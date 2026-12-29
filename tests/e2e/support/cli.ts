@@ -30,6 +30,7 @@ const DROPPED =
  * @param ms How long, in milliseconds.
  */
 function pause( ms: number ): void {
+	// Fixed wait: the span between tries is the caller's, and there is no signal to wait on.
 	Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, ms );
 }
 
@@ -176,6 +177,14 @@ export function cliContainer( port: string, here: string ): string {
  * that had gone; nothing where none was found.
  */
 const found = new Map< string, string >();
+
+/**
+ * Forget the containers found, so the next command looks again: the unit tests' fake docker is another for each
+ * test, and a container one found must not answer for the next (TJS-29).
+ */
+export function forgetContainers(): void {
+	found.clear();
+}
 
 /**
  * Runs a command in the browser site's cli container, under the lock (D-422), tried again where the channel lost its

@@ -300,12 +300,19 @@ describe( 'what the server says of a running import', () => {
 	} );
 
 	it( 'still says the sentence where the bar has gone from the page, and the bar where the sentence has', async () => {
-		follow( document, async () => running( 7, 300 ), vi.fn() );
+		const first = follow(
+			document,
+			async () => running( 7, 300 ),
+			vi.fn()
+		);
 		document.getElementById( 'cbuild-progress' )!.remove();
 		await vi.advanceTimersByTimeAsync( EVERY );
 		expect(
 			document.getElementById( 'cbuild-progress-said' )?.textContent
 		).toBe( '7 of 300 rows done.' );
+		// The first follower stopped, so the second's answer alone moves the bar below, whatever the timers' order
+		// (TJS-28).
+		first();
 		document.body.innerHTML = running( 0, 300 );
 		follow( document, async () => running( 8, 300 ), vi.fn() );
 		document.getElementById( 'cbuild-progress-said' )!.remove();

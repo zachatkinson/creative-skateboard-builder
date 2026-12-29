@@ -123,6 +123,7 @@ export async function immersive(
 			requestAnimationFrame(
 				run: ( time: number, frame: unknown ) => void
 			): number {
+				// Fixed wait: a frame's span for the stub session's frames, as a device's would come.
 				return window.setTimeout( () => {
 					if ( this.over ) {
 						return;

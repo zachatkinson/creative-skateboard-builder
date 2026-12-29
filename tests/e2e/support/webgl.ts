@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { test } from './test';
 
 /**
  * Whether the engine draws WebGL 2 here; shared by every spec that opens the 3D view. CI's Linux Firefox has none
@@ -10,6 +11,24 @@ export const drawsWebGL = ( page: Page ): Promise< boolean > =>
 	page.evaluate(
 		() => null !== document.createElement( 'canvas' ).getContext( 'webgl2' )
 	);
+
+/**
+ * Skip the test where the engine draws no WebGL 2, saying what covers it: the skip written once, where 15 specs each
+ * wrote it (the 1.14.0 audit's TJS-30). Ask it before the page opens: the engine's WebGL 2 is the same on a blank page,
+ * and a browser with none skips without loading the builder (D-3775).
+ *
+ * @param page The page.
+ * @param why  What the skip leaves to another test, or what never shows without it.
+ */
+export async function needsWebGL(
+	page: Page,
+	why = 'the fallback tests cover it'
+): Promise< void > {
+	test.skip(
+		! ( await drawsWebGL( page ) ),
+		`This browser has no WebGL 2 here (D-538, D-2476); ${ why }.`
+	);
+}
 
 /** A rectangle of one colour, on a picture made in the page. */
 export interface Fill {

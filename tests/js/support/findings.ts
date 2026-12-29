@@ -31,3 +31,18 @@ export const FINDINGS_TABLE = {
 		{ id: 'says', label: 'What to fix', search: false },
 	],
 } satisfies Pick< TableDescription, 'id' | 'label' | 'columns' >;
+
+/** The findings table's picked rows' action: Offer in the builder again, on the parts kept out (TJS-30). */
+export const FINDINGS_PICKED = {
+	name: 'cbuild_parts[]',
+	submit: 'cbuild-offer',
+	column: 'kind',
+	values: [ 'kept' ],
+	words: {
+		label: 'Offer in the builder again',
+		lead: 'The parts picked go back into the builder.',
+		count: 'Parts picked: %s',
+		confirm: 'Offer them again',
+		cancel: 'Cancel',
+	},
+};

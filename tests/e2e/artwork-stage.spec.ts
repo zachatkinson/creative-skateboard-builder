@@ -57,9 +57,10 @@ test.describe( 'the artwork state on the stage (#375)', () => {
 		await expect(
 			page.locator( '.cbuild-bar__next:visible' )
 		).toBeVisible();
-		// The list's own controls give way with its cards (#406): no count, Show more or Show sold out under the summary.
+		// The list's own controls give way with its cards (#406): no count or Show more under the summary. Show sold out
+		// is not read here: every builder-test deck is in stock, so it is hidden whatever the state does (TJS-19);
+		// ArtworkStateTest holds that it gives way.
 		await expect( panel.locator( '.cbuild-step__more' ) ).toBeHidden();
-		await expect( panel.locator( '.cbuild-sold-out' ) ).toBeHidden();
 		// Without the script, the editor's plain form, in the stage.
 		if ( false === javaScriptEnabled ) {
 			await expect(

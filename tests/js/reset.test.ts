@@ -30,6 +30,7 @@ import { arChanged, arDrawn, real } from '../../assets/src/builder/ar-view';
 import * as arOpen from '../../assets/src/builder/ar-open';
 import { phoneActions } from '../../assets/src/builder/phone-actions';
 import { chunk } from '../../assets/src/builder/graphic-actions';
+import { putBack } from './support/put-back';
 
 vi.mock( '../../assets/src/builder/ar-open', async ( original ) => ( {
 	...( await original<
@@ -38,6 +39,12 @@ vi.mock( '../../assets/src/builder/ar-open', async ( original ) => ( {
 	real: vi.fn( async () => undefined ),
 	changed: vi.fn(),
 } ) );
+
+// What a test gives the document to find under the pointer is put back after it, passed or not (TJS-29).
+beforeEach( () => {
+	putBack( document, 'elementFromPoint' );
+	putBack( document, 'elementsFromPoint' );
+} );
 
 const CURRENCY = {
 	code: 'USD',

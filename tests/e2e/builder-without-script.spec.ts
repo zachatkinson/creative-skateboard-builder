@@ -14,6 +14,7 @@ import {
 	widthFirst,
 	pickDeck,
 	build,
+	startFromStreet,
 } from './support/builder';
 import { addRisersOpensStep } from './support/builder-spec';
 
@@ -454,12 +455,7 @@ test.describe( 'The builder without JavaScript', () => {
 		page,
 	} ) => {
 		await page.goto( fixture().page );
-		await answered( page, () =>
-			page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click()
-		);
+		await answered( page, () => startFromStreet( page ).click() );
 		const review = page.locator( '.cbuild-review' );
 		const link = review.getByLabel( 'Link to this build' );
 		// The page's address, but for the preset it started from: a shared link carries no preset (audit 15).

@@ -114,6 +114,7 @@ test.describe( 'What another plugin may rely on (#143)', () => {
 				heard;
 			await new Promise( ( done ) =>
 				window.requestAnimationFrame( () =>
+					// Fixed wait: 100 ms after a frame, to hear that no earlier event is replayed; nothing comes to wait on.
 					window.setTimeout( done, 100 )
 				)
 			);

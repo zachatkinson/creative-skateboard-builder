@@ -3,7 +3,7 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, onTestFinished } from 'vitest';
 import {
 	edges,
 	fieldValue,
@@ -253,6 +253,10 @@ describe( 'rows', () => {
 		// A drag puts the last row first.
 		const changes = vi.fn();
 		document.addEventListener( 'change', changes );
+		// The listener goes after the test, passed or not (TJS-29).
+		onTestFinished( () =>
+			document.removeEventListener( 'change', changes )
+		);
 		list.prepend( list.lastElementChild as Element );
 		options.update();
 		expect( disabled() ).toEqual( [
@@ -262,7 +266,6 @@ describe( 'rows', () => {
 		// F4-1 (D-3935): a drag is a change of the form, so the page warns before it is left (D-609).
 		expect( changes ).toHaveBeenCalledOnce();
 		expect( changes.mock.calls[ 0 ]?.[ 0 ].target ).toBe( list );
-		document.removeEventListener( 'change', changes );
 	} );
 
 	it( 'works where jQuery has no sortable', () => {

@@ -17,8 +17,8 @@ describe( 'build', () => {
 		board.innerHTML =
 			'<template></template><picture></picture><picture></picture><picture></picture>';
 		const deck: Played[] = [];
-		const drawn = [ ...board.querySelectorAll( 'picture' ) ].map(
-			( layer, at ) => animated( layer, 0 === at ? deck : played )
+		[ ...board.querySelectorAll( 'picture' ) ].forEach( ( layer, at ) =>
+			animated( layer, 0 === at ? deck : played )
 		);
 		const after = [
 			{ key: 'deck-1' },
@@ -33,7 +33,6 @@ describe( 'build', () => {
 		expect( played.map( ( { options } ) => options.delay ) ).toEqual( [
 			0, 60,
 		] );
-		expect( drawn[ 0 ] ).toBeDefined();
 		expect( deck, 'the deck drawn first, unchanged' ).toEqual( [] );
 	} );
 

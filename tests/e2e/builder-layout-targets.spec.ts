@@ -5,7 +5,13 @@ import { fullBuild } from './support/builds';
 import { BUILDER_KIT_PAGE } from './support/fixture';
 import { withLook } from './support/look';
 import { test, expect, Page } from './support/test';
-import { fixture, id, linkTo, heading } from './support/builder';
+import {
+	fixture,
+	id,
+	linkTo,
+	heading,
+	startFromStreet,
+} from './support/builder';
 import { smallTargets } from './support/targets';
 import { overflows, threeSteps } from './support/builder-layout';
 
@@ -362,10 +368,7 @@ test.describe( "The builder's styles", () => {
 			expect( await small(), link ).toEqual( [] );
 		}
 		await page.goto( fixture().page );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);

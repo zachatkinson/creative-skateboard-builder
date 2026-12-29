@@ -1,10 +1,15 @@
 /**
  * The motion module (spec: Milestone 11, the motion; D-256, D-257, D-305): the cross-fade between two views.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cut } from '../../assets/src/builder/cut';
 import { cross } from '../../assets/src/builder/motion';
 import { settleMotion } from './support/motion';
+
+// The fake clock goes back to the real one after a test, passed or not (TJS-29).
+afterEach( () => {
+	vi.useRealTimers();
+} );
 
 settleMotion();
 

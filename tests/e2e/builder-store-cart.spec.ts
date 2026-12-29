@@ -2,7 +2,7 @@
  * The builder's store at the end of a build: adding it to the cart and copying its link.
  */
 import { test, expect } from './support/test';
-import { fixture, heading, stayed } from './support/builder';
+import { fixture, heading, stayed, startFromStreet } from './support/builder';
 import { beforeEachStoreTest } from './support/builder-store';
 
 test.describe( 'The builder with JavaScript', () => {
@@ -21,10 +21,7 @@ test.describe( 'The builder with JavaScript', () => {
 				heard.cbuildHeard.push( ( event as CustomEvent ).detail )
 			);
 		} );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);
@@ -103,10 +100,7 @@ test.describe( 'The builder with JavaScript', () => {
 		context,
 		browserName,
 	} ) => {
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);

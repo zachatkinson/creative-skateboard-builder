@@ -28,25 +28,13 @@ import {
 	type TableDescription,
 } from '../../assets/src/admin/form/table';
 import { written } from '../../assets/src/admin/form/number';
-import { FINDINGS, FINDINGS_TABLE } from './support/findings';
+import { FINDINGS, FINDINGS_PICKED, FINDINGS_TABLE } from './support/findings';
 import {
 	mountTable,
 	type TableDraw,
 } from '../../assets/src/admin/form/table-mount';
 
-const picked = {
-	name: 'cbuild_parts[]',
-	submit: 'cbuild-offer',
-	column: 'kind',
-	values: [ 'kept' ],
-	words: {
-		label: 'Offer in the builder again',
-		lead: 'The parts picked go back into the builder.',
-		count: 'Parts picked: %s',
-		confirm: 'Offer them again',
-		cancel: 'Cancel',
-	},
-};
+const picked = FINDINGS_PICKED;
 
 const table: TableDescription = {
 	...FINDINGS_TABLE,

@@ -249,6 +249,31 @@ export function answer( status: number, body: unknown ): Response {
 	return new Response( JSON.stringify( body ), { status } );
 }
 
+/** The plugin's code for a refusal at each status, as its routes answer (GraphicAnswers, LimitAnswer; TJS-18). */
+const REFUSED = {
+	403: 'cbuild_graphic_nonce',
+	413: 'cbuild_graphic_bytes',
+	415: 'cbuild_graphic_type',
+	422: 'cbuild_graphic_unreadable',
+	429: 'cbuild_rate_limited',
+	500: 'cbuild_graphic_unavailable',
+} as const;
+
+/**
+ * A graphics route's refusal, with the code the server gives at that status.
+ *
+ * @param status  Its status.
+ * @param message The plugin's words.
+ * @param more    Any other field of the body.
+ */
+export function refused(
+	status: keyof typeof REFUSED,
+	message: string,
+	more: Record< string, unknown > = {}
+): Response {
+	return answer( status, { ...more, code: REFUSED[ status ], message } );
+}
+
 export let sent: ReturnType< typeof vi.fn >;
 
 /** The shares the stand-in request tells as it sends an upload, 0 to 1 (#390). */

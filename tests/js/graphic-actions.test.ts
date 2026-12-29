@@ -2,7 +2,15 @@
  * The editor in the store (spec: The editor (A2)): each control hands the chunk the shopper's move, a key the editor
  * takes is held from the page at once, the forms are sent through the routes, and a pointer is read as it happens.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	onTestFinished,
+} from 'vitest';
 import { setElement } from './support/interactivity';
 import * as editor from '../../assets/src/builder/graphic/index';
 import {
@@ -367,6 +375,10 @@ describe( 'a chunk that fails to load', () => {
 			unhandled.push( reason );
 		};
 		process.on( 'unhandledRejection', heard );
+		// The listener goes after the test, passed or not (TJS-29).
+		onTestFinished( () => {
+			process.off( 'unhandledRejection', heard );
+		} );
 		vi.mocked( editor.upload ).mockRejectedValueOnce(
 			new Error( 'The upload broke.' )
 		);
@@ -384,8 +396,6 @@ describe( 'a chunk that fails to load', () => {
 		} as PointerEvent );
 		await vi.waitFor( () => expect( reported ).toHaveBeenCalledTimes( 2 ) );
 		await new Promise( ( done ) => setTimeout( done, 0 ) );
-		process.off( 'unhandledRejection', heard );
-		vi.unstubAllGlobals();
 		expect( unhandled ).toEqual( [] );
 	} );
 

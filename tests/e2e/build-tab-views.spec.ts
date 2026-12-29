@@ -41,7 +41,7 @@ test.describe( 'The Build tab', () => {
 	scriptOnly();
 
 	// F53 (#192): the trick buttons shown the moment the 3D view is chosen, not after a save. From 1.5.0 Board view, a
-	// radio group of three, in place of the 3D view's switch (#156, D-690), kept as saved.
+	// radio group in place of the 3D view's switch (#156, D-690), kept as saved; its four choices are counted below.
 	test( 'the trick buttons show as Board view takes in 3D, and go with the 2D picture; the choice is kept as saved', async ( {
 		page,
 	} ) => {

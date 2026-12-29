@@ -2,8 +2,9 @@ import { axe } from './support/axe';
 import { now as pageNow, fetchHeld } from './support/held';
 import { withLook } from './support/look';
 import type { BrowserContext, TestInfo } from '@playwright/test';
+import { lifted } from './support/settle';
 import { shiftsOf, recordShifts, shiftTotal } from './support/shifts';
-import { test, expect, Page, gotoAsServed, WAIT_POLLING } from './support/test';
+import { test, expect, Page, gotoAsServed } from './support/test';
 import { fixture, id, linkTo, cardSwitches } from './support/builder';
 
 /**
@@ -202,32 +203,6 @@ test.describe( 'The brand chips in one row', () => {
 		await expect( more ).toHaveAttribute( 'aria-expanded', 'false' );
 		await expect( chips.nth( shown ) ).toBeVisible();
 	} );
-
-	/**
-	 * Wait until the stylesheet's own timer for a page whose script never came has run out: its animation named `name`,
-	 * of no length after its 4 s delay, finished. A fixed 4.5 s stood here (TEST-3, D-3201), which a loaded machine's
-	 * late first paint could outrun.
-	 *
-	 * @param page The page.
-	 * @param name The animation's name.
-	 */
-	const lifted = ( page: Page, name: string ) =>
-		page.waitForFunction(
-			( named ) => {
-				const runs = document
-					.getAnimations()
-					.filter(
-						( one ) =>
-							( one as CSSAnimation ).animationName === named
-					);
-				return (
-					runs.length > 0 &&
-					runs.every( ( one ) => 'finished' === one.playState )
-				);
-			},
-			name,
-			{ timeout: 15_000, polling: WAIT_POLLING }
-		);
 
 	// The interim audit of M11: a page that will run the script clips the row to one line until the store folds it. If
 	// the script never comes (a blocker, a policy, an error), the clip is lifted after a while, so no brand is cut off

@@ -840,6 +840,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4134 · An image that arrives for a part already replaced in the 3D view is put on nothing · 2026-12-28](decisions/D-4134.md)
 - [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](decisions/D-4187.md)
 - [D-4222 · The 3D bolt head stays 9 mm across, beside the 2D picture's 3/8 in · 2026-12-29](decisions/D-4222.md)
+- [D-4225 · One maple: the editor and the proofs draw the bare deck in the board's #dcbf8f · 2026-12-29](decisions/D-4225.md)
 
 ### Cart, checkout and orders
 
@@ -1697,6 +1698,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4194 · Wave B2b's Infection reds: seven calls into WordPress left out, the rest killed or taken away · 2026-12-28](decisions/D-4194.md)
 - [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](decisions/D-4196.md)
 - [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](decisions/D-4197.md)
+- [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](decisions/D-4226.md)
 
 ### Releases and the repository
 
@@ -2763,5 +2765,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4198 to D-4209
 - D-4212 to D-4215
 - D-4217 to D-4218
-- D-4223 to D-4227
+- D-4223 to D-4224
+- D-4227
 - D-4229

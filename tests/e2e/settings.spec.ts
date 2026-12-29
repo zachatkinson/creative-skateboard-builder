@@ -264,9 +264,6 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		await expect( rate ).toHaveValue( '60' );
 	} );
 
-	// The pre-audit walkthrough's defect 11 (D-3296): DataForm's number control brought 250 down to 200 as it was left,
-	// and the save said only "Your settings have been saved.". A whole number past its range is now sent as typed, and
-	// the server refuses it on its field, as the form with no script has it.
 	test( "the kits' own features card is drawn as the shut cards above it: full width, its title where theirs is and its chevron on the right", async ( {
 		page,
 	} ) => {
@@ -332,6 +329,9 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		);
 	} );
 
+	// The pre-audit walkthrough's defect 11 (D-3296): DataForm's number control brought 250 down to 200 as it was left,
+	// and the save said only "Your settings have been saved.". A whole number past its range is now sent as typed, and
+	// the server refuses it on its field, as the form with no script has it.
 	test( 'a whole number past its range is refused on its field, not brought within it unsaid', async ( {
 		page,
 	} ) => {

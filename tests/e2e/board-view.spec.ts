@@ -3,7 +3,7 @@ import { probing, still } from './support/probe';
 import { answerDrawn } from './support/state';
 import { expect, expectedWarnings, test, Page } from './support/test';
 import { build, fixture, withoutWebGL } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { shiftsOf, movedSaid, recordShifts, twoFrames } from './support/shifts';
 
 /**
@@ -80,11 +80,9 @@ test.describe( 'Board view (1.5.0)', () => {
 		page,
 	} ) => {
 		await holding( page );
+		// Asked before the page opens (D-3775, TJS-22).
+		await needsWebGL( page, 'the fallback test covers it' );
 		await page.goto( build( fixture().three.first ) );
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback test covers it.'
-		);
 		await expect(
 			page.getByRole( 'button', { name: 'View in 3D' } )
 		).toHaveCount( 0 );
@@ -161,11 +159,9 @@ test.describe( 'Board view (1.5.0)', () => {
 		// The probe, so each pick waits for the view to be still: #269's stop came with the pick's texture (D-2178), after
 		// the radio is checked (the 1.14.0 audit's TJS-5).
 		await probing( page );
+		// Asked before the page opens (D-3775, TJS-22).
+		await needsWebGL( page, 'the fallback test covers it' );
 		await page.goto( build( fixture().three.first ) );
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback test covers it.'
-		);
 		const canvas = page.locator( '.cbuild-3d__canvas' );
 		const failed = page.locator( '.cbuild-3d__failed' );
 		await expect( canvas ).toBeVisible();

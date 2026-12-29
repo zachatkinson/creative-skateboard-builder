@@ -125,6 +125,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](D-4220.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](D-4221.md)
 - [D-4222 · The 3D bolt head stays 9 mm across, beside the 2D picture's 3/8 in · 2026-12-29](D-4222.md)
+- [D-4225 · One maple: the editor and the proofs draw the bare deck in the board's #dcbf8f · 2026-12-29](D-4225.md)
+- [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](D-4226.md)
 - [D-4228 · Minor units refuse an amount past an integer alone, not a currency's ninth decimal · 2026-12-29](D-4228.md)
 
 ## 1.13.0

@@ -118,119 +118,131 @@ test.describe( 'Saved builds', () => {
 				).items_count as number;
 			const before = await lines();
 			const name = `E2E ${ info.project.name } ${ Date.now() }`;
-			await page.goto( full() );
-			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
-			await page.getByLabel( 'Name it (optional)' ).fill( name );
-			await answered( page, () =>
-				page.getByRole( 'button', { name: 'Save build' } ).click()
-			);
-			await expect( page ).toHaveURL( /my-builds/ );
-			await expect(
-				page.getByText( 'The build is saved. It is listed below.' )
-			).toBeVisible();
-			const row = page
-				.locator( '.cbuild-my-builds__build' )
-				.filter( { hasText: name } );
-			await expect( row ).toHaveCount( 1 );
-			if ( javaScriptEnabled ) {
-				// axe runs in the page, so not where scripts are off.
-				await axe(
-					page,
-					'My builds',
-					'.woocommerce-MyAccount-content'
+			// Its build is deleted however the test ends, by its name: one left by a failed run counts toward My builds'
+			// cap of 100 for the customer (TJS-24), as the test below found on a lane's site.
+			try {
+				await page.goto( full() );
+				await expect( heading( page ) ).toHaveText(
+					/: Check your build$/
 				);
-			}
-
-			// Open: the builder at the review, checked again, and Save build there updates it.
-			await row.getByRole( 'link', { name: 'Open' } ).click();
-			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
-			expect( page.url() ).toContain( 'cbuild_saved=' );
-			await expect(
-				page.getByLabel( 'Link to this build' ),
-				'the saved build is no part of a shared link'
-			).not.toHaveValue( /cbuild_saved/ );
-			// answered() waits for the next page's load, so the page it acts on must have had its own: WebKit, pressed
-			// before then, sent no form and the wait took the opened page's load for the answer (CI run 44119225891, #50).
-			await page.waitForLoadState( 'load' );
-			await answered( page, () =>
-				page.getByRole( 'button', { name: 'Save build' } ).click()
-			);
-			await expect(
-				page.getByText( 'Your saved build is updated.' )
-			).toBeVisible();
-			await expect(
-				page
-					.locator( '.cbuild-my-builds__build' )
-					.filter( { hasText: name } ),
-				'kept its name, and is one build still'
-			).toHaveCount( 1 );
-			expect( await lines(), 'nothing was added to the cart' ).toBe(
-				before
-			);
-
-			await answered( page, () =>
-				page
-					.locator( '.cbuild-my-builds__build' )
-					.filter( { hasText: name } )
-					.getByRole( 'button', { name: 'Delete' } )
-					.click()
-			);
-			await expect(
-				page.getByText( 'The build is deleted.' )
-			).toBeVisible();
-			await expect(
-				page
-					.locator( '.cbuild-my-builds__build' )
-					.filter( { hasText: name } )
-			).toHaveCount( 0 );
-
-			// Undo (Cowork's 0.8.0 review, F3; D-231): named for the build, reached and pressed by keyboard, and the build
-			// is back, with and without JavaScript.
-			const undo = page.getByRole( 'button', {
-				name: `Undo deleting ${ name }`,
-			} );
-			await expect( undo ).toBeVisible();
-			if ( javaScriptEnabled ) {
-				await axe(
-					page,
-					`${ info.project.name }: My builds, Undo offered`,
-					'.woocommerce-MyAccount-content'
+				await page.getByLabel( 'Name it (optional)' ).fill( name );
+				await answered( page, () =>
+					page.getByRole( 'button', { name: 'Save build' } ).click()
 				);
-				// WooCommerce puts focus on its notice as the page loads and again 500 ms later; answered() waited for the
-				// second (CI runs 44289674928, 44307517356, 51035513845; D-4059), so the shopper reaches Undo after both.
+				await expect( page ).toHaveURL( /my-builds/ );
+				await expect(
+					page.getByText( 'The build is saved. It is listed below.' )
+				).toBeVisible();
+				const row = page
+					.locator( '.cbuild-my-builds__build' )
+					.filter( { hasText: name } );
+				await expect( row ).toHaveCount( 1 );
+				if ( javaScriptEnabled ) {
+					// axe runs in the page, so not where scripts are off.
+					await axe(
+						page,
+						'My builds',
+						'.woocommerce-MyAccount-content'
+					);
+				}
+
+				// Open: the builder at the review, checked again, and Save build there updates it.
+				await row.getByRole( 'link', { name: 'Open' } ).click();
+				await expect( heading( page ) ).toHaveText(
+					/: Check your build$/
+				);
+				expect( page.url() ).toContain( 'cbuild_saved=' );
+				await expect(
+					page.getByLabel( 'Link to this build' ),
+					'the saved build is no part of a shared link'
+				).not.toHaveValue( /cbuild_saved/ );
+				// answered() waits for the next page's load, so the page it acts on must have had its own: WebKit, pressed
+				// before then, sent no form and the wait took the opened page's load for the answer (CI run 44119225891, #50).
+				await page.waitForLoadState( 'load' );
+				await answered( page, () =>
+					page.getByRole( 'button', { name: 'Save build' } ).click()
+				);
+				await expect(
+					page.getByText( 'Your saved build is updated.' )
+				).toBeVisible();
 				await expect(
 					page
-						.locator( '[role="alert"]' )
-						.filter( { hasText: 'The build is deleted.' } )
-				).toBeFocused();
-			}
-			await undo.focus();
-			await expect( undo ).toBeFocused();
-			await answered( page, () => page.keyboard.press( 'Enter' ) );
-			await expect(
-				page.getByText( 'The build is back in My builds.' )
-			).toBeVisible();
-			const back = page
-				.locator( '.cbuild-my-builds__build' )
-				.filter( { hasText: name } );
-			await expect( back ).toHaveCount( 1 );
-			if ( javaScriptEnabled ) {
-				// Focus goes where WooCommerce puts it after any action in My account: on its notice, which says the
-				// build is back (woocommerce.js, focus_populate_live_region; D-231).
+						.locator( '.cbuild-my-builds__build' )
+						.filter( { hasText: name } ),
+					'kept its name, and is one build still'
+				).toHaveCount( 1 );
+				expect( await lines(), 'nothing was added to the cart' ).toBe(
+					before
+				);
+
+				await answered( page, () =>
+					page
+						.locator( '.cbuild-my-builds__build' )
+						.filter( { hasText: name } )
+						.getByRole( 'button', { name: 'Delete' } )
+						.click()
+				);
 				await expect(
-					page.locator( '[role="alert"]' ).filter( {
-						hasText: 'The build is back in My builds.',
-					} ),
-					'focus on the notice that says so'
-				).toBeFocused();
+					page.getByText( 'The build is deleted.' )
+				).toBeVisible();
+				await expect(
+					page
+						.locator( '.cbuild-my-builds__build' )
+						.filter( { hasText: name } )
+				).toHaveCount( 0 );
+
+				// Undo (Cowork's 0.8.0 review, F3; D-231): named for the build, reached and pressed by keyboard, and the build
+				// is back, with and without JavaScript.
+				const undo = page.getByRole( 'button', {
+					name: `Undo deleting ${ name }`,
+				} );
+				await expect( undo ).toBeVisible();
+				if ( javaScriptEnabled ) {
+					await axe(
+						page,
+						`${ info.project.name }: My builds, Undo offered`,
+						'.woocommerce-MyAccount-content'
+					);
+					// WooCommerce puts focus on its notice as the page loads and again 500 ms later; answered() waited for the
+					// second (CI runs 44289674928, 44307517356, 51035513845; D-4059), so the shopper reaches Undo after both.
+					await expect(
+						page
+							.locator( '[role="alert"]' )
+							.filter( { hasText: 'The build is deleted.' } )
+					).toBeFocused();
+				}
+				await undo.focus();
+				await expect( undo ).toBeFocused();
+				await answered( page, () => page.keyboard.press( 'Enter' ) );
+				await expect(
+					page.getByText( 'The build is back in My builds.' )
+				).toBeVisible();
+				const back = page
+					.locator( '.cbuild-my-builds__build' )
+					.filter( { hasText: name } );
+				await expect( back ).toHaveCount( 1 );
+				if ( javaScriptEnabled ) {
+					// Focus goes where WooCommerce puts it after any action in My account: on its notice, which says the
+					// build is back (woocommerce.js, focus_populate_live_region; D-231).
+					await expect(
+						page.locator( '[role="alert"]' ).filter( {
+							hasText: 'The build is back in My builds.',
+						} ),
+						'focus on the notice that says so'
+					).toBeFocused();
+				}
+				await expect(
+					page.locator( '.cbuild-my-builds__undo' ),
+					'offered once'
+				).toHaveCount( 0 );
+				await answered( page, () =>
+					back.getByRole( 'button', { name: 'Delete' } ).click()
+				);
+			} finally {
+				runPhp(
+					`global $wpdb; $wpdb->delete( \\CreativeBranding\\SkateboardBuilder\\Support\\Tables::builds(), array( 'name' => '${ name }' ) );`
+				);
 			}
-			await expect(
-				page.locator( '.cbuild-my-builds__undo' ),
-				'offered once'
-			).toHaveCount( 0 );
-			await answered( page, () =>
-				back.getByRole( 'button', { name: 'Delete' } ).click()
-			);
 		} );
 	}
 

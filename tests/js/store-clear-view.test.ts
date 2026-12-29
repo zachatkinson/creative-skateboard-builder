@@ -8,6 +8,7 @@ import { setElement } from './support/interactivity';
 import { actions, defined, state, stuck } from './support/store';
 import { reset } from '../../assets/src/builder/reset';
 import { reveal } from '../../assets/src/builder/clearance';
+import { putBack } from './support/put-back';
 
 describe( 'keeping focus clear of the phone bar', () => {
 	function page( barTop: number ): {
@@ -678,6 +679,8 @@ describe( 'measuring the bar and the stage', () => {
 		};
 		// Focus said without a focus event, which another test's listener on the page could take.
 		let focused: Element = card;
+		// The page's own focus back after the test, passed or not (TJS-29).
+		putBack( document, 'activeElement' );
 		Object.defineProperty( document, 'activeElement', {
 			get: () => focused,
 			configurable: true,
@@ -706,8 +709,6 @@ describe( 'measuring the bar and the stage', () => {
 		watched[ 0 ]!( [ { target: line } ] );
 		vi.advanceTimersToNextFrame();
 		expect( scrolled ).toHaveLength( 1 );
-		delete ( document as unknown as { activeElement?: Element } )
-			.activeElement;
 	} );
 
 	it( 'measures once, and watches nothing, where the browser has no resize observer', () => {

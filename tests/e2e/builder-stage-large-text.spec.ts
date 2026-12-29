@@ -4,6 +4,7 @@
 import { fullBuild } from './support/builds';
 import { test, expect } from './support/test';
 import { linkTo } from './support/builder';
+import { twoFrames } from './support/shifts';
 
 /**
  * What the stage shows, measured in the page: the board's height in view, the words in it that its box cuts, and
@@ -103,14 +104,7 @@ test.describe( 'The stage at 320 by 640 with the text at 200 % (W3, D-4108)', ()
 				}px !important; }`,
 			} );
 			// The sizes the script keeps are written the frame after a change: two frames, and they are in.
-			await page.evaluate(
-				() =>
-					new Promise( ( done ) =>
-						requestAnimationFrame( () =>
-							requestAnimationFrame( done )
-						)
-					)
-			);
+			await twoFrames( page );
 			for ( const scrolled of [ 0, 0.5 ] ) {
 				const seen = await page.evaluate( stageSeen, scrolled );
 				expect(
@@ -138,6 +132,7 @@ test.describe( 'The stage at 320 by 640 with the text at 200 % (W3, D-4108)', ()
 // board (D-369): only text too large for the strip lets it go (D-4108).
 test( 'still sticks at the text as set, upright and held sideways (D-4108)', async ( {
 	page,
+	javaScriptEnabled,
 } ) => {
 	for ( const size of [
 		{ width: 320, height: 640 },
@@ -145,6 +140,15 @@ test( 'still sticks at the text as set, upright and held sideways (D-4108)', asy
 	] ) {
 		await page.setViewportSize( size );
 		await page.goto( linkTo( { ...fullBuild(), step: 'review' } ) );
+		// Measured as the test above measures, once the script has written its sizes and the fonts are in, not straight
+		// after the page opens (TJS-11).
+		if ( false !== javaScriptEnabled ) {
+			await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount(
+				1
+			);
+		}
+		await page.evaluate( () => document.fonts.ready );
+		await twoFrames( page );
 		const seen = await page.evaluate( stageSeen, 0.5 );
 		expect(
 			seen.stuck,

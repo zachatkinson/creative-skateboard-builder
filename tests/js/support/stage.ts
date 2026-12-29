@@ -8,6 +8,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import type { Object3D, Texture, Vector3 } from 'three';
 import type { Drawing, Needs } from '../../../assets/src/builder/three/needs';
 import { stage } from '../../../assets/src/builder/three/stage';
+import { putBack } from './put-back';
 
 type Seen = ( entries: { isIntersecting: boolean }[] ) => void;
 
@@ -163,6 +164,8 @@ export async function settle(): Promise< void > {
 }
 
 beforeEach( () => {
+	// A test that hides the page has it back as jsdom's own, not a getter of ours (TJS-29).
+	putBack( document, 'hidden' );
 	vi.useFakeTimers( {
 		toFake: [
 			'requestAnimationFrame',
@@ -204,10 +207,6 @@ afterEach( () => {
 	stages.splice( 0 ).forEach( ( shown ) => shown.close() );
 	vi.useRealTimers();
 	document.body.innerHTML = '';
-	Object.defineProperty( document, 'hidden', {
-		configurable: true,
-		get: () => false,
-	} );
 	Reflect.deleteProperty( window, 'IntersectionObserver' );
 	Reflect.deleteProperty( window, 'ResizeObserver' );
 } );

@@ -86,12 +86,13 @@
 
 	@include cbuild-heading-over-side;
 
-	/* Each a line high and no more: a theme's margins for a heading and a paragraph, and Storefront's heading's
-	   line-height of 1.6, took 142 px of a strip 109 px high on Storefront. Two classes, over a theme's rule for them in
-	   its content, as Kadence's `.single-content h3` and `.single-content p` (D-321). */
+	/* Each a line high and no more: Storefront's heading's line-height of 1.6, with a theme's margins, took 142 px of a
+	   strip 109 px high on Storefront. Two classes, over a theme's rule for them in its content, as Kadence's
+	   `.single-content h3` and `.single-content p` (D-321). Their margins are already none at that weight, the
+	   heading's in _board.scss and the side's in _base.scss's paragraph, so only the line-height is said here
+	   (FRT-804). */
 	.cbuild.cbuild :where(.cbuild__stage .cbuild-picture__heading),
 	.cbuild.cbuild :where(.cbuild__stage .cbuild-picture__side) {
-		margin-block: 0;
 		line-height: 1.25;
 	}
 }
@@ -238,6 +239,8 @@
 	min-block-size: 0;
 	max-inline-size: 100%;
 	background: $maple;
+	// Its maple is a picture's, as the board's is, not the system's ground in forced colours (ROT-F-706).
+	forced-color-adjust: none;
 }
 
 :where(

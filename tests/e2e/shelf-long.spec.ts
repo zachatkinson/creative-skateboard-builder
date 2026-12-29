@@ -205,6 +205,10 @@ test.describe( 'A long step', () => {
 			await expect( page.locator( '.cbuild-chips' ) ).toHaveClass(
 				/cbuild-chips--folded/
 			);
+			// And the row laid out, so "N more" is where it stays before it is read once below (TJS-28).
+			await expect(
+				page.locator( '.cbuild-chips__options--laying' )
+			).toHaveCount( 0 );
 		}
 		if ( await filters.isVisible() ) {
 			await filters.click();

@@ -20,6 +20,7 @@ import {
 	isRoute,
 	mark,
 	stayed,
+	startFromStreet,
 } from './support/builder';
 import { beforeEachStoreTest, pickDeckHeld } from './support/builder-store';
 
@@ -540,6 +541,7 @@ test.describe( 'The builder with JavaScript', () => {
 							}
 							held = true;
 							event.stopImmediatePropagation();
+							// Fixed wait: the Mini-Cart's event held 150 ms, as a slow theme sends it; the span is the case.
 							window.setTimeout(
 								() =>
 									document.body.dispatchEvent(
@@ -555,13 +557,27 @@ test.describe( 'The builder with JavaScript', () => {
 					);
 				} );
 			}
-			await page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click();
+			await startFromStreet( page ).click();
 			await expect( heading( page ) ).toHaveText(
 				'Step 7 of 7: Check your build'
 			);
+			// Each text the status region takes, from here on, so the add can be seen said once (TJS-26).
+			await page.evaluate( () => {
+				const region = document.querySelector( '.cbuild__status' )!;
+				const said: string[] = [];
+				( window as unknown as { cbuildSaid: string[] } ).cbuildSaid =
+					said;
+				new MutationObserver( () => {
+					const now = region.textContent ?? '';
+					if ( said.at( -1 ) !== now ) {
+						said.push( now );
+					}
+				} ).observe( region, {
+					childList: true,
+					characterData: true,
+					subtree: true,
+				} );
+			} );
 			await page
 				.locator( '.cbuild' )
 				.getByRole( 'button', { name: 'Add to cart' } )
@@ -581,6 +597,17 @@ test.describe( 'The builder with JavaScript', () => {
 			await expect(
 				page.locator( '.cbuild-review__added' )
 			).toBeVisible();
+			await twoFrames( page );
+			expect(
+				(
+					await page.evaluate(
+						() =>
+							( window as unknown as { cbuildSaid: string[] } )
+								.cbuildSaid
+					)
+				).filter( ( text ) => 'The build is in your cart.' === text ),
+				'the add said once'
+			).toHaveLength( 1 );
 		} );
 	}
 } );

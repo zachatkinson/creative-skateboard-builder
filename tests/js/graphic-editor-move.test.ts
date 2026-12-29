@@ -23,6 +23,7 @@ import {
 	setConfig,
 	state,
 	upload,
+	refused,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -176,9 +177,7 @@ describe( 'a move', () => {
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		move( shop, 'left' );
 		const moved = editor( shop ).art.at;
-		answered(
-			answer( 429, { code: 'cbuild_graphic_type', message: 'Too many.' } )
-		);
+		answered( refused( 429, 'Too many.' ) );
 		await vi.advanceTimersByTimeAsync( 0 );
 		expect( editor( shop ).art.at, 'the move made since stays' ).toBe(
 			moved
@@ -195,6 +194,8 @@ describe( 'a signed-in shopper', () => {
 		await frame( shop, 'fit' );
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
 		await remove( shop );
+		// TJS-16: the framing's and the removal's, so the loop below reads two.
+		expect( sent ).toHaveBeenCalledTimes( 2 );
 		for ( const [ , init ] of sent.mock.calls as [
 			string,
 			RequestInit,

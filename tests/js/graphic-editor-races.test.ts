@@ -3,6 +3,7 @@
  * later choice, an upload or Remove graphic, wins over an earlier request still on its way; no placement is sent for a
  * graphic with no token; and a refusal the plugin did not write is said in the view's words (D-4078).
  */
+import { putBack } from './support/put-back';
 import { describe, expect, it, vi } from 'vitest';
 import { navigator } from './support/nav-mock';
 import { PAUSE } from '../../assets/src/builder/graphic/moves';
@@ -25,6 +26,7 @@ import {
 	sent,
 	state,
 	upload,
+	refused,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -189,16 +191,12 @@ describe( 'Remove graphic, then a new image before it is answered', () => {
 			shop,
 			new Response( null, { status: 204 } )
 		);
-		uploading.release(
-			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
-		);
+		uploading.release( refused( 415, 'No.' ) );
 		await uploading.done;
 		expect( editor( shop ).said ).toBe( 'No.' );
 		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
 		// The next upload owes nothing.
-		sent.mockResolvedValueOnce(
-			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
-		);
+		sent.mockResolvedValueOnce( refused( 415, 'No.' ) );
 		await upload( shop, form() );
 		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
 	} );
@@ -223,9 +221,7 @@ describe( 'Remove graphic, then a new image before it is answered', () => {
 			answer( 403, { code: 'cbuild_graphic_nonce', message: 'Stale.' } )
 		);
 		expect( editor( shop ).said ).toBe( '' );
-		uploading.release(
-			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
-		);
+		uploading.release( refused( 415, 'No.' ) );
 		await uploading.done;
 		expect( navigator.go ).not.toHaveBeenCalled();
 	} );
@@ -403,9 +399,7 @@ describe( 'a choice made while another is on its way', () => {
 		await vi.advanceTimersByTimeAsync( 0 );
 		await ended( shop );
 		expect( asked() ).toEqual( [ ROUTES.upload ] );
-		upload1.release(
-			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
-		);
+		upload1.release( refused( 415, 'No.' ) );
 		await uploading;
 	} );
 
@@ -541,9 +535,7 @@ describe( 'a choice made while another is on its way', () => {
 		);
 		const removing = remove( shop );
 		await vi.advanceTimersByTimeAsync( 0 );
-		sent.mockResolvedValueOnce(
-			answer( 415, { code: 'cbuild_graphic_type', message: 'No.' } )
-		);
+		sent.mockResolvedValueOnce( refused( 415, 'No.' ) );
 		const uploading = upload( shop, form() );
 		fail( new TypeError( 'Offline.' ) );
 		await removing;
@@ -562,8 +554,15 @@ describe( 'a choice made while another is on its way', () => {
 		const bare = { ...shop.view };
 		delete bare.graphic;
 		shop.view = bare;
+		const drawn = vi.spyOn( window, 'requestAnimationFrame' );
+		const scrolled = vi.fn();
+		putBack( Element.prototype, 'scrollIntoView' );
+		Element.prototype.scrollIntoView = scrolled;
 		fit.release( answer( 200, { ...art(), token: TOKEN } ) );
 		await uploading;
 		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+		// TJS-15: nothing drawn for it, nor scrolled to.
+		expect( drawn ).not.toHaveBeenCalled();
+		expect( scrolled ).not.toHaveBeenCalled();
 	} );
 } );

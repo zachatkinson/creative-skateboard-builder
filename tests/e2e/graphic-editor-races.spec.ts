@@ -5,6 +5,7 @@
  */
 
 import type { Page, Request, Route } from '@playwright/test';
+import { twoFrames } from './support/shifts';
 import { expect, test } from './support/test';
 import {
 	BLACK,
@@ -213,7 +214,7 @@ test.describe( 'the graphic editor’s round trips', () => {
 		const moves = await holding( page, PLACEMENT, 'PUT' );
 		await adjust( page );
 		await editor.locator( '[data-move="right"]' ).click();
-		await moves.seen;
+		const moved = await moves.seen;
 		const fitted = page.waitForResponse(
 			( answer ) =>
 				PLACEMENT.test( answer.url() ) &&
@@ -225,10 +226,14 @@ test.describe( 'the graphic editor’s round trips', () => {
 		await fitted;
 		await expect( art ).not.toHaveAttribute( 'src', String( before ) );
 		const after = await art.getAttribute( 'src' );
+		// The old graphic's late answer is let in, and the new one stays: read once that answer has come and the page
+		// has drawn two frames since, in place of a fixed 500 ms (TJS-9).
+		const late = page.waitForResponse(
+			( answer ) => answer.request() === moved
+		);
 		moves.release();
-		// The old graphic's late answer is let in, and the new one stays.
-		// Fixed wait: nothing on the page changes when the late answer is dropped.
-		await page.waitForTimeout( 500 );
+		await late;
+		await twoFrames( page );
 		await expect( art ).toHaveAttribute( 'src', String( after ) );
 		await expect(
 			editor.locator( '.cbuild-graphic__refused' )
@@ -337,6 +342,12 @@ test.describe( 'the graphic editor’s round trips', () => {
 		const editor = page.locator( '#cbuild-graphic' );
 		const art = editor.locator( '.cbuild-graphic__art' );
 		const fitted = await art.getAttribute( 'style' );
+		const pictureFitted =
+			( await page
+				.locator(
+					'.cbuild-picture .cbuild-board__image[src*="/graphics/"]'
+				)
+				.getAttribute( 'style' ) ) ?? '';
 		await adjust( page );
 		const filled = page.waitForResponse(
 			( answer ) =>
@@ -352,7 +363,9 @@ test.describe( 'the graphic editor’s round trips', () => {
 		const images = page.locator(
 			'.cbuild-picture .cbuild-board__image[src*="/graphics/"]'
 		);
-		const pictured = await images.first().getAttribute( 'style' );
+		// The picture took Fill's place, so the view's coming can be seen to leave it (TJS-10).
+		await expect( images ).not.toHaveAttribute( 'style', pictureFitted );
+		const pictured = await images.getAttribute( 'style' );
 		const shown = page.waitForResponse( ( answer ) =>
 			answer.url().includes( '/state' )
 		);

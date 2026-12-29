@@ -17,6 +17,8 @@ import { LIMIT } from '../../assets/src/builder/navigate';
 const graphic = { nonce: 'n0nce' } as Graphic;
 
 afterEach( () => {
+	// The fake clock goes back to the real one after a test, passed or not (TJS-29).
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	setConfig( NAME, {} );
 } );

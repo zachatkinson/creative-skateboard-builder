@@ -28,9 +28,9 @@ describe( 'focus', () => {
 		screen( variation( 6, true ) + variation( 7, true ) );
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
-		heard[ 0 ]?.run();
+		heard[ 0 ]!.run();
 		expect( focus() ).toBe( document.body );
-		promised[ 0 ]?.finish();
+		promised[ 0 ]!.finish();
 		expect( focus()?.id ).toBe( 'first-7' );
 	} );
 
@@ -38,8 +38,8 @@ describe( 'focus', () => {
 		screen( variation( 7, true, false ) );
 		const { $, heard, promised } = jQuery();
 		open( document, '#cbuild_variation_7', $ );
-		heard[ 0 ]?.run();
-		expect( () => promised[ 0 ]?.finish() ).not.toThrow();
+		heard[ 0 ]!.run();
+		expect( () => promised[ 0 ]!.finish() ).not.toThrow();
 		expect( focus() ).toBe( document.body );
 	} );
 

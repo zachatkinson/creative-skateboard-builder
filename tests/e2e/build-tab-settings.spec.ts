@@ -19,8 +19,8 @@ import {
 
 openBoxes();
 
-// Last in the file, so it meets what the tests above saved (ALL-K-3, D-3000): the kit's slots in order, its fee, and
-// the documents it holds, read from the site.
+// The kit's slots in order, its fee and the documents it holds, read from the site: the first test below holds that
+// each test starts from the fixture's kit, whatever the one before it saved (ALL-K-3, D-3000).
 const stored = (): string =>
 	wp(
 		`eval '$p = get_page_by_path( "build-tab-test-kit", OBJECT, "product" ); $k = new CreativeBranding\\SkateboardBuilder\\Adapter\\KitProduct( $p->ID ); $d = array_filter( $k->documents() ); echo implode( ",", array_column( $d["_cbuild_slots"]["slots"], "key" ) ), " fee ", $d["_cbuild_assembly"]["fee"], " ", implode( ",", array_keys( $d ) );'`

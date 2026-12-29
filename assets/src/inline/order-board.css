@@ -6,7 +6,7 @@
 .cbuild-order__board {
 	position: relative;
 	display: block;
-	block-size: 16rem;
+	block-size: 16rem; /* Order\OrderBoard::TALL, by which each layer's image is chosen */
 	aspect-ratio: var(--cbuild-board-ratio, 1 / 4);
 }
 
