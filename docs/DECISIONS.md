@@ -635,6 +635,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4130 · The editor's requests and the cart's add have LIMIT ms, as the state route's · 2026-12-28](decisions/D-4130.md)
 - [D-4133 · A Back or Forward that changes the fragment alone asks the state route nothing · 2026-12-28](decisions/D-4133.md)
 - [D-4213 · All widths is the deck's alone, so a later step's card shows the size the build asks · 2026-12-29](decisions/D-4213.md)
+- [D-4215 · A graphic's gesture is judged from its first pointer down, at its last lift · 2026-12-29](decisions/D-4215.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 
 ### Accessibility
@@ -2770,7 +2771,6 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4168 to D-4169
 - D-4201 to D-4209
-- D-4215
 - D-4217 to D-4218
 - D-4223 to D-4224
 - D-4227
