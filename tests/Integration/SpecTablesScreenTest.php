@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
+use CreativeBranding\SkateboardBuilder\Service\SpecTableEditor;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SpecTablesScreens;
@@ -116,6 +117,9 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<input type="hidden" name="cbuild_action" value="add" />', $list );
 		self::assertSame( 1, substr_count( $list, '<label for="cbuild-name">' ) );
 		self::assertSame( 1, substr_count( $list, 'id="cbuild-name"' ) );
+		// The 1.14.0 audit's FRT-514: the add form's name takes no more than the server keeps, as the chart's own does.
+		self::assertSame( 1, preg_match( '#id="cbuild-name"\s+name="cbuild_name"\s+value=""\s+maxlength="(\d+)"#', $list, $limit ) );
+		self::assertSame( (string) SpecTableEditor::MAX_NAME, $limit[1] );
 		self::assertSame( 2, substr_count( $list, 'name="_wpnonce"' ), "the add form's, and the delete form the list's script sends (D-641)" );
 		self::assertSame( 1, substr_count( $list, 'id="_wpnonce"' ) );
 		self::assertStringNotContainsString( 'aria-invalid', $list );
