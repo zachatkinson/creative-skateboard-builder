@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\PostedField;
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -126,6 +127,7 @@ final class SavedBuildForms {
 	 * @return array<string, mixed>
 	 */
 	private static function build(): array {
-		return Cast::map( isset( $_POST[ BuildLink::PARAM ] ) && is_array( $_POST[ BuildLink::PARAM ] ) ? map_deep( wp_unslash( $_POST[ BuildLink::PARAM ] ), 'sanitize_text_field' ) : array() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read after answer() checked the nonce; sanitised by map_deep().
+		// Read after answer() checked the nonce; sanitised by map_deep().
+		return Cast::map( map_deep( PostedList::of( BuildLink::PARAM ) ?? array(), 'sanitize_text_field' ) );
 	}
 }

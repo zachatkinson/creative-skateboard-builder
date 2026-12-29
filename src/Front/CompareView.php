@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
 use CreativeBranding\SkateboardBuilder\Words\SavedWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -101,8 +102,8 @@ final class CompareView {
 		if ( ! isset( $_GET[ self::PARAM ] ) ) {
 			return null;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- As above; each is checked against a UUID's form below.
-		$sent  = is_array( $_GET[ self::PARAM ] ) ? wp_unslash( $_GET[ self::PARAM ] ) : array();
+		// Each is checked against a UUID's form below.
+		$sent  = PostedList::asked( self::PARAM ) ?? array();
 		$uuids = array();
 		foreach ( $sent as $uuid ) {
 			if ( is_string( $uuid ) && 1 === preg_match( UuidPattern::PATTERN, $uuid ) && ! in_array( $uuid, $uuids, true ) ) {

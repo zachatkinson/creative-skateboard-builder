@@ -22,7 +22,15 @@ use PHPUnit\Framework\TestCase;
 final class PostedListTest extends TestCase {
 
 	protected function tearDown(): void {
-		unset( $_POST['cbuild_list'] );
+		unset( $_POST['cbuild_list'], $_GET['cbuild_list'] );
+	}
+
+	public function test_a_list_asked_in_the_address_is_unslashed_and_anything_else_is_none(): void {
+		self::assertNull( PostedList::asked( 'cbuild_list' ), 'not sent' );
+		$_GET['cbuild_list'] = 'a';
+		self::assertNull( PostedList::asked( 'cbuild_list' ), 'not a list' );
+		$_GET['cbuild_list'] = array( 'it\\\'s' );
+		self::assertSame( array( 'it\'s' ), PostedList::asked( 'cbuild_list' ) );
 	}
 
 	public function test_a_posted_list_is_unslashed_and_anything_else_is_none(): void {
@@ -34,7 +42,8 @@ final class PostedListTest extends TestCase {
 	}
 
 	// The storefront's two readers are the storefront lane's (SavedBuildForms, CompareView's query): see the handback.
-	public function test_no_admin_or_service_file_reads_a_posted_list_itself(): void {
-		self::assertSame( array( 'Support/PostedList.php' ), array_values( array_filter( SourceCode::holding( 'is_array( $_POST[' ), static fn( string $file ): bool => ! str_starts_with( $file, 'Front/' ) ) ) );
+	public function test_no_file_reads_a_posted_or_asked_list_itself(): void {
+		self::assertSame( array( 'Support/PostedList.php' ), SourceCode::holding( 'is_array( $_POST[' ) );
+		self::assertSame( array( 'Support/PostedList.php' ), SourceCode::holding( 'is_array( $_GET[' ) );
 	}
 }
