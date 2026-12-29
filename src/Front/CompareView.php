@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
-use CreativeBranding\SkateboardBuilder\Port\UuidPattern;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\Reopened;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
@@ -93,23 +92,12 @@ final class CompareView {
 	 * The UUIDs this request asks to compare, each once, in the order sent; any that is no UUID is left out.
 	 *
 	 * @since 1.3.0
+	 * @since 1.14.0 `CompareAsked::uuids()` reads them; kept for 1.13.0's callers (D-208, FRT-104).
 	 *
 	 * @return list<string>|null Null where no compare is asked.
 	 */
 	public static function asked(): ?array {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A view of the customer's own builds, read by GET; it changes nothing.
-		if ( ! isset( $_GET[ self::PARAM ] ) ) {
-			return null;
-		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- As above; each is checked against a UUID's form below.
-		$sent  = is_array( $_GET[ self::PARAM ] ) ? wp_unslash( $_GET[ self::PARAM ] ) : array();
-		$uuids = array();
-		foreach ( $sent as $uuid ) {
-			if ( is_string( $uuid ) && 1 === preg_match( UuidPattern::PATTERN, $uuid ) && ! in_array( $uuid, $uuids, true ) ) {
-				$uuids[] = $uuid;
-			}
-		}
-		return $uuids;
+		return CompareAsked::uuids();
 	}
 
 	/**
