@@ -587,6 +587,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				self::assertLessThanOrEqual( self::PLACED_QUERIES[ $shape ][ $kind ] ?? ( 'cold' === $kind && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $kind ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ) ), max( $queries ), "The state route's queries, {$name}." );
 				if ( 'emptied' === $run ) {
 					// Its time is printed: its round trips to the server are what make it slow, and are counted (D-4197).
+					// A cache that counts no calls would pass the cap at 0 and measure nothing (RR-S-4).
+					self::assertTrue( isset( $GLOBALS['wp_object_cache']->cache_calls ), "The object cache counts its calls, {$name}." );
+					self::assertGreaterThan( 0, max( $trips ), "The state route's round trips to the object cache are counted, {$name}." );
 					self::assertLessThanOrEqual( self::EMPTIED_TRIPS[ $shape ], max( $trips ), "The state route's round trips to the object cache, {$name}." );
 					continue;
 				}
