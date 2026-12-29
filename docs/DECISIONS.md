@@ -2544,6 +2544,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](decisions/D-3901.md)
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](decisions/D-4064.md)
 - [D-4193 · The real trigger for Mismatch's item and OrderedPick's slot and item: 2.0.0 · 2026-12-28](decisions/D-4193.md)
+- [D-4199 · GuidedBuilds' kits go in 2.0.0, as Mismatch's item and OrderedPick's slot and item do · 2026-12-29](decisions/D-4199.md)
 
 ## Numbers not given
 
@@ -2752,4 +2753,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4167 to D-4169
-- D-4198 to D-4229
+- D-4198
+- D-4200 to D-4229
