@@ -24,7 +24,7 @@ enum Unit: string {
 	 * constant in an enum as a constant named `array`.
 	 */
 	private const array BASE = array(
-		'in' => 254,
+		'in' => Inch::STEPS,
 		'mm' => 10,
 	);
 
