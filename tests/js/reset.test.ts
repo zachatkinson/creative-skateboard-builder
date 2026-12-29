@@ -23,7 +23,11 @@ import { count, landCount } from '../../assets/src/builder/count';
 import { outline } from '../../assets/src/builder/board-moments';
 import { lay } from '../../assets/src/builder/chips';
 import { rooted } from '../../assets/src/builder/root';
-import { state } from '../../assets/src/builder/store-state';
+import { hold, state } from '../../assets/src/builder/store-state';
+import {
+	sizingActions,
+	sizingCallbacks,
+} from '../../assets/src/builder/sizing';
 import '../../assets/src/builder/early-press';
 import type { Shown, State } from '../../assets/src/builder/shape';
 import { arChanged, arDrawn, real } from '../../assets/src/builder/ar-view';
@@ -73,6 +77,52 @@ afterEach( () => {
 } );
 
 describe( 'reset()', () => {
+	// RR-J-7: the sizing chart's modal was left set, so a next page's close went back to "I don't know" and asked.
+	it( 'forgets the sizing chart it opened as a modal', () => {
+		const page = document.createElement( 'div' );
+		page.innerHTML =
+			'<span class="cbuild-width__ask"><a href="/">I don’t know</a></span>';
+		document.body.append( page );
+		const guide = { open: true, close: { text: 'Close', url: '/deck/' } };
+		const shown = {
+			view: { step: { shelf: { width: { asking: true, guide } } } },
+		} as unknown as State;
+		const kept = state;
+		const chart = document.createElement( 'dialog' );
+		let modal = false;
+		Object.defineProperty( chart, 'matches', {
+			value: ( selector: string ): boolean =>
+				':modal' === selector && modal,
+		} );
+		chart.showModal = () => {
+			chart.open = true;
+			modal = true;
+		};
+		chart.close = () => {
+			chart.open = false;
+			modal = false;
+		};
+		chart.open = true;
+		try {
+			hold( shown );
+			setElement( chart );
+			sizingCallbacks.sizing();
+			expect( modal ).toBe( true );
+			// The page's own state while every module forgets.
+			hold( kept );
+			reset();
+			hold( shown );
+			rooted( page );
+			setElement( chart );
+			chart.close();
+			sizingActions.sizingClosed();
+			expect( page.ownerDocument.activeElement ).toBe( document.body );
+			expect( guide.open, 'nothing asked' ).toBe( true );
+		} finally {
+			hold( kept );
+		}
+	} );
+
 	it( 'forgets the undo a press held', () => {
 		const undo = vi.fn();
 		holdUndo( undo );

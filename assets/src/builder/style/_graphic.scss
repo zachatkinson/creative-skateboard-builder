@@ -235,8 +235,10 @@
 		display: grid;
 		max-block-size: 0;
 		visibility: hidden;
-		// Unclipped while the wait lasts, so the room is held; at its end, none (ROT-F-705).
-		animation: cbuild-unclip $settle step-start;
+		// Unclipped while the wait lasts, so the room is held; at its end, none (ROT-F-705). A delay, not a duration, as
+		// a theme's reduced-motion reset shortens durations alone (RR-J-4): the run reversed fills its start, unclipped,
+		// before it, and its end, the rule's own, after.
+		animation: cbuild-unclip 0s $settle reverse both;
 	}
 
 	.cbuild:not([data-ready]) .cbuild-graphic__upload {

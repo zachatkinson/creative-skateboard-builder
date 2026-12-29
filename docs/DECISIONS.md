@@ -639,6 +639,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4215 · A graphic's gesture is judged from its first pointer down, at its last lift · 2026-12-29](decisions/D-4215.md)
 - [D-4217 · A brand with no name has one rule, and is no filter · 2026-12-29](decisions/D-4217.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
+- [D-4224 · The graphic editor's held room is timed by a delay, which a reduced-motion reset leaves · 2026-12-29](decisions/D-4224.md)
 
 ### Accessibility
 
@@ -718,6 +719,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](decisions/D-4184.md)
 - [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](decisions/D-4186.md)
 - [D-4214 · The sizing chart has its own status while it is a modal · 2026-12-29](decisions/D-4214.md)
+- [D-4223 · A width chosen from the sizing chart takes focus, and reset() forgets the chart · 2026-12-29](decisions/D-4223.md)
 
 ### Motion
 
@@ -2773,6 +2775,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4168 to D-4169
 - D-4201 to D-4209
-- D-4223 to D-4224
 - D-4227
 - D-4229

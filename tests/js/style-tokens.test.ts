@@ -138,10 +138,11 @@ describe( "the builder's stylesheets and its custom properties", () => {
 
 	// ROT-F-705: the graphic editor's held room is held for the wait alone, as Upload is hidden, should the script
 	// never come; then it takes none.
+	// By a delay, not a duration, which a theme's reduced-motion reset shortens (RR-J-4, D-4224).
 	it( "holds the graphic editor's room for the wait alone", () => {
 		const graphic = readFileSync( join( STYLES, '_graphic.scss' ), 'utf8' );
 		expect( graphic ).toMatch(
-			/:is\(\.cbuild-graphic__controls, \.cbuild-graphic__drop\)\[hidden\] \{[^}]*max-block-size: 0;[^}]*animation: cbuild-unclip \$settle step-start;/
+			/:is\(\.cbuild-graphic__controls, \.cbuild-graphic__drop\)\[hidden\] \{[^}]*max-block-size: 0;[^}]*animation: cbuild-unclip 0s \$settle reverse both;/
 		);
 	} );
 

@@ -64,7 +64,7 @@ let page: HTMLElement;
 beforeEach( () => {
 	page = document.createElement( 'div' );
 	page.innerHTML =
-		'<span class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></span><a class="elsewhere" href="/">Elsewhere</a>';
+		'<details><summary class="cbuild-width__chosen">8″ Change</summary></details><span class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></span><a class="elsewhere" href="/">Elsewhere</a>';
 	document.body.append( page );
 	rooted( page );
 	navigator.go.mockClear();
@@ -270,5 +270,20 @@ describe( 'the sizing chart', () => {
 			page.querySelector( '.elsewhere' )
 		);
 		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// RR-J-3 (D-4223): a width chosen from the chart's answer folds "I don't know" away, and the dialog's close handed
+	// focus back to it there, so the page's.
+	it( 'closed by a width chosen, gives focus to the width chosen, not I don’t know', () => {
+		const { guide } = view( true, true );
+		const element = opened();
+		view( false, false );
+		guide.open = false;
+		element.close();
+		sizingActions.sizingClosed();
+		expect( page.ownerDocument.activeElement ).toBe(
+			page.querySelector( '.cbuild-width__chosen' )
+		);
+		expect( navigator.go ).not.toHaveBeenCalled();
 	} );
 } );
