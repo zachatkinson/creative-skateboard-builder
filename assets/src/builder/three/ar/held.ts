@@ -5,6 +5,9 @@
 import { Matrix4 } from 'three';
 import type { Room } from './room';
 
+/** The anchor's pose read each XR frame, into one matrix kept for it: the frame loop makes nothing (ROT-F-605). */
+const HELD = new Matrix4();
+
 /** How far a drag turns the board for each CSS pixel across: a swipe over a phone's width turns it about a half turn. */
 export const DRAG = Math.PI / 360;
 
@@ -158,7 +161,7 @@ export class Held {
 				: null;
 		if ( held ) {
 			holder.position.setFromMatrixPosition(
-				new Matrix4().fromArray( held.transform.matrix )
+				HELD.fromArray( held.transform.matrix )
 			);
 		}
 	}

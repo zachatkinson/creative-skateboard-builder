@@ -15,6 +15,12 @@ import type { Scene } from './three/scene';
  */
 export type Place = 'reset' | 'top' | 'under' | 'side' | 'graphic';
 
+/**
+ * The name of what the 3D view's opening throws where its renderer was made but the stage was not: an error, which the
+ * next press may not meet, not a browser that cannot draw WebGL 2 (ROT-F-603).
+ */
+export const UNSTAGED = 'CbuildUnstaged';
+
 /** The places, as the server's buttons name them. */
 export const PLACES: readonly Place[] = [
 	'reset',

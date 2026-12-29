@@ -15,7 +15,8 @@ import {
 import { environment } from './environment';
 import { images } from './images';
 import { maple } from './maple';
-import { windowOf } from './dom';
+import { offscreen, windowOf } from './dom';
+import { UNSTAGED } from '../picture';
 import type { Needs } from './needs';
 import { stage, type Staged } from './stage';
 import { TRICKS } from './tricks';
@@ -98,26 +99,34 @@ export function open( opening: Opening ): Opened {
 	// Canvases off the page, to read a colour with and to draw images on: no element, so gate 14 reads the chunk as it
 	// reads the rest of the builder (S5-5). A browser without OffscreenCanvas has the usual maple, the images as
 	// they are, and no graphic laid on the deck, which needs a sheet to lie where it was placed (F1-16, D-3931).
-	const sheet = (): OffscreenCanvas | null =>
-		'function' === typeof OffscreenCanvas
-			? new OffscreenCanvas( 1, 1 )
-			: null;
+	const sheet = (): OffscreenCanvas | null => offscreen( 1, 1 );
 	const shade = maple( canvas, view, sheet() );
 	const renderer = webgl( canvas );
-	const shown = stage( {
-		renderer,
-		reduced: opening.reduced,
-		opens: opening.opens,
-		moves: opening.moves,
-		maple: shade,
-		failed: opening.failed,
-		changed: opening.changed,
-		memory: ( view.navigator as Navigator & { deviceMemory?: number } )
-			.deviceMemory,
-		texture: images( view, sheet ),
-		...compiling( renderer ),
-		environment: () => environment( renderer ),
-	} );
+	let shown: Staged;
+	try {
+		shown = stage( {
+			renderer,
+			reduced: opening.reduced,
+			opens: opening.opens,
+			moves: opening.moves,
+			maple: shade,
+			failed: opening.failed,
+			changed: opening.changed,
+			memory: ( view.navigator as Navigator & { deviceMemory?: number } )
+				.deviceMemory,
+			texture: images( view, sheet ),
+			...compiling( renderer ),
+			environment: () => environment( renderer ),
+		} );
+	} catch ( error ) {
+		// The renderer made is given back, and the failure named as no lack of WebGL: the view may open again on the
+		// next press (ROT-F-603, D-2178).
+		renderer.dispose();
+		throw Object.assign(
+			new Error( 'The 3D view could not be set up.', { cause: error } ),
+			{ name: UNSTAGED }
+		);
+	}
 	// A test reads the frames and the memory through the page's probe, which only a browser test turns on.
 	if (
 		canvas.ownerDocument.documentElement.hasAttribute( 'data-cbuild-probe' )

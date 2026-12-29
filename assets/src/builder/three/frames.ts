@@ -182,6 +182,13 @@ export class Frames {
 	}
 
 	/**
+	 * Whether the canvas is out of sight: off the screen, or on a page hidden (FRT-711).
+	 */
+	private get unseen(): boolean {
+		return ! this.seeing || this.view.document.hidden;
+	}
+
+	/**
 	 * Ask for a frame: drawn on the next one, unless the canvas is out of sight, where it waits.
 	 */
 	readonly invalidate = (): void => {
@@ -189,7 +196,7 @@ export class Frames {
 		if ( this.closed || ! this.shown || this.lent ) {
 			return;
 		}
-		if ( ! this.seeing || this.view.document.hidden ) {
+		if ( this.unseen ) {
 			this.waiting = true;
 			this.framed.lostSight();
 			return;
@@ -285,7 +292,7 @@ export class Frames {
 	}
 
 	private readonly shows = (): void => {
-		if ( ! this.seeing || this.view.document.hidden ) {
+		if ( this.unseen ) {
 			// A trick landed out of sight is drawn at rest once the canvas shows again; one still waiting to be seen waits.
 			if ( this.framed.lostSight() ) {
 				this.waiting = true;

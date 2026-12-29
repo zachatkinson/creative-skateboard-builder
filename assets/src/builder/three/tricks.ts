@@ -13,7 +13,7 @@
  */
 import { Vector3, type Object3D } from 'three';
 import type { Trick, TrickName } from '../picture';
-import { smooth } from './shapes';
+import { DEGREE, smooth } from './shapes';
 
 /** A pose of the board from its rest: its rise in millimetres, and its turns in radians. */
 export interface Pose {
@@ -60,8 +60,6 @@ export function sample( keys: Keys, ms: number ): number {
 	}
 	return keys.at( -1 )![ 1 ];
 }
-
-const DEGREE = Math.PI / 180;
 
 /**
  * Keys turned the other way: each value's sign changed.

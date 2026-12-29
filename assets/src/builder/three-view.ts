@@ -6,6 +6,7 @@ import { calm } from './motion';
 import {
 	flat,
 	scened,
+	UNSTAGED,
 	type Renderer,
 	type Trick,
 	type TrickName,
@@ -230,7 +231,14 @@ function drawn(
 				),
 		} );
 	} catch ( error ) {
-		fell( state, 'webgl', error );
+		// No WebGL 2, or the renderer could not be made: but a stage that failed after it is an error (ROT-F-603).
+		fell(
+			state,
+			error instanceof Error && UNSTAGED === error.name
+				? 'error'
+				: 'webgl',
+			error
+		);
 		return false;
 	}
 	try {

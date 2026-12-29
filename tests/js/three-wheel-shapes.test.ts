@@ -5,7 +5,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-	AXLE_RADIUS,
 	BEARING,
 	bearingRaces,
 	bearingRing,
@@ -15,6 +14,7 @@ import {
 	seated,
 	WHEEL,
 } from '../../assets/src/builder/three/wheel-shapes';
+import { TRUCK } from '../../assets/src/builder/three/hardware';
 import { scene } from './support/scene';
 import { area } from './support/area';
 
@@ -36,7 +36,7 @@ describe( 'profile', () => {
 
 	it( 'holds a 608 bearing’s seat and the axle’s hole, and closes', () => {
 		const points = profile( wheels );
-		expect( points[ 0 ] ).toEqual( [ AXLE_RADIUS, -16 + BEARING.depth ] );
+		expect( points[ 0 ] ).toEqual( [ TRUCK.axle, -16 + BEARING.depth ] );
 		expect( points[ 1 ] ).toEqual( [
 			BEARING.radius,
 			-16 + BEARING.depth,
@@ -44,10 +44,7 @@ describe( 'profile', () => {
 		// The seat's rim, where the face is dished in by a millimetre.
 		expect( points[ 2 ] ).toEqual( [ BEARING.radius, -16 + WHEEL.dish ] );
 		expect( points.at( -1 ) ).toEqual( points[ 0 ] );
-		expect( points.at( -2 ) ).toEqual( [
-			AXLE_RADIUS,
-			16 - BEARING.depth,
-		] );
+		expect( points.at( -2 ) ).toEqual( [ TRUCK.axle, 16 - BEARING.depth ] );
 		// The face runs from the seat out to its lip, a third of the way to the tread, then rounds over its shoulder in
 		// twelve steps to the band.
 		expect( points[ 3 ] ).toEqual( [ 11 + ( 27 - 11 ) * WHEEL.lip, -16 ] );
