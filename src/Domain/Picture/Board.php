@@ -150,7 +150,7 @@ final readonly class Board {
 		$trucks = $picks->part( SlotKey::TRUCKS );
 		$wheels = $picks->part( SlotKey::WHEELS );
 		$axle   = $trucks?->specs->measure( SpecKey::AxleWidth );
-		if ( null === $axle && ( null !== $trucks || null !== $wheels ) ) {
+		if ( null === $axle && WheelPlaces::hangs( $trucks, $wheels ) ) {
 			$assumed[] = SpecKey::AxleWidth;
 		}
 		$specs = $wheels->specs ?? Specs::none();

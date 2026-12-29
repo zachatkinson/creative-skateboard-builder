@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Baseplate;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Board;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\WheelSide;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\WheelPlaces;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -128,7 +128,7 @@ final class Scene {
 		$holes   = array_map( static fn( array $hole ): array => array( self::um( $hole[0] ), self::um( $hole[1] ) ), $board->holes() );
 		$deck    = self::deck( $board, $holes, $assumed );
 		$trucks  = $board->trucks;
-		$height  = self::height( $trucks, null !== $trucks || null !== $board->wheels, $assumed );
+		$height  = self::height( $trucks, WheelPlaces::hangs( $trucks, $board->wheels ), $assumed );
 		$wheels  = $board->wheels;
 		if ( null !== $wheels && null === $wheels->specs->measure( SpecKey::WheelWidth ) ) {
 			$assumed[] = SpecKey::WheelWidth;
@@ -204,7 +204,7 @@ final class Scene {
 			'diameter' => self::um( $board->wheel ),
 			'width'    => $wide,
 			'contact'  => intdiv( $wide, 2 ),
-			'places'   => self::places( self::um( $board->out ), self::um( WheelSide::of( $board ) ), $under ),
+			'places'   => array_map( static fn( array $place ): array => array( self::um( $place[1] ), self::um( $place[0] ), $under ), WheelPlaces::of( $board ) ),
 		);
 	}
 
@@ -305,24 +305,6 @@ final class Scene {
 			$assumed[] = SpecKey::TruckHeight;
 		}
 		return self::HEIGHTS[ HeightClass::of( $trucks?->specs->choice( SpecKey::HeightClass ) )->value ];
-	}
-
-	/**
-	 * The four wheels' centres, the nose's pair first and each pair's left first.
-	 *
-	 * @param int $out  How far an axle is from the middle, along the deck.
-	 * @param int $side How far a wheel's centre is from the deck's centre line, across it.
-	 * @param int $z    The axle's height.
-	 * @return list<array{int, int, int}>
-	 */
-	private static function places( int $out, int $side, int $z ): array {
-		$places = array();
-		foreach ( array( $out, -$out ) as $along ) {
-			foreach ( array( -$side, $side ) as $across ) {
-				$places[] = array( $along, $across, $z );
-			}
-		}
-		return $places;
 	}
 
 	/**
