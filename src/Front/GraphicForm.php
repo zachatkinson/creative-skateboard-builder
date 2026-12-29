@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
-use CreativeBranding\SkateboardBuilder\Support\PostedField;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -121,7 +120,7 @@ final class GraphicForm implements Hookable {
 		$back = ( new GraphicFormAnswer( $this->uploads, $this->placing, $this->limit, $this->sent, $this->logger ) )->taken();
 		// Back at the editor, where what happened is shown, not the page's top (UX-5, D-2257).
 		// What was asked, read to word the address alone: GraphicFormAnswer has checked the form's nonce.
-		$upload = 'upload' === PostedField::of( self::ASK )->key();
+		$upload = GraphicAsk::Upload === GraphicAsk::sent();
 		// From 1.13.0 a graphic placed in deck-alone mode comes back to the choice's heading (#374, D-3813).
 		if ( null !== $back && wp_safe_redirect( AloneMode::back( $back, BuilderAnchors::GRAPHIC, $upload ), 303 ) ) {
 			exit;

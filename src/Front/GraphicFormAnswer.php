@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\SentFiles;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\RouteGuard;
 use CreativeBranding\SkateboardBuilder\Rest\Sender;
+use CreativeBranding\SkateboardBuilder\Rest\UnavailableCode;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Service\RateLimit;
@@ -49,7 +50,7 @@ final class GraphicFormAnswer {
 	 *
 	 * @since 1.11.0
 	 */
-	public const string UNAVAILABLE = 'cbuild_unavailable';
+	public const string UNAVAILABLE = UnavailableCode::CODE;
 
 	/**
 	 * Constructor.
@@ -75,7 +76,7 @@ final class GraphicFormAnswer {
 			return OverflowedUpload::back();
 		}
 		$back = wp_validate_redirect( self::address(), home_url( '/' ) );
-		$ask  = PostedField::of( GraphicForm::ASK )->key();
+		$ask  = GraphicAsk::sent();
 		$kit  = PostedField::of( GraphicForm::KIT )->number();
 		$deck = PostedField::of( GraphicForm::DECK )->number();
 		$sent = Posted::text( GraphicForm::NONCE );
@@ -110,13 +111,13 @@ final class GraphicFormAnswer {
 	/**
 	 * Remove the graphic, or take the file sent: '' where it is done, a refusal's code otherwise.
 	 *
-	 * @param string $ask  What the form asked.
-	 * @param int    $kit  The kit product's ID.
-	 * @param int    $deck The deck's part ID.
-	 * @param string $who  What the sender is counted as.
+	 * @param GraphicAsk $ask  What the form asked.
+	 * @param int        $kit  The kit product's ID.
+	 * @param int        $deck The deck's part ID.
+	 * @param string     $who  What the sender is counted as.
 	 */
-	private function done( string $ask, int $kit, int $deck, string $who ): string {
-		if ( 'remove' === $ask ) {
+	private function done( GraphicAsk $ask, int $kit, int $deck, string $who ): string {
+		if ( GraphicAsk::Remove === $ask ) {
 			( $this->placing )()->remove( $kit );
 			return '';
 		}

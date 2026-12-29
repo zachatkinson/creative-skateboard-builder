@@ -227,6 +227,6 @@ final class BuildArguments {
 	 * @since 1.7.0
 	 */
 	public static function unavailable(): WP_Error {
-		return new WP_Error( 'cbuild_unavailable', UnavailableWords::said(), array( 'status' => 500 ) );
+		return new WP_Error( UnavailableCode::CODE, UnavailableWords::said(), array( 'status' => 500 ) );
 	}
 }
