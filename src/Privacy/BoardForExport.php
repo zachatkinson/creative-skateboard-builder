@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Privacy;
 
 use CreativeBranding\SkateboardBuilder\Port\BilledOrders;
+use CreativeBranding\SkateboardBuilder\Service\BilledGraphics;
 use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -29,11 +30,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BoardForExport {
 
 	/**
-	 * How many orders a page of the export reads, as WooCommerce's own exporter does.
+	 * How many orders a page of the export reads, as WooCommerce's own exporter does: the graphics' export's page, so
+	 * the two read the same orders a page (the 1.14.0 whole read's ADM-503).
 	 *
 	 * @since 1.13.0
 	 */
-	public const int PAGE = 10;
+	public const int PAGE = BilledGraphics::PAGE;
 
 	/**
 	 * Constructor.

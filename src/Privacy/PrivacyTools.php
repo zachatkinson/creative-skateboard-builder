@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Each exporter and eraser was added to WordPress's list by a body of its own, the same but for its ID, its name and
  * its callback (the 1.14.0 audit's ADM-508), and the saved builds' tools named themselves twice and their export once
- * more (ADM-507).
+ * more, as the board-for exporter named itself and its export's group (ADM-507).
  *
  * @since 1.14.0
  */
@@ -29,6 +29,15 @@ final class PrivacyTools {
 	 */
 	public static function savedBuilds(): string {
 		return __( 'Saved builds', 'creative-skateboard-builder' );
+	}
+
+	/**
+	 * The board-for exporter's name, and its export's group's.
+	 *
+	 * @since 1.14.0
+	 */
+	public static function boardFor(): string {
+		return __( 'Who ordered boards are for', 'creative-skateboard-builder' );
 	}
 
 	/**

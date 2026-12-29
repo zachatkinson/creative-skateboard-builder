@@ -51,13 +51,7 @@ final class BoardForExporter {
 	 * @return mixed
 	 */
 	public function exporters( mixed $exporters ): mixed {
-		if ( is_array( $exporters ) ) {
-			$exporters[ self::ID ] = array(
-				'exporter_friendly_name' => __( 'Who ordered boards are for', 'creative-skateboard-builder' ),
-				'callback'               => array( $this, 'export' ),
-			);
-		}
-		return $exporters;
+		return PrivacyTools::added( $exporters, 'exporter', self::ID, PrivacyTools::boardFor(), array( $this, 'export' ) );
 	}
 
 	/**
