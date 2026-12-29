@@ -25,9 +25,11 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\TakeOverWords;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
+use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
@@ -266,6 +268,31 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertStringContainsString( 'the bleed, ¼″ past', $graphic['bleed'] );
 		self::assertSame( $graphic['art']['guides']['cut']['width'] + 12700, $graphic['art']['guides']['bleed']['width'] );
 		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['bleed'], 'off the deck step, no legend' );
+	}
+
+	// The 1.14.0 whole read's SRV-86: the cart is asked through the builder's own closure, none says no takeover, and
+	// withAlone() leaves the builder it was asked on as it was.
+	public function test_the_review_says_a_takeover_only_where_the_builder_is_given_the_carts_answer(): void {
+		$this->placed->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '1000,-2000,203200,90',
+		);
+		$asked   = array();
+		$builder = $this->builder();
+		$alone   = $builder->withAlone(
+			static function ( string $token ) use ( &$asked ): bool {
+				$asked[] = $token;
+				return true;
+			}
+		);
+		$link    = new BuildLink( array( SlotKey::DECK => 101 ) + Shop::COMPLETE, null, State::REVIEW );
+		$told    = $alone->show( self::KIT, $link, self::BASE );
+		$plain   = $builder->show( self::KIT, $link, self::BASE );
+		self::assertNotNull( $told );
+		self::assertNotNull( $plain );
+		self::assertSame( array( self::TOKEN ), $asked );
+		self::assertStringContainsString( TakeOverWords::notice(), (string) ( $told['view']['review']['added'] ?? '' ) );
+		self::assertStringNotContainsString( TakeOverWords::notice(), (string) ( $plain['view']['review']['added'] ?? '' ), 'none given, none said' );
 	}
 
 	public function test_a_placed_graphic_is_drawn_over_the_deck_and_on_the_3d_underside_on_every_step(): void {

@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
+use CreativeBranding\SkateboardBuilder\Cart\BuildLine;
 use CreativeBranding\SkateboardBuilder\Cart\KitPlace;
+use CreativeBranding\SkateboardBuilder\Cart\LineShown;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -35,6 +37,11 @@ final class KitPlaceTest extends TestCase {
 
 	// #412 (D-4083): each of a kit's builds by its place among them, its name with it; one build of a kit, or a line not
 	// in the cart, is one of one and named alone.
+	// The 1.14.0 whole read's SRV-64: both carts' LineShown is made here, so it is the carts' to ask.
+	public function test_what_the_carts_show_of_a_line_is_made_for_them(): void {
+		self::assertInstanceOf( LineShown::class, KitPlace::shown( new BuildLine( static fn(): array => array() ) ) );
+	}
+
 	public function test_a_kit_lines_place_and_name_are_counted_among_its_kits_builds(): void {
 		$items = self::items();
 		self::assertSame( array( 2, 2 ), KitPlace::of( array( 'key' => 'k3' ), $items ) );

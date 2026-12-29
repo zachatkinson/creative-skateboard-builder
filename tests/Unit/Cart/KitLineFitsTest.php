@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
+use CreativeBranding\SkateboardBuilder\Cart\CartBuildAddress;
 use CreativeBranding\SkateboardBuilder\Cart\KitLineFits;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildWarnings;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * and wheels that need risers link to the risers step with the build, as Edit build carries it.
  */
 #[CoversClass( KitLineFits::class )]
+#[CoversClass( CartBuildAddress::class )]
 final class KitLineFitsTest extends TestCase {
 
 	/**

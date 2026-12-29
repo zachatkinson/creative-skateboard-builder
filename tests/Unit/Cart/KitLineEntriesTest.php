@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
+use CreativeBranding\SkateboardBuilder\Cart\BuildLineEntries;
+use CreativeBranding\SkateboardBuilder\Cart\CartBuildAddress;
 use CreativeBranding\SkateboardBuilder\Cart\KitLineEntries;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
@@ -25,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  * assembly is said beside it as the kit's rule says it, for each cart that prints the line's data.
  */
 #[CoversClass( KitLineEntries::class )]
+#[CoversClass( BuildLineEntries::class )]
+#[CoversClass( CartBuildAddress::class )]
 final class KitLineEntriesTest extends TestCase {
 
 	private const string EDIT = '<a class="cbuild-edit" href="https://shop.test/?p=900&#038;cbuild%5Bdeck%5D=103&#038;cbuild%5Bstep%5D=review&#038;cbuild%5Bassembly%5D={on}&#038;cbuild%5B_replace%5D=b-1&#038;cbuild%5B_cart%5D=1" aria-label="Edit build: Street &amp; co">Edit build</a>';
