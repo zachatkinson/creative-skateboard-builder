@@ -403,18 +403,39 @@ describe( 'a choice made while another is on its way', () => {
 		await uploading;
 	} );
 
-	it( 'sends nothing for a pointer lifted while Remove graphic is on its way', async () => {
+	it( 'sends nothing for a drag lifted while Remove graphic is on its way', async () => {
 		const shop = state();
 		const removal = held();
 		sent.mockReturnValueOnce( removal.answer );
 		const removing = remove( shop );
 		await vi.advanceTimersByTimeAsync( 0 );
 		grab( shop, pointer );
-		drop( shop, pointer );
+		drag( shop, { ...pointer, x: pointer.x + 10 } );
+		drop( shop, { ...pointer, x: pointer.x + 10 } );
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		expect( asked() ).toEqual( [ ROUTES.remove ] );
 		removal.release( new Response( null, { status: 204 } ) );
 		await removing;
+	} );
+
+	// The last move's answer, drawn mid-drag, leaves no move of the shopper's to draw again: the lift sends where it is.
+	it( 'sends a drag lifted once the placement before it is answered, mid-drag', async () => {
+		const shop = state();
+		const placing = held();
+		sent.mockReturnValueOnce( placing.answer );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		grab( shop, pointer );
+		drag( shop, { ...pointer, x: pointer.x + 10 } );
+		placing.release( answer( 200, art( '1,1,215900,0' ) ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		drop( shop, { ...pointer, x: pointer.x + 10 } );
+		const at = editor( shop ).art.at;
+		sent.mockResolvedValueOnce( answer( 200, art( at ) ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( asked() ).toHaveLength( 2 );
+		const [ , init ] = sent.mock.calls[ 1 ] as [ string, RequestInit ];
+		expect( JSON.parse( String( init.body ) ).at ).toBe( at );
 	} );
 
 	// The 1.14.0 rotation's ROT-F-708: a pointer lifted with no move sent the placement the server already had.

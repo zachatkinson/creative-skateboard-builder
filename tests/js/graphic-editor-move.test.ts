@@ -64,6 +64,18 @@ describe( 'a move', () => {
 		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
 	} );
 
+	it( 'waits for the pause after the last move, not the first', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '0,-6350,215900,0' ) ) );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE - 50 );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE - 50 );
+		expect( sent, 'the shopper has not paused' ).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'sends a framing alone, the move before it dropped', async () => {
 		const shop = state();
 		sent.mockResolvedValue( answer( 200, art() ) );
