@@ -35,7 +35,7 @@ final readonly class BoltLengthRule implements Rule {
 	/**
 	 * How much longer than the usual length a bolt can be before it stands proud: 1/4 in.
 	 */
-	public const int SLACK = 2500;
+	private const int SLACK = 2500;
 
 	/**
 	 * Which rule this is.

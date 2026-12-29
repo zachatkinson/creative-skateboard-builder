@@ -217,15 +217,33 @@ final class BuildTermsTest extends TestCase {
 				'lead_time'      => 'Two working days',
 				'returns_notice' => '',
 			),
-			BuildTerms::assemblyFrom( $document )
+			self::assembly( $document )
 		);
 	}
 
 	public function test_an_assembly_the_domain_refuses_is_no_default(): void {
-		self::assertNull( BuildTerms::assemblyFrom( null ) );
-		self::assertNull( BuildTerms::assemblyFrom( array( 'schema_version' => 2 ) + self::NO_ASSEMBLY ) );
-		self::assertNull( BuildTerms::assemblyFrom( array( 'fee' => '15,50' ) + self::NO_ASSEMBLY ) );
-		self::assertNull( BuildTerms::assemblyFrom( array( 'lead_time' => str_repeat( 'a', 201 ) ) + self::NO_ASSEMBLY ) );
-		self::assertSame( self::NO_ASSEMBLY, BuildTerms::assemblyFrom( self::NO_ASSEMBLY ) );
+		$on = array(
+			'default_on' => true,
+			'fee'        => '15',
+		) + self::NO_ASSEMBLY;
+		$kept = self::assembly( $on );
+		ksort( $on );
+		ksort( $kept );
+		self::assertSame( $on, $kept, 'one the domain reads is kept' );
+		self::assertSame( self::NO_ASSEMBLY, self::assembly( null ) );
+		self::assertSame( self::NO_ASSEMBLY, self::assembly( array( 'schema_version' => 2 ) + $on ) );
+		self::assertSame( self::NO_ASSEMBLY, self::assembly( array( 'fee' => '15,50' ) + $on ) );
+		self::assertSame( self::NO_ASSEMBLY, self::assembly( array( 'lead_time' => str_repeat( 'a', 201 ) ) + $on ) );
+		self::assertSame( self::NO_ASSEMBLY, self::assembly( self::NO_ASSEMBLY ) );
+	}
+
+	/**
+	 * The assembly document a new kit starts from, as the stored terms give it.
+	 *
+	 * @param mixed $document The stored kit defaults' assembly.
+	 * @return array<string, mixed>
+	 */
+	private static function assembly( mixed $document ): array {
+		return BuildTerms::read( array( BuildTerms::KIT_DEFAULTS => array( 'assembly' => $document ) ) )->assembly;
 	}
 }

@@ -36,7 +36,7 @@ final class SaveQuality {
 	 *
 	 * @since 1.10.0
 	 */
-	public const int LEAST = 70;
+	private const int LEAST = 70;
 
 	/**
 	 * The quality to save at, from the one estimated.

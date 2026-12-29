@@ -121,9 +121,9 @@ final class Shelf {
 		$step                  = new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted, null === $width && $ask->every );
 		$target                = $this->judging?->target( $kit, $slot, $build, $wanted );
 		[ $inStock, $soldOut ] = $this->cards( $step, $shown, $picked, Looks::names( $looks ), $judged, $target );
-		$order                 = $this->order( $ask, $ranked, array_flip( array_keys( $index->facets ) ), $index->first, $recommended );
-		usort( $inStock, $order );
-		usort( $soldOut, $order );
+		$rank                  = $this->rank( $ask, $ranked, array_flip( array_keys( $index->facets ) ), $index->first, $recommended );
+		$inStock               = RankedOnce::sorted( $inStock, $rank );
+		$soldOut               = RankedOnce::sorted( $soldOut, $rank );
 
 		// No page goes past the cap, so a reload, which keeps at most that many, shows what was paged.
 		$capped = array_slice( $inStock, 0, self::MOST );
@@ -334,16 +334,16 @@ final class Shelf {
 	}
 
 	/**
-	 * How the cards are ordered.
+	 * How a card ranks: the cards are sorted by their ranks, each worked out once (ROT-D-3).
 	 *
 	 * @param ShelfAsk                $ask         What the shopper asks.
 	 * @param array<string, int>|null $ranked      Each look's place in Creative Search's order, for a query it ranked.
 	 * @param array<string, int>      $index       Each look's place as the looks came.
 	 * @param array<string, Shelved>  $first       What the shelf knows of each look's first part.
 	 * @param Option|null             $recommended The recommendation.
-	 * @return \Closure(ShelfLook, ShelfLook): int
+	 * @return \Closure(ShelfLook): array<mixed>
 	 */
-	private function order( ShelfAsk $ask, ?array $ranked, array $index, array $first, ?Option $recommended ): \Closure {
+	private function rank( ShelfAsk $ask, ?array $ranked, array $index, array $first, ?Option $recommended ): \Closure {
 		// Names in natural order, once, so that every place below is a number.
 		$names = array_keys( $first );
 		usort( $names, static fn( string $a, string $b ): int => strnatcasecmp( $first[ $a ]->name, $first[ $b ]->name ) );
@@ -378,7 +378,7 @@ final class Shelf {
 				},
 			};
 		};
-		return static fn( ShelfLook $one, ShelfLook $other ): int => $rank( $one ) <=> $rank( $other );
+		return $rank;
 	}
 
 	/**

@@ -398,6 +398,26 @@ final class GuidedStartTest extends IntegrationTestCase {
 		self::assertSame( 'deck 8.0', $this->builds( $this->guide( array( 'shoe' => '3' ) ) )['Budget build']['deck'], 'an answer that does not read is any width' );
 	}
 
+	// The 1.14.0 rotation's ROT-D-4: wheels from 58 mm to 50 mm made a span that held no wheel, so no build. A `to`
+	// below the `from` is left out, as a size that does not read is, and the wheels run from 58 mm up.
+	public function test_a_plugins_wheels_ending_below_where_they_start_run_from_the_start_up(): void {
+		add_filter(
+			'cbuild_guided_start',
+			static fn(): array => array(
+				'width'  => '8.5in',
+				'wheels' => array(
+					'from' => '58mm',
+					'to'   => '50mm',
+				),
+			)
+		);
+		$builds = $this->builds( $this->guide( array( 'shoe' => '3', 'style' => 'street', 'budget' => '400' ) ) );
+		self::assertSame( array( 'Budget build', 'High-end build' ), array_keys( $builds ) );
+		foreach ( $builds as $name => $picks ) {
+			self::assertSame( 'wheels 60', $picks['wheels'], $name );
+		}
+	}
+
 	public function test_the_answers_live_in_the_link_of_the_start_alone(): void {
 		$shown = $this->show(
 			array(

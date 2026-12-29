@@ -12,6 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Rest;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -105,5 +107,12 @@ final class BuildArgumentsTest extends TestCase {
 	public function test_a_sender_over_the_limit_is_told_how_many_seconds_to_wait(): void {
 		self::assertSame( 'Too many requests. Try again in 1 second.', BuildArguments::tooMany( 1 ) );
 		self::assertSame( 'Too many requests. Try again in 1,200 seconds.', BuildArguments::tooMany( 1200 ) );
+	}
+
+	// The 1.14.0 whole read's DOM-27: the route's most chip groups is ChipLimits::GROUPS, written once for the link and
+	// the route (D-1636), not the shelf's own Chips::MOST beside it.
+	public function test_the_route_takes_its_chip_limits_from_one_place(): void {
+		self::assertSame( array( 'Domain/Look/ChipLimits.php' ), SourceCode::holding( 'Chips::MOST' ) );
+		self::assertSame( ChipLimits::GROUPS, BuildArguments::all()['chips']['maxProperties'] ?? null );
 	}
 }

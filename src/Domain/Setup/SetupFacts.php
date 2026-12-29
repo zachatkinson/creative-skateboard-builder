@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Setup;
 
 /**
  * #391 (D-4065): the facts the Overview's "Set up the builder" reads, each from the shop's state, never ticked by
- * hand. Read by the adapters; judged by `SetupStep`.
+ * hand. Read once a request by `Service\SetupState` from the ports; judged by `SetupStep`.
  *
  * @since 1.14.0
  */

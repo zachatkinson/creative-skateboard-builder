@@ -29,7 +29,7 @@ final readonly class Placement {
 	 *
 	 * @since 1.9.0
 	 */
-	public const int NARROWEST = 6350;
+	private const int NARROWEST = 6350;
 
 	/**
 	 * The widest, in lengths of the deck: room to print a small part of an image across the whole deck.

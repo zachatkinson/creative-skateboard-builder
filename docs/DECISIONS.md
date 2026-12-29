@@ -189,6 +189,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](decisions/D-4177.md)
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
 - [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](decisions/D-4195.md)
+- [D-4210 · Sixteen domain members only their own class reads go private · 2026-12-29](decisions/D-4210.md)
 
 ### Fit rules and pricing in the domain
 
@@ -211,6 +212,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](decisions/D-4095.md)
 - [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](decisions/D-4117.md)
 - [D-4192 · The engine's warnings by slot live in BuildWarnings and CartWarnings, amending D-4095 · 2026-12-28](decisions/D-4192.md)
+- [D-4211 · Minor units refuse more than eight decimals and an amount past an integer, each edge falling back · 2026-12-29](decisions/D-4211.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -2752,4 +2754,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4167 to D-4169
-- D-4198 to D-4229
+- D-4198 to D-4209
+- D-4212 to D-4229

@@ -25,7 +25,7 @@ final class Renditions {
 	 * The densities, in half pixels to the millimetre: 0.5, 1 and 2, the last the one a layer image needs
 	 * (LayerImage::DENSITY).
 	 */
-	public const array HALVES = array( 1, 2, 2 * LayerImage::DENSITY );
+	private const array HALVES = array( 1, 2, 2 * LayerImage::DENSITY );
 
 	/**
 	 * The types each size is made in, with their files' extensions, the smallest first.

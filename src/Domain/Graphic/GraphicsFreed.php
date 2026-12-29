@@ -17,7 +17,7 @@ use function usort;
 
 /**
  * A shopper keeps at most the shop's count of graphics; an upload frees the oldest that no order holds or has let go of
- * and no build they saved holds (#409, D-4096), as many as leave room for it under the count: one at the count, more where a sign-in carried a
+ * and no build they saved or line of their cart holds (#409, D-2833, D-4096), as many as leave room for it under the count: one at the count, more where a sign-in carried a
  * guest's past it, which deletes nothing itself (the lane audit's should-fix 7 and 10, D-2745). Where too few are
  * free, the upload is refused, with the words of a shopper at the limit.
  *
@@ -32,7 +32,7 @@ final class GraphicsFreed {
 	 *
 	 * @param list<Graphic> $kept The shopper's graphics, in the order they were kept: two of the same second go by it.
 	 * @param int           $most How many a shopper may keep.
-	 * @param list<string>  $held The tokens of the graphics the shopper's saved builds hold.
+	 * @param list<string>  $held The tokens of the graphics the shopper's saved builds or cart's lines hold.
 	 * @return list<string>
 	 * @throws GraphicRefused Where too few are free to leave room.
 	 */

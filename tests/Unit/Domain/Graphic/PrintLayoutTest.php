@@ -76,7 +76,6 @@ final class PrintLayoutTest extends TestCase {
 	}
 
 	public function test_a_file_over_the_most_pixels_is_refused(): void {
-		self::assertSame( 120000000, PrintLayout::MOST );
 		self::assertNotNull( PrintLayout::of( Decks::line( '0,0,215900,0' ), new ArtSize( 10, 10 ), 600, 125 ), 'about 102 megapixels' );
 		self::assertNull( PrintLayout::of( Decks::line( '0,0,215900,0' ), new ArtSize( 10, 10 ), 700, 500 ) );
 		// 10,000 by 12,000 pixels exactly is taken, one more row is not.

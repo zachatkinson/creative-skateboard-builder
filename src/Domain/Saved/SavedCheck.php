@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Recommender;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PickIds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 
 /**
@@ -81,7 +82,7 @@ final readonly class SavedCheck {
 			}
 			$changes[] = new SavedChange( $slot->key, $id, $reason, $near?->part->id );
 		}
-		return new self( $changes, self::kept( $kit, $held ) );
+		return new self( $changes, PickIds::of( $kit, $held ) );
 	}
 
 	/**
@@ -143,24 +144,6 @@ final readonly class SavedCheck {
 			}
 		}
 		return $pool;
-	}
-
-	/**
-	 * The build as held, a part ID by slot, in step order.
-	 *
-	 * @param Kit   $kit  The kit.
-	 * @param Picks $held The build with each change in its place.
-	 * @return array<string, int>
-	 */
-	private static function kept( Kit $kit, Picks $held ): array {
-		$kept = array();
-		foreach ( $kit->slots->keys() as $key ) {
-			$part = $held->part( $key );
-			if ( null !== $part ) {
-				$kept[ $key ] = $part->id;
-			}
-		}
-		return $kept;
 	}
 
 	/**

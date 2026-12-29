@@ -67,8 +67,14 @@ final class CartPricing {
 	 *                                    the same.
 	 */
 	public function repriced( string $now, ?array $given, int $decimals ): array {
-		$asked   = null !== $given && $given[1] === $now ? $given[0] : $now;
-		$minor   = MinorUnits::from( $asked, $decimals );
+		$asked = null !== $given && $given[1] === $now ? $given[0] : $now;
+		try {
+			$minor = MinorUnits::from( $asked, $decimals );
+		} catch ( InvalidMoney ) {
+			// Decimals, or a price, past what the plugin can add up: the line keeps the shop's price, as WooCommerce
+			// has it (the 1.14.0 rotation's ROT-D-6, D-4211).
+			return array( $asked, null );
+		}
 		$charged = $this->charged( $minor );
 		return array( $asked, $charged === $minor ? null : MinorUnits::to( $charged, $decimals ) );
 	}

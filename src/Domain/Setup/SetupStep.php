@@ -39,7 +39,8 @@ enum SetupStep: string {
 	case Lead = 'lead';
 
 	/**
-	 * Put the builder on a page: a kit shoppers can see, whose own page holds the builder.
+	 * Put the builder on a page: a kit is one shoppers can see, published with no password (D-4071). A kit's own page
+	 * holds the builder, so a public kit is a page that shows it.
 	 */
 	case Page = 'page';
 
@@ -77,18 +78,6 @@ enum SetupStep: string {
 	 */
 	public static function count( SetupFacts $facts ): int {
 		return count( array_filter( self::cases(), static fn( self $step ): bool => $step->done( $facts ) ) );
-	}
-
-	/**
-	 * Whether the Overview shows the list: a step is left, and the shop has not hidden it.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param SetupFacts $facts  What the shop's state says.
-	 * @param bool       $hidden Whether the shop hid it.
-	 */
-	public static function shows( SetupFacts $facts, bool $hidden ): bool {
-		return ! $hidden && ! self::all( $facts );
 	}
 
 	/**

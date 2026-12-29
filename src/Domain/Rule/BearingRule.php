@@ -26,7 +26,7 @@ final readonly class BearingRule implements Rule {
 	/**
 	 * The axle a truck is taken to have when it gives none, in ten-thousandths of a millimetre: 8 mm.
 	 */
-	public const int USUAL_AXLE = 80000;
+	private const int USUAL_AXLE = 80000;
 
 	/**
 	 * Which rule this is.

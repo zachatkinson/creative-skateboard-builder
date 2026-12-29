@@ -63,7 +63,7 @@ final readonly class Board {
 	 */
 	public const int HOLE_SPACING = 539750;
 
-	public const int OLD_SCHOOL_SPACING = 635000;
+	private const int OLD_SCHOOL_SPACING = 635000;
 
 	/**
 	 * Between a baseplate's two columns of holes, new school or old: 1.625 in.
@@ -78,7 +78,7 @@ final readonly class Board {
 	/**
 	 * The diameter of a wheel that gives none: 54 mm.
 	 */
-	public const int USUAL_WHEEL = 540000;
+	private const int USUAL_WHEEL = 540000;
 
 	/**
 	 * A wheel that gives no width is this many fifths of its diameter across: 32.4 mm at 54 mm, as the classic street
@@ -150,7 +150,7 @@ final readonly class Board {
 		$trucks = $picks->part( SlotKey::TRUCKS );
 		$wheels = $picks->part( SlotKey::WHEELS );
 		$axle   = $trucks?->specs->measure( SpecKey::AxleWidth );
-		if ( null === $axle && ( null !== $trucks || null !== $wheels ) ) {
+		if ( null === $axle && WheelPlaces::hangs( $trucks, $wheels ) ) {
 			$assumed[] = SpecKey::AxleWidth;
 		}
 		$specs = $wheels->specs ?? Specs::none();

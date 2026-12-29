@@ -109,4 +109,13 @@ final class CartPricingTest extends TestCase {
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::COUPONS => BuildTerms::ON_KIT ) );
 		self::assertFalse( $this->pricing->couponTakes( true, true, true, false, false ) );
 	}
+
+	// The 1.14.0 rotation's ROT-D-6: decimals or a price past what the plugin can add up threw out of the cart's
+	// totals once MinorUnits refused them. The line keeps the shop's price, as WooCommerce has it.
+	public function test_a_price_past_what_the_plugin_can_add_up_keeps_the_shops_price(): void {
+		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10' ) );
+		self::assertSame( array( '70', null ), $this->pricing->repriced( '70', null, 9 ) );
+		self::assertSame( array( '1e300', null ), $this->pricing->repriced( '1e300', null, 2 ) );
+		self::assertSame( array( '70', '63.00' ), $this->pricing->repriced( '70', null, 2 ), 'one it can add up is discounted' );
+	}
 }

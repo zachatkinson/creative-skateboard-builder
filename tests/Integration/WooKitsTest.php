@@ -402,6 +402,22 @@ final class WooKitsTest extends IntegrationTestCase {
 		);
 	}
 
+	// The 1.14.0 rotation's ROT-D-6: a price of more minor units than an integer holds read as a wrong price, with
+	// PHP's warning alone. It is no part a build can price, so none is offered; a part the plugin can price still is.
+	public function test_a_price_past_what_the_plugin_can_add_up_is_no_part(): void {
+		$decks  = self::term( 'product_cat', 'Decks' );
+		$in     = array( 'product_cat' => array( $decks ) );
+		$priced = $this->part( 'Priced', array(), $in );
+		$past   = $this->part( 'Past the most', array(), $in, array( 'set_regular_price' => '999999999999999999' ) );
+		$kit    = self::kitWith(
+			array(
+				'categories' => array( $decks ),
+				'products'   => array( $past ),
+			)
+		);
+		self::assertSame( array( $priced ), $this->ids( $kit ) );
+	}
+
 	/**
 	 * Issue #17: the check's kit rules were tested on kits made from documents, and found nothing in a shop.
 	 */
