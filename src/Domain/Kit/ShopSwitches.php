@@ -229,7 +229,8 @@ final readonly class ShopSwitches {
 	 * A kit's settings with each switch's value as it reads now written as the kit's own, and none following the shop:
 	 * what the update to 1.10.0 does to a kit saved before it, so no shop's builder changes (D-2492). "Your own graphic"
 	 * is off where the kit left it out (D-2495), the board's view as `KitSettings` reads it, and the rest on where it
-	 * is left out. The document is read as 1.9.0 reads it, so one it refuses is refused here too.
+	 * is left out. The document is read as 1.9.0 reads it, so one it refuses is refused here too. From 1.14.0
+	 * `OwnDifferences` reads it too, for the switches a kit holds apart from the shop's defaults.
 	 *
 	 * @since 1.10.0
 	 *
