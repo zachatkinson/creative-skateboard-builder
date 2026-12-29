@@ -122,7 +122,8 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		// One moment for the whole test (the 1.13.0 audit's TST-10): the completion and the purge read the same now, so
 		// the margin is a second, not a minute a slow runner had to finish inside.
 		self::assertSame( 0, $this->purge( $now + 90 * self::DAY - 1 ), 'kept ninety days after the second is completed, to the second' );
-		self::assertSame( 1, $this->purge( $now + 91 * self::DAY ) );
+		// To the second on both sides (TINT-14): a 91 day keep would pass a purge a day later.
+		self::assertSame( 1, $this->purge( $now + 90 * self::DAY ), 'gone at ninety days' );
 	}
 
 	// The whole pass's ALL-E13 (D-2838): a hold read the list of orders, changed it and wrote it with nothing between,

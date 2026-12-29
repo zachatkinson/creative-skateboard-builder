@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HeldImageMemory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Words\SpaceWords;
 use WP_REST_Response;
@@ -25,6 +26,7 @@ use WP_REST_Response;
  */
 final class GraphicLimitsTest extends IntegrationTestCase {
 
+	use HeldImageMemory;
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\UploadsGraphics;
 
 	// Spec review S5: an upload counts against the builder's rate limit, as the state route's requests do; past it the
@@ -110,11 +112,17 @@ final class GraphicLimitsTest extends IntegrationTestCase {
 	// takes. Imagick, and GD given the memory, take it within the setting.
 	public function test_under_gd_an_image_past_the_memorys_room_is_refused_before_it_is_read(): void {
 		$wide = $this->wide();
-		$before = (string) ini_get( 'memory_limit' );
-		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
-		$given  = static fn(): string => '64M';
-		add_filter( 'image_memory_limit', $given );
-		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
+		self::withImageMemory( '64M', self::memoryOver( 64 ), null, fn() => $this->pastTheRoom( $wide ) );
+	}
+
+	/**
+	 * Under GD a wide image is refused, a small one taken; Imagick and GD given the memory take the wide one.
+	 *
+	 * @param string $wide The wide image's path.
+	 */
+	private function pastTheRoom( string $wide ): void {
+		$gd   = static fn(): array => array( 'WP_Image_Editor_GD' );
+		$more = static fn(): string => '1G';
 		try {
 			add_filter( 'wp_image_editors', $gd );
 			$refused = $this->upload( $this->copy_of( $wide ) );
@@ -128,16 +136,13 @@ final class GraphicLimitsTest extends IntegrationTestCase {
 			add_filter( 'wp_image_editors', $imagick );
 			self::assertAnswered( 201, $this->upload( $this->copy_of( $wide ) ), 'Imagick\'s memory is not PHP\'s' );
 			remove_filter( 'wp_image_editors', $imagick );
-			remove_filter( 'image_memory_limit', $given );
-			$more = static fn(): string => '1G';
-			add_filter( 'image_memory_limit', $more );
+			// Past the held 64M, which the helper's filter at the usual priority gives.
+			add_filter( 'image_memory_limit', $more, 20 );
 			add_filter( 'wp_image_editors', $gd );
 			self::assertAnswered( 201, $this->upload( $this->copy_of( $wide ) ), 'GD given the memory' );
-			remove_filter( 'image_memory_limit', $more );
 		} finally {
-			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
+			remove_filter( 'image_memory_limit', $more, 20 );
 			remove_filter( 'wp_image_editors', $gd );
-			remove_filter( 'image_memory_limit', $given );
 		}
 	}
 
@@ -145,24 +150,12 @@ final class GraphicLimitsTest extends IntegrationTestCase {
 	// size named: try again later, or with a smaller image.
 	public function test_under_gd_with_the_memory_nearly_used_up_an_image_is_refused_naming_no_size(): void {
 		$wide = $this->wide();
-		$before = (string) ini_get( 'memory_limit' );
-		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
-		$given  = static fn(): string => '1M';
-		add_filter( 'image_memory_limit', $given );
-		add_filter( 'wp_image_editors', $gd );
 		// 36 MB past what the request has taken: 4 MB past the margin, some 0.47 megapixels.
-		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 36 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
-		try {
-			$refused = $this->upload( $this->copy_of( $wide ) );
-			self::assertAnswered( 503, $refused );
-			self::assertSame( 'cbuild_graphic_memory_short', $refused->get_data()['code'] ?? null );
-			self::assertSame( 'This shop can\'t take this image just now. Try again later, or upload a smaller image.', $refused->get_data()['message'] ?? null );
-			self::assertSame( 0, self::records() );
-		} finally {
-			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
-			remove_filter( 'wp_image_editors', $gd );
-			remove_filter( 'image_memory_limit', $given );
-		}
+		$refused = self::withImageMemory( '1M', self::memoryOver( 36 ), array( 'WP_Image_Editor_GD' ), fn() => $this->upload( $this->copy_of( $wide ) ) );
+		self::assertAnswered( 503, $refused );
+		self::assertSame( 'cbuild_graphic_memory_short', $refused->get_data()['code'] ?? null );
+		self::assertSame( 'This shop can\'t take this image just now. Try again later, or upload a smaller image.', $refused->get_data()['message'] ?? null );
+		self::assertSame( 0, self::records() );
 	}
 
 	/**

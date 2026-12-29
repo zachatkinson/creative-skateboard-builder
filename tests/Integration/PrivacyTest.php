@@ -9,10 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
+use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Privacy\ExportTime;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -60,6 +62,14 @@ final class PrivacyTest extends CartTestCase {
 	public function test_the_exporter_gives_each_of_the_accounts_builds_and_no_one_elses(): void {
 		$uuid = $this->save( $this->ana, 'Street' );
 		$this->save( $this->ben, 'Ben\'s' );
+		// Saved first a week and a day ago, so a date the exporter wrote as it ran could not pass for it (TINT-20).
+		$store = $this->service( SavedBuildStore::class );
+		$found = $store->find( $this->ana, $uuid );
+		self::assertNotNull( $found );
+		$first = new \DateTimeImmutable( '@' . ( $found->created->getTimestamp() - 8 * DAY_IN_SECONDS ) );
+		// Written again whole: a save over a build keeps the date it was first saved.
+		self::assertTrue( $store->delete( $this->ana, $uuid ) );
+		self::assertTrue( $store->put( new SavedBuild( $found->uuid, $found->user, $found->kit, $found->picks, $found->assembly, $found->name, $first, $found->updated, $found->prices, $found->art ) ) );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		self::assertSame( 'Saved builds', $exporters['creative-skateboard-builder']['exporter_friendly_name'] ?? null );
 		$export = call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 );
@@ -76,7 +86,7 @@ final class PrivacyTest extends CartTestCase {
 		self::assertStringNotContainsString( ', and ', $data['Parts'] );
 		self::assertSame( 'Yes', $data['Assembly'] );
 		// As the site writes dates and times, in its own time zone (audit, D-2231), not UTC.
-		self::assertSame( ExportTime::of( $this->service( SavedBuilds::class )->find( $this->ana, $uuid )?->created ?? new \DateTimeImmutable() ), $data['Saved first'] );
+		self::assertSame( ExportTime::of( $first ), $data['Saved first'] );
 		self::assertMatchesRegularExpression( '/\A\w+ \d{1,2}, \d{4} at \d{1,2}:\d\d [ap]m\z/', $data['Saved first'], 'the site\'s default formats' );
 		self::assertStringNotContainsString( 'Ben', (string) wp_json_encode( $export ) );
 

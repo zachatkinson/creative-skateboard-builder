@@ -270,14 +270,7 @@ final class CheckFindingsTest extends IntegrationTestCase {
 	// #116: parts the shop keeps out are listed apart, not as a fix, each with a link to the box that keeps it out.
 	public function test_parts_kept_out_are_said_in_a_list_of_their_own_with_a_link_to_their_box(): void {
 		$product = self::keptPart( 'Kept deck' );
-		$parent = new \WC_Product_Variable();
-		$parent->set_name( 'Kept trucks' );
-		$parent->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
-		$parent->save();
-		$variation = new \WC_Product_Variation();
-		$variation->set_parent_id( $parent->get_id() );
-		$variation->set_regular_price( '30' );
-		$variation->save();
+		[ $parent, $variation ] = self::keptVariation( 'Kept trucks' );
 		$this->signedInAs( 'shop_manager' );
 		$page = self::checked( $this->keptOutScreens()() );
 		self::assertStringContainsString( '<h2 id="cbuild-kept">Parts kept out of the builder</h2>', $page );

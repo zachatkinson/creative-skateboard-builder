@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HeldImageMemory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 use WC_Product_Simple;
@@ -30,6 +31,8 @@ use WC_Product_Simple;
  * on the settings screen and in Site Health.
  */
 final class GraphicsUsedTest extends IntegrationTestCase {
+
+	use HeldImageMemory;
 
 	private const array GRAPHICS = array( 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key', 'cbuild_graphic_memory' );
 
@@ -55,19 +58,7 @@ final class GraphicsUsedTest extends IntegrationTestCase {
 	 * @return list<string>
 	 */
 	private function ours(): array {
-		$gd    = static fn(): array => array( 'WP_Image_Editor_GD' );
-		$given  = static fn(): string => '64M';
-		$before = (string) ini_get( 'memory_limit' );
-		add_filter( 'wp_image_editors', $gd );
-		add_filter( 'image_memory_limit', $given );
-		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test, as SiteHealthTest holds it.
-		try {
-			$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
-		} finally {
-			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
-			remove_filter( 'wp_image_editors', $gd );
-			remove_filter( 'image_memory_limit', $given );
-		}
+		$tests = (array) self::withImageMemory( '64M', self::memoryOver( 64 ), array( 'WP_Image_Editor_GD' ), static fn(): mixed => apply_filters( 'site_status_tests', array( 'direct' => array() ) ) );
 		return array_values( array_intersect( self::GRAPHICS, array_keys( (array) $tests['direct'] ) ) );
 	}
 

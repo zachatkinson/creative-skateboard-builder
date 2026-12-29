@@ -17,7 +17,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\SentFiles;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\ReceivedFiles;
 
 /**
@@ -45,8 +44,7 @@ trait EditsAGraphic {
 
 	public function tear_down(): void {
 		$this->container()->set( SentFiles::class, new PhpSentFiles() );
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		unset( $_GET[ GraphicView::SAID ], $_GET[ GraphicView::WAIT ], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN'], $_SERVER['HTTP_REFERER'] );
 		$_POST  = array();
 		$_FILES = array();
@@ -76,9 +74,8 @@ trait EditsAGraphic {
 	private function drawn( BuildLink $link ): array {
 		$html = ( new BuilderPage( $this->service( Builder::class ), $this->service( Kits::class ), $this->service( Logger::class ) ) )->render( $this->kit, $link, (string) get_permalink( $this->kit ) );
 		$dom  = new \DOMDocument();
-		libxml_use_internal_errors( true );
-		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html );
-		libxml_clear_errors();
+		// LIBXML_NOERROR, as RendersTheBuilder reads a page: the process's own setting is left as it was (TINT-39).
+		$dom->loadHTML( '<?xml encoding="utf-8"?>' . $html, LIBXML_NOERROR );
 		return array( $html, new \DOMXPath( $dom ) );
 	}
 }

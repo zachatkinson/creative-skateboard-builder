@@ -52,6 +52,8 @@ final class ArtworkLoopTest extends IntegrationTestCase {
 		remove_filter( 'woocommerce_product_add_to_cart_text', array( $loop, 'text' ), 20 );
 		remove_filter( 'woocommerce_product_add_to_cart_description', array( $loop, 'description' ), 20 );
 		remove_filter( 'woocommerce_product_supports', array( $loop, 'supports' ), 20 );
+		// The loop's product, set as a theme's loop sets it, so no later test reads this one (TINT-2).
+		unset( $GLOBALS['product'] );
 		parent::tear_down();
 	}
 

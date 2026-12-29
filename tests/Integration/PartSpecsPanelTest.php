@@ -43,14 +43,11 @@ final class PartSpecsPanelTest extends PartSpecsCase {
 
 	use PartSpecsPanels;
 
-	private ?PartSpecsHooks $hooks = null;
-
 	/**
 	 * The hooks with a panel of this test's own: a panel keeps the charts it read for the length of a request.
 	 */
 	private function hooks(): PartSpecsHooks {
-		$this->hooks ??= $this->freshHooks();
-		return $this->hooks;
+		return $this->keptHooks();
 	}
 
 	/**
@@ -708,7 +705,7 @@ final class PartSpecsPanelTest extends PartSpecsCase {
 		list( $parent, $variation ) = self::variable();
 		self::assertSame( 0, substr_count( $this->fields( $variation ), '<details open>' ), 'in no kit\'s slot, nothing opens' );
 		wp_set_object_terms( $parent->get_id(), array( $trucks ), 'product_cat' );
-		$this->hooks = null;
+		$this->keptHooks = null;
 		$fields      = $this->fields( $variation );
 		self::assertSame( 2, substr_count( $fields, '<details open>' ) );
 		self::assertMatchesRegularExpression( '#<details open>\s*<summary>Trucks</summary>#', $fields );
@@ -810,12 +807,12 @@ final class PartSpecsPanelTest extends PartSpecsCase {
 		// One that holds specs all the same keeps its fields, so they can be seen and cleared.
 		$size->update_meta_data( Options::META_SPECS, array( 'wheel_diameter' => '54.0000' ) );
 		$size->save();
-		$this->hooks = null;
+		$this->keptHooks = null;
 		self::assertSame( 10, substr_count( $this->fields( $size ), '<details' ), 'eight of specs, the Picture and the Rank' );
 
 		// A part of a kit is drawn as ever.
 		wp_set_object_terms( $shirt->get_id(), array( $trucks ), 'product_cat' );
-		$this->hooks = null;
+		$this->keptHooks = null;
 		self::assertSame( 10, substr_count( $this->panel( $shirt ), '<details' ) );
 	}
 

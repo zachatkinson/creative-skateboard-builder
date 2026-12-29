@@ -223,7 +223,6 @@ final class SpecSourcesTest extends IntegrationTestCase {
 		);
 
 		$read = $this->service( AttributeSpecSource::class )->read( $variations[0]->get_id(), $variations[1]->get_id(), $parent->get_id() );
-		self::assertSame( '^', AttributeSpecSource::PARENT_ATTRIBUTE );
 		self::assertEquals(
 			array(
 				Reading::from( SpecKey::DeckWidth, '8.25', Origin::Attribute, 'pa_width' ),

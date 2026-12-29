@@ -26,11 +26,8 @@ final class PartSpecsFormTest extends PartSpecsCase {
 
 	use PartSpecsPanels;
 
-	private ?PartSpecsHooks $hooks = null;
-
 	private function hooks(): PartSpecsHooks {
-		$this->hooks ??= $this->freshHooks();
-		return $this->hooks;
+		return $this->keptHooks();
 	}
 
 	/**
@@ -219,8 +216,8 @@ final class PartSpecsFormTest extends PartSpecsCase {
 
 		// With the part's own field first, the chart is outranked, and its value is the placeholder.
 		update_option( Options::SETTINGS, array( 'source_order' => array( 'field', 'table', 'attribute' ) ) );
-		$this->hooks = null;
-		$axle        = FormDescription::field( self::forms( $this->fields( wc_get_product( $variation->get_id() ), 2 ) )['cbuild-part-specs-2'], 'axle_width' );
+		$this->keptHooks = null;
+		$axle            = FormDescription::field( self::forms( $this->fields( wc_get_product( $variation->get_id() ), 2 ) )['cbuild-part-specs-2'], 'axle_width' );
 		self::assertArrayNotHasKey( 'readOnly', $axle );
 		self::assertSame( '8.5', $axle['placeholder'] );
 	}

@@ -105,9 +105,8 @@ trait PostsSavedBuildForms {
 	 */
 	private static function html( string $html ): \DOMDocument {
 		$document = new \DOMDocument();
-		libxml_use_internal_errors( true );
-		$document->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>' );
-		libxml_clear_errors();
+		// LIBXML_NOERROR, as RendersTheBuilder reads a page: the process's own setting is left as it was (TINT-39).
+		$document->loadHTML( '<?xml encoding="utf-8"?><div>' . $html . '</div>', LIBXML_NOERROR );
 		return $document;
 	}
 }

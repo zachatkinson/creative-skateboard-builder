@@ -324,8 +324,7 @@ trait GraphicReviewFixture {
 	 * @return list<string>
 	 */
 	private function notes( bool $customer ): array {
-		$notes = wc_get_order_notes( array( 'order_id' => $this->order->get_id() ) );
-		return array_values( array_map( static fn( object $note ): string => (string) $note->content, array_filter( $notes, static fn( object $note ): bool => $customer === (bool) $note->customer_note ) ) );
+		return OrderNotes::of( $this->order->get_id(), $customer );
 	}
 
 	/**

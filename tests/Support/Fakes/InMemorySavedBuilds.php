@@ -28,7 +28,7 @@ final class InMemorySavedBuilds implements SavedBuildStore, ErasureMarks {
 	public function of( int $user ): array {
 		// Newest first, and of two saved at one moment the one written last, as the table orders them (`updated_at
 		// DESC, id DESC`, the 1.11.0 release audit's ALL-K-4): a row's place in the list stands for its id.
-		$mine = array_filter( $this->rows, static fn( SavedBuild $build ): bool => $build->user === $user );
+		$mine = $this->mine( $user );
 		$ids  = array_flip( array_keys( $this->rows ) );
 		uksort( $mine, static fn( string $a, string $b ): int => array( $mine[ $b ]->updated, $ids[ $b ] ) <=> array( $mine[ $a ]->updated, $ids[ $a ] ) );
 		return array_slice( array_values( $mine ), 0, self::MOST );
@@ -40,7 +40,17 @@ final class InMemorySavedBuilds implements SavedBuildStore, ErasureMarks {
 	}
 
 	public function count( int $user ): int {
-		return count( $this->of( $user ) );
+		// Every row of the customer's, as the repository counts them, not the most `of()` lists (TINT-30).
+		return count( $this->mine( $user ) );
+	}
+
+	/**
+	 * Every row of the customer's, in no order.
+	 *
+	 * @return array<string, SavedBuild>
+	 */
+	private function mine( int $user ): array {
+		return array_filter( $this->rows, static fn( SavedBuild $build ): bool => $build->user === $user );
 	}
 
 	/**
@@ -66,10 +76,9 @@ final class InMemorySavedBuilds implements SavedBuildStore, ErasureMarks {
 	}
 
 	public function forget( int $user ): int {
-		$mine = $this->of( $user );
-		foreach ( $mine as $build ) {
-			unset( $this->rows[ $build->uuid ] );
-		}
+		// Every row, as the repository deletes them (TINT-30).
+		$mine = $this->mine( $user );
+		$this->rows = array_diff_key( $this->rows, $mine );
 		return count( $mine );
 	}
 

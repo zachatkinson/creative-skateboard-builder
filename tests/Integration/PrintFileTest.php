@@ -39,6 +39,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ImageMagick;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OrderNotes;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnGdEditor;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OwnImagickEditor;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
@@ -658,8 +659,7 @@ final class PrintFileTest extends IntegrationTestCase {
 	 * @return list<string>
 	 */
 	private function notes(): array {
-		$notes = wc_get_order_notes( array( 'order_id' => $this->order->get_id() ) );
-		return array_values( array_map( static fn( object $note ): string => (string) $note->content, array_filter( $notes, static fn( object $note ): bool => ! $note->customer_note ) ) );
+		return OrderNotes::of( $this->order->get_id(), false );
 	}
 
 	/**

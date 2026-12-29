@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
+use CreativeBranding\SkateboardBuilder\Tests\Support\PlainProduct;
 
 /**
  * The release audit's ALL-E4 (D-2982): `WooKits` read the kits, kept their parts' rows and said which slots take a
@@ -30,12 +31,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 final class WooPartSlotsTest extends IntegrationTestCase {
 
 	private static function part( string $name ): int {
-		$product = new \WC_Product_Simple();
-		$product->set_name( $name );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( '50' );
-		$product->save();
-		return $product->get_id();
+		return PlainProduct::of( $name, '50' );
 	}
 
 	public function test_a_parts_slots_are_the_same_asked_of_the_new_class_and_of_the_kits(): void {

@@ -63,6 +63,8 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
 		// includes/wc-template-hooks.php:188 (WooCommerce 11.2.1), which a variable deck's page takes off.
 		add_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button', 20 );
+		// The page's product, set as WooCommerce sets it, so no later test reads this one (TINT-2).
+		unset( $GLOBALS['product'] );
 		parent::tear_down();
 	}
 

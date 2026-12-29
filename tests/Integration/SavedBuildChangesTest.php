@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopperSession;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PostsSavedBuildForms;
@@ -227,7 +228,7 @@ final class SavedBuildChangesTest extends CartTestCase {
 			self::assertSame( array( 'That build can no longer be brought back.' ), self::notices( 'error' ), 'not after them' );
 			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 			// The auditor's 1.0.0 should-fix P2: and the copy is out of the session, read past its 15 minutes.
-			self::assertNull( WC()->session->get( 'cbuild_deleted' ), 'the build is not kept past its Undo' );
+			self::assertNull( WC()->session->get( UndoStore::KEY ), 'the build is not kept past its Undo' );
 		} finally {
 			$this->container()->set( SavedBuildHooks::class, $hooks );
 		}

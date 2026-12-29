@@ -185,8 +185,8 @@ final class ShareCardTest extends CartTestCase {
 		self::assertFalse( $made->keptUncached(), 'with its picture, the page caches as any other' );
 		self::assertSame( 0, $sent );
 
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
+		foreach ( self::pictureFiles() as $file ) {
+			wp_delete_file( $file );
 		}
 		$falls = $this->hooks();
 		$tags  = $this->head( $build, $falls );

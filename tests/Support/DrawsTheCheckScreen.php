@@ -80,7 +80,18 @@ trait DrawsTheCheckScreen {
 	 * @param bool        $nonce  Whether the form's nonce is sent.
 	 */
 	private static function checked( CheckScreen $screen, bool $nonce = true ): string {
-		$_POST['cbuild_action'] = 'check';
+		return self::acted( $screen, 'check', $nonce );
+	}
+
+	/**
+	 * Send one of the page's actions from its form and draw the page: the check, the reindex or the offer (TINT-11).
+	 *
+	 * @param CheckScreen $screen The screen.
+	 * @param string      $action The form's `cbuild_action`.
+	 * @param bool        $nonce  Whether the form's nonce is sent.
+	 */
+	private static function acted( CheckScreen $screen, string $action, bool $nonce = true ): string {
+		$_POST['cbuild_action'] = $action;
 		unset( $_REQUEST['_wpnonce'] );
 		if ( $nonce ) {
 			$_REQUEST['_wpnonce'] = wp_create_nonce( CheckScreen::NONCE );
@@ -136,6 +147,24 @@ trait DrawsTheCheckScreen {
 		$product->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
 		$product->save();
 		return $product;
+	}
+
+	/**
+	 * A variable product kept out of the builder by its own box, and its one priced variation (TINT-12).
+	 *
+	 * @param string $name The product's name.
+	 * @return array{\WC_Product_Variable, \WC_Product_Variation}
+	 */
+	private static function keptVariation( string $name ): array {
+		$parent = new \WC_Product_Variable();
+		$parent->set_name( $name );
+		$parent->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
+		$parent->save();
+		$variation = new \WC_Product_Variation();
+		$variation->set_parent_id( $parent->get_id() );
+		$variation->set_regular_price( '30' );
+		$variation->save();
+		return array( $parent, $variation );
 	}
 
 	/**

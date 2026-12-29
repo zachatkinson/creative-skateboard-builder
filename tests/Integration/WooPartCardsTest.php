@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\UnhookedSave;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -25,12 +26,6 @@ use WC_Product_Variation;
  * the part changes (milestone 4's plan, card data).
  */
 final class WooPartCardsTest extends IntegrationTestCase {
-
-	/**
-	 * When something that fires none of WooCommerce's hooks saves the part: a fixed time later than any run's own
-	 * save, where `time() + 60` read the wall clock (the 1.11.0 audit's ALL-L4-5).
-	 */
-	private const string SAVED_SINCE = '2036-01-01 00:00:00';
 
 	/**
 	 * What a whole-cache cold read of a step's cards asks, however many parts the step has (ALL-L4-4, D-3500).
@@ -241,7 +236,7 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		$this->cards()->cards( array( $deck ) );
 		self::quietly( $deck, '75' );
 		// Saved a minute later by something that fires none of WooCommerce's hooks.
-		$wpdb->update( $wpdb->posts, array( 'post_modified_gmt' => self::SAVED_SINCE ), array( 'ID' => $deck ) );
+		$wpdb->update( $wpdb->posts, array( 'post_modified_gmt' => UnhookedSave::AT ), array( 'ID' => $deck ) );
 		clean_post_cache( $deck );
 		self::assertSame( self::price( 75 ), $this->cards()->cards( array( $deck ) )[ $deck ]['price'] );
 	}

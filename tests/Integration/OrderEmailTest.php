@@ -9,12 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
-use CreativeBranding\SkateboardBuilder\Adapter\WpPictureFiles;
 use CreativeBranding\SkateboardBuilder\Order\CustomerOrderHooks;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ComposesPictures;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
 use WC_Email;
 use WC_Order;
@@ -29,6 +29,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments;
 final class OrderEmailTest extends CartTestCase {
 
 	use ChequeCheckout;
+	use ComposesPictures;
 
 	public function set_up(): void {
 		parent::set_up();
@@ -45,10 +46,7 @@ final class OrderEmailTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		as_unschedule_all_actions( Options::JOB_COMPOSE_PICTURE, array(), Options::QUEUE_GROUP );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/' . WpPictureFiles::FOLDER . '/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
+		self::clearPictures();
 		delete_option( 'woocommerce_feature_email_improvements_enabled' );
 		$this->stopCheques();
 		WC()->session->set( 'order_awaiting_payment', null );

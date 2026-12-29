@@ -29,6 +29,12 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	}
 
 	/**
+	 * What each picture drawn weighs, added to `$bytes` once they are counted, as the adapter adds each file's size
+	 * (TINT-33).
+	 */
+	public int $each = 40000;
+
+	/**
 	 * What was drawn, by name.
 	 *
 	 * @var array<string, Composition>
@@ -65,16 +71,20 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	public function draw( Composition $composition ): ?string {
 		++$this->asked;
 		$this->order[] = 'draw';
-		if ( null === $this->library ) {
-			return self::NO_LIBRARY;
-		}
+		// Nothing to draw is said first, as `WpPictureFiles::draw()` says it (TINT-33).
 		if ( $composition->isEmpty() ) {
 			return self::EMPTY;
+		}
+		if ( null === $this->library ) {
+			return self::NO_LIBRARY;
 		}
 		if ( null !== $this->refuse ) {
 			return $this->refuse;
 		}
 		$this->drawn[ $composition->name() ] = $composition;
+		if ( null !== $this->bytes ) {
+			$this->bytes += $this->each;
+		}
 		return null;
 	}
 

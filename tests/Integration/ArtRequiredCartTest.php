@@ -62,8 +62,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		unset( $_REQUEST['add-to-cart'], $_REQUEST['quantity'], $_SERVER['HTTP_SEC_FETCH_SITE'] );
 		$_POST = array();
 		parent::tear_down();

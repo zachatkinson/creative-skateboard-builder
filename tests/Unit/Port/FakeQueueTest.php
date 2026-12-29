@@ -35,4 +35,13 @@ final class FakeQueueTest extends TestCase {
 		self::assertSame( array( array( 'cbuild_b', array(), 1800000000 ) ), $queue->scheduledDistinct );
 		self::assertSame( 1, $queue->pending( 'cbuild_b', 10 ) );
 	}
+
+	// TINT-26: the port's "pending or running", as `as_has_scheduled_action()` counts both.
+	public function test_an_action_running_now_is_pending(): void {
+		$queue = new FakeQueue();
+		self::assertFalse( $queue->isPending( 'cbuild_a' ) );
+		$queue->running['cbuild_a'] = true;
+		self::assertTrue( $queue->isPending( 'cbuild_a' ) );
+		self::assertFalse( $queue->isPending( 'cbuild_b' ) );
+	}
 }

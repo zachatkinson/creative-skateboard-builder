@@ -49,8 +49,7 @@ final class GraphicSignInTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		wp_set_current_user( 0 );
 		parent::tear_down();
 	}
