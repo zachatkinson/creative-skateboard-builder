@@ -295,5 +295,3 @@ describe( 'wheels of a pack', () => {
 		expect( wheels( made, { load } )?.children ?? [] ).toHaveLength( 4 );
 	} );
 } );
-
-// L1-8 (D-1953, D-1860): the bearings the build counts, in each wheel's two seats, in their photo's colour.

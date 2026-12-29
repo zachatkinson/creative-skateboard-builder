@@ -2,7 +2,12 @@
  * See it at real size (milestone 16): the button in the open 3D view, on a device whose own test says it can. Here: when the button shows, hides and sits in view, and the requests it makes.
  */
 import { withLook } from './support/look';
-import { shiftsOf, movedSaid, recordShifts } from './support/shifts';
+import {
+	shiftsOf,
+	movedSaid,
+	recordShifts,
+	measuresShifts,
+} from './support/shifts';
 import type { BrowserContextOptions } from '@playwright/test';
 import { probing, still } from './support/probe';
 import { expect, expectedWarnings, test } from './support/test';
@@ -101,11 +106,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await quickLooks( page );
 		// Asked before the page opens: what the engine reports is the same on a blank page (D-3775).
 		test.skip(
-			! ( await page.evaluate( () =>
-				PerformanceObserver.supportedEntryTypes?.includes(
-					'layout-shift'
-				)
-			) ),
+			! ( await measuresShifts( page ) ),
 			'Only Chromium reports layout shifts.'
 		);
 		await page.goto( build( fixture().three.page ) );

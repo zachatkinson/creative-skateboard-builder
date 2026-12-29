@@ -91,7 +91,7 @@ test.describe( "The builder's store, before its regions are hydrated (#93)", () 
 						'x-creative-test': '1',
 					},
 				} );
-				// Fixed wait: the state answer is held 300 ms, as a slow site gives it; the span is the case.
+				// Fixed wait: the builder's script is held 300 ms, as a slow site gives it; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, 300 ) );
 				await route.fulfill( { response } );
 			} );

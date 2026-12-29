@@ -1,6 +1,7 @@
 import { test, expect } from './support/test';
 import { axe } from './support/axe';
 import { wp } from './support/cli';
+import { php, phpValue } from './support/php';
 import { login } from './support/login';
 
 /**
@@ -194,11 +195,15 @@ test.describe( "WooCommerce Home's task", () => {
 	} );
 
 	test.afterAll( () => {
+		// Put back through PHP, as a value, so a stored profile with an apostrophe in it can't break a shell's quoting
+		// and leave WooCommerce's options changed (TJS-20).
 		for ( const [ option, value ] of kept ) {
-			wp(
+			php(
 				null === value
-					? `option delete ${ option }`
-					: `option update ${ option } '${ value.trim() }' --format=json`
+					? `delete_option( ${ phpValue( option ) } );`
+					: `update_option( ${ phpValue( option ) }, ${ phpValue(
+							JSON.parse( value ) as unknown
+						) } );`
 			);
 		}
 	} );

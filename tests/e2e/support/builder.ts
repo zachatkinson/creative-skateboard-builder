@@ -6,7 +6,7 @@
 import { builderFixture, partId } from './fixture';
 import { kitSettings } from './kit-settings';
 import { signedIn } from './login';
-import { php } from './php';
+import { phpIndexed } from './php';
 import { STATE, answerDrawn } from './state';
 import {
 	test,
@@ -260,9 +260,8 @@ export async function moveTo(
  * @param code The PHP.
  */
 export function runPhp( code: string ): void {
-	php(
-		`$cbuild_index = static function ( WC_Product $p ): void { $p->save(); CreativeBranding\\SkateboardBuilder\\Plugin::container()->get( CreativeBranding\\SkateboardBuilder\\Service\\SpecIndexer::class )->index( $p->get_id() ); };\n${ code }`
-	);
+	// php.ts's own, written once there (TJS-30).
+	phpIndexed( code );
 }
 
 /**

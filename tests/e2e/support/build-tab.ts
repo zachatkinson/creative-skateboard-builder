@@ -80,8 +80,6 @@ export function openBoxes(): void {
 	test.beforeEach( () => {
 		openProductBoxes( 'build-tab-kit' );
 	} );
-
-	// With no script, WooCommerce's product data box shows no tab, and the Build tab's form is posted as the server drew it:
 }
 
 export function scriptOnly(): void {

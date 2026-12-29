@@ -461,8 +461,10 @@ async function largeText( at: string ): Promise< {
 			parseFloat( padded.paddingRight )
 		);
 	};
-	// What sticks over the page, or lies over it, is drawn over the words under it as the page scrolls, by design.
-	const layered = ( one: Element ): boolean => {
+	// What sticks over the page, or lies over it, is drawn over the words under it as the page scrolls, by design: a
+	// word is compared with the words of its own layer, that sticky or fixed box's or the page's, so the bar's words
+	// are still read against each other (TJS-12).
+	const layerOf = ( one: Element ): Element | null => {
 		for (
 			let up: Element | null = one;
 			up && up !== builder;
@@ -473,10 +475,10 @@ async function largeText( at: string ): Promise< {
 					getComputedStyle( up ).position
 				)
 			) {
-				return true;
+				return up;
 			}
 		}
-		return false;
+		return null;
 	};
 	// What is read and not shown is clipped to nothing (%cbuild-hidden), and its words with it: Firefox gives the
 	// picture's hidden caption's spans their one line's width, 2,500 px, inside the 1 px box that clips them (CI run
@@ -518,7 +520,7 @@ async function largeText( at: string ): Promise< {
 				) } to ${ Math.round( one.getBoundingClientRect().right ) }`
 		);
 	const broken: string[] = [];
-	const lines: { box: DOMRect; of: Element }[] = [];
+	const lines: { box: DOMRect; of: Element; layer: Element | null }[] = [];
 	const walker = document.createTreeWalker( builder, NodeFilter.SHOW_TEXT );
 	for ( let node = walker.nextNode(); node; node = walker.nextNode() ) {
 		const of = node.parentElement!;
@@ -543,9 +545,8 @@ async function largeText( at: string ): Promise< {
 			if ( tops.size > 1 && long <= line( of ) ) {
 				broken.push( `${ at }: "${ word[ 0 ] }" in ${ said( of ) }` );
 			}
-			if ( ! layered( of ) ) {
-				lines.push( ...boxes.map( ( box ) => ( { box, of } ) ) );
-			}
+			const layer = layerOf( of );
+			lines.push( ...boxes.map( ( box ) => ( { box, of, layer } ) ) );
 		}
 	}
 	// Two words of different elements, neither inside the other, drawn over each other: by more than a pixel across,
@@ -555,6 +556,7 @@ async function largeText( at: string ): Promise< {
 	lines.forEach( ( one, at1 ) => {
 		for ( const two of lines.slice( at1 + 1 ) ) {
 			if (
+				one.layer === two.layer &&
 				one.of !== two.of &&
 				! one.of.contains( two.of ) &&
 				! two.of.contains( one.of ) &&

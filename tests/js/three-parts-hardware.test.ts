@@ -25,6 +25,7 @@ import { SLOTS, type Scene } from '../../assets/src/builder/three/scene';
 import { scene } from './support/scene';
 import { look, meshes, none } from './support/three-parts';
 
+// L1-8 (D-1953, D-1860): the bearings the build counts, in each wheel's two seats, in their photo's colour.
 describe( 'bearings', () => {
 	const bearing = ( group: Group | null ): Mesh[] =>
 		meshes( group ).filter( ( one ) => 'bearing' === one.name );

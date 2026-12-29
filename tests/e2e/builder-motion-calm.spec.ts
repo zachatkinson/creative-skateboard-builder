@@ -62,6 +62,9 @@ test.describe( 'Motion', () => {
 		} );
 	}
 
+	/** The moments that play under calm: each of these fades (motion.ts's `play`). */
+	const PLAYS = [ 'deck', 'trucks', 'wheels', 'swapped', 'grip', 'turn' ];
+
 	// Every moment in the spec's table, not the deck and the step alone, is a fade under both calm modes, and Add to
 	// cart plays no move of its own: the Mini-Cart's count changing is the moment (M11 audit, finding 2).
 	for ( const calm of [ 'reduced motion', 'subtle' ] as const ) {
@@ -89,6 +92,15 @@ test.describe( 'Motion', () => {
 				await act();
 				await expect( builder ).toHaveAttribute( 'aria-busy', 'false' );
 				const { animations } = await seen( page );
+				// A moment that plays is seen to play, as a fade, so a calm one dropped is not passed as faded: the
+				// loop below reads nothing where nothing played (TJS-3). The step is a view transition, the removed
+				// part's photos are put in place at once (boxes.ts), and Add to cart plays nothing.
+				if ( PLAYS.includes( name ) ) {
+					expect(
+						moment( animations, `cbuild-${ name }` ).length,
+						`${ name } fades`
+					).toBeGreaterThanOrEqual( 1 );
+				}
 				await test.step( name, () => faded( animations ) );
 				if ( 'cart' === name ) {
 					expect(
