@@ -31,10 +31,10 @@ final class SavedBuildBack {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param Closure(): MyBuildsView $view  My builds' rows, built when asked.
-	 * @param Clock                   $clock The clock.
+	 * @param Closure(SavedBuild): ?string $open  Where My builds opens a build, `MyBuildsView::open()`.
+	 * @param Clock                        $clock The clock.
 	 */
-	public function __construct( private Closure $view, private Clock $clock ) {}
+	public function __construct( private Closure $open, private Clock $clock ) {}
 
 	/**
 	 * The address: the build at its kit's review, as the customer's, or null where My builds opens it nowhere.
@@ -48,7 +48,7 @@ final class SavedBuildBack {
 	 */
 	public function at( int $kit, array $picks, bool $assembly, string $uuid ): ?string {
 		$now = $this->clock->now();
-		$at  = ( $this->view )()->open( new SavedBuild( $uuid, get_current_user_id(), $kit, $picks, $assembly, '', $now, $now ) );
+		$at  = ( $this->open )( new SavedBuild( $uuid, get_current_user_id(), $kit, $picks, $assembly, '', $now, $now ) );
 		return null === $at || '' !== $uuid ? $at : remove_query_arg( MyBuildsView::PARAM, $at );
 	}
 }

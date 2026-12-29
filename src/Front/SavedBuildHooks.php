@@ -343,7 +343,7 @@ final class SavedBuildHooks implements Hookable {
 			$this->undo(),
 			null === $kept ? null : fn( int $user, string $uuid ): string => $kept()->saving( ( $this->saved )()->find( $user, $uuid )?->art ),
 			// A save refused goes back to the kit's review, the address My builds opens a build at (ROT-F-201, D-4139).
-			( new SavedBuildBack( $this->view, $this->clock ) )->at( ... )
+			( new SavedBuildBack( fn( $build ): ?string => ( $this->view )()->open( $build ), $this->clock ) )->at( ... )
 		) )->answer();
 	}
 

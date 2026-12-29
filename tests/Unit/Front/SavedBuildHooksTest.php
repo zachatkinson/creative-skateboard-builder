@@ -110,6 +110,6 @@ final class SavedBuildHooksTest extends TestCase {
 		$code = SourceCode::code( 'src/Front/SavedBuildHooks.php' );
 		self::assertStringNotContainsString( 'new SavedBuild(', $code );
 		self::assertStringNotContainsString( 'remove_query_arg(', $code );
-		self::assertStringContainsString( '( new SavedBuildBack( $this->view, $this->clock ) )->at( ... )', $code );
+		self::assertStringContainsString( '( new SavedBuildBack( fn( $build ): ?string => ( $this->view )()->open( $build ), $this->clock ) )->at( ... )', $code );
 	}
 }
