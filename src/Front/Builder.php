@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
@@ -106,6 +107,14 @@ final class Builder {
 	 * @var CartArts|null
 	 */
 	private ?CartArts $carts = null;
+
+	/**
+	 * Whether the cart holds a deck bought alone with a graphic, by its token, for the review's takeover words (from
+	 * 1.14.0, #415).
+	 *
+	 * @var (Closure(string): bool)|null
+	 */
+	private ?Closure $alone = null;
 
 	/**
 	 * Constructor.
@@ -220,6 +229,21 @@ final class Builder {
 	}
 
 	/**
+	 * The builder with what tells it the cart holds a deck bought alone with the build's graphic, which the review's
+	 * words say the add takes over (#415, D-4077). Only this release's container calls it (D-208); a builder given none
+	 * says no takeover, so no request without WooCommerce's cart reaches it (the 1.14.0 whole read's SRV-86).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param Closure(string): bool $alone Whether the cart holds one, by the graphic's token (`Cart\AloneInCart::of()`).
+	 */
+	public function withAlone( Closure $alone ): self {
+		$builder        = clone $this;
+		$builder->alone = $alone;
+		return $builder;
+	}
+
+	/**
 	 * What the builder shows at an address, or null when the shop has no such kit.
 	 *
 	 * @since 0.6.0
@@ -263,7 +287,7 @@ final class Builder {
 		$answer             = $this->writer->of( $state, $link );
 		$view               = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '', $fit );
 		// The view's parts the container gives this builder, each where its release's container gave it (D-208).
-		$view = ( new BuilderExtras( $this->guided, $this->scene, $this->graphic, $this->proof ) )->onto( $view, $state, $answer, $link, $base, $choosing );
+		$view = ( new BuilderExtras( $this->guided, $this->scene, $this->graphic, $this->proof ) )->onto( $view, $state, $answer, $link, $base, $choosing, $this->alone );
 		return array(
 			'state'  => $state,
 			'answer' => $answer,

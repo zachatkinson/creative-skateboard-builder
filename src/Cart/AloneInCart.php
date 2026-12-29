@@ -18,11 +18,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * #415 (D-4077): a complete added with a graphic takes over the lines of decks bought alone with it (D-3810,
  * `DeckAloneTakeOver`), and the builder says so as the add is done, where the cart holds one. A class of its own, as
- * the classes that shipped before it gain no member (D-1351).
+ * the classes that shipped before it gain no member (D-1351). Named `AloneHeld` until the 1.14.0 whole read's SRV-66, as
+ * "held" in the cart's classes means a build held back. The builder is given `of()` by the container (SRV-86).
  *
  * @since 1.14.0
  */
-final class AloneHeld {
+final class AloneInCart {
 
 	/**
 	 * Whether the cart holds a deck bought alone with the graphic.
