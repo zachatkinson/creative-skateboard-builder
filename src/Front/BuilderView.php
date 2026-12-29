@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\AnswerLines;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ErrorsView;
@@ -127,9 +128,7 @@ final class BuilderView {
 	private static function lines( array $answer ): array {
 		$counted = array();
 		$lines   = array();
-		foreach ( Cast::items( Cast::map( $answer['total'] ?? null )['lines'] ?? null ) as $line ) {
-			$line                     = Cast::map( $line );
-			$slot                     = Cast::str( $line['slot'] ?? null );
+		foreach ( AnswerLines::of( $answer ) as $slot => $line ) {
 			$counted[ $slot ]         = Cast::int( $line['part'] ?? null );
 			$lines[ $slot ]           = $line;
 			$lines[ $slot ]['amount'] = Cast::str( Cast::map( $line['total'] ?? null )['text'] ?? null );
