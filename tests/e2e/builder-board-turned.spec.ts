@@ -4,7 +4,13 @@
 import { withLook } from './support/look';
 import { stateAnswered } from './support/state';
 import { test, expect, type Locator, WAIT_POLLING } from './support/test';
-import { fixture, id, linkTo, heading } from './support/builder';
+import {
+	fixture,
+	id,
+	linkTo,
+	heading,
+	startFromStreet,
+} from './support/builder';
 import { picture, top, topSide, under } from './support/builder-board';
 
 test.describe( 'The board turned over', () => {
@@ -31,10 +37,7 @@ test.describe( 'The board turned over', () => {
 			if ( 'review' === at ) {
 				await page.goto( fixture().page );
 				// With the script a ready build opens in place, with no page load.
-				await page
-					.locator( '.cbuild-presets' )
-					.getByRole( 'button', { name: 'Start from Street' } )
-					.click();
+				await startFromStreet( page ).click();
 				await expect( heading( page ) ).toHaveText(
 					/: Check your build$/
 				);
@@ -399,10 +402,7 @@ test.describe( 'The board turned over', () => {
 				);
 				// The preset's answer waited for as long as it takes, then the review it draws (#227).
 				await stateAnswered( page, () =>
-					page
-						.locator( '.cbuild-presets' )
-						.getByRole( 'button', { name: 'Start from Street' } )
-						.click()
+					startFromStreet( page ).click()
 				);
 				await expect( heading( page ) ).toHaveText(
 					/: Check your build$/

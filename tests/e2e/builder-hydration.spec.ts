@@ -10,6 +10,7 @@ import {
 	choose,
 	ride,
 	settled,
+	startFromStreet,
 } from './support/builder';
 
 /**
@@ -334,10 +335,7 @@ test.describe( 'Every control a name of its own (P11)', () => {
 			const twice = ( list: string[] ) =>
 				list.filter( ( name, at ) => list.indexOf( name ) !== at );
 			expect( twice( await names() ) ).toEqual( [] );
-			await page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click();
+			await startFromStreet( page ).click();
 			await expect( heading( page ) ).toHaveText(
 				'Step 7 of 7: Check your build'
 			);

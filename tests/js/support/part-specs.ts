@@ -97,10 +97,8 @@ export function clicks(): string[] {
 	return seen;
 }
 
-// Where focus is, asked of the page the fixture drew.
-export function focus(): Element | null {
-	return document.body.ownerDocument.activeElement;
-}
+// Where focus is, asked of the page the fixture drew: build-tab.ts's, written once (TJS-30).
+export { focus } from './build-tab';
 
 export const scrolled: Array< [ Element, unknown ] > = [];
 

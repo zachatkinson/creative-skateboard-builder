@@ -1,5 +1,9 @@
 import { test, expect, Locator, Page } from './test';
-import { editProduct, updateProduct } from './product-editor';
+import {
+	editProduct,
+	tab as productTab,
+	updateProduct,
+} from './product-editor';
 import { openProductBoxes } from './cli';
 
 export const PANEL = '#cbuild_build';
@@ -10,33 +14,9 @@ export const edit = ( page: Page ) =>
 
 export const update = updateProduct;
 
-// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
-// lands on Product data's heading as the page moves shuts the box (#282, D-2454), so the box is opened first, on each
-// try, and the link is pressed once it has stopped moving.
+// The Build tab, opened as product-editor.ts's tab() opens any of Product data's tabs (#282, D-2454).
 export async function tab( page: Page ) {
-	const toggle = page.locator(
-		'#woocommerce-product-data .handle-actions .handlediv'
-	);
-	const link = page.locator( `a[href="${ PANEL }"]` );
-	await page.waitForLoadState( 'load' );
-	await expect( async () => {
-		if ( 'false' === ( await toggle.getAttribute( 'aria-expanded' ) ) ) {
-			await toggle.click();
-		}
-		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'true', {
-			timeout: 2000,
-		} );
-		const before = await link.boundingBox();
-		await page.evaluate(
-			() =>
-				new Promise( ( done ) =>
-					requestAnimationFrame( () => requestAnimationFrame( done ) )
-				)
-		);
-		expect( await link.boundingBox() ).toEqual( before );
-		await link.click();
-		await expect( page.locator( PANEL ) ).toBeVisible( { timeout: 2000 } );
-	} ).toPass();
+	await productTab( page, PANEL );
 }
 
 export async function type( page: Page, id: string | Locator, text: string ) {

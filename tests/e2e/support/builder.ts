@@ -342,3 +342,15 @@ export function setSpecs(
 ): void {
 	runPhp( specsCode( sku, values ) );
 }
+
+/**
+ * The start's Start from Street, the ready build most specs begin from: one locator, where 13 specs each wrote it
+ * (the 1.14.0 audit's TJS-30).
+ *
+ * @param page The page.
+ */
+export function startFromStreet( page: Page ): Locator {
+	return page
+		.locator( '.cbuild-presets' )
+		.getByRole( 'button', { name: 'Start from Street' } );
+}

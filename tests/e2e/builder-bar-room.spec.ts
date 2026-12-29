@@ -1,3 +1,4 @@
+import { twoFrames } from './support/shifts';
 import { fullBuild } from './support/builds';
 import { fixture, linkTo } from './support/builder';
 import { deckStep } from './support/graphic-editor';
@@ -46,12 +47,7 @@ async function ends( page: Page, scripted: boolean ): Promise< End[] > {
 	// The sizes the script keeps are written the frame after a change: two frames, and they are in. Without the script
 	// the page answers no promise, and there is nothing to wait for.
 	if ( scripted ) {
-		await page.evaluate(
-			() =>
-				new Promise( ( done ) =>
-					requestAnimationFrame( () => requestAnimationFrame( done ) )
-				)
-		);
+		await twoFrames( page );
 	}
 	return page.evaluate( () => {
 		const bar = document.querySelector( '.cbuild-bar' )!;

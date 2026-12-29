@@ -1,4 +1,5 @@
-import { builderFixture, threeKitAtWheels } from './support/fixture';
+import { atWheels } from './support/builds';
+import { builderFixture } from './support/fixture';
 import { clockTaken, holdState, pastLimit } from './support/state';
 import { withLook } from './support/look';
 import path from 'node:path';
@@ -298,7 +299,7 @@ test.describe( 'The builder in French', () => {
 		await immersive( page );
 		// Asked before the page opens (D-3775, TJS-22).
 		await needsWebGL( page, 'the 3D view never shows' );
-		await page.goto( threeKitAtWheels() );
+		await page.goto( atWheels( builderFixture().three.page ) );
 		await page.getByRole( 'button', { name: 'Voir en 3D' } ).click();
 		const ar = page.getByRole( 'button', {
 			name: 'La voir en vraie grandeur',

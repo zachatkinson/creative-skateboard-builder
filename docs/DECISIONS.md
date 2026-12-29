@@ -1690,6 +1690,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4194 · Wave B2b's Infection reds: seven calls into WordPress left out, the rest killed or taken away · 2026-12-28](decisions/D-4194.md)
 - [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](decisions/D-4196.md)
 - [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](decisions/D-4197.md)
+- [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](decisions/D-4226.md)
 
 ### Releases and the repository
 
@@ -2754,4 +2755,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4167 to D-4169
 - D-4198 to D-4224
-- D-4226 to D-4229
+- D-4227 to D-4229

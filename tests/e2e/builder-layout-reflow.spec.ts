@@ -4,7 +4,13 @@
 import type { Page } from '@playwright/test';
 import { fullBuild } from './support/builds';
 import { test, expect } from './support/test';
-import { fixture, id, linkTo, heading } from './support/builder';
+import {
+	fixture,
+	id,
+	linkTo,
+	heading,
+	startFromStreet,
+} from './support/builder';
 import { overflows, threeSteps } from './support/builder-layout';
 import { shelf } from './support/shelf';
 
@@ -110,10 +116,7 @@ test.describe( "The builder's styles", () => {
 		await page.setViewportSize( { width: 320, height: 640 } );
 		await page.goto( fixture().page );
 		expect( await overflows( page ) ).toEqual( [] );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);
@@ -132,10 +135,7 @@ test.describe( "The builder's styles", () => {
 			expect( await overflows( page ), link ).toEqual( [] );
 		}
 		await page.goto( fixture().page );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);

@@ -20,6 +20,7 @@ import {
 	isRoute,
 	mark,
 	stayed,
+	startFromStreet,
 } from './support/builder';
 import { beforeEachStoreTest, pickDeckHeld } from './support/builder-store';
 
@@ -556,10 +557,7 @@ test.describe( 'The builder with JavaScript', () => {
 					);
 				} );
 			}
-			await page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click();
+			await startFromStreet( page ).click();
 			await expect( heading( page ) ).toHaveText(
 				'Step 7 of 7: Check your build'
 			);
