@@ -2265,7 +2265,7 @@ msgstr[1] "%1$s étapes sur %2$s faites"
 
 #: src/Admin/Overview/SetupTask.php:66
 msgid "Set up the skateboard builder"
-msgstr "Configurer le configurateur de planches"
+msgstr "Mettre en place le configurateur de planches"
 
 #: src/Admin/Overview/SetupTask.php:75
 msgid "Make a kit, give each slot its parts and put the builder on a page. The builder's Overview ticks off each step as the shop does it."
@@ -8803,7 +8803,7 @@ msgstr "Ajouter un ensemble"
 
 #: templates/admin/overview.php:47
 msgid "Set up the builder"
-msgstr "Configurer le configurateur"
+msgstr "Mettre en place le configurateur"
 
 #: templates/admin/overview.php:56
 msgid "Not done yet"
