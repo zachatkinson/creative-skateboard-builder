@@ -410,18 +410,19 @@ test.describe( '3D view (milestone 14)', () => {
 			page.getByRole( 'group', { name: 'Tricks' } )
 		).toHaveCount( 0 );
 		const before = await frames( page );
-		const played = await page.evaluate( () => {
-			const probed = (
-				window as Window & {
-					cbuildProbe?: {
-						play: ( trick: unknown ) => Promise< boolean >;
-						tricks: Record< string, unknown >;
-					};
-				}
-			 ).cbuildProbe!;
-			return probed.play( probed.tricks.ollie );
-		} );
-		expect( played ).toBe( false );
+		const play = () =>
+			page.evaluate( () => {
+				const probed = (
+					window as Window & {
+						cbuildProbe?: {
+							play: ( trick: unknown ) => Promise< boolean >;
+							tricks: Record< string, unknown >;
+						};
+					}
+				 ).cbuildProbe!;
+				return probed.play( probed.tricks.ollie );
+			} );
+		expect( await play(), 'reduced motion plays no trick' ).toBe( false );
 		// Fixed wait: a trick refused draws nothing over a span a trick would draw through.
 		await page.waitForTimeout( 1000 );
 		expect( await frames( page ) ).toBe( before );
@@ -440,5 +441,7 @@ test.describe( '3D view (milestone 14)', () => {
 			.locator( '.cbuild' )
 			.evaluate( ( root ) => root.classList.add( 'cbuild--subtle' ) );
 		await expect( page.locator( '.cbuild-3d__tricks' ) ).toBeHidden();
+		// And none plays under it, asked as under reduced motion (TJS-26).
+		expect( await play(), 'Motion subtle plays no trick' ).toBe( false );
 	} );
 } );

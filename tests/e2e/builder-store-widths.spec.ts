@@ -185,9 +185,17 @@ test.describe( 'The builder with JavaScript', () => {
 		await page.keyboard.press( 'Enter' );
 		await expect( toggle ).not.toHaveText( before ?? '' );
 		await expect( toggle ).toBeFocused();
+		// The status says the build and its new total, the bar's amount, not just any number (TJS-26).
+		const amount = (
+			( await page
+				.locator( '.cbuild-bar__amount > span' )
+				.first()
+				.textContent() ) ?? ''
+		).trim();
+		expect( amount, 'the bar shows a total' ).toMatch( /\d/ );
 		await expect(
 			page.locator( '.cbuild' ).getByRole( 'status' )
-		).toContainText( /\d/ );
+		).toContainText( amount );
 		expect( await stayed( page ) ).toBe( true );
 	} );
 

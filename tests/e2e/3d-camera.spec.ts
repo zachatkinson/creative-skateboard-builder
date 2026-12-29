@@ -209,6 +209,12 @@ test.describe( '3D view (milestone 14)', () => {
 			close.below,
 			'the close-up: the wheels clear of the foot'
 		).toBeGreaterThan( 0 );
+		// And it is close: the board fills more of the canvas's width than Side's, which keeps the nose and the tail
+		// inside it (TJS-26).
+		expect(
+			close.before + close.after,
+			`the close-up runs wider than Side: ${ close.before } and ${ close.after } px clear, against ${ side.before } and ${ side.after }`
+		).toBeLessThan( side.before + side.after );
 	} );
 
 	// F49 (#188, Cowork's review of 1.4.0; D-589): a turn by a step and a zoom were a drag, a pinch, the wheel or the

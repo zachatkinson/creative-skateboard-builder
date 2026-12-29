@@ -382,6 +382,22 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 		await page.setViewportSize( { width: 1280, height: 800 } );
 		await page.goto( fixture().page );
 		const panel = page.locator( '.cbuild__body' );
+		// Both scroll, the panel and the page: where either did not, "stays at its end" and "goes on to the page" read
+		// nothing (TJS-26).
+		expect(
+			await panel.evaluate(
+				( box ) => box.scrollHeight > box.clientHeight
+			),
+			'the panel scrolls'
+		).toBe( true );
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollHeight >
+					document.documentElement.clientHeight
+			),
+			'the page scrolls'
+		).toBe( true );
 		await panel.evaluate( ( box ) => ( box.scrollTop = box.scrollHeight ) );
 		const at = ( await panel.boundingBox() )!;
 		await page.mouse.move( at.x + at.width / 2, at.y + at.height / 3 );
