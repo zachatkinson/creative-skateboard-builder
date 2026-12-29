@@ -1664,7 +1664,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - What the guided start recommends from a shopper's answers, after the kit's settings: `width`, the deck width its ready builds are made at, from the kit's width guide (the in-stock deck width nearest the middle of the shoe size's row), and `wheels`, with `from` and `to`, the wheel sizes from the kit's `wheel_guide` for where they skate.
 - Each size is written as the build link writes a width, a number and its unit, such as `8.25in` or `54mm`; an empty `width` is any width, an empty `wheels.from` any wheel and an empty `wheels.to` any from `from` up.
 - `$answers` has `shoe` (the width guide's row, counted from 0, or null), `style` (or null) and `budget` (a whole amount, or null).
-- The builds are then made at the answer, from parts in stock that pass the fit engine (D-401); a size that does not read is left out, so the builds take any.
+- The builds are then made at the answer, from parts in stock that pass the fit engine (D-401); a size that does not read is left out, so the builds take any. From 1.14.0 a `wheels.to` below `wheels.from` is left out too, so the wheels run from `from` up (the 1.14.0 rotation's ROT-D-4).
 - Asked once each time the answers are sent, never cached.
 
 #### Detail of cbuild_help_me_choose
