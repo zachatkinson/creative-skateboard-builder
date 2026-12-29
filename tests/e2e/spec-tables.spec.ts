@@ -12,7 +12,7 @@ import { login } from './support/login';
  * whose narrowest is never wider and a size twice refused there. axe-clean in each state.
  */
 
-const PAGE = '/wp-admin/admin.php?page=cbuild';
+const PAGE = '/wp-admin/admin.php?page=cbuild&tab=tables';
 const REGION = '#wpbody-content .wrap';
 const NAME = 'Browser test chart';
 

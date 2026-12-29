@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 use function is_array;
 use function is_string;
-use function strlen;
 
 /**
  * Which product attribute feeds which spec, and the unit its values are written in: the deck's width comes from the
@@ -27,7 +26,7 @@ final readonly class AttributeMap {
 	 * The longest attribute name kept: a taxonomy's name is at most 32 characters, and a product's own attribute is
 	 * a label a shop typed.
 	 */
-	public const int MAX_NAME = 190;
+	public const int MAX_NAME = NameLength::MOST;
 
 	/**
 	 * Constructor.
@@ -53,7 +52,7 @@ final readonly class AttributeMap {
 		$attribute = $line['attribute'] ?? null;
 		$name      = $line['spec'] ?? null;
 		$spec      = is_string( $name ) ? SpecKey::tryFrom( $name ) : null;
-		if ( ! is_string( $attribute ) || '' === $attribute || strlen( $attribute ) > self::MAX_NAME || null === $spec ) {
+		if ( ! is_string( $attribute ) || '' === $attribute || NameLength::over( $attribute ) || null === $spec ) {
 			return null;
 		}
 		$given = $line['unit'] ?? null;

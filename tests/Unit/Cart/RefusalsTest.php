@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartNames;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -103,8 +104,8 @@ final class RefusalsTest extends TestCase {
 
 	public function test_a_refusal_with_no_problem_is_its_one_reason_and_reads_no_kit(): void {
 		$read = $this->kits->read;
-		self::assertSame( array( 'This build is no longer sold. Nothing was added to the cart.' ), $this->refusals->sentences( self::KIT, Verdict::refused( CartRefusal::KitNotFound ) ) );
-		self::assertSame( array( 'This build cannot be priced at the moment. Nothing was added to the cart.' ), $this->refusals->sentences( self::KIT, Verdict::refused( CartRefusal::NoPrice ) ) );
+		self::assertSame( array( 'This build is no longer sold. Nothing was added to the cart. Start another build from the shop.' ), $this->refusals->sentences( self::KIT, Verdict::refused( CartRefusal::KitNotFound ) ) );
+		self::assertSame( array( 'This build cannot be priced at the moment. Nothing was added to the cart. Try again in a moment.' ), $this->refusals->sentences( self::KIT, Verdict::refused( CartRefusal::NoPrice ) ) );
 		self::assertSame( $read, $this->kits->read );
 	}
 
@@ -144,5 +145,11 @@ final class RefusalsTest extends TestCase {
 			Refusals::problems( self::wrong() )
 		);
 		self::assertSame( array(), Refusals::problems( Verdict::refused( CartRefusal::NoBuild ) ) );
+	}
+
+	// The 1.14.0 whole read's SRV-82: two msgids opened with the same sentence.
+	public function test_the_held_builds_lead_is_written_once(): void {
+		self::assertSame( 1, substr_count( SourceCode::code( 'src/Cart/Refusals.php' ), "'%s cannot be bought as it is now." ) );
+		self::assertStringContainsString( "'%s cannot be bought as it is now.'", SourceCode::code( 'src/Cart/Refusals.php' ) );
 	}
 }

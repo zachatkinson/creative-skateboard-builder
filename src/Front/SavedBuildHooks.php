@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -304,10 +305,7 @@ final class SavedBuildHooks implements Hookable {
 	 */
 	public function styles(): void {
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( self::ENDPOINT ) ) {
-			// A handle with no file: WordPress prints what is added to it and asks for nothing (as the carts' styles).
-			wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-			wp_add_inline_style( self::STYLE, Inline::text( Inline::MY_BUILDS_STYLES ) );
-			wp_enqueue_style( self::STYLE );
+			InlineStyle::add( self::STYLE, Inline::text( Inline::MY_BUILDS_STYLES ) );
 		}
 	}
 
@@ -343,7 +341,9 @@ final class SavedBuildHooks implements Hookable {
 		return ( new SavedBuildForms(
 			$this->saved,
 			$this->undo(),
-			null === $kept ? null : fn( int $user, string $uuid ): string => $kept()->saving( ( $this->saved )()->find( $user, $uuid )?->art )
+			null === $kept ? null : fn( int $user, string $uuid ): string => $kept()->saving( ( $this->saved )()->find( $user, $uuid )?->art ),
+			// A save refused goes back to the kit's review, the address My builds opens a build at (ROT-F-201, D-4139).
+			( new SavedBuildBack( fn( $build ): ?string => ( $this->view )()->open( $build ), $this->clock ) )->at( ... )
 		) )->answer();
 	}
 

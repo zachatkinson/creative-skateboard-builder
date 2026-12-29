@@ -64,12 +64,14 @@ final class BuilderHooks implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param Closure(): SpecTablesScreen $tables Builds the Spec tables screen.
-	 * @param Closure(): ImportScreen     $import Builds the Import and export screen.
-	 * @param Closure(): CheckScreen      $check  Builds the Catalogue check's screen.
+	 * @param Closure(): SpecTablesScreen      $tables Builds the Spec tables screen.
+	 * @param Closure(): ImportScreen          $import Builds the Import and export screen.
+	 * @param Closure(): CheckScreen           $check  Builds the Catalogue check's screen.
+	 * @param (Closure(): OverviewScreen)|null $overview @since 1.14.0. Builds the Overview (#391, D-4073); null where
+	 *                                                  1.13.0's container built the hooks.
 	 */
-	public function __construct( Closure $tables, Closure $import, Closure $check ) {
-		$this->request = new BuilderRequest( $tables, $import, $check );
+	public function __construct( Closure $tables, Closure $import, Closure $check, ?Closure $overview = null ) {
+		$this->request = new BuilderRequest( $tables, $import, $check, $overview );
 	}
 
 	/**
@@ -77,14 +79,16 @@ final class BuilderHooks implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param string $current The tab being drawn: '' for Spec tables.
+	 * @param string $current The tab being drawn: one of `BuilderTabs`' or `TAB_*`.
 	 * @return list<array{label: string, url: string, current: bool}>
 	 */
 	public static function tabs( string $current ): array {
+		// From 1.14.0 the Overview first, at the page's own address, and Spec tables at `tab=tables` (#391, D-4073).
 		$tabs = array(
-			''               => __( 'Spec tables', 'creative-skateboard-builder' ),
-			self::TAB_IMPORT => __( 'Import and export', 'creative-skateboard-builder' ),
-			self::TAB_CHECK  => __( 'Catalogue check', 'creative-skateboard-builder' ),
+			BuilderTabs::OVERVIEW => __( 'Overview', 'creative-skateboard-builder' ),
+			BuilderTabs::TABLES   => __( 'Spec tables', 'creative-skateboard-builder' ),
+			self::TAB_IMPORT      => __( 'Import and export', 'creative-skateboard-builder' ),
+			self::TAB_CHECK       => __( 'Catalogue check', 'creative-skateboard-builder' ),
 		);
 		$list = array();
 		foreach ( $tabs as $tab => $label ) {
@@ -137,7 +141,11 @@ final class BuilderHooks implements Hookable {
 		$screen = $this->request->screen();
 		self::styles();
 		$screen->styles();
-		$answer = $this->request->answer( $screen );
+		// The Overview sends no file, and `answer()` keeps the types 1.13.0's callers pass (D-1614).
+		$answer = $screen instanceof OverviewScreen ? array(
+			'file' => null,
+			'next' => $screen->handle(),
+		) : $this->request->answer( $screen );
 		if ( null !== $answer['file'] ) {
 			self::send( $answer['file'] );
 		}

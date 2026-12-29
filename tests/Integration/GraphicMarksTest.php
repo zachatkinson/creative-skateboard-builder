@@ -46,11 +46,14 @@ final class GraphicMarksTest extends CartTestCase {
 		$this->offer( false );
 		$plain = $this->counted();
 		self::assertSame( array( '' ), array_values( array_unique( $plain['cards'] ) ), 'a kit that offers none marks none' );
+		self::assertLessThanOrEqual( $more['queries'], $plain['queries'], 'the switch off asks no more than on (TINT-9)' );
 		$this->offer( true );
 		$again = $this->counted();
 		// One more for each of the 24 decks, from the cache, and one for the deck the editor shows, which a kit that offers
 		// none never reads.
 		self::assertLessThanOrEqual( 24 + 1, $again['made'] - $plain['made'], 'the 24 decks made once more each at most' );
+		// And at least once each: an off path that read every deck too would leave less between the two (TINT-9).
+		self::assertGreaterThanOrEqual( 24, $again['made'] - $plain['made'], 'the off path read no deck' );
 	}
 
 	/**

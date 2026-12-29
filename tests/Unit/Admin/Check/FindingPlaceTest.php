@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingPlace;
+use CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PanelPlaces;
@@ -24,6 +25,7 @@ use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Service\PackFaces;
 use CreativeBranding\SkateboardBuilder\Service\SpecWriter;
 use CreativeBranding\SkateboardBuilder\Service\WheelFaceFindings;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -126,7 +128,7 @@ final class FindingPlaceTest extends TestCase {
 				'about' => 'Background work',
 				'name'  => '',
 				'sku'   => '',
-				'link'  => $back . '#cbuild-reindex',
+				'link'  => $back . '#' . ReindexButton::ID,
 			),
 			FindingPlace::unread( new CheckFinding( CatalogueCheck::REINDEX_FAILED ), '', $back )
 		);
@@ -169,5 +171,31 @@ final class FindingPlaceTest extends TestCase {
 		}
 		self::assertSame( '#' . StockPlace::ANCHOR, FindingPlace::anchor( new CheckFinding( CatalogueCheck::PRESET, 9 ), 9, 9 ) );
 		self::assertStringContainsString( "STOCK = '" . StockPlace::ANCHOR . "'", (string) file_get_contents( $root . '/assets/src/admin/part-link.ts' ) );
+	}
+
+	// The 1.14.0 audit's ADM-210: the reindex button's id is written once, which the template and the link read.
+	public function test_the_reindex_buttons_id_is_written_once(): void {
+		self::assertSame( 'cbuild-reindex', ReindexButton::ID );
+		$found = array();
+		foreach ( array_merge( SourceCode::files(), SourceCode::files( 'templates' ) ) as $file ) {
+			if ( str_contains( SourceCode::code( $file ), 'cbuild-reindex' ) ) {
+				$found[] = $file;
+			}
+		}
+		self::assertSame( array( 'src/Admin/Check/ReindexButton.php' ), $found );
+	}
+
+	// The 1.14.0 audit's ADM-610: Part specs' script reaches a field the Catalogue check's link names by the pattern in
+	// part-link.ts, which reads the panel's prefix, Inputs' `cbuild-spec`. Each field anchor here is one it reaches.
+	public function test_each_fields_anchor_is_one_the_panels_script_reaches(): void {
+		$script = SourceCode::code( 'assets/src/admin/part-link.ts' );
+		self::assertSame( 1, preg_match( '#hash\.match\( /(\^\#\(cbuild-spec-[^/]+)/ \)#', $script, $found ), 'part-link.ts reads the prefix' );
+		$pattern = '/' . $found[1] . '/';
+		self::assertStringStartsWith( 'cbuild-spec-', Inputs::product()->id( 'deck_width' ) );
+		foreach ( self::anchors() as $name => [ , $anchor ] ) {
+			if ( str_starts_with( $anchor, '#cbuild-spec-' ) ) {
+				self::assertSame( 1, preg_match( $pattern, $anchor ), $name );
+			}
+		}
 	}
 }

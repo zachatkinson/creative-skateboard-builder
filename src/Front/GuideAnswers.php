@@ -73,15 +73,15 @@ final readonly class GuideAnswers {
 	 */
 	public static function read( mixed $sent ): self {
 		$sent   = is_array( $sent ) ? $sent : array();
-		$shoe   = RowPlace::of( $sent['shoe'] ?? null );
-		$typed  = $sent['budget'] ?? null;
+		$shoe   = RowPlace::of( $sent[ GuideKeys::SHOE ] ?? null );
+		$typed  = $sent[ GuideKeys::BUDGET ] ?? null;
 		$budget = is_string( $typed ) ? self::amount( $typed ) : null;
-		$style  = $sent['style'] ?? null;
+		$style  = $sent[ GuideKeys::STYLE ] ?? null;
 		return new self(
 			null !== $shoe && $shoe < self::ROWS ? $shoe : null,
 			is_string( $style ) ? $style : null,
 			0 === $budget ? null : $budget,
-			isset( $sent['asked'] ) && '1' === $sent['asked'],
+			isset( $sent[ GuideKeys::ASKED ] ) && '1' === $sent[ GuideKeys::ASKED ],
 			// Something typed that is no amount: left out, and said so where the builds are shown.
 			is_string( $typed ) && null === $budget
 		);
@@ -106,16 +106,16 @@ final readonly class GuideAnswers {
 	public function query(): array {
 		$query = array();
 		if ( null !== $this->shoe ) {
-			$query['shoe'] = (string) $this->shoe;
+			$query[ GuideKeys::SHOE ] = (string) $this->shoe;
 		}
 		if ( null !== $this->style ) {
-			$query['style'] = $this->style->value;
+			$query[ GuideKeys::STYLE ] = $this->style->value;
 		}
 		if ( null !== $this->budget ) {
-			$query['budget'] = (string) $this->budget;
+			$query[ GuideKeys::BUDGET ] = (string) $this->budget;
 		}
 		if ( $this->asked ) {
-			$query['asked'] = '1';
+			$query[ GuideKeys::ASKED ] = '1';
 		}
 		return $query;
 	}

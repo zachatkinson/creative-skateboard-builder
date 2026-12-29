@@ -17,7 +17,7 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 ?>
 <section class="cbuild-review" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.isReview">
-	<h3 class="cbuild-review__heading screen-reader-text" data-wp-text="state.view.review.heading"></h3>
+	<?php // The step's visible h2 says "Check your build", and is the review's heading: nothing here says it again (#413). ?>
 	<?php // The same board for less (#135, D-397): every slot but the deck at its cheapest that fits, in one press. ?>
 	<p class="cbuild-review__board" data-wp-bind--hidden="!state.view.board.shown">
 		<a class="cbuild-button cbuild-swap cbuild-swap--board" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--id="state.view.board.id" data-wp-bind--href="state.view.board.url" data-wp-text="state.view.board.text"></a>

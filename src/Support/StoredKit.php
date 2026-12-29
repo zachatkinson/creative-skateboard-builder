@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @deprecated 1.7.0 Read through `Adapter\KitDocuments` and `Domain\Kit\StoredDocument` (the 1.6.0 audit's S2-18, D-1631). It stays,
  *             unchanged, while the previous release's container can build it: 1.9.0's `services.json` lists it,
  *             though no 1.9.0 code calls it (`PreviousContainerTest`, D-1631, D-1838), and it has no moved class whose
- *             members match to alias (D-2581). It goes in 1.14.0 if 1.13.0's list no longer names it (D-3686).
+ *             members match to alias (D-2581). It goes in 1.15.0 if 1.14.0's list no longer names it (D-3686).
  */
 final class StoredKit {
 
@@ -33,7 +33,7 @@ final class StoredKit {
 	 * object.
 	 *
 	 * @since 0.4.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product $product The kit.
 	 * @param string     $key     The document's meta key.
@@ -56,7 +56,7 @@ final class StoredKit {
 	 * The documents by the name the kit's services know each by.
 	 *
 	 * @since 0.4.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product $product The kit.
 	 * @return array<string, array<string, mixed>|null>
@@ -73,7 +73,7 @@ final class StoredKit {
 	 * Put a document on the product, to be stored when the product is saved. A key that is not a kit's is left.
 	 *
 	 * @since 0.4.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product           $product  The kit.
 	 * @param string               $key      The document's meta key.

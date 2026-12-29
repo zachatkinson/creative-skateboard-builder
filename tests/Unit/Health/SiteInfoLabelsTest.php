@@ -45,4 +45,9 @@ final class SiteInfoLabelsTest extends TestCase {
 		$again = array_values( array_unique( array_filter( $words, static fn( string $word ): bool => str_contains( $site, "'" . $word . "'" ) ) ) );
 		self::assertSame( array(), $again );
 	}
+
+	// The 1.14.0 audit's ADM-409: the Settings tab's terms are built once for the Info tab's lists, not once a list.
+	public function test_the_settings_terms_are_built_once_a_read(): void {
+		self::assertSame( 1, substr_count( \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::code( 'src/Health/SiteInfo.php' ), 'Terms::described()' ) );
+	}
 }

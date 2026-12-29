@@ -95,5 +95,24 @@ final class ZoneRatesTest extends TestCase {
 		self::assertSame( "Côte d'Ivoire", ZoneRates::place( 'CI', '', array(), $countries ) );
 		self::assertSame( '', ZoneRates::place( 'ZZ', '', array(), $countries ) );
 		self::assertSame( '7', ZoneRates::place( 'NO', '', array(), $countries ) );
+		// The 1.14.0 whole read's SRV-13: a name is plain text as `PlainText` makes it, HTML5's entities and tags too.
+		self::assertSame( "Côte d'Ivoire", ZoneRates::place( 'XX', '', array(), array( 'XX' => '<span>C&ocirc;te d&apos;Ivoire</span>' ) ) );
+	}
+
+	// The 1.14.0 rotation's ROT-D-6: an amount past what the plugin can add up gave a wrong figure with PHP's warning
+	// alone. It is said as no amount, and a rate the plugin can add up still is.
+	public function test_an_amount_past_what_the_plugin_can_add_up_is_no_amount(): void {
+		$rates = ZoneRates::of(
+			'X',
+			array(
+				array( 'free', 'min_amount', '1e300' ),
+				array( 'flat', '92233720368547758', 'none' ),
+				array( 'flat', '12', 'none' ),
+			),
+			2,
+			false
+		);
+		self::assertSame( array( null, 1200 ), array( $rates->freeFrom, $rates->flat ) );
+		self::assertSame( array( null, null ), array( ZoneRates::of( 'X', array( array( 'free', 'min_amount', '150' ), array( 'flat', '12', 'none' ) ), 20, false )->freeFrom, ZoneRates::of( 'X', array( array( 'flat', '12', 'none' ) ), 20, false )->flat ), 'more minor units than an integer holds at twenty decimals' );
 	}
 }

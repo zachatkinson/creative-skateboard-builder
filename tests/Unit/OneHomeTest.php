@@ -38,4 +38,16 @@ final class OneHomeTest extends TestCase {
 		self::assertSame( array( 'Service/StateBearings.php' ), SourceCode::holding( 'BearingRule::comesWith( $state' ) );
 		self::assertSame( array(), SourceCode::matching( '/\bself::bearingsIncluded\(|Builder::bearingsIncluded\(/' ), 'the old member is passed on to by nothing of this release' );
 	}
+
+	// The 1.14.0 re-read's RR-F-1 (D-4217): ROT-F-204's rule, that a brand the shop has no name for is left out, was
+	// written in the step's filters and again in the shelf's chips, each testing an empty name its own way.
+	public function test_a_brand_the_shop_has_no_name_for_is_left_out_by_one_rule(): void {
+		self::assertSame(
+			array( 'Front/BuildName.php', 'Front/StateAnswer.php', 'Front/StateAnswer/PictureAnswer.php', 'Front/StateAnswer/ShelfAnswer.php', 'Front/StateAnswer/StepFilters.php' ),
+			SourceCode::holding( 'BrandLabel::' ),
+			'the filters, the chips, the picture\'s box, the build name and the filter a link keeps ask the one rule'
+		);
+		self::assertSame( array(), SourceCode::matching( '/\$(names|brands)\[\s*\$(brand|part->brand)\s*\]\s*\?\?\s*\'\'/' ), 'no brand name read with its own empty test' );
+		self::assertSame( array(), SourceCode::matching( '/Shelf::BRAND === \$group \? \'\'/' ), 'nor the chips\' copy' );
+	}
 }

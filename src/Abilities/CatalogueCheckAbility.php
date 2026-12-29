@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Abilities;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRecord;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -30,21 +31,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class CatalogueCheckAbility implements Hookable {
 
 	/**
-	 * The category the plugin's abilities sit in, `AbilityCategory`'s, kept here for 1.12.0's `BuildAbility`, which reads
-	 * it (W6-10, D-3920); the ability's name; and the most findings one answer lists.
+	 * The ability's name, and the most findings one answer lists.
 	 */
-	public const string CATEGORY = AbilityCategory::NAME;
-	public const string NAME     = 'creative-skateboard-builder/catalogue-check';
-	public const int MOST        = 500;
+	public const string NAME = 'creative-skateboard-builder/catalogue-check';
+	public const int MOST    = 500;
 
 	/**
 	 * Constructor.
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param Closure(): CatalogueCheck $check Builds the check, when the ability is run.
+	 * @param Closure(): CatalogueCheck $check  Builds the check, when the ability is run.
+	 * @param (Closure(): Logger)|null  $logger Builds the plugin's log, for a failure the check did not expect (1.14.0,
+	 *                                          ROT-A-301); none in a copy an earlier release's container built.
 	 */
-	public function __construct( private Closure $check ) {}
+	public function __construct( private Closure $check, private ?Closure $logger = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -54,16 +55,6 @@ final class CatalogueCheckAbility implements Hookable {
 	public function register(): void {
 		add_action( 'wp_abilities_api_categories_init', array( AbilityCategory::class, 'register' ), 10, 0 );
 		add_action( 'wp_abilities_api_init', array( $this, 'ability' ), 10, 0 );
-	}
-
-	/**
-	 * Register the category, as `AbilityCategory` does, which this class now hooks (W6-10, D-3920). Kept for 1.12.0's
-	 * container, which names it (PreviousContainerTest, D-208).
-	 *
-	 * @since 0.3.0
-	 */
-	public function category(): void {
-		AbilityCategory::register();
 	}
 
 	/**
@@ -79,7 +70,7 @@ final class CatalogueCheckAbility implements Hookable {
 				'description'         => __( 'Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing.', 'creative-skateboard-builder' ),
 				'category'            => AbilityCategory::NAME,
 				'permission_callback' => array( self::class, 'allowed' ),
-				'execute_callback'    => array( $this, 'run' ),
+				'execute_callback'    => AbilityGuard::around( array( $this, 'run' ), $this->logger ),
 				'output_schema'       => self::outputSchema(),
 				'meta'                => array(
 					'annotations'  => array(

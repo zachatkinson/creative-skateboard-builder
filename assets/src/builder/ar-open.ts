@@ -5,12 +5,11 @@
  * `ar-view.ts` keeps the store's side, which hands it the store's news and the shopper's presses once it is in.
  */
 import { offered, type ArRoute } from './ar-offered';
-import type { Renderer } from './picture';
 import { fail, words } from './failure';
 import { coded, dressed } from './qr-dialog';
 import { root } from './root';
 import { sayAgain } from './say-again';
-import { scened } from './picture';
+import { scened, type Renderer } from './picture';
 import type { State } from './shape';
 import { shareable } from './share-link';
 import { tell } from './tell';

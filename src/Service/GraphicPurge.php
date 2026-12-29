@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UnorderedDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -182,7 +183,13 @@ final class GraphicPurge {
 		);
 		$kept    = count( $page->graphics ) - $deleted;
 		foreach ( $page->unreadable as $record ) {
-			if ( null === $record->uploaded || ( new GraphicKept( $retention, $record->uploaded, null, array( $record->order ) ) )->due( $held, $now ) ) {
+			// A time that does not read, as one that names no real day, says nothing of when the graphic may go: it goes
+			// unless an order that is there holds it, as `held()` reads only orders above 0 (the 1.14.0 rotation's
+			// ROT-D-5, D-4129).
+			$due = null === $record->uploaded
+				? ! array_key_exists( $record->order, $held )
+				: ( new GraphicKept( $retention, $record->uploaded, null, array( $record->order ) ) )->due( $held, $now );
+			if ( $due ) {
 				$this->store->discard( $record->id );
 				continue;
 			}
@@ -205,7 +212,7 @@ final class GraphicPurge {
 		foreach ( $page->unreadable as $record ) {
 			$orders[] = $record->order;
 		}
-		$orders = array_values( array_unique( array_filter( $orders, static fn( int $order ): bool => $order > 0 ) ) );
+		$orders = DistinctIds::of( $orders );
 		return array() === $orders ? array() : $this->orders->held( $orders );
 	}
 }

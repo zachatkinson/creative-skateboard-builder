@@ -5,7 +5,13 @@ import { fullBuild } from './support/builds';
 import { BUILDER_KIT_PAGE } from './support/fixture';
 import { withLook } from './support/look';
 import { test, expect, Page } from './support/test';
-import { fixture, id, linkTo, heading } from './support/builder';
+import {
+	fixture,
+	id,
+	linkTo,
+	heading,
+	startFromStreet,
+} from './support/builder';
 import { smallTargets } from './support/targets';
 import { overflows, threeSteps } from './support/builder-layout';
 
@@ -262,12 +268,16 @@ test.describe( "The builder's styles", () => {
 										right: name.right,
 									}
 								: null,
-							// The step shown, where its name sits under its pill and not at either end of the row.
+							// The step shown, where its name sits under its pill and not at either end of the row: a step before
+							// it and after it, not the list's template, which the server's markup has before the first step
+							// (#403).
 							under:
 								name &&
 								pill &&
 								name.top >= pill.bottom - 1 &&
-								current?.previousElementSibling &&
+								current?.previousElementSibling?.matches(
+									'li'
+								) &&
 								current.nextElementSibling
 									? {
 											name:
@@ -358,10 +368,7 @@ test.describe( "The builder's styles", () => {
 			expect( await small(), link ).toEqual( [] );
 		}
 		await page.goto( fixture().page );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);

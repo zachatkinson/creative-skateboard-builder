@@ -9,7 +9,6 @@ import {
 } from '../../assets/src/admin/form/describe';
 import { type Element } from './support/editor';
 import {
-	Action,
 	control,
 	frame,
 	frames,
@@ -43,12 +42,18 @@ describe( "a row's menu", () => {
 		] );
 	} );
 
-	it( 'holds only the moves for a fixed set, which has no Add', () => {
+	it( "holds no menu for a fixed set, whose moves are its arrows' column, and no Add", () => {
 		const list = control( { ...rule, fixed: true }, two );
-		expect( list.views().actions.map( ( action ) => action.id ) ).toEqual( [
-			'move-up',
-			'move-down',
-		] );
+		expect( list.views().actions ).toEqual( [] );
+		const column = list
+			.views()
+			.fields.find( ( field ) => '#moves' === field.id )!;
+		expect( column ).toMatchObject( {
+			label: 'Actions',
+			enableSorting: false,
+			enableHiding: false,
+			filterBy: false,
+		} );
 		expect( list.button( 'Add a rule' ) ).toBeUndefined();
 		expect(
 			list.one(
@@ -56,23 +61,19 @@ describe( "a row's menu", () => {
 					element.props.className === 'cbuild-form__list-add'
 			)
 		).toBeUndefined();
+		// An edited list has no such column: its moves are in its menu.
+		expect(
+			control( rule, two )
+				.views()
+				.fields.map( ( field ) => field.id )
+		).toEqual( [ 'name', 'on' ] );
 	} );
 
-	// The admin styling research's Should 2 (M16's review, S12): a fixed set's moves are its row's own buttons, each an
-	// arrow, where a list that is edited too keeps them in its menu.
-	it( "shows a fixed set's moves on its row as arrows, and keeps an edited list's in its menu", () => {
-		const fixed = control( { ...rule, fixed: true }, two ).views().actions;
-		expect(
-			fixed.map( ( action ) => [
-				action.id,
-				action.isPrimary,
-				action.icon?.props[ 'data-icon' ],
-			] )
-		).toEqual( [
-			[ 'move-up', true, 'arrow-up' ],
-			[ 'move-down', true, 'arrow-down' ],
-		] );
-		// The arrows WordPress's icons draw, whole, as table-view.ts's pencil is held (D-1000).
+	// #400 (D-4080): DataViews 22 draws a row action's label as its words and never its icon, so a fixed set's arrows
+	// are WordPress's icon buttons in a column of their own: the arrow alone shown, the name its label and tooltip.
+	it( "draws a fixed set's moves on each row as WordPress's icon buttons, an arrow each, where the row can go", () => {
+		const three = [ ...two, { name: 'Third', on: false } ];
+		const list = control( { ...rule, fixed: true }, three );
 		const svg = ( d: string, which: string ) => ( {
 			type: 'svg',
 			props: {
@@ -89,14 +90,105 @@ describe( "a row's menu", () => {
 			},
 			children: [ { type: 'path', props: { d }, children: [] } ],
 		} );
-		expect( fixed.map( ( action ) => action.icon ) ).toEqual( [
-			svg( 'M12 20L12 5M17 10L12 5L7 10', 'arrow-up' ),
-			svg( 'M12 4V19M7 14L12 19L17 14', 'arrow-down' ),
+		const up = svg( 'M12 20L12 5M17 10L12 5L7 10', 'arrow-up' );
+		const down = svg( 'M12 4V19M7 14L12 19L17 14', 'arrow-down' );
+		const drawn = ( at: number ) =>
+			list
+				.arrowsOf( at )
+				.map( ( arrow ) => [
+					arrow.type,
+					arrow.props.key,
+					arrow.props.className,
+					arrow.props.size,
+					arrow.props.icon,
+					arrow.children,
+				] );
+		expect( drawn( 0 ) ).toEqual( [
+			[
+				'Button',
+				'move-down',
+				'cbuild-form__move cbuild-form__move-down',
+				'compact',
+				down,
+				[],
+			],
 		] );
-		const edited = control( rule, two ).views().actions;
-		expect( edited.map( ( action ) => action.isPrimary ?? false ) ).toEqual(
-			[ false, false, false, false ]
+		expect( drawn( 1 ) ).toEqual( [
+			[
+				'Button',
+				'move-up',
+				'cbuild-form__move cbuild-form__move-up',
+				'compact',
+				up,
+				[],
+			],
+			[
+				'Button',
+				'move-down',
+				'cbuild-form__move cbuild-form__move-down',
+				'compact',
+				down,
+				[],
+			],
+		] );
+		expect( drawn( 2 ).map( ( one ) => one[ 1 ] ) ).toEqual( [
+			'move-up',
+		] );
+		const box = list
+			.views()
+			.fields.find( ( field ) => '#moves' === field.id )!
+			.render as ( props: { item: Row } ) => {
+			type: string;
+			props: Record< string, unknown >;
+		};
+		expect( box( { item: list.items()[ 0 ]! } ) ).toMatchObject( {
+			type: 'div',
+			props: { className: 'cbuild-form__moves' },
+		} );
+	} );
+
+	// #400: the arrows' column last, as narrow as its arrows at its cells' end, the column before it taking the rest,
+	// once, whatever view DataViews hands back.
+	it( "puts a fixed set's arrows' column last, narrow and at its end, once, the column before it taking the rest", () => {
+		type Laid = {
+			fields: string[];
+			layout: { styles?: Record< string, Record< string, string > > };
+		};
+		const list = control(
+			{ ...rule, fixed: true, figures: [ 'on' ] },
+			two
 		);
+		const laid = () => list.views().view as unknown as Laid;
+		expect( laid().fields ).toEqual( [ 'name', 'on', '#moves' ] );
+		expect( laid().layout.styles ).toEqual( {
+			on: { align: 'end', width: '100%' },
+			'#moves': { align: 'end', width: '1%' },
+		} );
+		list.views().onChangeView( list.views().view );
+		list.render();
+		expect( laid().fields ).toEqual( [ 'name', 'on', '#moves' ] );
+		// A view with no columns but the arrows': none to take the rest.
+		list.views().onChangeView( { ...list.views().view, fields: [] } );
+		list.render();
+		expect( laid().fields ).toEqual( [ '#moves' ] );
+		expect( laid().layout.styles ).toEqual( {
+			on: { align: 'end', width: '100%' },
+			'#moves': { align: 'end', width: '1%' },
+		} );
+		list.views().onChangeView( {
+			...list.views().view,
+			fields: undefined,
+			layout: undefined,
+		} );
+		list.render();
+		expect( laid() ).toMatchObject( {
+			fields: [ '#moves' ],
+			layout: { styles: { '#moves': { align: 'end', width: '1%' } } },
+		} );
+		// An edited list's view is its own.
+		expect(
+			( control( rule, two ).views().view as unknown as Laid ).fields
+		).toEqual( [ 'name', 'on' ] );
 	} );
 
 	// The M17 review's S9-7: a fixed set's arrows stand in a column, one pair a row, so each names its row, as the Slots'
@@ -104,22 +196,14 @@ describe( "a row's menu", () => {
 	it( "names a fixed set's arrows by their row, and leaves an edited list's menu words as they are", () => {
 		const rows = [ ...two, { name: 'Cost $& more', on: false } ];
 		const list = control( { ...rule, fixed: true }, rows );
-		const named = ( action: Action, item: Row ) =>
-			'string' === typeof action.label
-				? action.label
-				: action.label( [ item ] );
 		expect(
-			list
-				.items()
-				.map( ( item ) =>
-					list
-						.views()
-						.actions.map( ( action ) => named( action, item ) )
-				)
+			[ 0, 1, 2 ].map( ( at ) =>
+				list.arrowsOf( at ).map( ( arrow ) => arrow.props.label )
+			)
 		).toEqual( [
-			[ 'Move up First', 'Move down First' ],
+			[ 'Move down First' ],
 			[ 'Move up Second', 'Move down Second' ],
-			[ 'Move up Cost $& more', 'Move down Cost $& more' ],
+			[ 'Move up Cost $& more' ],
 		] );
 		const edited = control( rule, rows ).views().actions;
 		expect( edited.map( ( action ) => action.label ) ).toEqual( [
@@ -127,6 +211,12 @@ describe( "a row's menu", () => {
 			'Move up',
 			'Move down',
 			'Remove',
+		] );
+		expect( edited.map( ( action ) => action.isPrimary ) ).toEqual( [
+			undefined,
+			undefined,
+			undefined,
+			undefined,
 		] );
 	} );
 
@@ -195,12 +285,17 @@ describe( "a row's menu", () => {
 			{ source: 'own' },
 			{ source: 'gone' },
 		] );
-		list.act( 'move-up', 1 );
+		list.press( 'move-up', 1 );
 		expect( speak ).toHaveBeenLastCalledWith(
 			"The part's own field is now source 1 of 3."
 		);
+		expect( list.sent[ 0 ] ).toEqual( [
+			{ source: 'own' },
+			{ source: 'chart' },
+			{ source: 'gone' },
+		] );
 		// A value no choice names is said as it is.
-		list.act( 'move-up', 2 );
+		list.press( 'move-up', 2 );
 		expect( speak ).toHaveBeenLastCalledWith(
 			'gone is now source 2 of 3.'
 		);
@@ -227,7 +322,7 @@ describe( "a row's menu", () => {
 	const focused = () => document.body.ownerDocument.activeElement;
 
 	/**
-	 * A fixed set's arrows for each row, as DataViews draws them, in the list's group, the pressed one focused.
+	 * A fixed set's arrows for each row, as WordPress's Button draws them, in the list's group, the pressed one focused.
 	 *
 	 * @param rows    The rows' names.
 	 * @param pressed The pressed arrow's name.
@@ -237,17 +332,17 @@ describe( "a row's menu", () => {
 		group.className = 'cbuild-form__list';
 		for ( const row of rows ) {
 			for ( const move of [ 'Move up', 'Move down' ] ) {
-				// Named by its words, as DataViews draws a row's own action (a compact button), not by aria-label: the
-				// first form of this double named it by aria-label, and the fix passed here but not in the browser.
+				// Named by aria-label alone, as WordPress's icon Button is, with no words of its own (#400): the browser
+				// test reads the same of the arrows drawn.
 				const arrow = document.createElement( 'button' );
-				arrow.textContent = `${ move } ${ row }`;
+				arrow.setAttribute( 'aria-label', `${ move } ${ row }` );
 				group.append( arrow );
 			}
 		}
 		document.body.replaceChildren( group );
 		const named = ( name: string ) =>
 			[ ...group.querySelectorAll< HTMLButtonElement >( 'button' ) ].find(
-				( button ) => name === button.textContent
+				( button ) => name === button.getAttribute( 'aria-label' )
 			)!;
 		named( pressed ).focus();
 		return named;
@@ -268,7 +363,7 @@ describe( "a row's menu", () => {
 			'Move up Second'
 		);
 		const list = control( fixed, four );
-		list.act( 'move-up', 1 );
+		list.press( 'move-up', 1 );
 		// DataViews draws the row again with no Move up.
 		up( 'Move up Second' ).remove();
 		frame();
@@ -280,7 +375,7 @@ describe( "a row's menu", () => {
 			[ 'Second', 'First', 'Third', 'Fourth' ],
 			'Move down Third'
 		);
-		list.act( 'move-down', 2 );
+		list.press( 'move-down', 2 );
 		down( 'Move down Third' ).remove();
 		frame();
 		frame();
@@ -290,7 +385,7 @@ describe( "a row's menu", () => {
 	it( 'leaves focus where it is after a move to a middle place, a move in a menu, or where focus stayed', () => {
 		const three = [ ...two, { name: 'Third', on: false } ];
 		const named = arrows( [ 'First', 'Second', 'Third' ], 'Move up Third' );
-		control( { ...rule, fixed: true }, three ).act( 'move-up', 2 );
+		control( { ...rule, fixed: true }, three ).press( 'move-up', 2 );
 		named( 'Move up Third' ).remove();
 		frame();
 		frame();
@@ -308,7 +403,7 @@ describe( "a row's menu", () => {
 		);
 
 		const kept = arrows( [ 'First', 'Second' ], 'Move up Second' );
-		control( { ...rule, fixed: true }, two ).act( 'move-up', 1 );
+		control( { ...rule, fixed: true }, two ).press( 'move-up', 1 );
 		kept( 'Move down First' ).focus();
 		frame();
 		frame();
@@ -318,7 +413,7 @@ describe( "a row's menu", () => {
 
 		// The row gone too by then, as a list drawn again from the server's answer would be: nothing to focus.
 		const gone = arrows( [ 'First', 'Second' ], 'Move up Second' );
-		control( { ...rule, fixed: true }, two ).act( 'move-up', 1 );
+		control( { ...rule, fixed: true }, two ).press( 'move-up', 1 );
 		gone( 'Move up Second' ).remove();
 		gone( 'Move down Second' ).remove();
 		frame();
@@ -327,7 +422,7 @@ describe( "a row's menu", () => {
 
 		// Pressed where focus is in no list, as a test's own call: nothing is asked of a frame.
 		document.body.replaceChildren();
-		control( { ...rule, fixed: true }, two ).act( 'move-up', 1 );
+		control( { ...rule, fixed: true }, two ).press( 'move-up', 1 );
 		expect( frames, 'outside a list' ).toEqual( [] );
 	} );
 

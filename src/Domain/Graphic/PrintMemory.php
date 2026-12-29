@@ -48,7 +48,7 @@ final class PrintMemory {
 	public static function pixels( PrintLayout $layout, ArtSize $art ): int {
 		$sheet    = $layout->width * $layout->height;
 		$original = $art->width * $art->height;
-		if ( 0 === $layout->turn % 360 ) {
+		if ( Upright::is( $layout->turn ) ) {
 			// Drawn straight onto the sheet (D-3061, D-3177): the two images at GD's own bytes a pixel, or the sheet and
 			// the rows its PNG writer holds, said at the nine bytes a pixel the room is counted in.
 			$bytes = max( ( $original + $sheet ) * self::IMAGE, $sheet * ( self::IMAGE + self::ROWS ) );

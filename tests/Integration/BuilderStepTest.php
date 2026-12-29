@@ -57,7 +57,10 @@ final class BuilderStepTest extends IntegrationTestCase {
 		self::assertNotNull( $dom->query( '//li[contains(@class,"cbuild-card")][1]//span[@class="cbuild-card__delta"][@hidden]' )->item( 0 ), 'and no change before the step has a pick' );
 		self::assertSame( 'Next: Trucks', self::text( $dom, '//button[@name="cbuild[step]"]' ) );
 		self::assertSame( 'trucks', $dom->query( '//button[@name="cbuild[step]"]' )->item( 0 )->getAttribute( 'value' ) );
-		self::assertSame( 1, $dom->query( '//*[@role="status"]' )->length, 'The status region is in the page from the start.' );
+		self::assertSame( 1, $dom->query( '//*[@role="status"][contains(@class,"cbuild__status")]' )->length, 'The status region is in the page from the start.' );
+		// And the sizing chart's own, inside its dialog, which speaks while the chart is a modal (RR-J-1, D-4214).
+		self::assertSame( 2, $dom->query( '//*[@role="status"]' )->length );
+		self::assertSame( 1, $dom->query( '//dialog[contains(@class,"cbuild-width__guide")]//*[@role="status"]' )->length );
 		self::assertNotNull( $dom->query( '//section[contains(@class,"cbuild-review")][@hidden]' )->item( 0 ), 'The review is not this step.' );
 		self::assertNotNull( $dom->query( '//section[contains(@class,"cbuild-changes")][@hidden]' )->item( 0 ) );
 		self::assertNotNull( $dom->query( '//figcaption[contains(@class,"cbuild-picture__description")][@hidden]' )->item( 0 ), 'With nothing chosen, the summary says so alone (Cowork minor 15).' );
@@ -303,30 +306,37 @@ final class BuilderStepTest extends IntegrationTestCase {
 	 * D-4000 (the 1.13.0 LCP read's cut 1): closed, the width guide is a link to itself open, and the page draws none
 	 * of its table or help, which a shopper who never opens it was sent and parsed before the builder's first paint. The
 	 * link is a page without the script, and the guide it opens is drawn whole: its table, its charts and their buttons.
-	 * For a first board it is open, as before (D-3803).
+	 * From 1.14.0 the link is "I don't know", a chip among the widths, and the chart a dialog drawn open, with a heading
+	 * that names it and a Close back to the step; a 1.13.0 link's first board opens nothing (#420, D-4124).
 	 */
 	public function test_the_closed_width_guide_is_a_link_to_itself_open_and_draws_neither_its_table_nor_its_help(): void {
 		$dom  = self::dom( $this->kitPage( array() ) );
-		$link = $dom->query( '//p[contains(@class,"cbuild-width__ask")][not(@hidden)]/a' )->item( 0 );
-		self::assertInstanceOf( \DOMElement::class, $link, 'the guide\'s summary, as a link' );
-		self::assertSame( 'Not sure? Help me pick a width', trim( $link->textContent ) );
+		$link = $dom->query( '//div[contains(@class,"cbuild-width__options")]/span[contains(@class,"cbuild-width__ask")][not(@hidden)]/a' )->item( 0 );
+		self::assertInstanceOf( \DOMElement::class, $link, '"I don\'t know", among the widths' );
+		self::assertSame( 'I don\'t know', trim( $link->textContent ) );
 		self::assertSame( 'nofollow', $link->getAttribute( 'rel' ) );
 		self::assertStringContainsString( 'cbuild[_fit]=open', rawurldecode( $link->getAttribute( 'href' ) ) );
-		self::assertSame( 1, $dom->query( '//details[contains(@class,"cbuild-width__guide")][@hidden]' )->length, 'the guide itself unseen' );
+		self::assertSame( 1, $dom->query( '//div[contains(@class,"cbuild-width__sizing")][@hidden]/dialog[contains(@class,"cbuild-width__guide")]' )->length, 'the chart itself unseen' );
 		self::assertSame( 0, $dom->query( '//fieldset[contains(@class,"cbuild-width__help")]' )->length, 'no chart drawn' );
 		self::assertSame( 0, $dom->query( '//table[contains(@class,"cbuild-width__table")]/tbody/tr' )->length, 'no row of the table' );
 		self::assertSame( 0, $dom->query( '//button[@name="cbuild[_fit]"][@value!=""]' )->length, 'no button of the help' );
 
-		foreach ( array( array( '_fit' => 'open' ), array( '_for' => 'first' ) ) as $sent ) {
+		foreach ( array( array( '_fit' => 'open' ), array( '_fit' => 'shoe-1' ) ) as $sent ) {
 			$open  = self::dom( $this->kitPage( $sent ) );
 			$case  = (string) wp_json_encode( $sent );
-			$guide = '//details[contains(@class,"cbuild-width__guide")][@open][not(@hidden)]';
+			$guide = '//div[contains(@class,"cbuild-width__sizing")][not(@hidden)]/dialog[contains(@class,"cbuild-width__guide")][@open]';
 			self::assertSame( 1, $open->query( $guide )->length, $case . ': open' );
-			self::assertSame( 0, $open->query( '//p[contains(@class,"cbuild-width__ask")][not(@hidden)]' )->length, $case . ': no link to it' );
+			self::assertSame( 'cbuild-width-sizing', $open->query( $guide )->item( 0 )?->getAttribute( 'aria-labelledby' ), $case . ': named by its heading' );
+			self::assertSame( 'Help me pick a width', trim( (string) $open->query( $guide . '//h3[@id="cbuild-width-sizing"]' )->item( 0 )?->textContent ), $case );
+			$close = $open->query( $guide . '//a[contains(@class,"cbuild-width__close")]' )->item( 0 );
+			self::assertInstanceOf( \DOMElement::class, $close, $case . ': Close' );
+			self::assertSame( 'Close', trim( $close->textContent ) );
+			self::assertStringNotContainsString( '_fit', rawurldecode( $close->getAttribute( 'href' ) ), $case . ': Close goes to the step with it closed' );
+			self::assertSame( 1, $open->query( '//span[contains(@class,"cbuild-width__ask")][not(@hidden)]' )->length, $case . ': "I don\'t know" stays, for focus to come back to' );
 			self::assertSame( 2, $open->query( $guide . '//fieldset[contains(@class,"cbuild-width__help")]' )->length, $case . ': by shoe size and by height' );
 			self::assertGreaterThan( 0, $open->query( $guide . '//table/tbody/tr' )->length, $case . ': the table' );
-			self::assertSame( 0, $open->query( $guide . '//button[@aria-pressed="true"]' )->length, $case . ': nothing pressed' );
 		}
+		self::assertSame( 0, self::dom( $this->kitPage( array( '_for' => 'first' ) ) )->query( '//dialog[@open]/ancestor::div[contains(@class,"cbuild-width__sizing")][not(@hidden)]' )->length, 'a 1.13.0 first board opens nothing' );
 	}
 
 	/**
@@ -345,17 +355,18 @@ final class BuilderStepTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * D-4001 (the 1.13.0 LCP read's cut 2): "Who's this board for?" has four answers, always the same four, so the
-	 * server draws its buttons bound by place, with no list template beside them for the store to draw from.
+	 * #420 (D-4124): the deck step starts on the width alone. "Who's this board for?" is drawn nowhere, nor the bar's
+	 * line that said it, and a 1.13.0 link's answer brings neither back.
 	 */
-	public function test_who_the_board_is_for_draws_its_four_buttons_with_no_template(): void {
-		$html = $this->kitPage( array() );
-		self::assertStringNotContainsString( 'data-wp-each--answer', $html, 'no template for the answers' );
-		$dom     = self::dom( $html );
-		$buttons = $dom->query( '//fieldset[contains(@class,"cbuild-for")][not(@hidden)]//button' );
-		self::assertSame( array( 'skate', 'first', 'gift', 'skip' ), array_map( static fn( $button ) => $button->getAttribute( 'value' ), iterator_to_array( $buttons ) ) );
-		self::assertSame( 'Me, it\'s my first board', trim( (string) $buttons->item( 1 )?->textContent ) );
-		self::assertSame( 'cbuild[_for]', $buttons->item( 1 )?->getAttribute( 'name' ) );
+	public function test_the_start_draws_no_question_of_who_the_board_is_for(): void {
+		foreach ( array( array(), array( '_for' => 'gift' ), array( '_for' => 'ask' ) ) as $sent ) {
+			$html = $this->kitPage( $sent );
+			$case = (string) wp_json_encode( $sent );
+			self::assertDoesNotMatchRegularExpression( '/\bcbuild-for\b/', $html, $case );
+			self::assertStringNotContainsString( 'cbuild-bar__for', $html, $case );
+			self::assertStringNotContainsString( 'cbuild[_for]', $html, $case );
+			self::assertSame( 'What width do you ride?', trim( (string) self::dom( $html )->query( '//fieldset[contains(@class,"cbuild-width")]/legend' )->item( 0 )?->textContent ), $case );
+		}
 	}
 
 	public function test_a_width_pressed_in_the_step_lists_only_its_decks_and_keeps_the_step(): void {

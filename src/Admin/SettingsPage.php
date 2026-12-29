@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards as KitCards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\ShopChoice;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Errors;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Form;
@@ -23,6 +22,8 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Choices;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\KitsDiffer;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\KitsDifferCard;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Refused;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Submission;
@@ -34,20 +35,19 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
-use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 use WC_Admin_Settings;
 use WC_Settings_Page;
@@ -69,7 +69,7 @@ use WC_Settings_Page;
  *
  * The class answers WooCommerce's settings API for the tab and holds nothing else: the cards are `Settings\Cards`,
  * what was sent `Settings\Submission`, what was refused and where each refusal is shown `Settings\Refused` (the 1.6.0
- * cohesion review's §1.3, D-1181).
+ * cohesion review's §1.3, D-1181), and from 1.14.0 the card of the kits that differ `Settings\KitsDiffer` (D-4156).
  *
  * @since 0.3.0
  */
@@ -126,6 +126,14 @@ final class SettingsPage extends WC_Settings_Page {
 	private ?PrintTerms $printing = null;
 
 	/**
+	 * The kits that differ from the shop's defaults, from 1.14.0 (#391, D-4075); null where the page was built without
+	 * it, by the previous release's container during an update, which lists the kits as 1.13.0 did.
+	 *
+	 * @var ShopStanding|null
+	 */
+	private ?ShopStanding $standing = null;
+
+	/**
 	 * Whether no deck takes a graphic and none is stored, read once a request.
 	 *
 	 * @var bool|null
@@ -138,6 +146,15 @@ final class SettingsPage extends WC_Settings_Page {
 	 * @var SiteCount|null
 	 */
 	private ?SiteCount $counted = null;
+
+	/**
+	 * The terms' rows, built for the graphics' card, which counts the graphics kept, and for every other card, in place
+	 * of once a card (the rotation read's ROT-A-403): by whether they hold the count, each with what it was built from,
+	 * so values that changed since build them again.
+	 *
+	 * @var array<int, array{from: string, rows: array<string, array<string, mixed>>}>
+	 */
+	private array $rows = array();
 
 	/**
 	 * Constructor.
@@ -217,25 +234,26 @@ final class SettingsPage extends WC_Settings_Page {
 
 	/**
 	 * The kits that set a feature of their own, each linked to its Build tab at the first, under the form with a script
-	 * and without (1.10.0, D-2492): the shop's defaults do not reach those features.
+	 * and without (1.10.0, D-2492): the shop's defaults do not reach those features. From 1.14.0 only how each differs
+	 * from the shop's defaults, where the page has its standing (D-4075), its rows from `Settings\KitsDiffer`, drawn by `Settings\KitsDifferCard` (D-4156).
 	 *
 	 * @since 1.10.0
 	 */
 	private function kitsOwn(): void {
-		$kits = $this->switches?->overriding() ?? array();
-		if ( array() === $kits ) {
-			return;
-		}
-		$names = Terms::described();
-		$rows  = array();
-		foreach ( $kits as $kit ) {
-			$rows[] = array(
-				'name' => $kit['name'],
-				'edit' => $kit['edit'] . '#' . KitCards::at( 'settings.' . $kit['own'][0] ),
-				'own'  => ListWords::joined( array_map( static fn( string $key ): string => $names[ ShopSwitches::FIELD . $key ]['label'], $kit['own'] ) ),
-			);
-		}
-		require CBUILD_PATH . 'templates/admin/settings-kits-own.php';
+		KitsDifferCard::draw( null !== $this->standing ? KitsDiffer::standing( $this->standing->differing() ) : KitsDiffer::overriding( $this->switches?->overriding() ?? array() ) );
+	}
+
+	/**
+	 * This page, listing only how each kit differs from the shop's defaults (#391, D-4075). Called only from the
+	 * container's additions (D-208), as `withGraphics()`.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param ShopStanding $standing The kits that differ.
+	 */
+	public function withStanding( ShopStanding $standing ): self {
+		$this->standing = $standing;
+		return $this;
 	}
 
 	/**
@@ -259,7 +277,7 @@ final class SettingsPage extends WC_Settings_Page {
 	public function termsField( mixed $field ): void {
 		$card  = is_array( $field ) && is_string( $field['group'] ?? null ) ? $field['group'] : '';
 		$wrong = $this->refused?->terms() ?? array();
-		$all   = Terms::rows( $this->terms(), self::uploadCap(), GraphicTermFields::CARD === $card ? $this->counted() : null );
+		$all   = $this->termRows( GraphicTermFields::CARD === $card );
 		$rows  = array();
 		foreach ( Cards::terms( $card ) as $name ) {
 			$rows[] = $all[ $name ] + array(
@@ -271,6 +289,28 @@ final class SettingsPage extends WC_Settings_Page {
 		if ( array() !== $rows ) {
 			require CBUILD_PATH . 'templates/admin/settings-terms.php';
 		}
+	}
+
+	/**
+	 * Every term's row, as the cards draw them: built again only where what they show, or the site's upload limit,
+	 * changed since the last card's.
+	 *
+	 * @param bool $kept Whether the rows hold how many graphics the site keeps, as the graphics' card does.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function termRows( bool $kept ): array {
+		$shown = $this->terms();
+		$cap   = self::uploadCap();
+		$from  = (string) wp_json_encode( array( $shown, $cap ) );
+		$held  = $this->rows[ (int) $kept ] ?? null;
+		if ( null === $held || $from !== $held['from'] ) {
+			$held                      = array(
+				'from' => $from,
+				'rows' => Terms::rows( $shown, $cap, $kept ? $this->counted() : null ),
+			);
+			$this->rows[ (int) $kept ] = $held;
+		}
+		return $held['rows'];
 	}
 
 	/**

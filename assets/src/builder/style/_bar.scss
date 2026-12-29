@@ -42,7 +42,6 @@
 :where(.cbuild-bar__parts) {
 	flex: 1 1 0;
 	min-inline-size: 7.5rem;
-	overflow-wrap: normal;
 }
 
 /* Back and Next beside the total wherever their narrowest fits there (#153, D-510). The line is broken at their
@@ -77,18 +76,6 @@
 		// beside the total and the row broke once they came (#253, D-3684).
 		max-inline-size: none;
 	}
-}
-
-/* Who the board is for, with Change (#380): a row of its own at the bar's top, so its words never take Next's room
-   beside the total, which at 1280 px broke "Next: Trucks" over two lines, and Next stays at the bar's foot (the M23
-   walkthrough's W8, D-4035). Its margin at two classes' weight, as the lines' under the total (#150, D-417). */
-:where(.cbuild-bar__for) {
-	order: -1;
-	flex: 1 0 100%;
-}
-
-.cbuild-bar .cbuild-bar__for {
-	margin: 0;
 }
 
 /* Each line of the total keeps its line's height from the first paint, before its words are drawn, so the bar does
@@ -135,8 +122,9 @@
 	list-style: none;
 }
 
-/* "Total" over the sum, as the prototype's footer has it (D-285). A screen reader hears the total in its own words. */
-:where(.cbuild-bar__label) {
+/* "Total" over the sum, as the prototype's footer has it (D-285). A screen reader hears the total in its own words.
+   The estimate and "Show the parts" are as quiet, in the one rule (FRT-817). */
+:where(.cbuild-bar__label, .cbuild-bar__estimate, .cbuild-bar__more) {
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
 	font-weight: 400;
@@ -153,9 +141,6 @@
 }
 
 :where(.cbuild-bar__estimate) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
-	font-weight: 400;
 	line-height: 1.25;
 }
 
@@ -171,9 +156,6 @@
 }
 
 :where(.cbuild-bar__more) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
-	font-weight: 400;
 	white-space: nowrap;
 }
 
@@ -214,11 +196,13 @@
 	text-align: center;
 	text-wrap: balance;
 	white-space: normal;
-	overflow-wrap: normal;
 }
 
 :where(.cbuild-bar__back) {
 	text-decoration: none;
+	// Its narrowest a letter, as the builder's root had it before #404 (D-4082): Back and Next's narrowest, which #253
+	// lays out before the words are drawn as after, stays what it was. Its one short word never breaks.
+	overflow-wrap: anywhere;
 }
 
 @include cbuild-at(bar-narrow) {

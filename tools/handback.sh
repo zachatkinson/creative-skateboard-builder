@@ -13,6 +13,7 @@
 #   composer check, npm run check, npm run types   always (the types committed are the ones the schemas make)
 #                                                   (composer check's gates read the tests with PHPStan, gate 56, D-4020)
 #   composer test:coverage                          src/Domain or its tests changed: 100 % of its lines and branches
+#                                                   (its path step picked against the merge base, CBUILD_DIFF_BASE set)
 #   composer test:benchmark                         src/ changed
 #   composer audit:deps                             a lock file changed
 #   composer infection:diff                         src/ changed: Infection on the changed lines, CBUILD_DIFF_BASE set
@@ -234,12 +235,35 @@ browser_reason() {
 # The CI run given (--ci-run), read once: "green" for a full run's success at HEAD, "browsers" for a full run at HEAD red
 # only at CI's strict i18n check, which a lane's .po-only tree fails by design (D-922), or why it counts for nothing.
 # Since D-3865 a lane's run is green at its i18n check; the exemption stays harmless, for a run made before it.
+# A read of GitHub's API, tried again on a 5xx answer, three times more at most, CBUILD_GH_WAIT seconds apart (default
+# 10): its answer to a run of 74 jobs was 502 in turn (29 Dec), and two green handbacks failed on it (D-4167).
+gh_read() {
+	local out try
+	for try in 1 2 3 4; do
+		if out="$("${gh[@]}" "$@" 2>&1)"; then
+			printf '%s\n' "$out"
+			return 0
+		fi
+		grep -qE 'HTTP 5[0-9]{2}' <<< "$out" && [ "$try" -lt 4 ] || break
+		sleep "${CBUILD_GH_WAIT:-10}"
+	done
+	printf '%s\n' "$out"
+	return 1
+}
 ci_read() {
-	local run head status conclusion code artifacts failed
-	if ! run="$("${gh[@]}" run view "$ci_run" --json headSha,status,conclusion,workflowName,jobs 2>&1)"; then
+	local run jobs head status conclusion code artifacts failed
+	if ! run="$(gh_read run view "$ci_run" --json headSha,status,conclusion,workflowName)"; then
 		echo "gh could not read run ${ci_run}: ${run}"
 		return 0
 	fi
+	# Its jobs 25 a page: `gh run view --json jobs` asks for 100, which GitHub answered with 502 every time for a run of
+	# 74 jobs with a job run again (52485779743, 29 Dec), where 25 a page is read (D-4167).
+	if ! jobs="$(gh_read api --paginate "repos/{owner}/{repo}/actions/runs/${ci_run}/jobs?per_page=25" \
+		--jq '.jobs[] | {name, conclusion, steps: [(.steps // [])[] | {name, conclusion}]}')"; then
+		echo "gh could not read run ${ci_run}'s jobs: ${jobs}"
+		return 0
+	fi
+	run="$(jq -c --slurpfile jobs <(printf '%s\n' "$jobs") '. + {jobs: $jobs}' <<< "$run")"
 	head="$(git rev-parse HEAD)"
 	if [ "$(jq -r .workflowName <<< "$run")" != CI ]; then
 		echo "run ${ci_run} is not ci.yml's: give the ID of a run of CI"
@@ -249,7 +273,7 @@ ci_read() {
 		echo "run ${ci_run} is still ${status}: wait for it (gh run watch ${ci_run}), then hand back again"
 	else
 		code="$(bash tools/ci-code-hash.sh)"
-		artifacts="$("${gh[@]}" api "repos/{owner}/{repo}/actions/runs/${ci_run}/artifacts?per_page=100" --jq '.artifacts[].name' 2>&1 || true)"
+		artifacts="$(gh_read api "repos/{owner}/{repo}/actions/runs/${ci_run}/artifacts?per_page=100" --jq '.artifacts[].name' || true)"
 		conclusion="$(jq -r '.conclusion // ""' <<< "$run")"
 		failed="$(jq -r '[.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name] | join(", ")' <<< "$run")"
 		if ! grep -qxF "passed-code-${code}" <<< "$artifacts"; then
@@ -295,6 +319,7 @@ ci_step() {
 command_of() { # <command>: runs it as CI does, on this change
 	case "$1" in
 		"composer infection:diff") CBUILD_DIFF_BASE="$from" "${composer[@]}" infection:diff ;;
+		"composer test:coverage") CBUILD_DIFF_BASE="$from" "${composer[@]}" test:coverage ;;
 		"composer i18n:check") i18n_step ;;
 		"composer "*) "${composer[@]}" "${1#composer }" ;;
 		"npm run types") types_step ;;
@@ -328,7 +353,9 @@ run_step() { # <number> <command> <when>
 	echo "== $2"
 	start="$(date +%s)"
 	code=0
-	command_of "$2" > "$log" 2>&1 || code=$?
+	# No standard input: group() reads the step list there, and a step that reads it (a Playwright or wp-env run under
+	# /verify) took the steps after it, CI's among them, so a red run handed back green.
+	command_of "$2" < /dev/null > "$log" 2>&1 || code=$?
 	took="$(($(date +%s) - start))"
 	took="$((took / 60))m$(printf '%02d' $((took % 60)))s"
 	printf '%s\t%s\t%s\t%s\n' "$2" "$([ "$code" -eq 0 ] && echo ok || echo FAILED)" "$(($(date +%s) - start))" "$log" \

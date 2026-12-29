@@ -14,9 +14,11 @@ use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateBearings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FollowedLink;
 
 /**
  * Spec, Risers and Bearings: the risers step once the build needs or holds some, and bearings that come with the wheels
@@ -111,10 +113,10 @@ final class BuilderRisersTest extends BuilderTestCase {
 		$review = $this->show( new BuildLink( self::STREET, null, State::REVIEW ) )['view']['review'];
 		self::assertTrue( $review['addRisers']['shown'] );
 		self::assertSame( 'Add risers', $review['addRisers']['text'] );
-		parse_str( (string) parse_url( $review['addRisers']['url'], PHP_URL_QUERY ), $query );
-		self::assertSame( SlotKey::RISERS, $query['cbuild']['step'] ?? null );
+		$followed = FollowedLink::of( $review['addRisers']['url'] );
+		self::assertSame( SlotKey::RISERS, $followed->step );
 
-		$view = $this->show( BuildLink::read( $query['cbuild'] ) )['view'];
+		$view = $this->show( $followed )['view'];
 		self::assertSame( 'Choose your risers', $view['heading'], 'asked for by the link, the step is shown' );
 		self::assertContains( SlotKey::RISERS, array_column( $view['progress'], 'key' ) );
 
@@ -129,6 +131,17 @@ final class BuilderRisersTest extends BuilderTestCase {
 		$cards = array_column( $step['options'], null, 'id' );
 		self::assertSame( 'Needs ¼″ risers with your trucks', $cards[303]['fit'], '58 mm wheels over these trucks\' limit' );
 		self::assertSame( 'Fits your trucks', $cards[301]['fit'], 'wheels under it say what they fit' );
+	}
+
+	// W6 of the M24 walkthrough (D-4107): on the risers step, a riser too thin for the wheels said the wheels' sentence,
+	// "Needs ¼″ risers with your trucks", as if it named a different riser. Each riser card says what it is for these
+	// wheels: the thin one that it is too thin and what they need, the one that makes the room that it fits.
+	public function test_each_risers_card_says_whether_it_is_enough_for_the_wheels(): void {
+		$step  = $this->show( new BuildLink( array( SlotKey::DECK => 101, SlotKey::TRUCKS => 139, SlotKey::WHEELS => 303 ), null, SlotKey::RISERS ) )['view']['step'];
+		$fits  = array_column( $step['options'], 'fit', 'id' );
+		self::assertContains( 'Too thin for your wheels, which need ¼″', $fits, 'the thin riser says it is too thin' );
+		self::assertNotContains( 'Needs ¼″ risers with your trucks', $fits, 'no riser card says the wheels\' sentence' );
+		self::assertContains( 'Fits your trucks and wheels', $fits, 'the riser that makes the room fits' );
 	}
 
 	public function test_wheels_that_need_risers_keep_the_risers_step_even_with_no_risers_chosen(): void {
@@ -171,5 +184,44 @@ final class BuilderRisersTest extends BuilderTestCase {
 		self::assertSame( array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::GRIP, State::REVIEW ), array_column( $view['progress'], 'key' ), 'no bearings step: the wheels bring them' );
 		self::assertSame( SlotKey::HARDWARE, $view['step']['next']['value'] );
 		self::assertSame( 'Back: Wheels', $view['step']['back']['text'] );
+	}
+
+	// #410 (D-4095): the review says the engine's warning on a part, in its card's words, where the step warned; wheels
+	// that need risers link to the risers step under their row. Said once, on the wheels, not on the trucks.
+	public function test_the_review_says_a_warned_part_in_its_cards_words_with_the_risers_step_linked(): void {
+		$picks = array( SlotKey::WHEELS => 303 ) + self::STREET;
+		$items = array_column( $this->show( new BuildLink( $picks, null, State::REVIEW, none: array( SlotKey::RISERS ) ) )['view']['review']['items'], null, 'key' );
+		self::assertSame( "Needs \u{00BC}\u{2033} risers with your trucks", $items[ SlotKey::WHEELS ]['fit'] );
+		self::assertTrue( $items[ SlotKey::WHEELS ]['fits'], 'a warning keeps nothing from the cart' );
+		self::assertSame( 'Fits', $items[ SlotKey::TRUCKS ]['fit'] );
+		self::assertSame( array( 'None', '' ), array( $items[ SlotKey::RISERS ]['name'], $items[ SlotKey::RISERS ]['fit'] ) );
+		self::assertTrue( $items[ SlotKey::WHEELS ]['hasSwaps'] );
+		self::assertSame( array( 'id', 'url', 'text' ), array_keys( $items[ SlotKey::WHEELS ]['swaps'][0] ) );
+		self::assertSame( array( 'cbuild-review-risers', 'Choose risers' ), array( $items[ SlotKey::WHEELS ]['swaps'][0]['id'], $items[ SlotKey::WHEELS ]['swaps'][0]['text'] ) );
+		self::assertStringContainsString( 'cbuild%5Bstep%5D=risers', $items[ SlotKey::WHEELS ]['swaps'][0]['url'] );
+		self::assertStringContainsString( 'cbuild%5Bwheels%5D=303', $items[ SlotKey::WHEELS ]['swaps'][0]['url'], 'with the build' );
+
+		$fitted = array_column( $this->show( new BuildLink( $picks + array( SlotKey::RISERS => 402 ), null, State::REVIEW ) )['view']['review']['items'], null, 'key' );
+		self::assertSame( array( 'Fits', array(), false ), array( $fitted[ SlotKey::WHEELS ]['fit'], $fitted[ SlotKey::WHEELS ]['swaps'], $fitted[ SlotKey::WHEELS ]['hasSwaps'] ), 'the riser clears it' );
+	}
+
+	// A warning with no short words of its own says its sentence, and links nowhere: bolts that stand proud.
+	public function test_a_warning_without_a_short_label_says_its_sentence_and_links_no_step(): void {
+		$parts                        = Shop::parts();
+		$parts[ SlotKey::HARDWARE ][] = Shop::priced( Builds::bolts( '1.5', 603 ), 500 );
+		$this->kits->add( self::KIT, Shop::kit(), $parts );
+		$items = array_column( $this->show( new BuildLink( array( SlotKey::HARDWARE => 603 ) + self::STREET, null, State::REVIEW ) )['view']['review']['items'], null, 'key' );
+		self::assertStringStartsWith( 'Bolts of 1½″', $items[ SlotKey::HARDWARE ]['fit'] );
+		self::assertSame( array( array(), false ), array( $items[ SlotKey::HARDWARE ]['swaps'], $items[ SlotKey::HARDWARE ]['hasSwaps'] ) );
+	}
+
+	// Spec, What Skatehouse needs: with no risers stocked the slot stays off and R3 only warns. The review says so, with
+	// no step to link to.
+	public function test_on_a_kit_with_no_risers_the_wheels_warn_with_no_link(): void {
+		$slots = KitDocuments::slotsIn( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::WHEELS, SlotKey::BEARINGS, SlotKey::HARDWARE, SlotKey::GRIP );
+		$this->kits->add( self::KIT, KitDocuments::kit( $slots ), Shop::parts() );
+		$items = array_column( $this->show( new BuildLink( array( SlotKey::WHEELS => 303 ) + self::STREET, null, State::REVIEW ) )['view']['review']['items'], null, 'key' );
+		self::assertSame( "Needs \u{00BC}\u{2033} risers with your trucks", $items[ SlotKey::WHEELS ]['fit'] );
+		self::assertSame( array(), $items[ SlotKey::WHEELS ]['swaps'] );
 	}
 }

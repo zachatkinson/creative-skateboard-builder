@@ -25,6 +25,7 @@ import {
 import { bare, undrawn } from '../materials';
 import type { Slot } from '../scene';
 import { upright } from '../world';
+import { offscreen } from '../dom';
 
 /**
  * What the export makes: its root, the slots whose texture was asked for and isn't drawn, and a way to give back what
@@ -51,10 +52,7 @@ function canvasCopy(
 		height: number;
 	};
 	// Off the page: drawn only for the exporter, never shown, so no element is made (gate 14).
-	const canvas =
-		typeof OffscreenCanvas === 'undefined'
-			? null
-			: new OffscreenCanvas( width, height );
+	const canvas = offscreen( width, height );
 	const context = canvas?.getContext( '2d' ) ?? null;
 	if ( ! canvas || ! context ) {
 		return null;

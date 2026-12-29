@@ -88,9 +88,4 @@ final class MountTest extends TestCase {
 		$extras = TableExtras::of( $table );
 		self::assertSame( MountShell::open( 'cbuild-table', 'cbuild-x', $extras->toArray(), '' ), $extras->open() );
 	}
-
-	public function test_the_previous_releases_calls_for_the_lists_words_say_the_kits(): void {
-		self::assertSame( KitWords::list(), Mount::words() );
-		self::assertSame( KitWords::menu(), Mount::menu() );
-	}
 }

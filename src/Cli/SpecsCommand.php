@@ -10,10 +10,12 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cli;
 
 use CreativeBranding\SkateboardBuilder\Admin\Import\DryRunWords;
+use CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
 use CreativeBranding\SkateboardBuilder\Port\Files;
 use CreativeBranding\SkateboardBuilder\Port\UploadRefused;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
+use CreativeBranding\SkateboardBuilder\Service\MatchKey;
 use CreativeBranding\SkateboardBuilder\Service\RefusedRows;
 use CreativeBranding\SkateboardBuilder\Service\SheetMark;
 use CreativeBranding\SkateboardBuilder\Service\SpecExport;
@@ -141,7 +143,7 @@ final class SpecsCommand {
 	 */
 	public function import( array $args, array $assoc = array() ): void {
 		$path   = $args[0] ?? '';
-		$key    = SpecSheet::SKU === ( $assoc['key'] ?? '' ) ? SpecSheet::SKU : SpecSheet::ID;
+		$key    = MatchKey::of( $assoc['key'] ?? '' );
 		$format = Flags::format( $assoc );
 		$dry    = Flags::on( $assoc, 'dry-run' );
 		$by     = get_current_user_id();
@@ -156,27 +158,46 @@ final class SpecsCommand {
 		}
 
 		if ( $dry ) {
-			$summary = SpecImport::summary( $this->import->plan( $state, 0, $state->total ) );
-			$changed = count( $summary['changed'] );
-			$same    = $summary['same'];
-			$refused = $summary['refused'];
-			$this->import->discard();
-			self::listRefused( $refused, $format );
-			$said = ListWords::sentencesOf(
-				array(
-					__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
-					DryRunWords::changed( $changed ),
-					/* translators: %s: how many parts the file would leave as they are. */
-					sprintf( _n( '%s part would stay as it is.', '%s parts would stay as they are.', $same, 'creative-skateboard-builder' ), PlainNumber::of( $same ) ),
-					/* translators: %s: how many of the file's rows cannot be read. */
-					sprintf( _n( '%s row cannot be read.', '%s rows cannot be read.', $summary['rows'], 'creative-skateboard-builder' ), PlainNumber::of( $summary['rows'] ) ),
-				)
-			);
-			self::finish( $said, array() === $refused );
+			$this->dryRun( $state, $format );
 			return;
 		}
+		$this->run( $state->token, $by, $format );
+	}
 
-		$state = $this->import->runNow( $state->token, $by );
+	/**
+	 * Say what the import would do, and write nothing (the 1.14.0 audit's ADM-512 split it from `import()`).
+	 *
+	 * @param ImportState $state  The import, read.
+	 * @param string      $format How to list the rows that cannot be read.
+	 */
+	private function dryRun( ImportState $state, string $format ): void {
+		$summary = SpecImport::summary( $this->import->plan( $state, 0, $state->total ) );
+		$refused = $summary['refused'];
+		// The rows that cannot be read, counted as the screen counts them (the 1.14.0 audit's ADM-502).
+		$unread = RefusedRows::count( $refused );
+		$this->import->discard();
+		self::listRefused( $refused, $format );
+		$said = ListWords::sentencesOf(
+			array(
+				__( 'Dry run: nothing was written.', 'creative-skateboard-builder' ),
+				DryRunWords::changed( count( $summary['changed'] ) ),
+				ImportCountWords::same( $summary['same'] ),
+				/* translators: %s: how many of the file's rows cannot be read. */
+				sprintf( _n( '%s row cannot be read.', '%s rows cannot be read.', $unread, 'creative-skateboard-builder' ), PlainNumber::of( $unread ) ),
+			)
+		);
+		self::finish( $said, array() === $refused );
+	}
+
+	/**
+	 * Write the import now and say what it did (the 1.14.0 audit's ADM-512 split it from `import()`).
+	 *
+	 * @param string $token  The import's token.
+	 * @param int    $by     Who runs it.
+	 * @param string $format How to list the rows not written.
+	 */
+	private function run( string $token, int $by, string $format ): void {
+		$state = $this->import->runNow( $token, $by );
 		if ( null === $state || ImportState::DONE !== $state->status ) {
 			WP_CLI::error( __( 'A batch of the import failed. The rows before it are written, and the rest are tried again in the background. WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ) );
 		}
@@ -185,10 +206,8 @@ final class SpecsCommand {
 		$said      = ListWords::sentencesOf(
 			array(
 				__( 'Imported.', 'creative-skateboard-builder' ),
-				/* translators: %s: how many parts the import changed. */
-				sprintf( _n( '%s part changed.', '%s parts changed.', $state->changed, 'creative-skateboard-builder' ), PlainNumber::of( $state->changed ) ),
-				/* translators: %s: how many parts were already as the file has them. */
-				sprintf( _n( '%s part was already as the file has it.', '%s parts were already as the file has them.', $state->same, 'creative-skateboard-builder' ), PlainNumber::of( $state->same ) ),
+				ImportCountWords::changedDone( $state->changed ),
+				ImportCountWords::sameDone( $state->same ),
 				/* translators: %s: how many of the file's rows were not written. */
 				sprintf( _n( '%s row was not written.', '%s rows were not written.', $unwritten, 'creative-skateboard-builder' ), PlainNumber::of( $unwritten ) ),
 			)

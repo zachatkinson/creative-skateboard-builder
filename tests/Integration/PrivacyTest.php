@@ -9,10 +9,12 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Install\Activator;
 use CreativeBranding\SkateboardBuilder\Install\NetworkFile;
 use CreativeBranding\SkateboardBuilder\Install\Uninstaller;
+use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Privacy\ExportTime;
 use CreativeBranding\SkateboardBuilder\Privacy\PrivacyHooks;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -20,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\OwnSessionHandler;
 use WP_Privacy_Policy_Content;
 
 /**
@@ -59,6 +62,14 @@ final class PrivacyTest extends CartTestCase {
 	public function test_the_exporter_gives_each_of_the_accounts_builds_and_no_one_elses(): void {
 		$uuid = $this->save( $this->ana, 'Street' );
 		$this->save( $this->ben, 'Ben\'s' );
+		// Saved first a week and a day ago, so a date the exporter wrote as it ran could not pass for it (TINT-20).
+		$store = $this->service( SavedBuildStore::class );
+		$found = $store->find( $this->ana, $uuid );
+		self::assertNotNull( $found );
+		$first = new \DateTimeImmutable( '@' . ( $found->created->getTimestamp() - 8 * DAY_IN_SECONDS ) );
+		// Written again whole: a save over a build keeps the date it was first saved.
+		self::assertTrue( $store->delete( $this->ana, $uuid ) );
+		self::assertTrue( $store->put( new SavedBuild( $found->uuid, $found->user, $found->kit, $found->picks, $found->assembly, $found->name, $first, $found->updated, $found->prices, $found->art ) ) );
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		self::assertSame( 'Saved builds', $exporters['creative-skateboard-builder']['exporter_friendly_name'] ?? null );
 		$export = call_user_func( $exporters['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 );
@@ -75,7 +86,7 @@ final class PrivacyTest extends CartTestCase {
 		self::assertStringNotContainsString( ', and ', $data['Parts'] );
 		self::assertSame( 'Yes', $data['Assembly'] );
 		// As the site writes dates and times, in its own time zone (audit, D-2231), not UTC.
-		self::assertSame( ExportTime::of( $this->service( SavedBuilds::class )->find( $this->ana, $uuid )?->created ?? new \DateTimeImmutable() ), $data['Saved first'] );
+		self::assertSame( ExportTime::of( $first ), $data['Saved first'] );
 		self::assertMatchesRegularExpression( '/\A\w+ \d{1,2}, \d{4} at \d{1,2}:\d\d [ap]m\z/', $data['Saved first'], 'the site\'s default formats' );
 		self::assertStringNotContainsString( 'Ben', (string) wp_json_encode( $export ) );
 
@@ -176,6 +187,25 @@ final class PrivacyTest extends CartTestCase {
 			self::assertSame( array(), $erased['messages'] );
 		} finally {
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE session_key IN ( %s, %s )', $sessions, (string) $this->ana, (string) $this->ben ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The test's rows.
+		}
+	}
+
+	// The 1.14.0 rotation read's ROT-S-1: a site that puts its own session handler in WooCommerce's place keeps the
+	// customer's session there, and the eraser reads it there, not from WooCommerce's table.
+	public function test_the_eraser_reads_the_copy_kept_by_a_session_handler_the_site_put_in_place(): void {
+		$this->save( $this->ana, 'Park' );
+		OwnSessionHandler::$stored = array( (string) $this->ana => array( UndoStore::KEY => serialize( array( 'uuid' => 'c0ffee', 'deleted' => $this->now() ) ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- As WooCommerce stores a value.
+		$handler                   = static fn(): string => OwnSessionHandler::class;
+		add_filter( 'woocommerce_session_handler', $handler, 20 );
+		try {
+			$erasers = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+			$erased  = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+1@example.com', 1 );
+			self::assertTrue( $erased['items_retained'], 'the copy in the site\'s own session store' );
+			$erased = call_user_func( $erasers['creative-skateboard-builder']['callback'], 'shopper+2@example.com', 1 );
+			self::assertFalse( $erased['items_retained'], 'a customer with no session there' );
+		} finally {
+			remove_filter( 'woocommerce_session_handler', $handler, 20 );
+			OwnSessionHandler::$stored = array();
 		}
 	}
 

@@ -15,9 +15,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use CreativeBranding\SkateboardBuilder\Words\ReviewWords;
 use WC_Email;
@@ -102,9 +102,9 @@ final class GraphicReviewBox {
 	 * @param mixed $subject The order, or its post.
 	 */
 	public function add( mixed $screen, mixed $subject = null ): void {
-		$order = ScreenOrder::of( $subject );
 		// Who may see the order's graphics, by the one rule the decisions ask too (SEC-4, D-2832).
-		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || null === $order || ! StaffSeesOrder::of( $order ) ) {
+		$order = StaffScreenOrder::of( $subject );
+		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen || null === $order ) {
 			return;
 		}
 		$lines = $this->view->of( $order );
@@ -113,9 +113,7 @@ final class GraphicReviewBox {
 		}
 		$this->shown[ $order->get_id() ] = $lines;
 		add_meta_box( self::ID, __( 'Your own graphic', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'high' );
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
-		wp_enqueue_style( self::STYLE );
+		InlineStyle::add( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
 	}
 
 	/**
@@ -126,8 +124,8 @@ final class GraphicReviewBox {
 	 * @param mixed $subject The order, or its post.
 	 */
 	public function render( mixed $subject = null ): void {
-		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
+		$order = StaffScreenOrder::of( $subject );
+		if ( null === $order ) {
 			return;
 		}
 		$lines       = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );

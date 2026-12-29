@@ -14,11 +14,9 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Front\SavedGraphicLine;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUntil;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use CreativeBranding\SkateboardBuilder\Words\KeptWords;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -44,7 +42,7 @@ final class SavedGraphicLineTest extends TestCase {
 		$GLOBALS['cbuild_test_options']['date_format'] = 'j F Y';
 		$this->graphics                                = new InMemoryGraphics();
 		$this->graphics->asking                        = GraphicOwner::signedIn( 5 );
-		$this->line                                    = new SavedGraphicLine( new GraphicUntil( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), $this->graphics, $this->graphics ) );
+		$this->line                                    = new SavedGraphicLine( new GraphicUntil( KeptGraphics::own( $this->graphics ), $this->graphics, $this->graphics ) );
 	}
 
 	protected function tearDown(): void {
@@ -79,8 +77,8 @@ final class SavedGraphicLineTest extends TestCase {
 		// A reader over another shop's records answers differently, so whose answer it is shows.
 		$page         = new InMemoryGraphics();
 		$page->asking = GraphicOwner::signedIn( 5 );
-		$own          = new OwnGraphics( $page, $page, $page, new GraphicRemoval( $page, $page, new FakeLogger() ) );
-		$line         = new SavedGraphicLine( new GraphicUntil( new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) ), $this->graphics, $this->graphics ), new \CreativeBranding\SkateboardBuilder\Service\GraphicsUntil( $page, $page, $own, $page, $page ) );
+		$own          = KeptGraphics::own( $page );
+		$line         = new SavedGraphicLine( new GraphicUntil( KeptGraphics::own( $this->graphics ), $this->graphics, $this->graphics ), new \CreativeBranding\SkateboardBuilder\Service\GraphicsUntil( $page, $page, $own, $page, $page ) );
 		self::assertSame(
 			array(
 				self::TOKEN => false,

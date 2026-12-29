@@ -9,15 +9,17 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeManifestSource;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 use CreativeBranding\SkateboardBuilder\Updates\HttpManifestSource;
 use CreativeBranding\SkateboardBuilder\Updates\Manifest;
 use CreativeBranding\SkateboardBuilder\Updates\ReleaseAgent;
 use CreativeBranding\SkateboardBuilder\Updates\Updater;
 use WP_Error;
-use CreativeBranding\SkateboardBuilder\Tests\Support\RunsWpCli;
 
 /**
  * The update offer, the details popup, the SHA-256 check and the manifest cache, with no network (D-003).
@@ -391,6 +393,47 @@ final class UpdaterTest extends IntegrationTestCase {
 		self::assertSame( 2, $calls );
 		self::assertSame( '9.0.0', $source->fresh()?->version );
 		self::assertSame( 3, $calls, 'fresh() reads again' );
+		delete_site_transient( Options::UPDATE_MANIFEST );
+	}
+
+	// The rotation read's ROT-A-504: a read that failed was cached for the hour and said nowhere, so a shop that heard
+	// of no update could not see why. Each failure is one warning, why in a word or a status, never the address.
+	public function test_a_read_that_fails_is_one_warning_saying_why(): void {
+		$answer = static fn( int $code, string $body ): array => array(
+			'headers'  => array(),
+			'body'     => $body,
+			'response' => array(
+				'code'    => $code,
+				'message' => '',
+			),
+			'cookies'  => array(),
+		);
+		$cases  = array(
+			'http_request_failed' => static fn(): WP_Error => new WP_Error( 'http_request_failed', 'cURL error 28 for ' . Updater::MANIFEST_URL ),
+			'status_404'          => static fn(): array => $answer( 404, '' ),
+			'unreadable'          => static fn(): array => $answer( 200, 'not json' ),
+		);
+		foreach ( $cases as $reason => $response ) {
+			delete_site_transient( Options::UPDATE_MANIFEST );
+			$logger = new FakeLogger();
+			$stub   = static fn(): mixed => $response();
+			add_filter( 'pre_http_request', $stub );
+			try {
+				$source = new HttpManifestSource( Updater::MANIFEST_URL, $logger );
+				self::assertNull( $source->latest() );
+				self::assertNull( $source->latest(), 'read from the cache' );
+			} finally {
+				remove_filter( 'pre_http_request', $stub );
+			}
+			self::assertCount( 1, $logger->lines, $reason . ': once, the cache holds it for the hour' );
+			self::assertSame( Logger::WARNING, $logger->lines[0]['level'] );
+			self::assertSame( array( 'reason' => $reason ), $logger->lines[0]['context'] );
+			self::assertStringNotContainsString( 'github', strtolower( $logger->lines[0]['message'] . wp_json_encode( $logger->lines[0]['context'] ) ), 'never the address' );
+		}
+		delete_site_transient( Options::UPDATE_MANIFEST );
+		$logger = new FakeLogger();
+		( new HttpManifestSource( str_replace( 'https://', 'http://', Updater::MANIFEST_URL ), $logger ) )->latest();
+		self::assertSame( array( 'reason' => 'not_https' ), $logger->lines[0]['context'] ?? null );
 		delete_site_transient( Options::UPDATE_MANIFEST );
 	}
 }

@@ -138,7 +138,7 @@ final class GraphicReviewActions {
 	 * @since 1.10.0
 	 */
 	public function decide(): void {
-		$order = PostedField::of( 'order' )->number(); // The line's own nonce is checked below. next, and needs its IDs.
+		$order = PostedField::of( 'order' )->number(); // The line's own nonce is checked next, and needs its IDs.
 		$item  = PostedField::of( 'item' )->number();
 		$nonce = Posted::text( '_wpnonce' );
 		self::allowed( $order );
@@ -194,11 +194,9 @@ final class GraphicReviewActions {
 	 * @return array{string, string, bool}
 	 */
 	private static function sent(): array {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- decide() checks the line's nonce before it calls this.
 		$decision = PostedField::of( 'decision' )->key();
 		$key      = PostedField::of( 'reason' )->key();
-		$paid     = isset( $_POST['paid'] ) && '1' === $_POST['paid'];
-		// phpcs:enable
+		$paid     = '1' === PostedField::of( 'paid' )->key();
 		return array( $decision, $key, $paid );
 	}
 
@@ -265,6 +263,14 @@ final class GraphicReviewActions {
 	 * Refuse a nonce not the line's.
 	 */
 	private static function expired(): never {
-		wp_die( esc_html__( 'This form has expired. Go back to the order and try again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
+		// With the link back it asks for (the rotation read's ROT-A-503).
+		wp_die(
+			esc_html__( 'This form has expired. Go back to the order and try again.', 'creative-skateboard-builder' ),
+			'',
+			array(
+				'response'  => 403,
+				'back_link' => true,
+			)
+		);
 	}
 }

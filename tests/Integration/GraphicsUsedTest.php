@@ -13,12 +13,14 @@ use CreativeBranding\SkateboardBuilder\Adapter\WooGraphicsUsed;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Health\GraphicMemoryHealth;
+use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
-use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HeldImageMemory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
 use WC_Product_Simple;
@@ -29,6 +31,8 @@ use WC_Product_Simple;
  * on the settings screen and in Site Health.
  */
 final class GraphicsUsedTest extends IntegrationTestCase {
+
+	use HeldImageMemory;
 
 	private const array GRAPHICS = array( 'cbuild_graphic_space', 'cbuild_graphic_editor', 'cbuild_graphic_count', 'cbuild_graphic_name_key', 'cbuild_graphic_memory' );
 
@@ -54,19 +58,7 @@ final class GraphicsUsedTest extends IntegrationTestCase {
 	 * @return list<string>
 	 */
 	private function ours(): array {
-		$gd    = static fn(): array => array( 'WP_Image_Editor_GD' );
-		$given  = static fn(): string => '64M';
-		$before = (string) ini_get( 'memory_limit' );
-		add_filter( 'wp_image_editors', $gd );
-		add_filter( 'image_memory_limit', $given );
-		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test, as SiteHealthTest holds it.
-		try {
-			$tests = (array) apply_filters( 'site_status_tests', array( 'direct' => array() ) );
-		} finally {
-			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
-			remove_filter( 'wp_image_editors', $gd );
-			remove_filter( 'image_memory_limit', $given );
-		}
+		$tests = (array) self::withImageMemory( '64M', self::memoryOver( 64 ), array( 'WP_Image_Editor_GD' ), static fn(): mixed => apply_filters( 'site_status_tests', array( 'direct' => array() ) ) );
 		return array_values( array_intersect( self::GRAPHICS, array_keys( (array) $tests['direct'] ) ) );
 	}
 
@@ -102,6 +94,16 @@ final class GraphicsUsedTest extends IntegrationTestCase {
 		self::assertFalse( $this->used()->inUse() );
 		self::factory()->post->create( array( 'post_type' => GraphicKeys::POST_TYPE, 'post_status' => 'private' ) );
 		self::assertTrue( $this->used()->inUse(), 'a graphic stored, with no deck ticked' );
+	}
+
+	// The 1.14.0 audit's SRV-2 (D-4162): the Overview's count and this answer ask for the same decks, by one filter.
+	public function test_the_overviews_count_and_the_answer_find_the_same_decks(): void {
+		self::deck( true, 'draft' );
+		self::deck( true, 'private' );
+		self::deck( true, 'trash' );
+		self::deck( false );
+		self::assertSame( 2, $this->service( ShopStanding::class )->decks(), 'a draft and a private deck, ticked' );
+		self::assertTrue( $this->used()->inUse() );
 	}
 
 	// The lane audit's minor 8 (D-2746): Site Health's checks and the settings' cards each ask, so the answer is read

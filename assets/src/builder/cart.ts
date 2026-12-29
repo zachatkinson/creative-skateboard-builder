@@ -7,12 +7,15 @@
  *   hold a stale one.
  * - **Anything but a line added is a failure,** which the store answers by sending the form as it would be sent
  *   without JavaScript, where WooCommerce says why as a notice.
+ * - **An add has LIMIT ms,** as the state route's answer (D-364); past it the add is given up, and nothing is sent,
+ *   since it may have reached the cart (D-4130).
  */
+import { inTime } from './navigate';
 
 /**
  * What the add works with, given by the store or a test.
  */
-export interface CartDeps {
+interface CartDeps {
 	/** The Store API's cart, as WordPress writes its address, or empty where the page names none. */
 	cart: string;
 	fetch: ( input: string, init?: RequestInit ) => Promise< Response >;
@@ -28,7 +31,6 @@ export interface AddItem {
 		picks: Record< string, number >;
 		assembly?: boolean;
 		replace?: string;
-		for?: string;
 		proof?: boolean;
 		rights?: boolean;
 		soft?: boolean;
@@ -50,8 +52,8 @@ const SAID = /^cbuild\[(proof|rights|soft)\]$/;
 
 /**
  * The review form's fields as the Store API takes them: the kit, and under `cbuild` the picks, assembly where the
- * form says, the build it replaces where Edit build sent one, who the board is for where the shopper said, and the
- * confirmations of the shopper's own graphic.
+ * form says, the build it replaces where Edit build sent one, and the confirmations of the shopper's own graphic. A
+ * field the script does not name is left out: from 1.14.0 that is `cbuild[for]` too (#420, D-4124).
  *
  * @param fields The form's fields.
  */
@@ -67,9 +69,6 @@ export function body( fields: Iterable< [ string, string ] > ): AddItem {
 			item.cbuild.assembly = '1' === value;
 		} else if ( 'cbuild[replace]' === name ) {
 			item.cbuild.replace = value;
-		} else if ( 'cbuild[for]' === name ) {
-			// Who the board is for, which the server reads only once it has taken the build (#380, D-3891).
-			item.cbuild.for = value;
 		} else {
 			// The confirmations, ticked or not sent at all.
 			const said = SAID.exec( name )?.[ 1 ] as
@@ -102,38 +101,44 @@ function under( cart: string, path: string ): string {
 }
 
 /**
- * Adds a build to the cart, and says whether it was added.
+ * Adds a build to the cart, and says whether it was added: null where the cart has not answered within LIMIT ms, when
+ * the add is given up and may or may not have reached the cart (the 1.14.0 rotation's ROT-F-502, D-4130).
  *
- * @param deps   The cart and fetch.
- * @param fields The review form's fields.
+ * @param deps The cart and fetch.
+ * @param item The build, as body() makes it from the review form's fields: made once, for the add and what tells the
+ *             page of it (FRT-605).
  */
 export async function add(
 	deps: CartDeps,
-	fields: Iterable< [ string, string ] >
-): Promise< boolean > {
+	item: AddItem
+): Promise< boolean | null > {
 	if ( '' === deps.cart ) {
 		return false;
 	}
 	try {
-		const cart = await deps.fetch( deps.cart, {
-			credentials: 'same-origin',
-			headers: { Accept: 'application/json' },
+		return await inTime( async ( signal ) => {
+			const cart = await deps.fetch( deps.cart, {
+				credentials: 'same-origin',
+				headers: { Accept: 'application/json' },
+				signal,
+			} );
+			const nonce = cart.headers.get( 'Nonce' );
+			if ( ! cart.ok || null === nonce ) {
+				return false;
+			}
+			const added = await deps.fetch( under( deps.cart, '/add-item' ), {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {
+					Accept: 'application/json',
+					'Content-Type': 'application/json',
+					Nonce: nonce,
+				},
+				body: JSON.stringify( item ),
+				signal,
+			} );
+			return added.ok;
 		} );
-		const nonce = cart.headers.get( 'Nonce' );
-		if ( ! cart.ok || null === nonce ) {
-			return false;
-		}
-		const added = await deps.fetch( under( deps.cart, '/add-item' ), {
-			method: 'POST',
-			credentials: 'same-origin',
-			headers: {
-				Accept: 'application/json',
-				'Content-Type': 'application/json',
-				Nonce: nonce,
-			},
-			body: JSON.stringify( body( fields ) ),
-		} );
-		return added.ok;
 	} catch {
 		return false;
 	}

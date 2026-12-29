@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,6 +22,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (start-match.ts, start.css and start-follow.ts, S3-10), where its reasons are written. `StartButton` decides whether
  * and where the page has one, and registers these methods, where it registered three closures (the 1.11.0 audit's
  * NF-6, D-3645).
+ *
+ * Where it stands in for Add to cart, on a deck's page that sells the deck only with artwork, it is the page's main
+ * action and drawn as WooCommerce draws Add to cart: its primary `button alt` with `wp-element-button`, never
+ * `single_add_to_cart_button`, which WooCommerce's scripts bind to, with no match script, so it keeps the theme's main
+ * action's words and hover (#419, D-4122). Beside Add to cart it stays the
+ * theme's second button (D-377).
  *
  * @since 1.11.0
  */
@@ -36,29 +43,38 @@ final class StartPrint {
 	 *
 	 * @since 1.11.0
 	 *
+	 * @since 1.14.0 Takes `$main`.
+	 *
 	 * @param string             $url    The builder's address with the part picked.
 	 * @param string             $text   Its words.
 	 * @param array<int, string> $starts Each variation's address, by its ID, or none.
+	 * @param bool               $main   Whether it stands in for Add to cart, which the page does not draw (#419).
 	 */
-	public function __construct( private string $url, private string $text, private array $starts ) {}
+	public function __construct( private string $url, private string $text, private array $starts, private bool $main = false ) {}
 
 	/**
-	 * Print the button, with the script that matches it to Add to cart.
+	 * Print the button, with the script that matches it to Add to cart where the page has one.
 	 *
 	 * @since 1.11.0
 	 */
 	public function button(): void {
+		// The theme's button classes, ahead of the plugin's own, which the markup names.
+		$classes = $this->main ? 'button alt wp-element-button' : 'button wp-element-button';
 		if ( array() === $this->starts ) {
-			printf( '<p class="cbuild-start"><a class="button wp-element-button cbuild-start__link" href="%1$s" rel="nofollow">%2$s</a></p>', esc_url( $this->url ), esc_html( $this->text ) );
+			printf( '<p class="cbuild-start"><a class="%1$s cbuild-start__link" href="%2$s" rel="nofollow">%3$s</a></p>', esc_attr( $classes ), esc_url( $this->url ), esc_html( $this->text ) );
 		} else {
 			printf(
-				'<p class="cbuild-start"><a class="button wp-element-button cbuild-start__link" href="%1$s" rel="nofollow" data-cbuild-start="%1$s" data-cbuild-starts="%2$s">%3$s</a></p>',
+				'<p class="cbuild-start"><a class="%1$s cbuild-start__link" href="%2$s" rel="nofollow" data-cbuild-start="%2$s" data-cbuild-starts="%3$s">%4$s</a></p>',
+				esc_attr( $classes ),
 				esc_url( $this->url ),
 				esc_attr( (string) wp_json_encode( array_map( 'esc_url_raw', $this->starts ) ) ),
 				esc_html( $this->text )
 			);
 		}
-		wp_print_inline_script_tag( Inline::text( Inline::START_MATCH ) );
+		if ( ! $this->main ) {
+			// Standing in for Add to cart, it has none to match (#419).
+			wp_print_inline_script_tag( Inline::text( Inline::START_MATCH ) );
+		}
 	}
 
 	/**
@@ -67,10 +83,7 @@ final class StartPrint {
 	 * @since 1.11.0
 	 */
 	public function styles(): void {
-		// A handle with no file: WordPress prints what is added to it and asks for nothing.
-		wp_register_style( self::HANDLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::HANDLE, Inline::text( Inline::START_STYLES ) );
-		wp_enqueue_style( self::HANDLE );
+		InlineStyle::add( self::HANDLE, Inline::text( Inline::START_STYLES ) );
 	}
 
 	/**

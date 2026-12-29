@@ -247,6 +247,27 @@ it( 'passes over a background with no alpha left, and takes white where none is 
 	);
 } );
 
+it( 'takes a fill with no alpha left as none, in the syntax with spaces too (FRT-507)', async () => {
+	const { link } = page(
+		{ backgroundColor: 'rgb(0, 0, 0)', color: WHITE },
+		{ backgroundColor: 'rgb(0 0 0 / 0)', color: 'rgb(250, 250, 250)' }
+	);
+	await run();
+	// No fill, so the white behind: near-white words read nowhere there, and take Add to cart's black.
+	expect( link.style.getPropertyValue( '--cbuild-start-words' ) ).toBe(
+		BLACK
+	);
+	// The keyword, as an older engine computes it, is none too.
+	const keyword = page(
+		{ backgroundColor: 'rgb(0, 0, 0)', color: WHITE },
+		{ backgroundColor: 'transparent', color: 'rgb(250, 250, 250)' }
+	);
+	await run();
+	expect(
+		keyword.link.style.getPropertyValue( '--cbuild-start-words' )
+	).toBe( BLACK );
+} );
+
 it( 'leaves words alone where the fill is no colour it can read', async () => {
 	const { link } = page(
 		{ backgroundColor: 'rgb(0, 0, 0)', color: WHITE },

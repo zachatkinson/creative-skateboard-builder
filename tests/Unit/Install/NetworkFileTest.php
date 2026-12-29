@@ -47,8 +47,8 @@ final class NetworkFileTest extends TestCase {
 		self::assertSame( '[0-9a-f]{64}', GraphicNameKey::PATTERN );
 		// Mirrored in Support, which uninstall.php loads below the floor (gate 39), and held to the domain's here.
 		self::assertSame( GraphicStem::ALGO, GraphicNameKey::ALGO );
-		self::assertSame( GraphicStem::DIGITS, GraphicNameKey::DIGITS );
+		self::assertSame( strlen( GraphicStem::of( 'token', 'key' ) ), GraphicNameKey::DIGITS );
 		self::assertStringContainsString( "preg_match( '/\\A" . GraphicNameKey::PATTERN . "\\z/', \$key )", $content );
-		self::assertStringContainsString( "substr( hash_hmac( '" . GraphicStem::ALGO . "', \$post->post_name, \$key ), 0, " . GraphicStem::DIGITS . ' )', $content );
+		self::assertStringContainsString( "substr( hash_hmac( '" . GraphicStem::ALGO . "', \$post->post_name, \$key ), 0, " . GraphicNameKey::DIGITS . ' )', $content );
 	}
 }

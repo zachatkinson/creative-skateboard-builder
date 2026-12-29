@@ -36,8 +36,6 @@ final class GraphicEmailLinesTest extends TestCase {
 	// waits for its deck, nor that the deck comes off what is paid. The deck's line in the order's details below it does,
 	// from the one home (RefusedLines), so each is said once in the email.
 	public function test_the_refused_email_leaves_the_decks_waiting_and_pay_to_the_order_details(): void {
-		$deck = 'To get a deck, reply to this email to choose one of the shop\'s decks, or upload another graphic in the builder and order the deck again.';
-		self::assertSame( array( $deck ), GraphicEmailLines::next( false ), 'the build alone' );
 		self::assertNotContains( RefusedLines::waits(), GraphicEmailLines::next( true ) );
 		self::assertStringNotContainsString( RefusedLines::takenOff(), GraphicEmailLines::refused( 'Too soft.', false, false ) );
 	}

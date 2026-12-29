@@ -252,23 +252,9 @@ final class MyBuildsView {
 		if ( null === $kit || ! $this->kits->isPublic( $build->kit ) ) {
 			return null;
 		}
-		$query = ( new BuildLink( $build->picks, null, State::REVIEW, $build->assembly, saved: $build->uuid ) )->query( $kit->slots );
-		return add_query_arg(
-			array(
-				BuildLink::PARAM => urlencode_deep( $query ),
-				self::PARAM      => $build->uuid,
-			),
-			KitAddress::of( $this->address, $build->kit, $kit )
-		);
-	}
-
-	/**
-	 * When a build was last saved, as the shop writes dates, in its own time zone (D-2744).
-	 *
-	 * @param SavedBuild $build The build.
-	 */
-	private static function when( SavedBuild $build ): string {
-		return ShopDate::of( $build->updated );
+		// The build written as every build link is (`BuildLink::address()`, the 1.14.0 whole read's FRT-201), then its UUID.
+		$link = new BuildLink( $build->picks, null, State::REVIEW, $build->assembly, saved: $build->uuid );
+		return add_query_arg( self::PARAM, $build->uuid, $link->address( KitAddress::of( $this->address, $build->kit, $kit ), $kit->slots ) );
 	}
 
 	/**
@@ -304,7 +290,7 @@ final class MyBuildsView {
 	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}
 	 */
 	private function row( SavedBuild $build ): array {
-		return $this->entry( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ), self::when( $build ), self::photo( ... ) );
+		return $this->entry( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ), ShopDate::of( $build->updated ), self::photo( ... ) );
 	}
 
 	/**

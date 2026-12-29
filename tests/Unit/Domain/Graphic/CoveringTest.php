@@ -18,7 +18,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SafeEdge;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * #377 (D-3820, amending D-3172 and D-3299; spec: The editor (A2), The server decides): a graphic need not cover the
@@ -149,13 +152,15 @@ final class CoveringTest extends TestCase {
 		self::assertEquals( $kept, Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $kept ), 'kept again as it is' );
 	}
 
-	public function test_a_graphic_turned_a_degree_is_held_by_its_own_sides_not_by_its_upright_box(): void {
-		// Turned 45°, the square's side runs along the diagonal, where the cut line reaches 312,151: its middle may be
-		// 341,196 that way, its upright box would let it go farther.
-		$kept = Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), new Placement( 9999999, 9999999, 100000, 45 ) );
+	public function test_a_graphic_turned_45_degrees_is_held_by_its_own_sides_not_by_its_upright_box(): void {
+		// Turned 45°, the square's sides run along the deck's diagonals. Sent far down one, it is brought back along it
+		// alone, to where the part of it on the deck reaches the floor; held by its upright box, or as the unturned square
+		// is, it would stop elsewhere (the 1.14.0 audit's TDOM-C3: the place was not pinned).
+		$sent = new Placement( 9999999, 9999999, 100000, 45 );
+		$kept = Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $sent );
+		self::assertEquals( new Placement( 245438, 245438, 100000, 45 ), $kept );
 		self::assertEquals( $kept, Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $kept ), 'kept again as it is' );
-		self::assertLessThan( 9999999, $kept->x );
-		self::assertSame( $kept->x, $kept->y, 'brought back along the diagonal it was sent on' );
+		self::assertEquals( new Placement( 133820, 435445, 100000, 0 ), Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), new Placement( 9999999, 9999999, 100000, 0 ) ), 'unturned, it stops at the corner of its upright reach' );
 	}
 
 	public function test_every_placement_with_its_middle_on_the_deck_and_room_to_grab_is_kept_as_it_was(): void {
@@ -245,5 +250,43 @@ final class CoveringTest extends TestCase {
 		$square = new ArtSize( 1000, 1000 );
 		self::assertSame( array( SafeEdge::Tail, SafeEdge::Left, SafeEdge::Right ), Covering::bare( Decks::usual(), $square, new Placement( -1145513, -1145513, 3000000, 45 ) ) );
 		self::assertSame( array( SafeEdge::Nose, SafeEdge::Left, SafeEdge::Right ), Covering::bare( Decks::usual(), $square, new Placement( -1145513, 1145513, 3000000, 45 ) ), 'toward the tail and left, the nose bare' );
+	}
+
+	/**
+	 * A placement kept is kept again as it is, for any placement the pattern reads (D-3820), where a middle brought back
+	 * past seven digits was capped off the rule and moved again on the next save (the 1.14.0 audit's TDOM-C1). A seeded
+	 * walk (Mt19937, seed 1) over long and wide art, any middle, width and turn, with the walk's first break pinned. It
+	 * covers the usual deck only, not each shape's. The walk is in the group `invariant`, which the domain's path coverage
+	 * and Infection leave out, as D-059 has it; the pinned case is the next test, which they read.
+	 */
+	#[Group( 'invariant' )]
+	public function test_a_placement_kept_is_kept_again_as_it_is_for_any_placement(): void {
+		$deck   = Decks::usual();
+		$random = new Randomizer( new Mt19937( 1 ) );
+		$moved  = array();
+		for ( $walk = 0; $walk < 20000; ++$walk ) {
+			$art  = new ArtSize( $random->getInt( 10, 9000 ), $random->getInt( 10, 9000 ) );
+			$sent = new Placement( $random->getInt( -9999999, 9999999 ), $random->getInt( -9999999, 9999999 ), $random->getInt( 1, 99999999 ), $random->getInt( 0, 359 ) );
+			$kept = Covering::kept( $deck, $art, $sent );
+			if ( $kept != Covering::kept( $deck, $art, $kept ) ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- Placements are compared by value.
+				$moved[] = $sent->written();
+			}
+		}
+		self::assertSame( array(), $moved );
+	}
+
+	/**
+	 * The walk's first break, pinned: a middle brought back past seven digits along a turned graphic's own line is kept
+	 * again where it was (TDOM-C1, D-4116). Turned a quarter, the far side is across: the middle is brought toward the
+	 * deck's along its own line, both its coordinates by the same scale.
+	 */
+	public function test_a_placement_brought_back_past_seven_digits_is_kept_again_as_it_is(): void {
+		$deck = Decks::usual();
+		$art  = new ArtSize( 54, 2222 );
+		$kept = Covering::kept( $deck, $art, new Placement( -4697618, -9950241, 66715619, 353 ) );
+		self::assertEquals( $kept, Covering::kept( $deck, $art, $kept ) );
+		$across = Covering::kept( $deck, $art, new Placement( -9950241, -4697618, 66715619, 97 ) );
+		self::assertEquals( new Placement( -9999999, -3226569, 3251200, 97 ), $across );
+		self::assertEquals( $across, Covering::kept( $deck, $art, $across ) );
 	}
 }

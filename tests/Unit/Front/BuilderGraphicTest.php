@@ -25,9 +25,11 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Port\CartArts;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
+use CreativeBranding\SkateboardBuilder\Words\TakeOverWords;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
+use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
@@ -187,6 +189,7 @@ final class BuilderGraphicTest extends TestCase {
 				'upload' => '',
 				'place'  => '',
 				'remove' => '',
+				'token'  => 'TOKEN',
 			),
 			$view['graphic']['routes']
 		);
@@ -204,6 +207,7 @@ final class BuilderGraphicTest extends TestCase {
 				'upload' => 'https://shop.test/wp-json/cbuild/v1/graphics',
 				'place'  => 'https://shop.test/wp-json/cbuild/v1/graphics/TOKEN/placement',
 				'remove' => 'https://shop.test/wp-json/cbuild/v1/graphics/placement',
+				'token'  => 'TOKEN',
 			),
 			$view['graphic']['routes']
 		);
@@ -266,6 +270,31 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertStringContainsString( 'the bleed, ¼″ past', $graphic['bleed'] );
 		self::assertSame( $graphic['art']['guides']['cut']['width'] + 12700, $graphic['art']['guides']['bleed']['width'] );
 		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['bleed'], 'off the deck step, no legend' );
+	}
+
+	// The 1.14.0 whole read's SRV-86: the cart is asked through the builder's own closure, none says no takeover, and
+	// withAlone() leaves the builder it was asked on as it was.
+	public function test_the_review_says_a_takeover_only_where_the_builder_is_given_the_carts_answer(): void {
+		$this->placed->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '1000,-2000,203200,90',
+		);
+		$asked   = array();
+		$builder = $this->builder();
+		$alone   = $builder->withAlone(
+			static function ( string $token ) use ( &$asked ): bool {
+				$asked[] = $token;
+				return true;
+			}
+		);
+		$link    = new BuildLink( array( SlotKey::DECK => 101 ) + Shop::COMPLETE, null, State::REVIEW );
+		$told    = $alone->show( self::KIT, $link, self::BASE );
+		$plain   = $builder->show( self::KIT, $link, self::BASE );
+		self::assertNotNull( $told );
+		self::assertNotNull( $plain );
+		self::assertSame( array( self::TOKEN ), $asked );
+		self::assertStringContainsString( TakeOverWords::notice(), (string) ( $told['view']['review']['added'] ?? '' ) );
+		self::assertStringNotContainsString( TakeOverWords::notice(), (string) ( $plain['view']['review']['added'] ?? '' ), 'none given, none said' );
 	}
 
 	public function test_a_placed_graphic_is_drawn_over_the_deck_and_on_the_3d_underside_on_every_step(): void {
@@ -366,13 +395,6 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertArrayNotHasKey( 'art', $this->view( SlotKey::TRUCKS )['picture']['items'][0], 'a deck drawn by its layer takes the graphic as a layer' );
 	}
 
-	/**
-	 * The builder's view at a step, the 8.0 in deck picked.
-	 *
-	 * @param string $step    The step.
-	 * @param bool   $offered Whether the kit offers a graphic.
-	 * @return array<string, mixed>
-	 */
 	// Cowork's 1.12.0 review, #384 (D-3842): the cart's Edit build puts the build's own graphic back on the deck as it
 	// opens, as a saved build's reopen does. Only Edit build's own link asks the cart, only a builder given the cart's
 	// graphics and the editor asks it, and giving them leaves the builder it came from as it was.
@@ -398,6 +420,13 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( '0,0,203200,0', $this->placed->kept[ self::KIT ]['at'] ?? '' );
 	}
 
+	/**
+	 * The builder's view at a step, the 8.0 in deck picked.
+	 *
+	 * @param string $step    The step.
+	 * @param bool   $offered Whether the kit offers a graphic.
+	 * @return array<string, mixed>
+	 */
 	private function view( string $step, bool $offered = true, int $deck = 101 ): array {
 		$this->graphics->offering = $offered ? array( self::KIT ) : array();
 		$shown         = $this->builder()->show( self::KIT, new BuildLink( array( SlotKey::DECK => $deck ), null, $step ), self::BASE );

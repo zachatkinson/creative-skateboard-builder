@@ -62,13 +62,6 @@ export const deckStep = (): string => {
 };
 
 /**
- * Upload the fixture's image through the editor's form.
- *
- * @param page     The page.
- * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
- * @param image    The image's file.
- */
-/**
  * The deck step's cards with the graphic's deck picked: Choose a different deck, which the artwork state links to
  * (#375, D-3804).
  */
@@ -81,6 +74,13 @@ export const choosing = (): string => {
 	return url.toString();
 };
 
+/**
+ * Upload the fixture's image through the editor's form.
+ *
+ * @param page     The page.
+ * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
+ * @param image    The image's file.
+ */
 export async function upload( page: Page, scripted = true, image = IMAGE ) {
 	const editor = page.locator( '#cbuild-graphic' );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.

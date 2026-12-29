@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -26,6 +27,27 @@ final class SavedBuildHooksTest extends TestCase {
 		$plain = self::hooks();
 		self::assertNotSame( $plain, $plain->withSession( $never ) );
 		self::assertNotSame( $plain, $plain->withKept( $never ), 'and given the graphic\'s line (D-2738)' );
+	}
+
+	// The 1.14.0 audit's TUNIT-8: the copy holds the session it was given, read as an answer starts, and the hooks it
+	// was made from hold none. The graphic's line is read only as a form is saved: SaveBuildTest holds it in wp-env.
+	public function test_the_copy_reads_the_session_it_was_given_and_the_hooks_before_read_none(): void {
+		$asked   = 0;
+		$session = static function () use ( &$asked ): never {
+			++$asked;
+			throw new LogicException( 'the session' );
+		};
+		$plain = self::hooks();
+		$copy  = $plain->withSession( $session );
+		self::assertNull( $plain->answer(), 'no form sent' );
+		self::assertSame( 0, $asked, 'the hooks before hold no session' );
+		try {
+			$copy->answer();
+			self::fail( 'the copy reads its session' );
+		} catch ( LogicException $read ) {
+			self::assertSame( 'the session', $read->getMessage() );
+		}
+		self::assertSame( 1, $asked );
 	}
 
 	public function test_my_builds_query_variable_is_the_address_the_shop_set(): void {
@@ -80,5 +102,14 @@ final class SavedBuildHooksTest extends TestCase {
 			'with no Log out, a label another plugin gave it is kept'
 		);
 		self::assertNull( self::hooks()->menu( null ) );
+	}
+
+	// The 1.14.0 re-read's RR-F-5 (D-4218): answer() built a domain SavedBuild and stripped My builds' marker in a
+	// closure, logic in a hooks class. `SavedBuildBack` holds it; SaveBuildTest proves where a refused save goes.
+	public function test_where_a_refused_save_goes_back_to_is_not_worked_out_in_the_hooks(): void {
+		$code = SourceCode::code( 'src/Front/SavedBuildHooks.php' );
+		self::assertStringNotContainsString( 'new SavedBuild(', $code );
+		self::assertStringNotContainsString( 'remove_query_arg(', $code );
+		self::assertStringContainsString( '( new SavedBuildBack( fn( $build ): ?string => ( $this->view )()->open( $build ), $this->clock ) )->at( ... )', $code );
 	}
 }

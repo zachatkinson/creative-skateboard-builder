@@ -58,6 +58,18 @@
 	padding-inline: 0;
 }
 
+/* A fixed set's arrows (list-moves.ts, #400): up in the first place and down in the second, on every row, so the
+   arrows line up where a row at either end has one. */
+.cbuild-form__moves {
+	display: inline-grid;
+	grid-template-columns: repeat(2, 32px);
+	gap: 4px;
+}
+
+.cbuild-form__move-down {
+	grid-column: 2;
+}
+
 .cbuild-form__list-buttons {
 	display: flex;
 	justify-content: flex-end;
@@ -258,4 +270,58 @@
 		white-space: normal;
 		text-align: start;
 	}
+}
+
+/*
+ * "Kits that set their own features" under Settings, a `<details>` card the server draws (D-4075), drawn as DataForm's
+ * shut cards above it (D-4113): full width in place of core's 520-pixel `.card`, their border and corners, the title
+ * at their 24 pixels in and their chevron on the right in place of the browser's marker, turned when open.
+ */
+details.cbuild-kits-own {
+	max-width: none;
+	margin: 16px 0 0;
+	padding: 0;
+	border: 1px solid #dbdbdb;
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+.cbuild-kits-own > summary {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 24px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.cbuild-kits-own > summary::-webkit-details-marker {
+	display: none;
+}
+
+.cbuild-kits-own__title {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+/* The title and the count each shrink by their text, as DataForm's do, the count at the row's end. */
+.cbuild-kits-own__summary {
+	margin-inline-start: auto;
+	color: #707070;
+}
+
+.cbuild-kits-own__chevron {
+	flex: none;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.5;
+}
+
+.cbuild-kits-own[open] .cbuild-kits-own__chevron {
+	transform: rotate(180deg);
+}
+
+.cbuild-kits-own__body {
+	padding: 0 24px 24px;
 }

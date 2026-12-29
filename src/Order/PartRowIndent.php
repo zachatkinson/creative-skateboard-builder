@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -53,10 +54,7 @@ final class PartRowIndent {
 	 */
 	public static function onPage(): void {
 		if ( function_exists( 'is_account_page' ) && ( is_account_page() || is_order_received_page() ) ) {
-			// A handle with no file: WordPress prints what is added to it and asks for nothing (as the carts' styles).
-			wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-			wp_add_inline_style( self::STYLE, self::rule( 'inline-start' ) );
-			wp_enqueue_style( self::STYLE );
+			InlineStyle::add( self::STYLE, self::rule( 'inline-start' ) );
 		}
 	}
 

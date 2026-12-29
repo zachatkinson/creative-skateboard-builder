@@ -91,7 +91,8 @@ final class CountsInWordsTest extends TestCase {
 	 * @return iterable<string, array{0: string, 1: string, 2: int, 3: int}>
 	 */
 	private static function printing(): iterable {
-		$file    = 'src/Admin/Settings/PrintTermFields.php';
+		// The bleed's words are PrintProblemWords' from 1.14.0 (the audit's ADM-408).
+		$file    = 'src/Admin/Settings/PrintProblemWords.php';
 		// The reasons' limits are said through placeholders (I18N-7, D-3742), held by LimitsInWordsTest.
 		// The bleed's words write its most through the language's number format; half an inch is 500 thousandths.
 		yield 'the bleed\'s most, in its words' => array( $file, 'PlainNumber::of( 0.5, 1 )', 500, PrintSettings::BLEED_MOST );

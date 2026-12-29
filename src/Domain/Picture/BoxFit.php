@@ -24,17 +24,21 @@ use function min;
 final class BoxFit {
 
 	/**
-	 * A rectangle of this shape fitted into a box, at least a pixel each way.
+	 * A rectangle of this shape fitted into a box, at least a pixel each way. A side of nought, which no image has but a
+	 * stored size may say, reads as a pixel, as `Graphic\ArtSize` reads one, so the fit never divides by it (the 1.14.0
+	 * audit's TDOM-F1).
 	 *
 	 * @since 1.7.0
 	 *
 	 * @param int $across The box's width.
 	 * @param int $down   Its height.
-	 * @param int $width  The rectangle's width, above 0.
-	 * @param int $height Its height, above 0.
+	 * @param int $width  The rectangle's width; under 1 reads as 1.
+	 * @param int $height Its height; under 1 reads as 1.
 	 * @return array{int, int}
 	 */
 	public static function into( int $across, int $down, int $width, int $height ): array {
+		$width  = max( 1, $width );
+		$height = max( 1, $height );
 		// Each side is the box's, or what the other side's fit makes it, whichever is less: one formula for a tall
 		// rectangle and a wide one, and at least a pixel.
 		return array(

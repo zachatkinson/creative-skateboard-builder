@@ -9,12 +9,14 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Abilities\AbilityCategory;
 use CreativeBranding\SkateboardBuilder\Abilities\CatalogueCheckAbility;
 use CreativeBranding\SkateboardBuilder\Admin\CheckScreen;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\AbilityAssertions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
 use WP_Error;
 use WP_REST_Request;
 
@@ -45,8 +47,8 @@ final class AbilityTest extends IntegrationTestCase {
 		self::assertNotNull( $ability );
 		self::assertSame( 'creative-skateboard-builder/catalogue-check', $ability->get_name() );
 		self::assertSame( 'Run the Catalogue check', $ability->get_label() );
-		self::assertSame( CatalogueCheckAbility::CATEGORY, $ability->get_category() );
-		self::assertSame( 'Creative Skateboard Builder', wp_get_ability_category( CatalogueCheckAbility::CATEGORY )?->get_label() );
+		self::assertSame( AbilityCategory::NAME, $ability->get_category() );
+		self::assertSame( 'Creative Skateboard Builder', wp_get_ability_category( AbilityCategory::NAME )?->get_label() );
 		self::assertSame( array(), $ability->get_input_schema() );
 		self::assertSame( array( 'count', 'findings' ), $ability->get_output_schema()['required'] );
 		self::assertReadOnly( $ability );
@@ -124,6 +126,28 @@ final class AbilityTest extends IntegrationTestCase {
 		self::assertSame( CatalogueCheckAbility::MOST + 1, $answer['count'] );
 		self::assertCount( CatalogueCheckAbility::MOST, $answer['findings'] );
 		self::assertSame( CheckScreen::SHOWN, CatalogueCheckAbility::MOST, 'as many as the screen lists' );
+	}
+
+	// The 1.14.0 rotation read's ROT-A-301: a throw inside the check reached WordPress's own catch, which answers with
+	// its message, and the plugin logged nothing. It answers `cbuild_unavailable` and logs the class once.
+	public function test_a_failure_the_check_did_not_expect_is_answered_unavailable_and_logged(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$broken = static function (): never {
+			throw new \RuntimeException( 'internal detail' );
+		};
+		add_action( 'pre_get_posts', $broken );
+		LogCollector::$lines = array();
+		try {
+			$answer = wp_get_ability( CatalogueCheckAbility::NAME )?->execute();
+		} finally {
+			remove_action( 'pre_get_posts', $broken );
+		}
+		self::assertInstanceOf( WP_Error::class, $answer );
+		self::assertSame( 'cbuild_unavailable', $answer->get_error_code() );
+		self::assertStringNotContainsString( 'internal detail', $answer->get_error_message() );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'An ability could not answer.' ) ) );
+		self::assertCount( 1, $logged );
+		self::assertStringNotContainsString( 'internal detail', $logged[0] );
 	}
 
 	public function test_over_rest_the_ability_runs_for_a_manager_and_is_refused_to_anyone_else(): void {

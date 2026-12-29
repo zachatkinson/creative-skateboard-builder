@@ -13,6 +13,7 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Service\CartWarnings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,6 +45,14 @@ final class ShowHooks implements Hookable {
 	private ?BuilderAddress $address = null;
 
 	/**
+	 * The cart's builds, for the engine's warnings on a kit's line (1.14.0, #410): none in a copy an earlier release's
+	 * container built (D-208).
+	 *
+	 * @var (Closure(): CartWarnings)|null
+	 */
+	private ?Closure $builds = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 0.5.0
@@ -63,6 +72,20 @@ final class ShowHooks implements Hookable {
 	public function withAddress( BuilderAddress $address ): self {
 		$copy          = clone $this;
 		$copy->address = $address;
+		return $copy;
+	}
+
+	/**
+	 * The same, a kit's line saying what the engine warns of in its build (#410, D-4095). Only this release's container
+	 * calls it (D-208).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param Closure(): CartWarnings $builds The cart's builds.
+	 */
+	public function withBuilds( Closure $builds ): self {
+		$copy         = clone $this;
+		$copy->builds = $builds;
 		return $copy;
 	}
 
@@ -172,7 +195,9 @@ final class ShowHooks implements Hookable {
 	 * The styles that group a build in the carts, in the page once: `CartAssets::styles()`.
 	 *
 	 * @since 0.6.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `CartAssets::styles()` is its home.
+	 * @api 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
+	 *      request that began on 1.13.0 may call it (D-208); `CartAssets::styles()` is its home. Nothing of this release
+	 *      calls it, and it goes in 1.15.0 if 1.14.0's list no longer names it (D-3686).
 	 */
 	public static function styles(): void {
 		CartAssets::styles();
@@ -187,7 +212,7 @@ final class ShowHooks implements Hookable {
 	 * @param mixed $item The cart item.
 	 */
 	public function data( mixed $data, mixed $item = null ): mixed {
-		return ( new ItemData( $this->line(), new KitLineData( $this->kits, $this->address ) ) )->data( $data, $item );
+		return ( new ItemData( $this->line(), new KitLineData( $this->kits, $this->address, $this->builds ) ) )->data( $data, $item );
 	}
 
 	/**
@@ -289,7 +314,9 @@ final class ShowHooks implements Hookable {
 	 * The schema of what `extension()` gives: `CartLineExtension::schema()`.
 	 *
 	 * @since 0.5.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `CartLineExtension::schema()` is its home.
+	 * @api 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
+	 *      request that began on 1.13.0 may call it (D-208); `CartLineExtension::schema()` is its home. Nothing of this
+	 *      release calls it, and it goes in 1.15.0 if 1.14.0's list no longer names it (D-3686).
 	 *
 	 * @return array<string, array{description: string, type: string, context: list<string>, readonly: bool}>
 	 */

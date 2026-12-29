@@ -7,9 +7,12 @@ import { carted } from './boxes';
 import { calm } from './motion';
 import { browser, fields, leaving } from './forms';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
-import { pageConfig, pageFetch } from './nav';
+import { pageFetch } from './nav';
+import { pageConfig } from './name';
+import { SLOW } from './navigate';
 import { state } from './store-state';
 import { told } from './say';
+import { sayAgain } from './say-again';
 import { tell } from './tell';
 import { offerAgain } from './ar-view';
 
@@ -37,22 +40,31 @@ export const cartActions = {
 		}
 		adding = true;
 		state.status = '';
-		const sent = fields( form, event.submitter );
-		state.pending = true;
+		const item = body( fields( form, event.submitter ) );
+		// Pending once the shopper has waited SLOW, as a step's answer: a quick add never mutes the total (ROT-F-503).
+		const slow = setTimeout( () => {
+			state.pending = true;
+		}, SLOW );
 		const added = await add(
 			{
 				cart: String( pageConfig().cart ?? '' ),
 				fetch: pageFetch,
 			},
-			sent
+			item
 		);
+		clearTimeout( slow );
 		state.pending = false;
 		adding = false;
+		// Given up past LIMIT: said as the step says a late answer, and not sent, as the add may have reached the cart
+		// (ROT-F-502, D-4130). A page cached before its words were in the config has none to say.
+		if ( null === added ) {
+			sayAgain( state, 'status', String( pageConfig().late ?? '' ) );
+			return;
+		}
 		if ( ! added ) {
 			browser.submit( form, event.submitter );
 			return;
 		}
-		const item = body( sent );
 		// The Mini-Cart listens on the document, as for any product added (D-155).
 		form.ownerDocument.body.dispatchEvent(
 			new CustomEvent( 'wc-blocks_added_to_cart', {

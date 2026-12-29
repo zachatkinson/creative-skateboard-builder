@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
+use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicReadNonce;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicRoute;
 use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
@@ -70,7 +71,7 @@ final class GraphicShown {
 	private static function read( array $query, string $token, int $order ): string {
 		return add_query_arg(
 			$query + array( GraphicReadNonce::PARAM => GraphicReadNonce::of( $token ) ) + ( $order > 0 ? array( OrderGraphics::ORDER => $order ) : array() ),
-			rest_url( RestNamespace::NAME . '/graphics/' . $token )
+			rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . '/' . $token )
 		);
 	}
 

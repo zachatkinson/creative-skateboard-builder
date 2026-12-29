@@ -3,7 +3,7 @@
  * foretold and asked at once (D-308).
  */
 import { getElement } from '@wordpress/interactivity';
-import { chosen, foretell, passBy } from './pick-mark';
+import { LEFT, chosen, foretell } from './pick-mark';
 import { reserve } from './held-room';
 import { leave as leaveSlot } from './press-leave';
 import { swap } from './board-swap';
@@ -70,11 +70,10 @@ export const cardActions = {
 		narrows( false );
 		chosen( state.view, input.value );
 		foretell( state.view, input.value );
-		passBy( state.view.step );
 		// No risers takes the slot's photo off the stage now, and where it moves the builder on, its "Showing" line
 		// (#228, D-2617). First: it measures the stage's photos, which the room written below would make the browser
 		// lay out again to answer (COH-T-3, D-3107).
-		if ( '0' === input.value ) {
+		if ( LEFT === input.value ) {
 			leaveSlot( state.view );
 		}
 		// The picked card keeps a line for the swaps its answer may bring, each card the room of its change (#228,

@@ -101,14 +101,15 @@ final class SpecTablesScreen {
 	}
 
 	/**
-	 * The page's address, with these arguments.
+	 * The page's address, with these arguments: from 1.14.0 at `tab=tables`, the page's own being the Overview's (D-4073).
 	 *
 	 * @since 0.3.0
+	 * @since 1.14.0 At `tab=tables`.
 	 *
 	 * @param array<string, int|string> $args Query arguments.
 	 */
 	public static function url( array $args = array() ): string {
-		return BuilderPage::url( '', $args );
+		return BuilderPage::url( BuilderTabs::TABLES, $args );
 	}
 
 	/**
@@ -184,7 +185,7 @@ final class SpecTablesScreen {
 		$name                = $this->refused->name ?? '';
 		$problem             = $this->refused?->first() ?? '';
 		$adding              = ChartForms::adding( $this->refused );
-		$tabs                = BuilderHooks::tabs( '' );
+		$tabs                = BuilderHooks::tabs( BuilderTabs::TABLES );
 		include CBUILD_PATH . 'templates/admin/spec-tables.php';
 	}
 

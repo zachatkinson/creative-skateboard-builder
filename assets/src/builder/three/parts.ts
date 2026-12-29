@@ -37,7 +37,8 @@ import {
 
 /**
  * A bolt's head and shank, and its nylock nut's, in millimetres: a 10-32's, 3/8" across the flats, the hex's corners,
- * its thickness and its collar's, and the collar's radius (D-2136).
+ * its thickness and its collar's, and the collar's radius (D-2136). The head is 9 mm across, where the 2D picture's
+ * is 3/8 in (`Layout::BOLT_HEAD`): drawn for each view, not measured (D-4222).
  */
 export const BOLT = {
 	head: 4.5,
@@ -218,8 +219,11 @@ export function wheels( scene: Scene, textures: Textures ): Group | null {
 	return made;
 }
 
-/** The steps round a wheel's lathe; a bearing, smaller, takes half as many. */
+/** The steps round a wheel's lathe. */
 const WHEEL_SIDES = 48;
+
+/** A bearing's, smaller: half the wheel's (FRT-710). */
+const BEARING_SIDES = WHEEL_SIDES / 2;
 
 /**
  * What a map keeps for a key, made and kept the first time it is asked for.
@@ -334,8 +338,8 @@ function bearings(
 	wheel: Wheels,
 	given: NonNullable< Scene[ 'bearings' ] >
 ): Mesh[] {
-	const shield = lathed( bearingRing( wheel ), 24 );
-	const race = lathed( bearingRaces( wheel ), 24 );
+	const shield = lathed( bearingRing( wheel ), BEARING_SIDES );
+	const race = lathed( bearingRaces( wheel ), BEARING_SIDES );
 	const look = finished( given.color, given.finish, COLOURS.steel );
 	const steel = material( null, COLOURS.steel, 0.25, 0.9 );
 	return wheel.places.flatMap( ( place ) =>
@@ -409,11 +413,11 @@ export function bolts( scene: Scene ): Group | null {
 	const nutShape = turned( nut( BOLT.nut, BOLT.hex ), 6, true );
 	const collar = turned( barrel( BOLT.ring, BOLT.collar, 0.6 ), 16 );
 	const thick = BOLT.hex + BOLT.collar;
-	// The nuts are under the baseplate where there are trucks, or else under the riser or the deck (D-2121).
+	// The nuts are under the baseplate and its riser where there are trucks, or else under the deck (D-2121): risers
+	// are drawn only under trucks, whose baseplate gives their size (FRT-701).
 	const held =
 		mm( scene.deck.thickness ) +
-		mm( scene.risers?.thickness ) +
-		( scene.trucks ? TRUCK.plate : 0 );
+		( scene.trucks ? mm( scene.risers?.thickness ) + TRUCK.plate : 0 );
 	for ( const point of bolt.points ) {
 		const [ x, y ] = spot( point );
 		const z = surface( scene.deck, x, y );

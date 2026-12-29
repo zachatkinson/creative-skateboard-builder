@@ -23,9 +23,11 @@ export function linkOf( column: TableColumn ) {
 }
 
 /**
- * A column's heading, short, as core's are, so none wraps: the short words shown, and the column's full name in their
- * place for a screen reader, such as "Parts" for "Parts using it" or "Wheel (mm)" for "Largest wheel without risers
- * (mm)" (D-1000). Where the two are the same, the words alone.
+ * A column's heading, short, as core's are, so none wraps: the short words shown, such as "Parts" for "Parts using it"
+ * or "Wheel (mm)" for "Largest wheel without risers (mm)" (D-1000), then the column's full name for a screen reader.
+ * DataViews draws a heading as a menu button named by what it holds, so its name starts with the words shown, as
+ * WCAG 2.5.3 asks: the full name used to stand in their place (the 1.14.0 rotation read's ROT-A-601). Where the two
+ * are the same, the words alone.
  *
  * @param short The words shown.
  * @param full  The column's full name.
@@ -37,8 +39,12 @@ export function headed( short: string, full: string ) {
 	return createElement(
 		Fragment,
 		null,
-		createElement( 'span', { 'aria-hidden': true, title: full }, short ),
-		createElement( 'span', { className: 'screen-reader-text' }, full )
+		createElement( 'span', { title: full }, short ),
+		createElement(
+			'span',
+			{ className: 'screen-reader-text' },
+			` ${ full }`
+		)
 	);
 }
 

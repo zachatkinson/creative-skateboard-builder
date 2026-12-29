@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+	DECODE,
 	STALL,
 	asked,
 	sent,
@@ -11,10 +12,13 @@ import {
 } from '../../assets/src/builder/graphic/client';
 import { setConfig } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
+import { LIMIT } from '../../assets/src/builder/navigate';
 
 const graphic = { nonce: 'n0nce' } as Graphic;
 
 afterEach( () => {
+	// The fake clock goes back to the real one after a test, passed or not (TJS-29).
+	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	setConfig( NAME, {} );
 } );
@@ -32,6 +36,54 @@ describe( 'a request of a graphics route', () => {
 		expect( await asked( graphic, '/placement', 'POST', '{}' ) ).toBe(
 			refused
 		);
+	} );
+
+	// The 1.14.0 rotation's ROT-F-702: a placement or a removal that never answered held the editor's Back, Preview in
+	// 3D and Remove, which wait for it, with nothing said. Past LIMIT ms, as the state route's (D-364), it is given up
+	// as a lost one: null, the request aborted.
+	it( 'gives up a request that has not answered within LIMIT ms, as a lost one', async () => {
+		setConfig( NAME, {} );
+		vi.useFakeTimers();
+		let signal: AbortSignal | undefined;
+		vi.stubGlobal(
+			'fetch',
+			vi.fn( ( _url: string, init: RequestInit ) => {
+				signal = init.signal ?? undefined;
+				return new Promise< Response >( () => {} );
+			} )
+		);
+		let answer: Response | null | undefined;
+		void asked( graphic, '/placement', 'PUT', '{}' ).then( ( got ) => {
+			answer = got;
+		} );
+		await vi.advanceTimersByTimeAsync( LIMIT - 1 );
+		expect( answer ).toBeUndefined();
+		expect( signal?.aborted ).toBe( false );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( answer ).toBeNull();
+		expect( signal?.aborted ).toBe( true );
+		vi.useRealTimers();
+	} );
+
+	// The timer is cleared once the route answers, so it aborts nothing after.
+	it( 'leaves a request that answered in time alone', async () => {
+		setConfig( NAME, {} );
+		vi.useFakeTimers();
+		let signal: AbortSignal | undefined;
+		const answered = new Response( '{}' );
+		vi.stubGlobal(
+			'fetch',
+			vi.fn( ( _url: string, init: RequestInit ) => {
+				signal = init.signal ?? undefined;
+				return Promise.resolve( answered );
+			} )
+		);
+		expect( await asked( graphic, '/placement', 'PUT', '{}' ) ).toBe(
+			answered
+		);
+		await vi.advanceTimersByTimeAsync( LIMIT );
+		expect( signal?.aborted ).toBe( false );
+		vi.useRealTimers();
 	} );
 
 	// W6-22 (D-3920): both ways of asking send the nonce in the header the routes read, GraphicAnswers::nonce().
@@ -69,7 +121,10 @@ describe( 'a request of a graphics route', () => {
 		vi.useFakeTimers();
 		const made: Stalled[] = [];
 		class Stalled {
-			upload: { onprogress?: ( event: ProgressEvent ) => void } = {};
+			upload: {
+				onprogress?: ( event: ProgressEvent ) => void;
+				onload?: () => void;
+			} = {};
 			onerror?: () => void;
 			onabort?: () => void;
 			ontimeout?: () => void;
@@ -134,6 +189,18 @@ describe( 'a request of a graphics route', () => {
 		answered.onload?.();
 		await vi.advanceTimersByTimeAsync( STALL );
 		expect( answered.aborted ).toBe( 0 );
+		// The 1.14.0 rotation's ROT-F-707: once the last byte has gone, the server's decode has DECODE ms, not STALL.
+		answer = undefined;
+		void sent( graphic, '/graphics', new FormData(), () => {} ).then(
+			( read ) => ( answer = read )
+		);
+		const decoding = made[ 4 ] as Stalled;
+		decoding.upload.onload?.();
+		await vi.advanceTimersByTimeAsync( DECODE - 1 );
+		expect( decoding.aborted, 'the server still at work' ).toBe( 0 );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( decoding.aborted ).toBe( 1 );
+		expect( answer ).toBeNull();
 		vi.useRealTimers();
 	} );
 } );

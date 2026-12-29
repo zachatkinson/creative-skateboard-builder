@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PriceChange;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
@@ -77,7 +78,7 @@ final class OptionAnswer {
 			'quantity'    => $option->quantity,
 			'picked'      => $option->part->id === $step?->picked?->part->id,
 			'recommended' => $option->part->id === $step?->recommended?->part->id,
-			'messages'    => FindingMessages::of( $option->findings ),
+			'messages'    => FindingMessages::of( $option->findings, $slot ),
 			// A card as it is listed: the large photo is the picture's alone (#82), and would add to every card.
 			'card'        => isset( $this->cards[ $option->part->id ] ) ? self::listed( $this->cards[ $option->part->id ] ) : null,
 			// From 1.1.0, on the deck step: the board the deck would draw alone, so its image can be fetched as the
@@ -99,14 +100,8 @@ final class OptionAnswer {
 	private function delta( Option $option, ?StateStep $step ): array {
 		$change = Pricer::change( $option, $step?->counted(), $this->state->discount );
 		$amount = $change ?? 0;
-		$kind   = 'none';
-		if ( null !== $change ) {
-			$kind = $amount < 0 ? 'less' : ( 0 === $amount ? 'free' : 'more' );
-			if ( $option->part->id === $step?->counted()?->part->id ) {
-				$kind = 'included';
-			}
-		}
-		$text = $this->amounts->text( abs( $amount ) );
+		$kind   = PriceChange::of( $change, $option->part->id === $step?->counted()?->part->id )->value;
+		$text   = $this->amounts->text( abs( $amount ) );
 		return array(
 			'kind'   => $kind,
 			'amount' => $amount,

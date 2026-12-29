@@ -23,9 +23,32 @@ import { count, landCount } from '../../assets/src/builder/count';
 import { outline } from '../../assets/src/builder/board-moments';
 import { lay } from '../../assets/src/builder/chips';
 import { rooted } from '../../assets/src/builder/root';
-import { state } from '../../assets/src/builder/store-state';
+import { hold, state } from '../../assets/src/builder/store-state';
+import {
+	sizingActions,
+	sizingCallbacks,
+} from '../../assets/src/builder/sizing';
 import '../../assets/src/builder/early-press';
-import type { Shown } from '../../assets/src/builder/shape';
+import type { Shown, State } from '../../assets/src/builder/shape';
+import { arChanged, arDrawn, real } from '../../assets/src/builder/ar-view';
+import * as arOpen from '../../assets/src/builder/ar-open';
+import { phoneActions } from '../../assets/src/builder/phone-actions';
+import { chunk } from '../../assets/src/builder/graphic-actions';
+import { putBack } from './support/put-back';
+
+vi.mock( '../../assets/src/builder/ar-open', async ( original ) => ( {
+	...( await original<
+		typeof import( '../../assets/src/builder/ar-open' )
+	>() ),
+	real: vi.fn( async () => undefined ),
+	changed: vi.fn(),
+} ) );
+
+// What a test gives the document to find under the pointer is put back after it, passed or not (TJS-29).
+beforeEach( () => {
+	putBack( document, 'elementFromPoint' );
+	putBack( document, 'elementsFromPoint' );
+} );
 
 const CURRENCY = {
 	code: 'USD',
@@ -54,6 +77,52 @@ afterEach( () => {
 } );
 
 describe( 'reset()', () => {
+	// RR-J-7: the sizing chart's modal was left set, so a next page's close went back to "I don't know" and asked.
+	it( 'forgets the sizing chart it opened as a modal', () => {
+		const page = document.createElement( 'div' );
+		page.innerHTML =
+			'<span class="cbuild-width__ask"><a href="/">I don’t know</a></span>';
+		document.body.append( page );
+		const guide = { open: true, close: { text: 'Close', url: '/deck/' } };
+		const shown = {
+			view: { step: { shelf: { width: { asking: true, guide } } } },
+		} as unknown as State;
+		const kept = state;
+		const chart = document.createElement( 'dialog' );
+		let modal = false;
+		Object.defineProperty( chart, 'matches', {
+			value: ( selector: string ): boolean =>
+				':modal' === selector && modal,
+		} );
+		chart.showModal = () => {
+			chart.open = true;
+			modal = true;
+		};
+		chart.close = () => {
+			chart.open = false;
+			modal = false;
+		};
+		chart.open = true;
+		try {
+			hold( shown );
+			setElement( chart );
+			sizingCallbacks.sizing();
+			expect( modal ).toBe( true );
+			// The page's own state while every module forgets.
+			hold( kept );
+			reset();
+			hold( shown );
+			rooted( page );
+			setElement( chart );
+			chart.close();
+			sizingActions.sizingClosed();
+			expect( page.ownerDocument.activeElement ).toBe( document.body );
+			expect( guide.open, 'nothing asked' ).toBe( true );
+		} finally {
+			hold( kept );
+		}
+	} );
+
 	it( 'forgets the undo a press held', () => {
 		const undo = vi.fn();
 		holdUndo( undo );
@@ -277,5 +346,27 @@ describe( 'reset()', () => {
 		} );
 		first!.dispatchEvent( settle );
 		expect( first!.getAttribute( 'data-picked' ) ).toBe( '12' );
+	} );
+
+	// FRT-609: AR's opening and the view the 3D view last drew, which keeps behind() true on a later page, the phone
+	// bar's fit waiting for its frame, and the editor's chunk as loaded.
+	it( "forgets AR's opening, the view drawn, the fit waiting and the editor's chunk", async () => {
+		arDrawn( { step: { slot: 'deck' } } as unknown as State[ 'view' ] );
+		await real( {} as State, {} as never, () => true, {} as never );
+		const drawn = vi.mocked( arOpen.real ).mock.calls[ 0 ]![ 4 ];
+		expect( drawn() ).not.toBeNull();
+		const frame = vi.spyOn( window, 'requestAnimationFrame' );
+		phoneActions.fit();
+		const fitting = frame.mock.results[ 0 ]!.value as number;
+		const cancelled = vi.spyOn( window, 'cancelAnimationFrame' );
+		const first = chunk();
+		reset();
+		expect( drawn() ).toBeNull();
+		arChanged();
+		expect( arOpen.changed ).not.toHaveBeenCalled();
+		expect( cancelled ).toHaveBeenCalledWith( fitting );
+		const again = chunk();
+		expect( again ).not.toBe( first );
+		await Promise.allSettled( [ first, again ] );
 	} );
 } );

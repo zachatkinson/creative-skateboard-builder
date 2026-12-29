@@ -34,11 +34,11 @@ final class AssemblyFields {
 	 */
 	public static function document( array $sent, string $separator ): array {
 		return array(
-			'schema_version' => 1,
-			'default_on'     => SentFields::on( $sent, 'default_on' ),
-			'fee'            => self::decimal( SentFields::text( $sent, 'fee' ), $separator ),
-			'lead_time'      => SentFields::text( $sent, 'lead_time' ),
-			'returns_notice' => SentFields::text( $sent, 'returns_notice' ),
+			'schema_version'             => 1,
+			AssemblyKeys::DEFAULT_ON     => SentFields::on( $sent, AssemblyKeys::DEFAULT_ON ),
+			AssemblyKeys::FEE            => self::decimal( SentFields::text( $sent, AssemblyKeys::FEE ), $separator ),
+			AssemblyKeys::LEAD_TIME      => SentFields::text( $sent, AssemblyKeys::LEAD_TIME ),
+			AssemblyKeys::RETURNS_NOTICE => SentFields::text( $sent, AssemblyKeys::RETURNS_NOTICE ),
 		);
 	}
 

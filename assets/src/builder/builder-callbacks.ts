@@ -14,6 +14,7 @@ import { scrollReady } from './early-scroll';
 import { rendered } from './show';
 import { root, rooted } from './root';
 import { state } from './store-state';
+import { noteAddress } from './nav';
 
 /**
  * What ends the listeners init put on the builder and its page: aborted by the next init, and by reset() for a test's
@@ -76,6 +77,8 @@ export const builderCallbacks = {
 		// The button turns the board in the page; without the script the step's own side is shown.
 		state.canTurn = true;
 		state.live = true;
+		// The address shown at the start, so a Back to it with a fragment added asks nothing (ROT-F-501, D-4133).
+		noteAddress();
 		// On a phone the cards come first, and the filters wait behind their button (spec: Phone).
 		state.folded = true;
 		forgetListeners();
@@ -86,10 +89,10 @@ export const builderCallbacks = {
 			measure( root, covered );
 			root.addEventListener( 'focusin', reveal, listening );
 			root.addEventListener( 'pointerdown', press, listening );
-			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):
-			// at its click, not as the pointer goes down, or the page would move under the pointer and the click land elsewhere.
 			// The estimate's height, for the first press to keep without a layout of its own (D-2782).
 			measureEstimate();
+			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):
+			// at its click, not as the pointer goes down, or the page would move under the pointer and the click land elsewhere.
 			const gone = (): void => roomGone( state.view );
 			root.addEventListener( 'click', gone, listening );
 			root.addEventListener( 'keydown', gone, listening );

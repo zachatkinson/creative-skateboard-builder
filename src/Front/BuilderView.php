@@ -10,11 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\AnswerLines;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BarView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ChangesView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ErrorsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ForQuestion;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PictureView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\PresetsView;
@@ -27,7 +27,6 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\SummaryView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\SwapsView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ThreeSwitches;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -97,7 +96,7 @@ final class BuilderView {
 		) + RailView::titled( $state, $rail, $review, array() !== $errors ) + ShownPanel::of( $panel, $review ) + array(
 			'layout'   => self::layout( $state ),
 			'status'   => $status,
-			'errors'   => ErrorsView::shown( $errors ),
+			'errors'   => ErrorsView::shown( $errors, null !== $stopped ),
 			'progress' => $rail['progress'],
 			'presets'  => PresetsView::presets( $answer, $link, $state, $label ),
 			// The guided start's questions, before the first step (#134); Builder adds its builds once it is asked.
@@ -113,8 +112,7 @@ final class BuilderView {
 			// The 3D view (1.4.0, #139): whether the kit offers it and its trick buttons, and its canvas's classes, with
 			// what another plugin adds for the deck picked, so a flagged deck's graphic blurs there too.
 			'three'    => ThreeSwitches::three( $state, $counted ),
-			// Who the board is for, with Change (#380, D-3803).
-			'bar'      => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ) + array( 'for' => ForQuestion::said( $link, $url ) ),
+			'bar'      => BarView::bar( $summary, $step, $shown, $review, $panel, BarView::back( $review, $step, $steps, $link, $url, $label ) ),
 			'picture'  => $picture,
 			'review'   => $shown,
 		);
@@ -130,9 +128,7 @@ final class BuilderView {
 	private static function lines( array $answer ): array {
 		$counted = array();
 		$lines   = array();
-		foreach ( Cast::items( Cast::map( $answer['total'] ?? null )['lines'] ?? null ) as $line ) {
-			$line                     = Cast::map( $line );
-			$slot                     = Cast::str( $line['slot'] ?? null );
+		foreach ( AnswerLines::of( $answer ) as $slot => $line ) {
 			$counted[ $slot ]         = Cast::int( $line['part'] ?? null );
 			$lines[ $slot ]           = $line;
 			$lines[ $slot ]['amount'] = Cast::str( Cast::map( $line['total'] ?? null )['text'] ?? null );

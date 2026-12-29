@@ -64,7 +64,7 @@
 	@include cbuild-at(stacked) {
 		.cbuild :where(.cbuild__stage:has(.cbuild-3d__open:not([hidden]))) {
 			block-size: auto;
-			min-block-size: var(--cbuild-stage-height, 34svh);
+			min-block-size: $stage-height;
 		}
 	}
 }
@@ -318,6 +318,9 @@
 	}
 }
 
+// The board's row's floor on a desktop, a short screen's (D-2004).
+$three-floor: 10rem;
+
 /* On a phone held sideways the open view goes where the board was, beside the words' column, never across it: in the
    board's row, the full width, its 4 by 3 frame was 609 px high on a 390 px screen and lay over View in 3D, which
    closes it (M14's walkthrough, D-524). Its frame is as high as the screen leaves room for, with the camera's row
@@ -330,7 +333,7 @@
 
 		:where(.cbuild-3d__frame) {
 			aspect-ratio: auto;
-			block-size: max(10rem, 100svh - 8rem);
+			block-size: max($three-floor, 100svh - 8rem);
 		}
 	}
 }
@@ -344,9 +347,6 @@
  */
 // The picture laid out for the 3D view from the first paint, in the stage (S5-10: written once).
 $first: ".cbuild__stage .cbuild-picture--first:not(.cbuild-picture--flat)";
-
-// The board's row's floor on a desktop, a short screen's (D-2004).
-$three-floor: 10rem;
 
 // The camera's rows under the frame, in order: See it at real size first, so a phone shows it with the board (F5,
 // D-1855).

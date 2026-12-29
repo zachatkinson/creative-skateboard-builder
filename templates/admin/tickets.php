@@ -6,7 +6,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var list<array{id: string, order: array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<mixed>, assembles: bool}, build: array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, graphic?: array{src: string, said: string}|null, description: string, steps: list<string>}, which: string, problems: list<string>}> $pages The tickets, one to a board.
+ * @var list<array{id: string, order: array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<mixed>, assembles: bool}, build: array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<array{label: string, value: string}>, ticket: list<array{label: string, value: string}>}>, problems: list<string>, board: array{style: string, layers: list<array{slot: string, style: string, sizes?: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}|null, graphic?: array{src: string, said: string}|null, description: string, steps: list<string>}, which: string, problems: list<string>}> $pages The tickets, one to a board.
  * @var list<string> $skipped The numbers of the orders with no build to print.
  * @var int          $more    How many more orders were picked than one page prints.
  * @var int|null     $unprinted How many more boards the orders hold than one page prints tickets for; null, as the
@@ -33,6 +33,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php wp_print_styles( $handle ); ?>
 </head>
 <body class="cbuild-tickets">
+<?php // Its heading, its tools and its tickets in one landmark, so nothing on the page is outside one (ROT-A-401). ?>
+<main>
 	<div class="cbuild-tickets__tools">
 		<h1><?php esc_html_e( 'Assembly tickets', 'creative-skateboard-builder' ); ?></h1>
 		<p>
@@ -68,14 +70,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</p>
 		<?php endif; ?>
 	</div>
-	<main>
 		<?php foreach ( $pages as $cbuild_page ) : ?>
 			<?php $cbuild_build = $cbuild_page['build']; ?>
 			<article class="cbuild-ticket" aria-labelledby="<?php echo esc_attr( $cbuild_page['id'] ); ?>">
 				<h2 id="<?php echo esc_attr( $cbuild_page['id'] ); ?>">
 					<?php
-					/* translators: %s: the order's number. */
-					echo esc_html( sprintf( __( 'Order %s', 'creative-skateboard-builder' ), $cbuild_page['order']['number'] ) );
+					// Named as the Overview and WooCommerce name an order (FRT-513).
+					/* translators: %s: an order's number, such as 1042. */
+					echo esc_html( sprintf( __( 'Order #%s', 'creative-skateboard-builder' ), $cbuild_page['order']['number'] ) );
 					?>
 				</h2>
 				<dl class="cbuild-ticket__facts">

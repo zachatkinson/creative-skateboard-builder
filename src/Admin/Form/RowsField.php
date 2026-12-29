@@ -18,11 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Makes a list's `Rows` a `Field`: `Field::rows()` with its columns and, from 1.13.0, the list itself, its rows and
  * range words as their text. Until 1.12.0 it replayed the list's edits and table through 1.6.0's thirteen list methods
- * on `Field`, so each release's `Field` had to keep them (D-1900); from 1.13.0 it calls none of them, so 1.14.0, whose
- * previous release is this one, can remove them (the 1.13.0 release audit's ADM-12, D-3899). A request that began on
- * 1.12.0 and still holds that release's `Field` is handed the list's columns alone, as an argument past its own is
- * ignored: its lists draw without their rows and edits in that one request, and the server's form, which the kit
- * draws over and posts through, holds every value (D-830).
+ * on `Field`, so each release's `Field` had to keep them (D-1900); from 1.13.0 it calls none of them, and 1.14.0, whose
+ * previous release is 1.13.0, removed them (the 1.13.0 release audit's ADM-12, D-3899).
  *
  * @since 1.7.0
  */

@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
 use CreativeBranding\SkateboardBuilder\Admin\ImportScreen;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\Inputs;
 use CreativeBranding\SkateboardBuilder\Admin\PartSpecs\PackForm;
@@ -118,13 +118,13 @@ final class FindingPlace {
 			$row['about'] = __( 'Background work', 'creative-skateboard-builder' );
 			$row['link']  = array(
 				// Started again from this page, by its own button.
-				CatalogueCheck::REINDEX_FAILED => $back . '#cbuild-reindex',
+				CatalogueCheck::REINDEX_FAILED => $back . '#' . ReindexButton::ID,
 				CatalogueCheck::IMPORT_FAILED  => ImportScreen::url(),
 			)[ $finding->code ] ?? admin_url( FailedJobs::ADDRESS );
 		} else {
 			// A slot with no parts, or none in stock: what fills it is chosen on the kit's Slots card (the walkthrough's #6).
 			$row['about'] = __( 'The kit\'s slots', 'creative-skateboard-builder' );
-			$row['link']  = $build . '#' . Cards::IDS . '-' . Codes::SLOTS;
+			$row['link']  = $build . '#' . RefusalPlaces::section( Codes::SLOTS );
 		}
 		return $row;
 	}

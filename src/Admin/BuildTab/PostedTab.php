@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,9 +25,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PostedTab {
 
 	/**
-	 * Fields that take more than one line.
+	 * Fields that take more than one line: a slot's help, and the assembly fields described as a textarea (the 1.14.0
+	 * audit's ADM-211).
+	 *
+	 * @return list<string>
 	 */
-	private const array LINES = array( 'help', 'returns_notice' );
+	private static function lines(): array {
+		$assembly = array_keys( array_filter( AssemblyFields::all(), static fn( array $field ): bool => 'textarea' === $field['type'] ) );
+		return array_merge( array( 'help' ), $assembly );
+	}
 
 	/**
 	 * What the tab posted, each value as plain text, or null where it posted nothing (the cohesion review's C-91,
@@ -37,10 +44,9 @@ final class PostedTab {
 	 * @return array<mixed>|null
 	 */
 	public static function read(): ?array {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checks woocommerce_meta_nonce before it fires the hook that saves (includes/admin/class-wc-admin-meta-boxes.php:228).
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is sanitised in clean().
-		return isset( $_POST[ BuildTab::FIELD ] ) && is_array( $_POST[ BuildTab::FIELD ] ) ? self::each( wp_unslash( $_POST[ BuildTab::FIELD ] ) ) : null;
-		// phpcs:enable
+		// WooCommerce checks woocommerce_meta_nonce before it fires the hook that saves (includes/admin/class-wc-admin-meta-boxes.php:228); each value is sanitised in clean().
+		$sent = PostedList::of( BuildTab::FIELD );
+		return null === $sent ? null : self::each( $sent );
 	}
 
 	/**
@@ -51,8 +57,9 @@ final class PostedTab {
 	 */
 	private static function each( array $values ): array {
 		$cleaned = array();
+		$lines   = self::lines();
 		foreach ( $values as $key => $inner ) {
-			$cleaned[ $key ] = self::clean( $inner, in_array( $key, self::LINES, true ) );
+			$cleaned[ $key ] = self::clean( $inner, in_array( $key, $lines, true ) );
 		}
 		return $cleaned;
 	}

@@ -63,8 +63,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</li>
 			<li>
 				<?php
-				/* translators: %s: a number of rows. */
-				echo esc_html( sprintf( _n( '%s row is the same as the shop has now.', '%s rows are the same as the shop has now.', $counts['same'], 'creative-skateboard-builder' ), number_format_i18n( $counts['same'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords::same( $counts['same'] ) );
 				?>
 			</li>
 			<li>
@@ -92,7 +91,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php elseif ( 'running' === $status ) : ?>
 		<h2><?php esc_html_e( 'The import is running', 'creative-skateboard-builder' ); ?></h2>
 		<progress id="cbuild-progress" max="<?php echo esc_attr( (string) max( 1, $counts['rows'] ) ); ?>" value="<?php echo esc_attr( (string) $counts['done'] ); ?>" aria-labelledby="cbuild-progress-said"></progress>
-		<p id="cbuild-progress-said">
+		<?php // A status, so a screen reader hears the sentence change as the script rewrites it (ROT-A-602). ?>
+		<p id="cbuild-progress-said" role="status">
 			<?php
 			/* translators: 1: rows done. 2: rows in the file. */
 			echo esc_html( sprintf( _n( '%1$s of %2$s row done. It runs in the background, so this page can be left.', '%1$s of %2$s rows done. It runs in the background, so this page can be left.', $counts['rows'], 'creative-skateboard-builder' ), number_format_i18n( $counts['done'] ), number_format_i18n( $counts['rows'] ) ) );
@@ -104,14 +104,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<ul>
 			<li>
 				<?php
-				/* translators: %s: a number of parts. */
-				echo esc_html( sprintf( _n( '%s part was changed.', '%s parts were changed.', $counts['changed'], 'creative-skateboard-builder' ), number_format_i18n( $counts['changed'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords::changedDone( $counts['changed'] ) );
 				?>
 			</li>
 			<li>
 				<?php
-				/* translators: %s: a number of rows. */
-				echo esc_html( sprintf( _n( '%s row was the same as the shop had.', '%s rows were the same as the shop had.', $counts['same'], 'creative-skateboard-builder' ), number_format_i18n( $counts['same'] ) ) );
+				echo esc_html( \CreativeBranding\SkateboardBuilder\Admin\Import\ImportCountWords::sameDone( $counts['same'] ) );
 				?>
 			</li>
 			<li>

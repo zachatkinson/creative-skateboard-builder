@@ -3,9 +3,15 @@
  * can stick, and a theme's own bar fixed to the foot of the screen is measured, so the builder's sits above it. The
  * browser test runs both on Storefront, which does both.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fit, taken, unclip } from '../../assets/src/builder/bar';
 import { OVER, above, size, stage } from '../../assets/src/builder/bar-room';
+import { putBack } from './support/put-back';
+
+// What a test gives the document to find under the pointer is put back after it, passed or not (TJS-29).
+beforeEach( () => {
+	putBack( document, 'elementsFromPoint' );
+} );
 
 /**
  * A page: the builder, with its bar, inside two wrappers.

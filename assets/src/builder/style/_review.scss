@@ -94,8 +94,6 @@
 	padding-inline: 0.875rem;
 	font-size: 1rem;
 	text-decoration: none;
-	// One word, whole: its column is as wide as the word, not a letter (#387, D-3840).
-	overflow-wrap: normal;
 }
 
 /* Narrow: the thumbnail, then the slot over the part, the price and Change beside them. */
@@ -152,14 +150,16 @@
 }
 
 /* A field's own size (its `size`, 20 characters) is not its least width: at 320 px with the text at 200 % it held the
-   review 421 px wide (WCAG 1.4.10, D-3783). The flex basis sets its width, as before. */
+   review 421 px wide (WCAG 1.4.10, D-3783). The flex basis sets its width, as before. Its border is all that bounds it
+   on its clear ground, so it is the words' own colour, as a theme's field's is, not the line's, about 2:1 (WCAG 1.4.11;
+   ROT-F-704, D-4136). */
 :where(.cbuild-share__link, .cbuild-save__name, .cbuild-3d__qr-link) {
 	flex: 1 1 12rem;
 	inline-size: 100%;
 	min-inline-size: 0;
 	min-block-size: var(--cbuild-target);
 	padding-inline: var(--cbuild-gap-small);
-	border: 1px solid var(--cbuild-line);
+	border: 1px solid;
 	border-radius: var(--cbuild-radius);
 	background: transparent;
 	color: inherit;
@@ -216,5 +216,24 @@
 
 	:where(.cbuild-review__change) {
 		grid-area: 4 / 3;
+	}
+}
+
+/* At 320 px with the text at 200 % (never at the reader's own size, D-3783), the row's pieces flow as lines: the
+   thumbnail, the part's words the row's width under it, then the price and Change, side by side where they fit. Beside
+   the thumbnail the part's name broke inside its words, and Change was drawn over the price (#404). */
+@include cbuild-at(narrowest) {
+	:where(.cbuild-review__item) {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	:where(
+		.cbuild-review__slot,
+		.cbuild-review__name,
+		.cbuild-review__fit,
+		.cbuild-review__swaps
+	) {
+		flex-basis: 100%;
 	}
 }

@@ -133,7 +133,7 @@ export interface CbuildKitSettings {
 	 */
 	view_3d?: boolean;
 	/**
-	 * "Not sure? Help me pick a width" under the deck step's width question. Left out, the guide is shown with the plugin's rows, by US shoe size.
+	 * The sizing chart "I don't know" opens beside the deck step's widths (1.14.0; "Not sure? Help me pick a width" under the width question in 1.13.0). Left out, the guide is shown with the plugin's rows, by US shoe size.
 	 */
 	width_guide?: {
 		/**

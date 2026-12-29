@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
+use CreativeBranding\SkateboardBuilder\Support\PostedList;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -36,7 +38,7 @@ final readonly class Inputs {
 	 * @param string   $suffix What follows each form's ID: '' or a hyphen and the row's number.
 	 * @param int|null $loop   The variation's row number, or null for the product's tab.
 	 */
-	private function __construct( public string $prefix, public string $suffix, private ?int $loop ) {}
+	private function __construct( private string $prefix, public string $suffix, private ?int $loop ) {}
 
 	/**
 	 * The product's tab.
@@ -56,7 +58,7 @@ final readonly class Inputs {
 	 * @param string $key The spec key, or `PanelFields::TABLE`.
 	 */
 	public function id( string $key ): string {
-		return $this->prefix . '-' . ( PanelFields::TABLE === $key ? Chart::KEY : str_replace( '_', '-', $key ) );
+		return $this->prefix . '-' . str_replace( '_', '-', ChartField::of( $key ) );
 	}
 
 	/**
@@ -103,9 +105,8 @@ final readonly class Inputs {
 		if ( null === $this->loop ) {
 			return isset( $_POST[ 'cbuild_' . $field ] ) ? wp_unslash( $_POST[ 'cbuild_' . $field ] ) : null;
 		}
-		$all = isset( $_POST[ 'cbuild_variation_' . $field ] ) && is_array( $_POST[ 'cbuild_variation_' . $field ] ) ? wp_unslash( $_POST[ 'cbuild_variation_' . $field ] ) : array();
 		// phpcs:enable
-		return is_array( $all ) ? ( $all[ $this->loop ] ?? null ) : null;
+		return PostedList::of( 'cbuild_variation_' . $field )[ $this->loop ] ?? null;
 	}
 
 	/**

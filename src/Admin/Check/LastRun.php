@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
 use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
+use CreativeBranding\SkateboardBuilder\Service\KeptFindingCode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -96,11 +97,12 @@ final class LastRun {
 				$values[ $name ] = $value;
 			}
 		}
-		if ( ! is_string( $kept['code'] ?? null ) || '' === $kept['code'] ) {
+		$code = KeptFindingCode::of( $kept );
+		if ( null === $code ) {
 			return null;
 		}
 		return new CheckFinding(
-			$kept['code'],
+			$code,
 			is_int( $kept['part'] ?? null ) ? $kept['part'] : 0,
 			is_int( $kept['kit'] ?? null ) ? $kept['kit'] : 0,
 			is_string( $kept['slot'] ?? null ) ? $kept['slot'] : '',

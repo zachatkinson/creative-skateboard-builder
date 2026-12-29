@@ -45,6 +45,19 @@ final class StartPrintTest extends TestCase {
 		);
 	}
 
+	// #419 (D-4122): standing in for Add to cart, it is drawn as WooCommerce draws Add to cart, never with its
+	// `single_add_to_cart_button`, and prints no script to match it to an Add to cart the page does not have.
+	public function test_standing_in_for_add_to_cart_it_is_the_pages_main_action_with_no_match_script(): void {
+		self::assertSame(
+			'<p class="cbuild-start"><a class="button alt wp-element-button cbuild-start__link" href="https://shop.example.com/build/" rel="nofollow">Add artwork</a></p>',
+			$this->button( new StartPrint( 'https://shop.example.com/build/', 'Add artwork', array(), true ) )
+		);
+		self::assertSame(
+			'<p class="cbuild-start"><a class="button alt wp-element-button cbuild-start__link" href="https://shop.example.com/build/" rel="nofollow" data-cbuild-start="https://shop.example.com/build/" data-cbuild-starts="{&quot;7&quot;:&quot;https:\/\/shop.example.com\/build\/?p=7&quot;}">Add artwork</a></p>',
+			$this->button( new StartPrint( 'https://shop.example.com/build/', 'Add artwork', array( 7 => 'https://shop.example.com/build/?p=7' ), true ) )
+		);
+	}
+
 	public function test_its_rules_go_under_a_handle_with_no_file(): void {
 		( new StartPrint( '', '', array() ) )->styles();
 

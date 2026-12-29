@@ -20,9 +20,9 @@ use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Support\DeckLineKeys;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -82,8 +82,7 @@ final class GraphicBuildShownTest extends CartTestCase {
 		global $wp_meta_boxes;
 		$wp_meta_boxes = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WordPress's own, emptied between tests.
 		unset( $_GET['orders'], $_GET['_wpnonce'] );
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		WC()->session->set( 'order_awaiting_payment', null );
 		$this->stopCheques();
 		$file = $this->service( GraphicFiles::class )->path( self::TOKEN . '-view.png' );
@@ -306,6 +305,26 @@ final class GraphicBuildShownTest extends CartTestCase {
 		self::assertStringNotContainsString( 'adds 5 days', $said( $deck ) );
 		$deck->delete_meta_data( DeckLineKeys::LEAD_DAYS );
 		self::assertStringContainsString( 'The graphic adds 5 days', $said( $deck ), 'an order placed before 1.11.0 reads the setting' );
+	}
+
+	// ROT-S-13: the checkout asked the shop's days, a read of its settings, for every product line, before it looked for a
+	// graphic on the line. It asks only for a line that keeps one.
+	public function test_the_checkout_asks_the_days_only_for_a_line_that_keeps_a_graphic(): void {
+		$asked = 0;
+		$lead  = $this->service( GraphicLead::class );
+		$hooks = ( new GraphicOrderHooks(
+			static fn() => self::fail( 'not taken' ),
+			static fn() => self::fail( 'not released' )
+		) )->withLead(
+			static function () use ( $lead, &$asked ): GraphicLead {
+				++$asked;
+				return $lead;
+			}
+		);
+		$item = new WC_Order_Item_Product();
+		$hooks->item( $item, 'key', array( 'product_id' => 1 ) );
+		self::assertSame( 0, $asked, 'a line with no graphic does not ask' );
+		self::assertSame( '', $item->get_meta( DeckLineKeys::LEAD_DAYS, true ) );
 	}
 
 	// Cowork's 1.10.0 review, F9 (#351, D-3253): the days were said on the deck's line and again under the order's

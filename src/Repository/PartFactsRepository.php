@@ -138,13 +138,13 @@ final class PartFactsRepository implements PartFacts, PartMarks, PartRows {
 		if ( array() === $ids ) {
 			return;
 		}
-		$marks = Marks::of( '%d', count( $ids ) );
+		$list  = Marks::of( '%d', count( $ids ) );
 		$looks = $this->looks();
 		// A part's look and card outlast a rewrite of its facts, a reindex's included, as `KeepRules` says (D-289). A
 		// save changes the stamp each is kept against, so it is read again then.
 		$before = $looks ? self::before( $context, $facts ) : array();
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE context = %s AND ( part_id IN (' . $marks . ') OR parent_id IN (' . $marks . ') )', array( Tables::parts(), $context, ...$ids, ...$ids ) ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE context = %s AND ( part_id IN (' . $list . ') OR parent_id IN (' . $list . ') )', array( Tables::parts(), $context, ...$ids, ...$ids ) ) );
 		foreach ( array_chunk( $facts, self::CHUNK ) as $chunk ) {
 			self::write( $context, $chunk, $before, $looks );
 		}
@@ -162,16 +162,16 @@ final class PartFactsRepository implements PartFacts, PartMarks, PartRows {
 		if ( array() === $ids ) {
 			return;
 		}
-		$ids   = array_values( $ids );
-		$marks = Marks::of( '%d', count( $ids ) );
+		$ids  = array_values( $ids );
+		$list = Marks::of( '%d', count( $ids ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$parents = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT parent_id FROM %i WHERE parent_id > 0 AND part_id IN (' . $marks . ')', array( Tables::parts(), ...$ids ) ) );
+		$parents = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT parent_id FROM %i WHERE parent_id > 0 AND part_id IN (' . $list . ')', array( Tables::parts(), ...$ids ) ) );
 		$own     = array_values( array_unique( array_merge( $ids, array_map( static fn( mixed $id ): int => Cast::int( $id ), $parents ) ) ) );
 		// Read again from the shop by the next request that needs them, as a row an hour old is (`Adapter\WooKits`),
 		// and written again with their looks and cards kept (D-289): a reindex forgets every part's facts and none
 		// of its pictures.
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only placeholders are joined in: one %d per product.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = 0 WHERE part_id IN (' . Marks::of( '%d', count( $own ) ) . ') OR parent_id IN (' . $marks . ')', array( Tables::parts(), ...$own, ...$ids ) ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET read_at = 0 WHERE part_id IN (' . Marks::of( '%d', count( $own ) ) . ') OR parent_id IN (' . $list . ')', array( Tables::parts(), ...$own, ...$ids ) ) );
 		// After the rows, so a read that began before this forget and writes after it finds the mark moved (#392).
 		$this->markForgotten( ...$own );
 	}

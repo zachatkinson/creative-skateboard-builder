@@ -6,10 +6,6 @@
 
 @use "tokens" as *;
 
-// How long the filters wait for the script before they show what it would have laid out: the clipped row and the
-// no-script submits.
-$-settle: 4s;
-
 /* The filters. */
 :where(.cbuild-filters__heading) {
 	min-block-size: var(--cbuild-control);
@@ -60,14 +56,8 @@ $-settle: 4s;
 
 /* The shelf's chips (D-241, D-247): a width is a button in the step's form, a chip a checkbox's label. Each is a
    pill, its count in the muted colour, drawn second to the step's one action whatever a theme does to a button.
-   Pressed or checked, it takes the accent; a width with nothing in stock is dimmed but stays a button. */
-:where(.cbuild-width, .cbuild-chips__group) {
-	margin: 0;
-	padding: 0;
-	border: 0;
-	min-inline-size: 0;
-}
-
+   Pressed or checked, it takes the accent; a width with nothing in stock is dimmed but stays a button. Their fieldsets'
+   reset is the base sheet's (FRT-802). */
 :where(.cbuild-width__legend, .cbuild-chips__legend, .cbuild-search__label) {
 	margin-block-end: var(--cbuild-gap-small);
 	padding: 0;
@@ -150,23 +140,12 @@ $-settle: 4s;
 	opacity: 0;
 }
 
-/* The graphic editor's file field's button is drawn as a chip too, as Upload is (the 1.9.0 walkthrough's D-13, D-2266). */
-.cbuild .cbuild-chip,
-.cbuild .cbuild-chip:hover,
-.cbuild .cbuild-chip:focus,
-.cbuild .cbuild-chip:visited {
-	@include cbuild-chip-look;
-}
+// A chip's look, and its border on a hover, are in _buttons.scss, with the graphic editor's file button's (D-3746).
 
 /* A chip the script hides stays hidden: Upload, once a chosen file is sent at once (D-2749). The chip's own `display`
    comes after the builder's `[hidden]` and outweighs it. */
 .cbuild .cbuild-chip[hidden] {
 	display: none;
-}
-
-.cbuild .cbuild-chip:hover,
-.cbuild .cbuild-chips__control:hover + .cbuild-chip {
-	border-color: var(--cbuild-text);
 }
 
 :where(.cbuild-chip__count) {
@@ -255,22 +234,18 @@ $-settle: 4s;
 				var(--cbuild-target) + 2px
 			); /* a chip, with its border */
 			overflow: clip;
-			animation: cbuild-unclip 0s $-settle forwards;
+			animation: cbuild-unclip 0s $settle forwards;
 		}
-	}
-}
 
-@media (scripting: enabled) {
-	/* After an answer that changes the brands, the store lays the row out again over a frame or three: until it has, the
-	   row keeps to one line, its chips side by side at their own widths and the rest clipped, so chips it has not
-	   measured never draw a second line that the fold then takes away (F30, D-405). One line is a chip's height on any
-	   theme, with or without its border counted in. Not while the shopper has opened the rest. Back to wrapping after
-	   4 s, as above, should the store never finish. */
-	@include cbuild-at(tablet) {
+		/* After an answer that changes the brands, the store lays the row out again over a frame or three: until it
+		   has, the row keeps to one line, its chips side by side at their own widths and the rest clipped, so chips it
+		   has not measured never draw a second line that the fold then takes away (F30, D-405). One line is a chip's
+		   height on any theme, with or without its border counted in. Not while the shopper has opened the rest. Back
+		   to wrapping after 4 s, as above, should the store never finish. */
 		.cbuild .cbuild-chips__options--laying {
 			flex-wrap: nowrap;
 			overflow: clip;
-			animation: cbuild-rewrap 0s $-settle forwards;
+			animation: cbuild-rewrap 0s $settle forwards;
 		}
 
 		.cbuild .cbuild-chips__options--laying > * {
@@ -282,25 +257,23 @@ $-settle: 4s;
 			visibility: hidden;
 		}
 	}
+
+	/* The no-script submits (the search's Go, the chips' and the sort's Apply), which the store hides as it hydrates,
+	   are out of the flow and unseen from the first paint on a page that will run the script, so hiding them moves
+	   nothing (#107). If the script never comes, they come back after 4 s, as the brand row does, and the form still
+	   sends. Without the script, scripting is none and they show. */
+	.cbuild:not([data-ready])
+		:is(.cbuild-search__go, .cbuild-chips__apply, .cbuild-sort__apply) {
+		position: absolute;
+		visibility: hidden;
+		animation: cbuild-submit-back 0s $settle forwards;
+	}
 }
 
 @keyframes cbuild-rewrap {
 	to {
 		flex-wrap: wrap;
 		overflow: visible;
-	}
-}
-
-/* The no-script submits (the search's Go, the chips' and the sort's Apply), which the store hides as it hydrates, are
-   out of the flow and unseen from the first paint on a page that will run the script, so hiding them moves nothing
-   (#107). If the script never comes, they come back after 4 s, as the brand row does, and the form still sends.
-   Without the script, scripting is none and they show. */
-@media (scripting: enabled) {
-	.cbuild:not([data-ready])
-		:is(.cbuild-search__go, .cbuild-chips__apply, .cbuild-sort__apply) {
-		position: absolute;
-		visibility: hidden;
-		animation: cbuild-submit-back 0s $-settle forwards;
 	}
 }
 
@@ -402,8 +375,16 @@ $-settle: 4s;
 }
 
 /* #375 (D-3804): at the press of a deck that takes the shopper's graphic, the width, the search, the brands and Sort give way from the press, before
-   the answer, as its summary will have them, so the answer moves nothing (CLS leaves out the 500 ms after a press). */
+   the answer, as its summary will have them, so the answer moves nothing (CLS leaves out the 500 ms after a press); and from
+   1.14.0 the list's count, Show more and Show sold out, with its cards (#406, D-4090). */
 #{$artwork-picked}
-	:is(.cbuild-width, .cbuild-search, .cbuild-chips, .cbuild-step__bar) {
+	:is(
+		.cbuild-width,
+		.cbuild-search,
+		.cbuild-chips,
+		.cbuild-step__bar,
+		.cbuild-step__more,
+		.cbuild-sold-out
+	) {
 	display: none;
 }

@@ -27,6 +27,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class RenditionNames {
 
 	/**
+	 * The characters of an image's hash every name of its renditions holds.
+	 */
+	private const int STEM = 20;
+
+	/**
 	 * Each rendition of an image, in Renditions' types' order, each in every size: its type, its file's name and its
 	 * pixels.
 	 *
@@ -41,7 +46,7 @@ final class RenditionNames {
 		$each = array();
 		foreach ( Renditions::TYPES as $mime => $extension ) {
 			foreach ( $sizes as $size ) {
-				$each[] = array( $mime, $attachment . '-' . $stem . '-' . $size[0] . 'x' . $size[1] . '.' . $extension, $size );
+				$each[] = array( $mime, self::prefix( $attachment, $stem ) . $size[0] . 'x' . $size[1] . '.' . $extension, $size );
 			}
 		}
 		return $each;
@@ -58,7 +63,7 @@ final class RenditionNames {
 	 * @param int    $bytes      Its file's size, 0 where it cannot be read.
 	 */
 	public static function stem( int $attachment, string $name, int $bytes ): string {
-		return substr( hash( 'sha256', $attachment . '|' . $name . '|' . $bytes ), 0, 20 );
+		return substr( hash( 'sha256', $attachment . '|' . $name . '|' . $bytes ), 0, self::STEM );
 	}
 
 	/**
@@ -71,7 +76,7 @@ final class RenditionNames {
 	 * @param string|null $stem       The image's hash now, or null to clear every rendition.
 	 */
 	public static function cleared( string $name, int $attachment, ?string $stem ): bool {
-		return null === $stem || ! str_starts_with( $name, $attachment . '-' . $stem . '-' );
+		return null === $stem || ! str_starts_with( $name, self::prefix( $attachment, $stem ) );
 	}
 
 	/**
@@ -83,7 +88,7 @@ final class RenditionNames {
 	 */
 	public static function named( string $name ): bool {
 		// The types' extensions are plain words, so they go into the pattern as they are.
-		return 1 === preg_match( '/^\d+-[0-9a-f]{20}-\d+x\d+\.(' . implode( '|', Renditions::TYPES ) . ')$/', $name );
+		return 1 === preg_match( '/^\d+-[0-9a-f]{' . self::STEM . '}-\d+x\d+\.(' . implode( '|', Renditions::TYPES ) . ')$/', $name );
 	}
 
 	/**
@@ -97,5 +102,15 @@ final class RenditionNames {
 	 */
 	public static function resize( mixed $original, array $size ): ?array {
 		return is_array( $original ) && array( $original[0] ?? null, $original[1] ?? null ) === $size ? null : $size;
+	}
+
+	/**
+	 * What every rendition's name of an image's file starts with: its ID and its hash.
+	 *
+	 * @param int    $attachment The image's attachment ID.
+	 * @param string $stem       The image's hash.
+	 */
+	private static function prefix( int $attachment, string $stem ): string {
+		return $attachment . '-' . $stem . '-';
 	}
 }

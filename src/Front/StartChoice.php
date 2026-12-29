@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slot;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Service\CartKit;
 use CreativeBranding\SkateboardBuilder\Service\PartSlotsOf;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -74,7 +75,7 @@ final class StartChoice {
 		$part = Cast::int( $said['part'] ?? null );
 		$text = wp_strip_all_tags( Cast::str( $said['text'] ?? null ) );
 		$hook = Cast::str( $said['hook'] ?? null );
-		$read = $kit > 0 && $kits->isPublic( $kit ) ? $kits->kit( $kit ) : null;
+		$read = $kit > 0 ? CartKit::of( $kits, $kit ) : null;
 		if ( null === $read || $part < 1 || '' === $text || '' === $hook ) {
 			return null;
 		}
@@ -112,8 +113,7 @@ final class StartChoice {
 		$starts = array();
 		foreach ( $every->offered( $kit, $slot ) as $part ) {
 			if ( $part->inStock && in_array( $part->id, $children, true ) ) {
-				$link                = ( new BuildLink() )->pick( $slot->key, $part->id );
-				$starts[ $part->id ] = ( '' === $step ? $link : $link->at( $step ) )->address( $base, $read->slots );
+				$starts[ $part->id ] = StartLink::of( $slot->key, $part->id, $step, $base, $read->slots );
 			}
 		}
 		return $starts;

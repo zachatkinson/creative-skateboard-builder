@@ -7,7 +7,9 @@
  * darker than a screen, the days a one-off deck adds and its returns notice. From 1.13.0 deck-alone mode's panel draws
  * it too, its heading under its own ID (#374, D-3813).
  *
- * @var string|null $cbuild_proof_id The heading's ID, the review's where unset.
+ * @var string|null $cbuild_proof_id    The heading's ID, the review's where unset.
+ * @var int|null    $cbuild_proof_level The heading's level: 3 on the review, under the step's h2 (#413), and 4 in deck-alone
+ *                                      mode's panel, under its h3.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -16,10 +18,11 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-$cbuild_proof_id = $cbuild_proof_id ?? 'cbuild-proof-heading';
+$cbuild_proof_id  = $cbuild_proof_id ?? 'cbuild-proof-heading';
+$cbuild_proof_tag = 4 === ( $cbuild_proof_level ?? 3 ) ? 'h4' : 'h3';
 ?>
 <section class="cbuild-proof" aria-labelledby="<?php echo esc_attr( $cbuild_proof_id ); ?>" data-wp-bind--hidden="!state.view.proof.shown">
-	<h4 class="cbuild-proof__heading" id="<?php echo esc_attr( $cbuild_proof_id ); ?>"><?php esc_html_e( 'Your graphic\'s proof', 'creative-skateboard-builder' ); ?></h4>
+	<<?php echo tag_escape( $cbuild_proof_tag ); ?> class="cbuild-proof__heading" id="<?php echo esc_attr( $cbuild_proof_id ); ?>"><?php esc_html_e( 'Your graphic\'s proof', 'creative-skateboard-builder' ); ?></<?php echo tag_escape( $cbuild_proof_tag ); ?>>
 	<?php
 	// The one proof, which staff's order screen draws too (D-2827); here the store draws it.
 	$cbuild_proof       = null;

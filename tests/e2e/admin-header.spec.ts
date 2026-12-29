@@ -12,7 +12,9 @@ import { login } from './support/login';
  * to that form. A chart's page has breadcrumbs. axe-clean in each state.
  */
 
-const PAGE = '/wp-admin/admin.php?page=cbuild';
+// From 1.14.0 the page's own address is the Overview's, and Spec tables has its tab (#391, D-4073).
+const OVERVIEW = '/wp-admin/admin.php?page=cbuild';
+const PAGE = `${ OVERVIEW }&tab=tables`;
 const REGION = '#wpbody-content .wrap';
 const NAME = 'Header test chart';
 
@@ -23,6 +25,12 @@ const TABS: Array< {
 	action: string | null;
 } > = [
 	{
+		name: 'Overview',
+		url: OVERVIEW,
+		sentence: /^What needs you, and how the builder stands/,
+		action: 'Add a kit',
+	},
+	{
 		name: 'Spec tables',
 		url: PAGE,
 		sentence: /^A truck maker's size chart/,
@@ -30,26 +38,27 @@ const TABS: Array< {
 	},
 	{
 		name: 'Import and export',
-		url: `${ PAGE }&tab=import`,
+		url: `${ OVERVIEW }&tab=import`,
 		sentence: /^Set the specs of many parts at once/,
 		action: null,
 	},
 	{
 		name: 'Catalogue check',
-		url: `${ PAGE }&tab=check`,
+		url: `${ OVERVIEW }&tab=check`,
 		sentence: /^Finds what keeps a part out of the builder/,
 		action: 'Run the check',
 	},
 ];
 
-// The header's main action: a link to the form with no script, a button with one.
+// The header's main action: Add a chart a link to the form with no script and a button with one; the Overview's Add a
+// kit a link to the product screen either way.
 function action( page: Page, name: string, javaScriptEnabled: boolean ) {
+	const link =
+		'Add a kit' === name ||
+		( ! javaScriptEnabled && 'Add a chart' === name );
 	return page
 		.locator( '.cbuild-header' )
-		.getByRole(
-			javaScriptEnabled || 'Add a chart' !== name ? 'button' : 'link',
-			{ name, exact: true }
-		);
+		.getByRole( link ? 'link' : 'button', { name, exact: true } );
 }
 
 // Deletes the chart an earlier run left behind, if one did.
@@ -267,6 +276,6 @@ test.describe( "WooCommerce > Builder's header", () => {
 			await axe( page, "a chart's header", REGION );
 		}
 		await crumbs.getByRole( 'link', { name: 'Spec tables' } ).click();
-		await expect( page ).toHaveURL( /page=cbuild$/ );
+		await expect( page ).toHaveURL( /page=cbuild&tab=tables$/ );
 	} );
 } );

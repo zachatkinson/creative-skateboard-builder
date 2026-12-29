@@ -59,7 +59,7 @@ final readonly class Slot {
 	 */
 	public static function fromFields( Fields $fields ): self {
 		$key = $fields->key( 'key' );
-		if ( isset( Slots::KEPT[ $key ] ) ) {
+		if ( ! SlotKeyName::is( $key ) ) {
 			// A build link keeps these words for itself (D-142).
 			$refused = InvalidDocument::because( DocumentError::BadKey, $fields->path( 'key' ) );
 			throw $refused;

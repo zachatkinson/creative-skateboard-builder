@@ -212,13 +212,7 @@ final class Table {
 	 */
 	public function filtered( string $column, array $choices, array $shown = array(), array $added = array() ): self {
 		$this->known( $column );
-		$elements = array();
-		foreach ( $choices as $value => $label ) {
-			$elements[] = array(
-				'value' => (string) $value,
-				'label' => $label,
-			);
-		}
+		$elements = Elements::of( $choices );
 		foreach ( $shown as $value ) {
 			if ( ! array_key_exists( $value, $choices ) ) {
 				throw new InvalidArgumentException( esc_html( sprintf( 'The table "%s" opens filtered to "%s", which its column "%s" does not offer.', $this->id, $value, $column ) ) );

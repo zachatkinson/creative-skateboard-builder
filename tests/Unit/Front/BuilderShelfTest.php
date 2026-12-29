@@ -20,7 +20,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedPrices;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
@@ -28,6 +27,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 use CreativeBranding\SkateboardBuilder\Front\RememberedWidth;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
+use CreativeBranding\SkateboardBuilder\Tests\Support\NoWidthGuide;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -182,7 +182,7 @@ final class BuilderShelfTest extends TestCase {
 	public function test_the_width_question_has_a_guide_by_shoe_size_that_a_shop_can_replace(): void {
 		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertTrue( $guide['shown'] );
-		self::assertSame( 'Not sure? Help me pick a width', $guide['summary'] );
+		self::assertSame( 'I don\'t know', $guide['summary'], 'from 1.14.0 (#420)' );
 		self::assertSame( array( 'Shoe size (US)', 'Deck width' ), array( $guide['shoe'], $guide['width'] ) );
 		self::assertSame(
 			array(
@@ -242,21 +242,7 @@ final class BuilderShelfTest extends TestCase {
 		$this->kits->add( self::KIT, $kit( array( 'shown' => false, 'rows' => array( array( 'shoe' => 'EU 38 to 40', 'from' => '7.75' ) ) ) ), Shop::parts() );
 		$guide = $this->step( self::opened() )['shelf']['width']['guide'];
 		self::assertSame(
-			array(
-				'open'    => false,
-				'shown'   => false,
-				'ask'     => array(
-					'shown' => false,
-					'url'   => '',
-				),
-				'summary' => '',
-				'caption' => '',
-				'shoe'    => '',
-				'width'   => '',
-				'rows'    => array(),
-				// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
-				'help'    => WidthHelpView::none(),
-			),
+			NoWidthGuide::view(),
 			$guide,
 			'nothing of the guide left to draw or to read'
 		);
@@ -368,6 +354,7 @@ final class BuilderShelfTest extends TestCase {
 				'upload' => 'https://shop.test/wp-json/cbuild/v1/graphics',
 				'place'  => 'https://shop.test/wp-json/cbuild/v1/graphics/TOKEN/placement',
 				'remove' => 'https://shop.test/wp-json/cbuild/v1/graphics/placement',
+				'token'  => 'TOKEN',
 			),
 			$editor['routes']
 		);
@@ -413,6 +400,7 @@ final class BuilderShelfTest extends TestCase {
 				'upload' => '',
 				'place'  => '',
 				'remove' => '',
+				'token'  => 'TOKEN',
 			),
 			$editor['routes']
 		);
@@ -572,6 +560,13 @@ final class BuilderShelfTest extends TestCase {
 		self::assertSame( array(), $step['options'] );
 		self::assertTrue( $step['empty'] );
 		self::assertSame( 'No 8.25″ deck is in stock right now.', $step['emptyText'] );
+		// #414 (D-4092): reached by a link, it offers the nearest widths that have decks, as the width help does (D-3888).
+		$nearest = $step['shelf']['width']['nearest'];
+		self::assertSame( array( true, 'The nearest widths in stock:' ), array( $nearest['shown'], $nearest['nearest'] ) );
+		self::assertSame( array( '8in', '8.5in' ), array_column( $nearest['widths'], 'value' ) );
+		self::assertSame( array( '1 deck', '1 deck' ), array_column( $nearest['widths'], 'count' ), 'each with its count' );
+		self::assertFalse( $this->step( BuildLink::read( array( '_width' => '8in' ) ) )['shelf']['width']['nearest']['shown'], 'a width in stock offers none' );
+		self::assertFalse( $this->step( BuildLink::read( array() ) )['shelf']['width']['nearest']['shown'], 'nor the width asked' );
 	}
 
 	public function test_a_width_lists_its_decks_and_travels_with_the_build(): void {

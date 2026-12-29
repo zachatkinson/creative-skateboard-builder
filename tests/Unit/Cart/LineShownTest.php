@@ -30,7 +30,13 @@ final class LineShownTest extends TestCase {
 
 	private const array OTHER = array( 'line' => 'other' );
 
-	private static function shown(): LineShown {
+	/**
+	 * What the carts show of the test's lines.
+	 *
+	 * @param array{0: int, 1: int}|null $place Each kit line's place among its kit's builds in the cart, and how many;
+	 *                                          none given, none asked.
+	 */
+	private static function shown( ?array $place = null ): LineShown {
 		return new LineShown(
 			static fn( array $item ): ?array => match ( $item['line'] ?? null ) {
 				'kit'  => array(
@@ -58,7 +64,8 @@ final class LineShownTest extends TestCase {
 					'kit'    => '',
 				),
 				default => null,
-			}
+			},
+			null === $place ? null : static fn( array $item ): array => $place
 		);
 	}
 
@@ -75,6 +82,20 @@ final class LineShownTest extends TestCase {
 		self::assertSame( 'Box', self::shown()->name( 'Box', self::OTHER ) );
 		self::assertSame( 'Box', self::shown()->name( 'Box', null ) );
 		self::assertSame( 7, self::shown()->name( 7, self::PART ) );
+	}
+
+	// #412: two builds of one kit in the cart, each kit line named with its place, its remove link with it; one build
+	// is named as it was, and a part's name is its slot's and its own whatever its kit's place.
+	public function test_a_kits_name_says_its_place_among_its_kits_builds_where_the_cart_holds_more_than_one(): void {
+		self::assertSame( 'Street (2 of 3)', self::shown( array( 2, 3 ) )->name( 'Street', self::KIT ) );
+		self::assertSame( 'Street', self::shown( array( 1, 1 ) )->name( 'Street', self::KIT ) );
+		self::assertSame( 'Trucks &amp; co: Indy 139', self::shown( array( 2, 3 ) )->name( 'Indy 139', self::PART ) );
+		self::assertSame( 'Box', self::shown( array( 2, 3 ) )->name( 'Box', self::OTHER ) );
+		self::assertSame( 'Street (2 of 3)', self::shown( array( 2, 3 ) )->extension( self::KIT, 'Street' )['name'] );
+		self::assertSame( '', self::shown( array( 1, 1 ) )->extension( self::KIT, 'Street' )['name'] );
+		self::assertSame( '', self::shown( array( 2, 3 ) )->extension( self::KIT, null )['name'] );
+		self::assertSame( 'Trucks &amp; co: Indy 139', self::shown( array( 2, 3 ) )->extension( self::PART, 'Indy 139' )['name'] );
+		self::assertSame( '', self::shown( array( 2, 3 ) )->extension( self::OTHER, 'Box' )['name'] );
 	}
 
 	public function test_each_row_takes_its_roles_class(): void {

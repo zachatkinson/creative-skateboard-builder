@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\Controls;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PluginReasons;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsHooks;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
@@ -17,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -31,7 +33,7 @@ use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
+use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -350,6 +352,30 @@ final class SettingsPageTest extends IntegrationTestCase {
 			$drawn .= (string) ob_get_clean();
 		}
 		return $drawn;
+	}
+
+	// The rotation read's ROT-A-403: each card's terms built every term's row, each described again, so a page of seven
+	// cards built them seven times. The cards after the first read the rows the first built.
+	public function test_the_terms_rows_are_built_once_for_every_card(): void {
+		$this->signedInAs( 'shop_manager' );
+		$page  = $this->page();
+		$asked = 0;
+		$count = static function ( string $said, string $text ) use ( &$asked ): string {
+			$asked += 'Build discount (%)' === $text ? 1 : 0;
+			return $said;
+		};
+		ob_start();
+		$page->termsField( array( 'group' => 'pricing' ) );
+		add_filter( 'gettext', $count, 10, 2 );
+		try {
+			$page->termsField( array( 'group' => 'requests' ) );
+			$page->termsField( array( 'group' => 'kits' ) );
+		} finally {
+			remove_filter( 'gettext', $count );
+			$drawn = (string) ob_get_clean();
+		}
+		self::assertSame( 0, $asked, 'the terms are not described again for each card' );
+		self::assertStringContainsString( 'id="' . Controls::term( SettingsFields::RATE ) . '"', $drawn, 'the later cards still draw their terms' );
 	}
 
 	public function test_a_shop_manager_saves_the_terms_and_no_part_is_read_again(): void {

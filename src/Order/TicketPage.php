@@ -9,10 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\OrdersListAddress;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
@@ -120,8 +120,8 @@ final class TicketPage {
 	 *
 	 * @since 0.8.0
 	 * @api Nothing of this release calls it: `print()` asks `TicketPages::of()` (the 1.13.0 audit's W4-16, D-3918).
-	 *      1.12.0's container lists it as a method of its `TicketPage` service (`services.json`, D-208). It goes in
-	 *      1.14.0 if 1.13.0's list no longer names it (D-3686).
+	 *      1.13.0's container lists it as a method of its `TicketPage` service (`services.json`, D-208). It goes in
+	 *      1.15.0 if 1.14.0's list no longer names it (D-3686).
 	 *
 	 * @param list<View> $orders The orders, as the workshop reads them.
 	 * @return list<array{id: string, order: View, build: Shown, which: string, problems: list<string>}>
@@ -142,7 +142,15 @@ final class TicketPage {
 		}
 		$nonce = Queried::text( '_wpnonce' );
 		if ( false === wp_verify_nonce( $nonce, self::ACTION ) ) {
-			wp_die( esc_html__( 'This link to the assembly tickets has expired. Go back to the order and print it again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
+			// With the link back it asks for (the rotation read's ROT-A-503).
+			wp_die(
+				esc_html__( 'This link to the assembly tickets has expired. Go back to the order and print it again.', 'creative-skateboard-builder' ),
+				'',
+				array(
+					'response'  => 403,
+					'back_link' => true,
+				)
+			);
 		}
 		[ $ids, $more ]       = self::ids(
 			Queried::text( 'orders' ),
@@ -196,7 +204,7 @@ final class TicketPage {
 		if ( false !== $back ) {
 			return $back;
 		}
-		return admin_url( OrderUtil::custom_orders_table_usage_is_enabled() ? 'admin.php?page=wc-orders' : 'edit.php?post_type=shop_order' );
+		return OrdersListAddress::url();
 	}
 
 	/**

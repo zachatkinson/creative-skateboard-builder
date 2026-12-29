@@ -21,11 +21,36 @@ final class BuilderHooksTest extends TestCase {
 
 	// Cleared before as well as after, so a record a test reads exactly holds its own calls alone (ALL-K-5).
 	protected function setUp(): void {
-		unset( $GLOBALS['cbuild_test_styles'], $GLOBALS['cbuild_test_style_calls'] );
+		unset( $GLOBALS['cbuild_test_styles'], $GLOBALS['cbuild_test_style_calls'], $GLOBALS['cbuild_test_actions'], $GLOBALS['cbuild_test_added_filters'] );
 	}
 
 	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_styles'], $GLOBALS['cbuild_test_style_calls'] );
+		unset( $GLOBALS['cbuild_test_styles'], $GLOBALS['cbuild_test_style_calls'], $GLOBALS['cbuild_test_actions'], $GLOBALS['cbuild_test_added_filters'] );
+	}
+
+	/**
+	 * Each callback added to a hook, with its priority and its arguments, by the hooks' method it calls.
+	 *
+	 * @param string $hook The hook.
+	 * @return list<array{string, int, int}>
+	 */
+	private static function added( string $hook ): array {
+		$all = array_merge( $GLOBALS['cbuild_test_added_filters'][ $hook ] ?? array(), $GLOBALS['cbuild_test_actions'][ $hook ] ?? array() );
+		return array_map( static fn( array $one ): array => array( is_array( $one[0] ) ? (string) $one[0][1] : '', $one[1], $one[2] ), $all );
+	}
+
+	/**
+	 * #391: from the 1.14.0 audit's A-6 (D-4142) the lists' filters and Home's task are hookables of their own, so the
+	 * page's hooks add none of them.
+	 */
+	public function test_the_pages_hooks_add_no_list_filter_and_no_task(): void {
+		$never = static function (): never {
+			throw new \LogicException( 'No screen is drawn here.' );
+		};
+		( new BuilderHooks( $never, $never, $never ) )->register();
+		self::assertSame( array(), $GLOBALS['cbuild_test_added_filters'] ?? array() );
+		self::assertSame( array(), self::added( 'init' ) );
+		self::assertNotSame( array(), self::added( 'admin_menu' ), 'the page itself, as before' );
 	}
 
 	/**
@@ -75,15 +100,20 @@ final class BuilderHooksTest extends TestCase {
 	}
 
 	/**
-	 * TEST-1 (D-2140): the screen's three tabs, each an address on the Builder's page, the first with no tab named, and
-	 * the one shown marked.
+	 * TEST-1 (D-2140): the screen's four tabs, each an address on the Builder's page, Overview first with no tab named,
+	 * and the one shown marked.
 	 */
 	public function test_the_tabs_lead_to_the_builders_page_and_mark_the_one_shown(): void {
 		self::assertSame(
 			array(
 				array(
-					'label'   => 'Spec tables',
+					'label'   => 'Overview',
 					'url'     => 'https://shop.test/wp-admin/admin.php?page=cbuild',
+					'current' => false,
+				),
+				array(
+					'label'   => 'Spec tables',
+					'url'     => 'https://shop.test/wp-admin/admin.php?page=cbuild&tab=tables',
 					'current' => false,
 				),
 				array(
@@ -99,7 +129,9 @@ final class BuilderHooksTest extends TestCase {
 			),
 			BuilderHooks::tabs( BuilderHooks::TAB_IMPORT )
 		);
-		self::assertSame( array( true, false, false ), array_column( BuilderHooks::tabs( '' ), 'current' ) );
-		self::assertSame( array( false, false, true ), array_column( BuilderHooks::tabs( 'check' ), 'current' ) );
+		// From 1.14.0 the Overview first, at the page's own address (#391, D-4073).
+		self::assertSame( array( true, false, false, false ), array_column( BuilderHooks::tabs( '' ), 'current' ) );
+		self::assertSame( array( false, true, false, false ), array_column( BuilderHooks::tabs( 'tables' ), 'current' ) );
+		self::assertSame( array( false, false, false, true ), array_column( BuilderHooks::tabs( 'check' ), 'current' ) );
 	}
 }

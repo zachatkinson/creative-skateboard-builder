@@ -75,7 +75,7 @@ final class ImportScreenRunTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<h2>Check the import</h2>', $page );
 		self::assertStringContainsString( 'Nothing has been changed yet.', $page );
 		self::assertStringContainsString( '1 part would change.', $page );
-		self::assertStringContainsString( '0 rows are the same as the shop has now.', $page );
+		self::assertStringContainsString( '0 parts would stay as they are.', $page );
 		self::assertStringContainsString( '2 rows cannot be read, and would be left out.', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Deck width</td>\s*<td>7\.75 in</td>\s*<td>8\.25 in</td>#', $page );
 		self::assertMatchesRegularExpression( '#<td>2</td>\s*<td>Katie 7\.75</td>\s*<td>Wheelbase</td>\s*<td>Nothing</td>\s*<td>14\.25 in</td>#', $page );
@@ -246,6 +246,9 @@ final class ImportScreenRunTest extends IntegrationTestCase {
 
 		$page = self::drawn( $this->screen() );
 		self::assertStringContainsString( 'The import had stopped part way and has been started again from where it was.', $page );
+		// The 1.14.0 rotation read's ROT-A-602: the running sentence, which the page's script rewrites as the import
+		// goes on, is a status, so a screen reader hears it change, as the admin's other notices are.
+		self::assertStringContainsString( '<p id="cbuild-progress-said" role="status">', $page );
 		self::assertCount( 1, self::waiting( Options::JOB_IMPORT ) );
 		self::assertStringNotContainsString( 'has been started again', self::drawn( $this->screen() ), 'once: its job waits now' );
 		self::assertCount( 1, self::waiting( Options::JOB_IMPORT ) );

@@ -70,7 +70,7 @@ final class CacheTally implements Tally {
 	 */
 	public function add( string $key, int $seconds ): int {
 		if ( wp_using_ext_object_cache() ) {
-			// phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime.CacheTimeUndetermined -- the caller's two minutes: a count that outlived its minute by longer would be an address's trace kept for nothing.
+			// phpcs:ignore WordPressVIPMinimum.Performance.LowExpiryCacheTime.CacheTimeUndetermined -- the caller's keep: two minutes for a rate's minute, an hour for the uploads' (UploadRate); a count kept longer would be an address's trace kept for nothing.
 			wp_cache_add( self::PREFIX . $key, 0, Options::CACHE_GROUP, $seconds );
 			$count = wp_cache_incr( self::PREFIX . $key, 1, Options::CACHE_GROUP );
 			return false === $count ? 1 : $count;

@@ -42,8 +42,8 @@ final class CardIntros {
 			Codes::ASSEMBLY => __( 'What the shop charges to put a build together, and what the shopper is told of it.', 'creative-skateboard-builder' ),
 			Codes::PICTURE  => __( 'How the picture of a build stacks its parts, seen from underneath with the nose up. Layer 1 is drawn first, at the bottom. A part with no layer image shows its labelled photo instead.', 'creative-skateboard-builder' ),
 			Codes::LAYOUT   => __( 'How the builder is laid out on a desktop, which search its steps use, and where shoppers find it. A phone always shows the board above the step.', 'creative-skateboard-builder' ),
-			/* translators: 1: the deck step's question, What width do you ride? 2: the guide's label, Not sure? Help me pick a width. 3: its button, I don't know the size. Each as the builder says it. */
-			Cards::GUIDE    => sprintf( __( 'Under the deck step\'s question "%1$s", "%2$s" opens a table of shoe sizes and the deck widths each rides, and suggests a width by shoe size, by height or, for "%3$s", the most common adult width below.', 'creative-skateboard-builder' ), WidthHelpWords::question(), WidthHelpWords::summary(), WidthHelpWords::unknown() ),
+			/* translators: 1: the deck step's question, What width do you ride? 2: the choice beside its widths, I don't know. 3: the sizing chart's button, I don't know the size. Each as the builder says it. */
+			Cards::GUIDE    => sprintf( __( 'Beside the widths of the deck step\'s question "%1$s", "%2$s" opens a sizing chart: a table of shoe sizes and the deck widths each rides, and a width suggested by shoe size, by height or, for "%3$s", the most common adult width below.', 'creative-skateboard-builder' ), WidthHelpWords::question(), WidthHelpWords::summary(), WidthHelpWords::unknown() ),
 			default         => __( 'Before the first step, "Help me choose" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder\'s sizes, from published wheel guides.', 'creative-skateboard-builder' ),
 		};
 	}

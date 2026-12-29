@@ -185,6 +185,4 @@ describe( 'See it at real size', () => {
 		delete state.view.three;
 		expect( state.arShown ).toBe( true );
 	} );
-
-	// Zach's N1 (1 December): on a desktop, where the device says no, the button offers the build's link as a QR code.
 } );

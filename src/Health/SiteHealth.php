@@ -271,6 +271,8 @@ final class SiteHealth implements Hookable {
 	 * @since 0.3.0
 	 */
 	public function routes(): void {
+		// Whoever may see Site Health, said once for both routes (the 1.14.0 audit's ADM-411).
+		$sees = static fn(): bool => current_user_can( 'view_site_health_checks' );
 		// The route written out, as `self::ROUTE` is: the public API's snapshot reads it from this call (D-1234).
 		register_rest_route(
 			RestNamespace::NAME,
@@ -278,7 +280,7 @@ final class SiteHealth implements Hookable {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'catalogue' ),
-				'permission_callback' => static fn(): bool => current_user_can( 'view_site_health_checks' ),
+				'permission_callback' => $sees,
 			)
 		);
 		// From 1.7.0 the pictures' test, which reads every drawn part, is asked for over REST too (PERF-4, D-1775).
@@ -288,7 +290,7 @@ final class SiteHealth implements Hookable {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'pictures' ),
-				'permission_callback' => static fn(): bool => current_user_can( 'view_site_health_checks' ),
+				'permission_callback' => $sees,
 			)
 		);
 	}

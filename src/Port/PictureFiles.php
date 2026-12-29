@@ -67,14 +67,16 @@ interface PictureFiles {
 	public function library( string $type ): ?string;
 
 	/**
-	 * Note that a picture was shown, so pruning keeps it. A file is touched at most once a day.
+	 * Note that a picture was shown, so pruning keeps it. A file is touched at most once a day. False where its file
+	 * is due a touch and the host refuses it, as for a file another user of the server owns: pruning may then take a
+	 * picture in use (ROT-S-12).
 	 *
 	 * @since 0.7.0
 	 *
 	 * @param string $name A composition's name.
 	 * @param int    $now  The moment, a UTC timestamp.
 	 */
-	public function used( string $name, int $now ): void;
+	public function used( string $name, int $now ): bool;
 
 	/**
 	 * Delete the pictures last used before a moment, then the oldest of the rest until the folder holds no more than

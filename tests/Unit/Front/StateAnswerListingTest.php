@@ -123,6 +123,7 @@ final class StateAnswerListingTest extends TestCase {
 		$this->kits->add( self::KIT, Shop::kit(), $parts );
 	}
 
+	// The 1.14.0 rotation's ROT-F-204: a brand the shop has deleted, which has no name, is left out, not shown by its slug.
 	public function test_the_filters_list_the_brands_by_name_and_the_sizes_in_order_each_with_its_count(): void {
 		$this->branded();
 		$answer = $this->answer();
@@ -136,12 +137,6 @@ final class StateAnswerListingTest extends TestCase {
 					'selected' => false,
 				),
 				array(
-					'value'    => 'gone',
-					'label'    => 'gone',
-					'count'    => 1,
-					'selected' => false,
-				),
-				array(
 					'value'    => 'zero',
 					'label'    => 'Zero',
 					'count'    => 1,
@@ -152,7 +147,7 @@ final class StateAnswerListingTest extends TestCase {
 		);
 		self::assertSame( array( '8in', '8.25in', '8.5in' ), array_column( $answer['filters']['sizes'], 'value' ) );
 		self::assertSame( array( array( 'zero', 'baker', 'gone' ) ), $this->cards->brandsAsked, 'Each brand once, and the part with none asks for none.' );
-		self::assertSame( array( 0, 1, 2 ), array_keys( $answer['filters']['brands'] ) );
+		self::assertSame( array( 0, 1 ), array_keys( $answer['filters']['brands'] ) );
 		self::assertSame( array( 0, 1, 2 ), array_keys( $answer['filters']['sizes'] ) );
 		self::assertSame( array( '8″', '8.25″', '8.5″' ), array_column( $answer['filters']['sizes'], 'label' ) );
 		self::assertSame( array( 2, 2, 1 ), array_column( $answer['filters']['sizes'], 'count' ) );
@@ -166,8 +161,8 @@ final class StateAnswerListingTest extends TestCase {
 		$baker = $this->answer( array(), null, null, null, new BuildLink( brand: 'baker' ) );
 		self::assertSame( array( 112, 113 ), self::ids( $baker['options'] ) );
 		self::assertSame( 2, $baker['matching'] );
-		self::assertSame( array( true, false, false ), array_column( $baker['filters']['brands'], 'selected' ) );
-		self::assertSame( array( 2, 1, 1 ), array_column( $baker['filters']['brands'], 'count' ), 'The counts are of every part the step offers.' );
+		self::assertSame( array( true, false ), array_column( $baker['filters']['brands'], 'selected' ) );
+		self::assertSame( array( 2, 1 ), array_column( $baker['filters']['brands'], 'count' ), 'The counts are of every part the step offers that a named brand holds.' );
 		self::assertSame( 5, $baker['steps'][0]['offered'] );
 
 		$wide = $this->answer( array(), null, null, null, new BuildLink( size: '8.25in' ) );

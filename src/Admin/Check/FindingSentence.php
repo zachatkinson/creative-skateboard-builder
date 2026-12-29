@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 use CreativeBranding\SkateboardBuilder\Admin\IdList;
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\Sentences;
+use CreativeBranding\SkateboardBuilder\Admin\SlotName;
 use CreativeBranding\SkateboardBuilder\Admin\SpecByName;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
@@ -48,7 +49,7 @@ final class FindingSentence {
 	 * @param string       $slotLabel The label of the slot it names, where known; its key is said otherwise.
 	 */
 	public static function of( CheckFinding $finding, string $slotLabel = '' ): string {
-		$slot = '' === $slotLabel ? $finding->slot : $slotLabel;
+		$slot = SlotName::of( $slotLabel, $finding->slot );
 		return match ( $finding->code ) {
 			CatalogueCheck::DISAGREE, CatalogueCheck::UNREAD => self::sources( $finding ),
 			CatalogueCheck::REINDEX_FAILED, CatalogueCheck::IMPORT_FAILED, CatalogueCheck::JOBS_FAILED, CatalogueCheck::KIT_UNREAD => self::work( $finding ),
@@ -109,11 +110,11 @@ final class FindingSentence {
 		$count = (int) ( $finding->values['count'] ?? '0' );
 		return match ( $finding->code ) {
 			/* translators: %s: how many failures stop it, such as 5. */
-			CatalogueCheck::REINDEX_FAILED => sprintf( _n( 'Reading every part again stopped after %s failure. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', 'Reading every part again stopped after %s failures. Start it again with "Read every part again" on this page; WooCommerce > Status > Logs has the reason.', ReindexState::MAX_FAILURES, 'creative-skateboard-builder' ), number_format_i18n( ReindexState::MAX_FAILURES ) ),
+			CatalogueCheck::REINDEX_FAILED => sprintf( _n( 'Reading every part again stopped after %1$s failure. Start it again with "%2$s" on this page; WooCommerce > Status > Logs has the reason.', 'Reading every part again stopped after %1$s failures. Start it again with "%2$s" on this page; WooCommerce > Status > Logs has the reason.', ReindexState::MAX_FAILURES, 'creative-skateboard-builder' ), number_format_i18n( ReindexState::MAX_FAILURES ), ReindexButton::label() ),
 			CatalogueCheck::IMPORT_FAILED => __( 'The last specs import stopped before its end. Import the file again; WooCommerce > Status > Logs has the reason.', 'creative-skateboard-builder' ),
 			CatalogueCheck::JOBS_FAILED => 0 === $count
-				? __( 'Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', 'creative-skateboard-builder' )
-				: /* translators: %s: a number of jobs. */ sprintf( _n( '%s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', '%s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "Read every part again" on this page.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ) ),
+				? sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( 'Background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "%s" on this page.', 'creative-skateboard-builder' ), ReindexButton::label() )
+				: /* translators: 1: a number of jobs. 2: the Catalogue check's button, Read every part again. */ sprintf( _n( '%1$s background job of the builder has failed. Find the reason in WooCommerce > Status > Logs, then use "%2$s" on this page.', '%1$s background jobs of the builder have failed. Find the reason in WooCommerce > Status > Logs, then use "%2$s" on this page.', $count, 'creative-skateboard-builder' ), number_format_i18n( $count ), ReindexButton::label() ),
 			default => UnreadKitWords::sentence(),
 		};
 	}

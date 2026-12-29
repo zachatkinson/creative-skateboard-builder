@@ -52,6 +52,11 @@ export interface Move {
 	 * pick waited is no pick's (#228, D-2213).
 	 */
 	picked?: boolean;
+	/**
+	 * What the page keeps of its own since the move was asked, written on its own answer before it is shown: the
+	 * graphic editor's words and placement, where the shopper acted while the view was on its way (#418, D-4094).
+	 */
+	kept?: ( view: View ) => void;
 }
 
 /**
@@ -100,6 +105,31 @@ export const HOLD = 1000;
 
 /** How long the route has to answer, from the request to its whole answer read (D-364). */
 export const LIMIT = 10000;
+
+/**
+ * A request given LIMIT ms, as the state route's: past it, it is aborted through the signal it is asked with and
+ * answered with null, so whatever waits for it is free again, whether or not the request heeds the signal (the 1.14.0
+ * rotation's ROT-F-502 and ROT-F-702, D-4130). A request that fails before then fails as it would.
+ *
+ * @param asking Asks the request with the signal that aborts it.
+ */
+export async function inTime< T >(
+	asking: ( signal: AbortSignal ) => Promise< T >
+): Promise< T | null > {
+	const giving = new AbortController();
+	let limit: ReturnType< typeof setTimeout > | undefined;
+	const late = new Promise< null >( ( resolve ) => {
+		limit = setTimeout( () => {
+			giving.abort();
+			resolve( null );
+		}, LIMIT );
+	} );
+	try {
+		return await Promise.race( [ asking( giving.signal ), late ] );
+	} finally {
+		clearTimeout( limit );
+	}
+}
 
 /** How long an answer asked ahead may stand for the move, in ms: past it, the move asks again (D-355). */
 export const FRESH = 60_000;
@@ -253,6 +283,7 @@ export class Navigator {
 				move.fallback();
 				return;
 			}
+			move.kept?.( view );
 			const history = this.deps.show(
 				view,
 				move.history,

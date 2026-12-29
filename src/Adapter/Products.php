@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 use CreativeBranding\SkateboardBuilder\Support\VariationTitleTerms;
@@ -38,7 +39,7 @@ final class Products {
 	 * @return array<int, WC_Product>
 	 */
 	public function load( int ...$ids ): array {
-		$ids = array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
+		$ids = DistinctIds::of( $ids );
 		if ( array() === $ids ) {
 			return array();
 		}

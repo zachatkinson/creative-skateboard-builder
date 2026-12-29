@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Front\GuidedStart;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
 use CreativeBranding\SkateboardBuilder\Service\BuildSwaps;
+use CreativeBranding\SkateboardBuilder\Service\CartWarnings;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Service\GuidedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor;
@@ -30,7 +31,7 @@ final class ShopFitTest extends TestCase {
 	/**
 	 * The services that hold the shop's engine.
 	 */
-	private const HOLDERS = array( CatalogueCheck::class, StepShelf::class, BuildState::class, BuildSwaps::class, KitEditor::class, GuidedStart::class, GuidedBuilds::class );
+	private const HOLDERS = array( CatalogueCheck::class, StepShelf::class, BuildState::class, BuildSwaps::class, KitEditor::class, GuidedStart::class, GuidedBuilds::class, CartWarnings::class );
 
 	public function test_the_engine_has_the_standard_rules(): void {
 		self::assertEquals( FitEngine::standard(), ( new ShopFit() )->engine );

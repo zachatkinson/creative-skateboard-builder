@@ -40,9 +40,23 @@ describe( 'the cart line filters', () => {
 			filters.itemName( 'Plain', line( { role: 'part', name: 7 } ) )
 		).toBe( 'Plain' );
 		expect(
-			filters.itemName( 'Plain', line( { role: 'kit', name: 'Other' } ) )
+			filters.itemName( 'Plain', line( { role: 'x', name: 'Other' } ) )
 		).toBe( 'Plain' );
 		expect( filters.itemName( 'Plain', undefined ) ).toBe( 'Plain' );
+	} );
+
+	// #412: a kit among several builds of it is named with its place, so its remove button is told apart.
+	it( 'names a kit with its place where the server wrote one, and else leaves its name', () => {
+		expect(
+			filters.itemName(
+				'Complete',
+				line( { role: 'kit', name: 'Complete (1 of 2)' } )
+			)
+		).toBe( 'Complete (1 of 2)' );
+		expect( filters.itemName( 'Complete', kit ) ).toBe( 'Complete' );
+		expect(
+			filters.itemName( 'Complete', line( { role: 'kit', name: 2 } ) )
+		).toBe( 'Complete' );
 	} );
 
 	it( "hides a part's remove link and leaves every other as it was", () => {

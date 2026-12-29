@@ -1,6 +1,6 @@
 <?php
 /**
- * What a part's photo is read for, and the names its readings are kept under.
+ * What a part's photo is read for: the start of each kind's names, which `PhotoReadingNames` builds (D-3911).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -14,9 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Each kind of photo reading is the start of its transients' names after `Options::TRANSIENT_PREFIX`: a reading is
- * kept as `cbuild_<kind><attachment ID>`, and as `cbuild_<kind>seen_<attachment ID>` for the hour (D-2012). Uninstall
- * finds each by its photo under a persistent object cache (D-2071).
+ * Each kind of photo reading is the start of its transients' names after `Options::TRANSIENT_PREFIX`. The names
+ * themselves, `cbuild_<kind><attachment ID>` and `cbuild_<kind>seen_<attachment ID>` for the hour (D-2012), are
+ * `PhotoReadingNames`' job (D-3911), which the adapter and uninstall ask (D-2071).
  *
  * @since 1.8.0
  */

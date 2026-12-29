@@ -14,7 +14,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
-use CreativeBranding\SkateboardBuilder\Support\ShopCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,7 +43,7 @@ final class DeckAloneTakeOver {
 	public static function over( string $key, mixed $item ): array {
 		$item  = Cast::map( $item );
 		$token = SlotKey::DECK === ( $item[ Options::CART_SLOT ] ?? null ) ? GraphicLine::read( $item[ GraphicLineKeys::CART ] ?? null )?->token : AloneLine::graphic( $item )?->token;
-		return null === $token ? array() : self::alone( $token, $key );
+		return null === $token ? array() : AloneInCart::lines( $token, $key );
 	}
 
 	/**
@@ -57,23 +56,6 @@ final class DeckAloneTakeOver {
 	 * @return list<string>
 	 */
 	public static function again( GraphicLine $line ): array {
-		return self::alone( $line->token, '' );
-	}
-
-	/**
-	 * The cart's lines of decks bought alone with the graphic, but the one named.
-	 *
-	 * @param string $token  The graphic's token.
-	 * @param string $except The line to leave.
-	 * @return list<string>
-	 */
-	private static function alone( string $token, string $except ): array {
-		$alone = array();
-		foreach ( ShopCart::items() as $at => $line ) {
-			if ( (string) $at !== $except && AloneLine::graphic( $line )?->token === $token ) {
-				$alone[] = (string) $at;
-			}
-		}
-		return $alone;
+		return AloneInCart::lines( $line->token, '' );
 	}
 }

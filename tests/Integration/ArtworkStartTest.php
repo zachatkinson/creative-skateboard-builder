@@ -34,6 +34,11 @@ final class ArtworkStartTest extends IntegrationTestCase {
 
 	private int $decks;
 
+	/**
+	 * The classes the start button was last drawn with, on a variable deck's page.
+	 */
+	private string $classes = '';
+
 	private int $trucks;
 
 	public function set_up(): void {
@@ -63,6 +68,8 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
 		// includes/wc-template-hooks.php:188 (WooCommerce 11.2.1), which a variable deck's page takes off.
 		add_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button', 20 );
+		// The page's product, set as WooCommerce sets it, so no later test reads this one (TINT-2).
+		unset( $GLOBALS['product'] );
 		parent::tear_down();
 	}
 
@@ -92,6 +99,21 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'cbuild[deck]=' . $this->taking, rawurldecode( html_entity_decode( $html ) ), 'with the deck picked' );
 		self::assertStringContainsString( 'cbuild[step]=deck', rawurldecode( html_entity_decode( $html ) ), 'on the deck step, where its artwork is added' );
 		self::assertStringContainsString( 'cbuild[_alone]=1', rawurldecode( html_entity_decode( $html ) ), 'in deck-alone mode (#374)' );
+	}
+
+	// #419 (D-4122): standing in for Add to cart, the button was the theme's second button, and its script found no Add
+	// to cart to match it to, so it took the plain button's words and hover. It is drawn as Add to cart is drawn, the
+	// page's main action, and a deck that keeps Add to cart keeps the second button and its match script (D-377).
+	public function test_standing_in_for_add_to_cart_the_button_is_drawn_as_add_to_cart_is(): void {
+		$alone = $this->form( $this->taking );
+		self::assertStringContainsString( '<a class="button alt wp-element-button cbuild-start__link"', $alone );
+		self::assertStringNotContainsString( 'single_add_to_cart_button', $alone );
+		self::assertStringNotContainsString( '<script', $alone, 'no Add to cart to match it to' );
+		remove_all_actions( 'woocommerce_simple_add_to_cart' );
+		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
+		$beside = $this->form( $this->plain );
+		self::assertStringContainsString( '<a class="button wp-element-button cbuild-start__link"', $beside, 'the second button beside Add to cart' );
+		self::assertStringContainsString( '<script', $beside, 'matched to Add to cart' );
 	}
 
 	// The M23 audit's F6 (D-4015): in place of a simple deck's form, the after-form action fired without the one before,
@@ -184,6 +206,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		$starts = $this->starts( $parent );
 
 		self::assertFalse( has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ), 'no Add to cart for the variation chosen' );
+		self::assertSame( 'button alt wp-element-button cbuild-start__link', $this->classes, 'the page\'s main action (#419)' );
 		self::assertSame( array_map( 'strval', $variations ), array_map( 'strval', array_keys( $starts ) ), 'each variation in stock' );
 		foreach ( $starts as $variation => $start ) {
 			$start = rawurldecode( $start );
@@ -199,6 +222,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		$starts = $this->starts( $parent );
 
 		self::assertSame( 20, has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ) );
+		self::assertSame( 'button wp-element-button cbuild-start__link', $this->classes, 'the second button beside Add to cart (D-377)' );
 		self::assertNotSame( array(), $starts );
 		foreach ( $starts as $start ) {
 			self::assertStringNotContainsString( '_alone', rawurldecode( $start ) );
@@ -261,6 +285,8 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		do_action( 'woocommerce_after_add_to_cart_form' );
 		$html = (string) ob_get_clean();
 		self::assertSame( 1, preg_match( '/data-cbuild-starts="([^"]*)"/', $html, $found ), $html );
+		self::assertSame( 1, preg_match( '/<a class="([^"]*)"/', $html, $drawn ) );
+		$this->classes = $drawn[1];
 		$starts = json_decode( html_entity_decode( $found[1] ), true );
 		self::assertIsArray( $starts );
 		return array_map( 'strval', $starts );

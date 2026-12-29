@@ -33,9 +33,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class FindingWords {
 
 	/**
-	 * The values written as fractions, the way skaters say them (spec: Numbers and units): bolts and risers.
+	 * The values that measure a spec by another name: a bolt's shortest and usual lengths, and the riser the wheels
+	 * need. `SpecMeasureWords` says which specs are said in fractions (D-3915; the 1.14.0 whole read's SRV-73).
 	 */
-	private const array FRACTIONS = array( 'bolt_length', 'shortest', 'usual', 'riser_thickness', 'riser' );
+	private const array SPECS = array(
+		'shortest' => SpecKey::BoltLength,
+		'usual'    => SpecKey::BoltLength,
+		'riser'    => SpecKey::RiserThickness,
+	);
 
 	/**
 	 * What a rule found, as a card's short label where it has one, or empty: wheels over the trucks' limit say the
@@ -78,7 +83,7 @@ final class FindingWords {
 	private static function value( Finding $finding, string $name ): string {
 		$value = $finding->values[ $name ] ?? '';
 		if ( $value instanceof Measure ) {
-			return MeasureWords::measure( $value, in_array( $name, self::FRACTIONS, true ) );
+			return SpecMeasureWords::of( $value, self::SPECS[ $name ] ?? SpecKey::tryFrom( $name ) );
 		}
 		$spec = 'spec' === $name ? SpecKey::tryFrom( $value ) : null;
 		return null === $spec ? SpecWords::choice( $value ) : SpecWords::spec( $spec );

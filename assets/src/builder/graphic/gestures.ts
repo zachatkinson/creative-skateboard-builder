@@ -4,9 +4,9 @@
  * the last lifts and the shopper pauses (COH-T-5, D-3104).
  */
 import type { State } from '../shape';
-import { sized, framed, type Place } from './place';
+import { sized, framed, written, type Place } from './place';
 import type { Art } from './client';
-import { current, drawn, editing, later } from './moves';
+import { current, drawn, editing, later, touched } from './moves';
 import { least, scaled, snapped, turnedBy, twist, type Point } from './handles';
 
 /**
@@ -35,6 +35,13 @@ const held = new Map< number, Held >();
 /** Where the graphic was when the gesture began, or last changed its pointers. */
 // Stryker disable next-line ObjectLiteral: equivalent, as grab() sets it before drag() or drop() reads it.
 let start: Place = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
+
+/**
+ * Where the graphic was when the gesture's first pointer went down: the last lift sends only where it moved from there,
+ * however many pointers came and went (RR-J-2, D-4215).
+ */
+// Stryker disable next-line ObjectLiteral: equivalent, as grab() sets it before drop() reads it.
+let began: Place = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
 
 /** The corner handle a one-pointer gesture began on, or empty for a drag of the graphic. */
 // Stryker disable next-line StringLiteral: equivalent, as grab() sets it before drag() reads it.
@@ -66,6 +73,9 @@ export function grab( state: State, event: Pointer ): void {
 	const art = editing( state )?.art;
 	if ( art?.shown ) {
 		const at = { x: event.x, y: event.y };
+		if ( 0 === held.size ) {
+			began = current( art );
+		}
 		held.set( event.id, { from: at, at } );
 		// A second pointer pinches, which reads no corner, and a lift forgets the corner (drop()).
 		handle = event.handle ?? '';
@@ -101,7 +111,8 @@ function pinched( art: Art ): void {
 }
 
 /**
- * A pointer moves: the graphic follows one, or its corner does, and two pinch and twist it.
+ * A pointer moves: the graphic follows one, or its corner does, and two pinch and twist it. An answer landing since is
+ * not drawn over it (D-4202).
  *
  * @param state The store's state.
  * @param event The pointer.
@@ -113,6 +124,7 @@ export function drag( state: State, event: Pointer ): void {
 		return;
 	}
 	pointer.at = { x: event.x, y: event.y };
+	touched();
 	if ( held.size > 1 ) {
 		pinched( art );
 		return;
@@ -145,7 +157,8 @@ export function drag( state: State, event: Pointer ): void {
 }
 
 /**
- * A pointer lifts: the placement is sent once the shopper pauses.
+ * A pointer lifts: once the last has, the placement is sent when the shopper pauses, where the gesture moved the
+ * graphic from where its first pointer found it. A tap moves nothing, and sends nothing (ROT-F-708, D-4215).
  *
  * @param state The store's state.
  * @param event The pointer.
@@ -155,6 +168,8 @@ export function drop( state: State, event: Pointer ): void {
 	if ( undefined !== art && held.delete( event.id ) ) {
 		handle = '';
 		rebased( art );
-		later( state );
+		if ( 0 === held.size && written( start ) !== written( began ) ) {
+			later( state );
+		}
 	}
 }

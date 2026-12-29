@@ -59,7 +59,7 @@ final class MeasureTest extends TestCase {
 		self::assertSame( 21260, Measure::millimetres( 540000 )->to( Unit::Inch )->tenThousandths );
 		// 0.0127 mm is 0.0005 in exactly: the half goes up.
 		self::assertSame( 5, Measure::millimetres( 127 )->to( Unit::Inch )->tenThousandths );
-		// 0.0126 mm is 0.000496 in: down.
+		// 0.0126 mm is 0.000496 in: up, to 0.0005.
 		self::assertSame( 5, Measure::millimetres( 126 )->to( Unit::Inch )->tenThousandths );
 		self::assertSame( 4, Measure::millimetres( 114 )->to( Unit::Inch )->tenThousandths, '0.0114 mm is 0.000449 in' );
 		// 0.0001 in is 0.00254 mm: 0.0025 mm.

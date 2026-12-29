@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Port\ShippingRates;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -91,7 +93,7 @@ final class ZoneRates {
 		if ( '' === $name ) {
 			$name = $countries[ $country ] ?? '';
 		}
-		return html_entity_decode( Cast::str( $name ), ENT_QUOTES, 'UTF-8' );
+		return PlainText::of( Cast::str( $name ) );
 	}
 
 	/**
@@ -105,7 +107,7 @@ final class ZoneRates {
 		if ( ! in_array( $asks, array( 'min_amount', 'either' ), true ) || ! is_numeric( $amount ) ) {
 			return null;
 		}
-		return MinorUnits::from( Cast::float( $amount ), $decimals );
+		return self::minor( Cast::float( $amount ), $decimals );
 	}
 
 	/**
@@ -120,7 +122,22 @@ final class ZoneRates {
 		// WooCommerce keeps a cost with a decimal point; anything but a number is a formula. PHP reads a number with
 		// spaces around it as a number, so a cost typed with a space needs no trim.
 		$cost = Cast::str( $cost );
-		return is_numeric( $cost ) && ! ( $inclusive && 'taxable' === $status ) ? MinorUnits::from( (float) $cost, $decimals ) : null;
+		return is_numeric( $cost ) && ! ( $inclusive && 'taxable' === $status ) ? self::minor( (float) $cost, $decimals ) : null;
+	}
+
+	/**
+	 * An amount in minor units, or none where the shop's decimals leave it more than the plugin can add up: the
+	 * shipping line then says no amount (the 1.14.0 rotation's ROT-D-6, D-4211).
+	 *
+	 * @param float $amount   The amount.
+	 * @param int   $decimals The shop's price decimals.
+	 */
+	private static function minor( float $amount, int $decimals ): ?int {
+		try {
+			return MinorUnits::from( $amount, $decimals );
+		} catch ( InvalidMoney ) {
+			return null;
+		}
 	}
 
 	/**

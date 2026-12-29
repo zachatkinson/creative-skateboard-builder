@@ -32,6 +32,11 @@ use WC_Product_Variation;
 trait PartSpecsPanels {
 
 	/**
+	 * What `keptHooks()` keeps.
+	 */
+	private ?PartSpecsHooks $keptHooks = null;
+
+	/**
 	 * The hooks with a panel of this test's own.
 	 *
 	 * @param bool $packs Whether the panel draws a wheel product's mixed pack card too.
@@ -49,6 +54,16 @@ trait PartSpecsPanels {
 	 */
 	private function hooks(): PartSpecsHooks {
 		return $this->freshHooks();
+	}
+
+	/**
+	 * The hooks the panel is drawn and sent through, one set for the whole test: a panel keeps the charts it read for
+	 * the length of a request, so a test that reads its panel as one request does overrides `hooks()` with this
+	 * (TINT-18, where two tests each wrote it out).
+	 */
+	private function keptHooks(): PartSpecsHooks {
+		$this->keptHooks ??= $this->freshHooks();
+		return $this->keptHooks;
 	}
 
 	/**

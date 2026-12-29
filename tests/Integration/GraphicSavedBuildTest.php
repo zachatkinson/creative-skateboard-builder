@@ -61,9 +61,8 @@ final class GraphicSavedBuildTest extends CartTestCase {
 		// Its link to the deck step leads into a state, as the rail's does: crawlers are asked not to follow it, and the
 		// store follows it in place, the page kept (COH-T-8, D-3103).
 		$page = new DOMDocument();
-		libxml_use_internal_errors( true );
-		$page->loadHTML( $html );
-		libxml_clear_errors();
+		// LIBXML_NOERROR, as RendersTheBuilder reads a page: the process's own setting is left as it was (TINT-39).
+		$page->loadHTML( $html, LIBXML_NOERROR );
 		$again = ( new DOMXPath( $page ) )->query( '//p[contains(@class,"cbuild-graphic-gone")]/a' )->item( 0 );
 		self::assertInstanceOf( DOMElement::class, $again );
 		self::assertStringContainsString( 'cbuild', rawurldecode( $again->getAttribute( 'href' ) ), 'a link into the deck step\'s state' );

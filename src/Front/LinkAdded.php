@@ -26,7 +26,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class LinkAdded {
 
 	/**
-	 * Who the board is for, as the link says it (#380, D-3803), or empty.
+	 * Who the board is for, as the link says it (#380, D-3803), or empty. From 1.14.0 no link says it and nothing of
+	 * this release's asks (#420, D-4124); 1.13.0's code asks it in the request that replaces the files (D-208). It goes
+	 * in 1.15.0 if 1.14.0's code no longer reaches it.
 	 *
 	 * @since 1.13.0
 	 *

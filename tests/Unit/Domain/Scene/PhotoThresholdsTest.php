@@ -38,7 +38,9 @@ final class PhotoThresholdsTest extends TestCase {
 	public function test_a_photo_a_wheel_face_takes_as_square_splits_as_a_square_and_one_it_refuses_does_not(): void {
 		$within = 100 + PhotoThresholds::SHAPE_PERCENT;
 		$plain  = self::grid( 32, array( 255, 255, 255, 255 ) );
-		self::assertNotSame( WheelFace::NOT_SQUARE, WheelFace::read( $within, 100, $plain )->refused );
+		// Square enough, it is refused for the next check, a plain grid too small to read: not for its shape (the 1.14.0
+		// audit's TDOM-E1, where "not not square" passed whatever came next).
+		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( $within, 100, $plain )->refused );
 		self::assertSame( array( 2 * GridSplit::CELL, 2 * GridSplit::CELL ), GridSplit::grid( $within, 100 ) );
 		self::assertSame( WheelFace::NOT_SQUARE, WheelFace::read( $within + 1, 100, $plain )->refused );
 		self::assertNull( GridSplit::grid( $within + 1, 100 ) );
@@ -53,7 +55,7 @@ final class PhotoThresholdsTest extends TestCase {
 		self::assertSame( WheelFace::TOO_SMALL, WheelFace::read( 100, 100, $small )->refused );
 		self::assertNull( PartColour::read( $small ) );
 		self::assertNotNull( PartColour::read( self::grid( PhotoThresholds::LEAST_SIDE, array( 40, 40, 40, 255 ) ) ) );
-		self::assertNotSame( WheelFace::TOO_SMALL, WheelFace::read( 100, 100, self::grid( PhotoThresholds::LEAST_SIDE, array( 40, 40, 40, 255 ) ) )->refused );
+		self::assertSame( WheelFace::NO_PLAIN_BACKGROUND, WheelFace::read( 100, 100, self::grid( PhotoThresholds::LEAST_SIDE, array( 40, 40, 40, 255 ) ) )->refused, 'large enough, it is read, and one colour all over has no plain ground' );
 	}
 
 	/**

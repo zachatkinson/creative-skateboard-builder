@@ -24,6 +24,7 @@ import {
 	setConfig,
 	shares,
 	state,
+	refused,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -127,6 +128,20 @@ function paced( ...told: number[] ): void {
 
 const PNG = new File( [ 'png' ], 'deck.png', { type: 'image/png' } );
 
+/**
+ * A file of a type the shop doesn't take dropped once, and refused in the server's words.
+ */
+async function droppedWrong() {
+	const shop = state( false );
+	const { form } = zone();
+	const pdf = new File( [ '%PDF' ], 'deck.pdf', {
+		type: 'application/pdf',
+	} );
+	await dropped( shop, drag( 'drop' ), list( pdf ), form );
+	expect( editor( shop ).said ).toBe( WRONG );
+	return { shop, form, pdf };
+}
+
 describe( 'the drop zone', () => {
 	it( 'is highlighted while a file is dragged over it, through its pieces, and not once it leaves or drops', async () => {
 		const shop = state( false );
@@ -172,19 +187,25 @@ describe( 'the drop zone', () => {
 	} );
 
 	it( "refuses a dropped file of a type the shop doesn't take in the server's words, and sends nothing", async () => {
-		const shop = state( false );
-		const { form } = zone();
-		const pdf = new File( [ '%PDF' ], 'deck.pdf', {
-			type: 'application/pdf',
-		} );
-		await dropped( shop, drag( 'drop' ), list( pdf ), form );
-		expect( editor( shop ).said ).toBe( WRONG );
+		const { shop, form, pdf } = await droppedWrong();
 		await dropped( shop, new Event( 'paste' ), list( pdf ), form );
 		expect( sent ).not.toHaveBeenCalled();
 		// Chosen, it goes to the server, which refuses it in the same words, as it always has.
-		sent.mockResolvedValueOnce( answer( 415, { message: WRONG } ) );
+		sent.mockResolvedValueOnce( refused( 415, WRONG ) );
 		await dropped( shop, new Event( 'change' ), list( pdf ), form );
 		expect( sent ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-703: a second wrong drop set the alert to the words it already held, which a screen
+	// reader does not say again. It is emptied, and the words come back on the next frame.
+	it( 'says a second wrong drop again: the alert emptied, then its words back on the next frame', async () => {
+		vi.useFakeTimers();
+		const { shop, form, pdf } = await droppedWrong();
+		await dropped( shop, drag( 'drop' ), list( pdf ), form );
+		expect( editor( shop ).said ).toBe( '' );
+		vi.advanceTimersToNextFrame();
+		expect( editor( shop ).said ).toBe( WRONG );
+		vi.useRealTimers();
 	} );
 
 	it( 'sends a pasted image while the editor shows and takes an upload, and nothing else', async () => {
@@ -217,7 +238,7 @@ describe( 'the drop zone', () => {
 			get: () => list( PNG ),
 		} );
 		const emptied = vi.spyOn( form, 'reset' );
-		sent.mockResolvedValueOnce( answer( 422, { message: 'Too small.' } ) );
+		sent.mockResolvedValueOnce( refused( 422, 'Too small.' ) );
 		await dropped( shop, new Event( 'change' ), field.files, field );
 		expect(
 			(
@@ -325,7 +346,7 @@ describe( 'the file being sent', () => {
 		// A share the browser can't measure leaves the last one drawn.
 		shares.push( 0.42, -1 );
 		// Refused: the name and thumbnail stay beside the refusal, and the share drawn.
-		sent.mockResolvedValueOnce( answer( 422, { message: 'Too small.' } ) );
+		sent.mockResolvedValueOnce( refused( 422, 'Too small.' ) );
 		await dropped( shop, drag( 'drop' ), list( PNG ), form );
 		expect( editor( shop ).progress ).toBe( 42 );
 		expect( editor( shop ).chosen ).toBe( 'deck.png' );
@@ -342,9 +363,7 @@ describe( 'the file being sent', () => {
 		const said = heard( shop );
 		// Two quarters told at once, the second waiting for the first's second, then the refusal.
 		shares.push( 0.3, 0.6 );
-		sent.mockImplementationOnce(
-			late( answer( 422, { message: 'Too small.' } ) )
-		);
+		sent.mockImplementationOnce( late( refused( 422, 'Too small.' ) ) );
 		const sending = dropped( shop, drag( 'drop' ), list( PNG ), form );
 		await vi.advanceTimersByTimeAsync( BUSY + 10 );
 		await sending;
@@ -368,7 +387,7 @@ describe( 'the file being sent', () => {
 		expect( editor( shop ).said ).toBe( FAILED );
 		// Refused by its status, a token in it is not placed.
 		sent.mockResolvedValueOnce(
-			answer( 500, { token: TOKEN, message: 'Not now.' } )
+			refused( 500, 'Not now.', { token: TOKEN } )
 		);
 		await dropped( shop, drag( 'drop' ), list( PNG ), form );
 		expect( editor( shop ).said ).toBe( 'Not now.' );

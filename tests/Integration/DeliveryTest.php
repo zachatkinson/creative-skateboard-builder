@@ -26,6 +26,19 @@ final class DeliveryTest extends CartTestCase {
 	 */
 	private array $zones = array();
 
+	/**
+	 * The process's one customer's shipping country and state before the test, put back after (TINT-8), as
+	 * `CartShippingTest` does: `shipsTo()` sets both.
+	 *
+	 * @var array{string, string}
+	 */
+	private array $customer = array( '', '' );
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->customer = array( WC()->customer->get_shipping_country(), WC()->customer->get_shipping_state() );
+	}
+
 	public function tear_down(): void {
 		remove_all_filters( 'cbuild_arrival_estimate' );
 		remove_all_filters( 'cbuild_delivery_line' );
@@ -35,6 +48,8 @@ final class DeliveryTest extends CartTestCase {
 		WC()->customer->set_calculated_shipping( false );
 		WC()->customer->set_shipping_postcode( '' );
 		WC()->customer->set_shipping_city( '' );
+		WC()->customer->set_shipping_country( $this->customer[0] );
+		WC()->customer->set_shipping_state( $this->customer[1] );
 		update_option( 'woocommerce_tax_display_cart', 'excl' );
 		parent::tear_down();
 	}

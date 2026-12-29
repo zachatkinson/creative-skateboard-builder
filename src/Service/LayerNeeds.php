@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Port\EveryKit;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,7 +28,7 @@ final class LayerNeeds {
 	/**
 	 * The parts whose specs are resolved together, as a batch of the index's jobs.
 	 */
-	private const int RESOLVED = 100;
+	private const int RESOLVED = IndexJobs::BATCH;
 
 	/**
 	 * Constructor.
@@ -52,7 +53,7 @@ final class LayerNeeds {
 	 */
 	public function of( int ...$parts ): array {
 		// Read on each call, not kept: one process runs many queued jobs, and a kit may change between them.
-		$kits = array_column( $this->kits->all(), 'kit' );
+		$kits = EveryKit::of( $this->kits );
 		// Every part's slots in one product read where the kits can (PERF-12, D-1774).
 		$slots = PartSlotsOf::each( $this->kits, $parts, $kits );
 		$drawn = array();

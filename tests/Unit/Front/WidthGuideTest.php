@@ -10,9 +10,11 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use ArrayObject;
+use CreativeBranding\SkateboardBuilder\Domain\Guide\GuideWidths;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -99,6 +101,15 @@ final class WidthGuideTest extends TestCase {
 			array( '7.0000 7.7500', '7.7500 8.0000', '8.0000 8.2500', '8.2500 none' ),
 			array_map( static fn( array $row ): string => $row['from']->decimal() . ' ' . ( $row['to']?->decimal() ?? 'none' ), $defaults )
 		);
+	}
+
+	// The 1.14.0 whole read's FRT-209: the rows' widths are the guide's bands, written once, in the domain.
+	public function test_the_plugins_rows_ride_the_guides_bands(): void {
+		$bands = GuideWidths::bands();
+		foreach ( WidthGuide::defaults() as $at => $row ) {
+			self::assertEquals( array( $bands[ $at ]->from, $bands[ $at ]->to ), array( $row['from'], $row['to'] ) );
+		}
+		self::assertStringNotContainsString( 'Measure::inches(', SourceCode::code( 'src/Front/WidthGuide.php' ) );
 	}
 
 	// #114: the shop's own rows, each shoe size as the owner typed it, through `cbuild_kit_text` as the kit's other

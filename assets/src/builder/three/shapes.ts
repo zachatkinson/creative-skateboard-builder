@@ -15,6 +15,9 @@ import type { Deck, Flat, Spot } from './scene';
 /** Millimetres in a micrometre: the scene sends micrometres, and the view draws in millimetres. */
 export const MM = 0.001;
 
+/** A degree, in radians: the one conversion the view's angles go through (FRT-708). */
+export const DEGREE = Math.PI / 180;
+
 /** How far past the outer holes the kick starts to rise, and over how long it bends, in millimetres. */
 export const KICK = { start: 15, bend: 40 } as const;
 
@@ -108,7 +111,7 @@ export function surface( deck: Deck, x: number, y: number ): number {
 	}
 	const front = Math.max( ...xs );
 	const back = Math.min( ...xs );
-	const slope = Math.tan( ( ( deck.kick / 10 ) * Math.PI ) / 180 );
+	const slope = Math.tan( ( deck.kick / 10 ) * DEGREE );
 	return (
 		concave +
 		rise( x - ( front + KICK.start ), slope ) +

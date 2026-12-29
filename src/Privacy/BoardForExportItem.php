@@ -49,7 +49,7 @@ final class BoardForExportItem {
 		}
 		return array(
 			'group_id'          => self::GROUP,
-			'group_label'       => __( 'Who ordered boards are for', 'creative-skateboard-builder' ),
+			'group_label'       => PrivacyTools::boardFor(),
 			'group_description' => __( 'Who you said each board you ordered is for, as the order keeps it.', 'creative-skateboard-builder' ),
 			'item_id'           => self::GROUP . '-' . $order . '-' . $item,
 			'data'              => array(

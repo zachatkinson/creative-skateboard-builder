@@ -1,4 +1,5 @@
 import { answerDrawn } from './support/state';
+import { still } from './support/probe';
 import {
 	build,
 	failures,
@@ -12,7 +13,7 @@ import {
 	viewTests,
 	withoutWebGL,
 } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { expect, expectedWarnings, test } from './support/test';
 
 /**
@@ -151,10 +152,7 @@ test.describe( '3D view (milestone 14)', () => {
 		// The suite's net fails the test on any warning the view gives, "The 3D view stopped" among them (D-3430).
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.first ) );
 		await next( page, /bearings/i );
 		await onward( page, 'Builder test bearings', /hardware/i );
@@ -164,6 +162,8 @@ test.describe( '3D view (milestone 14)', () => {
 			exact: true,
 		} );
 		await answerDrawn( page, () => grip.check() );
+		// D-2364's fall came once the grip's texture arrived, after the answer is drawn: the view still first (TJS-6).
+		await still( page );
 		await expect( page.locator( '.cbuild-3d__canvas' ) ).toBeVisible();
 		await expect( page.locator( '.cbuild-picture--flat' ) ).toHaveCount(
 			0

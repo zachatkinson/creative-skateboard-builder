@@ -10,8 +10,10 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton;
 use CreativeBranding\SkateboardBuilder\Service\Health;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -51,12 +53,13 @@ final class IndexVerdict {
 		switch ( $verdict['code'] ) {
 			case Health::INDEX_FAILED:
 				$label = __( 'The skateboard builder\'s specs index was not rebuilt', 'creative-skateboard-builder' );
-				$says  = __( 'Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with "Read every part again" on the Catalogue check. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder.', 'creative-skateboard-builder' );
+				/* translators: 1: the Catalogue check's button, Read every part again. 2: the log's source, creative-skateboard-builder. */
+				$says = sprintf( __( 'Reading every part again stopped after five failures, so some parts are still indexed with what they held before. Start it again with "%1$s" on the Catalogue check. WooCommerce > Status > Logs has the reason, under %2$s.', 'creative-skateboard-builder' ), ReindexButton::label(), Options::LOG_SOURCE );
 				break;
 			case Health::INDEX_STALLED:
 				$label = __( 'The skateboard builder\'s specs index stopped part way', 'creative-skateboard-builder' );
-				/* translators: %s: a number of parts. */
-				$says = sprintf( _n( 'Reading every part again got as far as %s part and has no job waiting to go on. Start it again with "Read every part again" on the Catalogue check.', 'Reading every part again got as far as %s parts and has no job waiting to go on. Start it again with "Read every part again" on the Catalogue check.', $verdict['parts'], 'creative-skateboard-builder' ), $parts );
+				/* translators: 1: a number of parts. 2: the Catalogue check's button, Read every part again. */
+				$says = sprintf( _n( 'Reading every part again got as far as %1$s part and has no job waiting to go on. Start it again with "%2$s" on the Catalogue check.', 'Reading every part again got as far as %1$s parts and has no job waiting to go on. Start it again with "%2$s" on the Catalogue check.', $verdict['parts'], 'creative-skateboard-builder' ), $parts, ReindexButton::label() );
 				break;
 			case Health::INDEX_BUILDING:
 				$label = __( 'The skateboard builder\'s specs index is being rebuilt', 'creative-skateboard-builder' );

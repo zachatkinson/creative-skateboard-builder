@@ -28,6 +28,15 @@ use WP_REST_Response;
  */
 trait PlacesGraphics {
 
+	/**
+	 * Take the visitor and what they placed off the process's one session, as each test that set them does in its
+	 * `tear_down()`: one body where eight wrote the two lines out (the 1.14.0 whole read's TINT-36).
+	 */
+	protected static function forgetVisitor(): void {
+		WC()->session->set( GraphicKeys::SESSION, null );
+		WC()->session->set( GraphicKeys::PLACED, null );
+	}
+
 	use InOneWindow;
 
 	/**

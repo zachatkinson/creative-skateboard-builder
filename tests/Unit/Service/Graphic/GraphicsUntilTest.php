@@ -13,12 +13,11 @@ use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Service\KeptUntil;
 use CreativeBranding\SkateboardBuilder\Service\GraphicsUntil;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUntil;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use DateTimeZone;
@@ -47,7 +46,7 @@ final class GraphicsUntilTest extends TestCase {
 	protected function setUp(): void {
 		$this->graphics         = new InMemoryGraphics();
 		$this->graphics->asking = GraphicOwner::signedIn( 5 );
-		$this->own              = new OwnGraphics( $this->graphics, $this->graphics, $this->graphics, new GraphicRemoval( $this->graphics, $this->graphics, new FakeLogger() ) );
+		$this->own              = KeptGraphics::own( $this->graphics );
 		$this->keep( self::MINE );
 		$this->keep( self::HELD, array( 7 ) );
 		$this->keep( self::DONE, array( 8, 9 ) );
@@ -111,7 +110,7 @@ final class GraphicsUntilTest extends TestCase {
 		$nobody                 = new InMemoryGraphics();
 		$nobody->asking         = null;
 		$nobody->records        = $this->graphics->records;
-		$own                    = new OwnGraphics( $nobody, $nobody, $nobody, new GraphicRemoval( $nobody, $nobody, new FakeLogger() ) );
+		$own                    = KeptGraphics::own( $nobody );
 		$until                  = ( new GraphicsUntil( $nobody, $nobody, $own, $nobody, $nobody ) )->of( array( self::MINE ) );
 		self::assertSame( array( self::MINE => false ), $until, 'a visitor with no session owns none' );
 	}
@@ -129,7 +128,7 @@ final class GraphicsUntilTest extends TestCase {
 		$store->expects( self::once() )->method( 'ofOwner' )->with( 'user:5' )->willReturn( array( $this->graphics->records[ self::MINE ], $this->graphics->records[ self::HELD ] ) );
 		$store->expects( self::never() )->method( 'recorded' );
 		$store->expects( self::never() )->method( 'find' );
-		$own   = new OwnGraphics( $store, $this->graphics, $this->graphics, new GraphicRemoval( $store, $this->graphics, new FakeLogger() ) );
+		$own   = KeptGraphics::own( $this->graphics, $store );
 		$until = ( new GraphicsUntil( $store, $this->graphics, $own, $this->graphics, $this->graphics ) )->of( array( self::HELD, 'not a token', self::MINE ) );
 		self::assertSame( array( self::HELD, 'not a token', self::MINE ), array_keys( $until ) );
 		self::assertNull( $until[ self::HELD ] );

@@ -26,4 +26,21 @@ final class PostedFieldTest extends TestCase {
 			SourceCode::matching( '/(sanitize_key|absint)\(\s*(wp_unslash\(\s*)?\$_POST\[/' )
 		);
 	}
+
+	/**
+	 * Nor through `Posted::text()` with a key or a number made of it by hand: `GraphicFormAnswer` read its ask, kit and
+	 * deck so, beside `GraphicForm`'s `PostedField` (the 1.14.0 audit's FRT-101, D-3980). It covers the two forms the
+	 * plugin used; another sanitizer around `Posted::text()` is not read.
+	 */
+	public function test_a_posted_key_or_number_is_not_made_from_posted_text_by_hand(): void {
+		self::assertSame( array(), SourceCode::matching( '/(sanitize_key|absint)\(\s*Posted::text\(/' ) );
+	}
+
+	/**
+	 * Nor compared as it was sent: `GraphicReviewActions` read its Paid back box as `'1' === $_POST['paid']` (the
+	 * 1.14.0 whole read's SRV-60, D-3980).
+	 */
+	public function test_a_posted_value_is_not_compared_as_it_was_sent(): void {
+		self::assertSame( array(), SourceCode::matching( '/===\s*\$_POST\[|\$_POST\[[^\]]*\]\s*===/' ) );
+	}
 }

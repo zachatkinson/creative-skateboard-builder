@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PriceChange;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -31,16 +33,16 @@ final class PriceWords {
 	 */
 	public static function delta( string $kind, string $amount ): string {
 		switch ( $kind ) {
-			case 'more':
+			case PriceChange::More->value:
 				/* translators: %s: an amount of money, such as $12.00. The plus sign says it is added to the total. */
 				return sprintf( _x( '+%s', 'added to the total', 'creative-skateboard-builder' ), $amount );
-			case 'less':
+			case PriceChange::Less->value:
 				/* translators: %s: an amount of money, such as $5.00. The minus sign says it comes off the total. */
 				return sprintf( _x( '−%s', 'taken off the total', 'creative-skateboard-builder' ), $amount );
-			case 'free':
+			case PriceChange::Free->value:
 				// Cowork's review, should-fix 8: "Free" read as no charge (P4, as Zach changed it).
 				return _x( 'Same price', 'a part that costs the same as the one picked', 'creative-skateboard-builder' );
-			case 'included':
+			case PriceChange::Included->value:
 				return _x( 'Included', 'a part the total counts already', 'creative-skateboard-builder' );
 			default:
 				return '';
@@ -58,10 +60,10 @@ final class PriceWords {
 	 */
 	public static function change( string $kind, string $amount ): string {
 		switch ( $kind ) {
-			case 'more':
+			case PriceChange::More->value:
 				/* translators: %s: an amount of money, such as $12.00. What a part adds to the total, against the part picked. */
 				return sprintf( __( '+%s over your pick', 'creative-skateboard-builder' ), $amount );
-			case 'less':
+			case PriceChange::Less->value:
 				/* translators: %s: an amount of money, such as $8.00. What a part takes off the total, against the part picked. */
 				return sprintf( __( '%s less', 'creative-skateboard-builder' ), $amount );
 			default:

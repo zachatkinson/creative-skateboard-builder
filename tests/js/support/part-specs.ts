@@ -1,6 +1,7 @@
 import { beforeEach } from 'vitest';
 import { type Query } from '../../../assets/src/admin/part-link';
 import type { PackQuery } from '../../../assets/src/admin/pack-order';
+import { putBack } from './put-back';
 
 /**
  * The product screen's script (D-083, D-086): the Catalogue check's links open the tab or the variation they name.
@@ -31,6 +32,17 @@ export function jQuery() {
 		return {
 			one: ( event: string, run: () => void ) =>
 				heard.push( { element: target, event, run } ),
+			// Drops what this element waits for under the event's name, as jQuery's `off()` does (ROT-A-603).
+			off: ( event: string ) => {
+				for ( let at = heard.length - 1; at >= 0; at-- ) {
+					if (
+						heard[ at ]?.element === target &&
+						heard[ at ]?.event === event
+					) {
+						heard.splice( at, 1 );
+					}
+				}
+			},
 			// The Mixed pack's order listens with it (pack-order.ts); part-link.ts never does.
 			on: () => undefined,
 			promise: () => ( {
@@ -85,16 +97,15 @@ export function clicks(): string[] {
 	return seen;
 }
 
-// Where focus is, asked of the page the fixture drew.
-export function focus(): Element | null {
-	return document.body.ownerDocument.activeElement;
-}
+// Where focus is, asked of the page the fixture drew: build-tab.ts's, written once (TJS-30).
+export { focus } from './build-tab';
 
 export const scrolled: Array< [ Element, unknown ] > = [];
 
 export function recordScrolling(): void {
 	beforeEach( () => {
 		scrolled.length = 0;
+		putBack( Element.prototype, 'scrollIntoView' );
 		Element.prototype.scrollIntoView = function ( how?: unknown ) {
 			scrolled.push( [ this, how ] );
 		};

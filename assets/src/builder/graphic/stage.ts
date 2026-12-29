@@ -41,7 +41,7 @@ export async function back( state: State ): Promise< void > {
 	await done( state );
 	document
 		.querySelector< HTMLElement >(
-			'#cbuild-graphic .cbuild-graphic__preview'
+			'.cbuild-graphic .cbuild-graphic__preview'
 		)
 		?.focus();
 }

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildActs;
+use CreativeBranding\SkateboardBuilder\Front\SavedBuildForm;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
@@ -220,6 +221,16 @@ final class SavedBuildActsTest extends TestCase {
 		$this->acts()->act( SavedBuildHooks::DELETE, self::ANA, self::UUID, '', 0, array() );
 		self::assertSame( array( 'The shop could not change this build. It is as it was. Try again in a moment.', 'error' ), $this->last() );
 		self::assertArrayHasKey( self::UUID, $this->store->rows );
+	}
+
+	// The 1.14.0 whole read's FRT-215: a form the acts do not name was taken as a delete. Each is matched by name, and
+	// one not among SavedBuildForm's does nothing and says nothing.
+	public function test_a_form_that_is_none_of_the_four_deletes_nothing(): void {
+		$this->store->rows[ self::UUID ] = self::build();
+		$this->acts()->act( 'cbuild_some_other_build', self::ANA, self::UUID, '', 0, array() );
+		self::assertArrayHasKey( self::UUID, $this->store->rows );
+		self::assertSame( array(), $this->notices );
+		self::assertSame( array( SavedBuildHooks::SAVE, SavedBuildHooks::RENAME, SavedBuildHooks::DELETE, SavedBuildHooks::RESTORE ), array_column( SavedBuildForm::cases(), 'value' ) );
 	}
 
 	public function test_a_deleted_build_is_kept_for_undo_and_brought_back_once(): void {

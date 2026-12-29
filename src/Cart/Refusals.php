@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartNames;
 use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\OwnerWords;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
 
@@ -78,16 +79,19 @@ final class Refusals {
 	 * @return non-empty-list<string>
 	 */
 	public function held( int $kit, string $name, Verdict $verdict ): array {
-		if ( array() === $verdict->problems ) {
-			return array(
-				CartRefusal::KitNotFound === $verdict->refusal
-					? sprintf( /* translators: %s: a kit's name, such as Build a complete. */ __( '%s is no longer sold. Remove it from your cart to check out.', 'creative-skateboard-builder' ), $name )
-					: sprintf( /* translators: %s: a kit's name, such as Build a complete. */ __( '%s cannot be bought as it is now. Remove it from your cart to check out.', 'creative-skateboard-builder' ), $name ),
-			);
-		}
+		// Each sentence its own string, the lead written once (the 1.14.0 whole read's SRV-82).
 		/* translators: %s: a kit's name, such as Build a complete. */
-		$lead = sprintf( __( '%s cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', 'creative-skateboard-builder' ), $name );
-		return array( $lead, ...$this->sentences( $kit, $verdict ) );
+		$lead = sprintf( __( '%s cannot be bought as it is now.', 'creative-skateboard-builder' ), $name );
+		if ( array() === $verdict->problems ) {
+			if ( CartRefusal::KitNotFound === $verdict->refusal ) {
+				/* translators: %s: a kit's name, such as Build a complete. */
+				$lead = sprintf( __( '%s is no longer sold.', 'creative-skateboard-builder' ), $name );
+			}
+			return array( ListWords::sentences( $lead, __( 'Remove it from your cart to check out.', 'creative-skateboard-builder' ) ) );
+		}
+		/* translators: "Edit build" is the cart line's link of that name; word it as the link is. */
+		$way = __( 'Use Edit build to change it, or remove it to check out.', 'creative-skateboard-builder' );
+		return array( ListWords::sentences( $lead, $way ), ...$this->sentences( $kit, $verdict ) );
 	}
 
 	/**

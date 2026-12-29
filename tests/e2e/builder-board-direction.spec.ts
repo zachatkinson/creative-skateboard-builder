@@ -4,7 +4,7 @@
 import { fullBuild } from './support/builds';
 import { withLook } from './support/look';
 import { test, expect } from './support/test';
-import { fixture, linkTo, heading } from './support/builder';
+import { fixture, linkTo, heading, startFromStreet } from './support/builder';
 
 test.describe( 'The board in either direction', () => {
 	// Milestone 7's plan, Internationalisation: "`rtl` asserts the layers unmirrored and the labels mirrored". The
@@ -97,10 +97,7 @@ test.describe( 'The board on the stage', () => {
 			await page.setViewportSize( { width, height } );
 			// At the review, with the whole build on the board and the parts that have no layer named above it.
 			await page.goto( fixture().page );
-			await page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click();
+			await startFromStreet( page ).click();
 			await expect( page.locator( '.cbuild-review' ) ).toBeVisible();
 			await expect( page.locator( '.cbuild' ) ).toHaveAttribute(
 				'aria-busy',

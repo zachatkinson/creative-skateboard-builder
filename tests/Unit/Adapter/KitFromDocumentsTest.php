@@ -91,8 +91,10 @@ final class KitFromDocumentsTest extends TestCase {
 		self::assertSame( $name, $asked[ count( $asked ) - 1 ] ?? null, 'the first refusal ends it' );
 	}
 
+	// The 1.14.0 audit's TUNIT-17: every schema passes these, so it is the kit that cannot read them: a version it
+	// does not know, or presets that pick from a slot the kit does not have.
 	#[DataProvider( 'named' )]
-	public function test_documents_that_disagree_are_no_kit( string $name, string $key ): void {
+	public function test_documents_every_schema_passes_and_the_kit_cannot_read_are_no_kit( string $name, string $key ): void {
 		$asked     = array();
 		$disagrees = 'presets' === $name
 			? array(
@@ -108,5 +110,6 @@ final class KitFromDocumentsTest extends TestCase {
 			: array( 'schema_version' => 99 );
 
 		self::assertNull( KitFromDocuments::of( self::documents( array( $key => $disagrees ) ), self::schemas( '', $asked ) ) );
+		self::assertContains( $name, $asked, 'its schema was asked and passed it: the kit is what refused it' );
 	}
 }

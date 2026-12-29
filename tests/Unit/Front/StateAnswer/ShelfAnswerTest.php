@@ -80,4 +80,30 @@ final class ShelfAnswerTest extends TestCase {
 			$said['chips']
 		);
 	}
+
+	// The 1.14.0 rotation's ROT-F-204: a brand the shop has no name for is left out of the chips, not shown by its slug,
+	// and a group left with no chip is not shown; another attribute's value with no term still shows by its value.
+	public function test_a_brand_with_no_name_is_left_out_of_the_chips(): void {
+		$slot = KitDocuments::kit()->slots->get( 'grip' );
+		self::assertNotNull( $slot );
+		$chips = static fn( array $brands ): array => ShelfAnswer::of(
+			new ShelfView(
+				new Listing( array(), array(), array( new ChipGroup( 'brand', $brands ), new ChipGroup( 'pa_colour', array( new Chip( 'red', 2, false ) ) ) ), array(), 3, 3, null ),
+				array( 'brand' => array( 'mob' => 'Mob' ) ),
+				array(),
+				'',
+				'recommended',
+				'',
+				array( 'pa_colour' => 'Colour' )
+			),
+			'grip',
+			static fn(): never => throw new LogicException( 'no look is listed' ),
+			new StateStep( $slot, new SlotOptions( 'grip', array(), array() ), null, null )
+		)['chips'];
+		$said = $chips( array( new Chip( 'mob', 2, false ), new Chip( 'gone-brand', 1, false ) ) );
+		self::assertSame( array( 'brand', 'pa_colour' ), array_column( $said, 'name' ) );
+		self::assertSame( array( 'Mob' ), array_column( $said[0]['chips'], 'label' ) );
+		self::assertSame( array( 'red' ), array_column( $said[1]['chips'], 'label' ), 'a colour with no term keeps its value' );
+		self::assertSame( array( 'pa_colour' ), array_column( $chips( array( new Chip( 'gone-brand', 1, false ) ) ), 'name' ), 'no brand group with no named brand' );
+	}
 }

@@ -19,23 +19,11 @@ use PHPUnit\Framework\TestCase;
 final class UnusedImportsTest extends TestCase {
 
 	/**
-	 * Held for the lead: taking these imports out reshapes file-head clones `tools/duplication-tests-baseline.json`
-	 * lists (the rule tests' heads beside each other; StateAnswerDetailTest's beside BuilderShelfTest's and
-	 * CompareViewTableTest's), and the baseline only shrinks. They go with the rule tests' shared `check()` (the 1.11.0
-	 * release audit's ALL-K3-11) and the test factories (ALL-K4-2), which take those heads apart, and this list empties.
-	 */
-	private const HELD = array(
-		'tests/Unit/Domain/Rule/BearingRuleTest.php: DataProvider',
-		'tests/Unit/Domain/Rule/GripRuleTest.php: DataProvider',
-		'tests/Unit/Front/StateAnswerDetailTest.php: SizeWords',
-	);
-
-	/**
 	 * The tests too, which PHPCS leaves out (the 1.11.0 release audit's ALL-K5-19); each read by SourceCode, as a
 	 * docblock that names an import uses it.
 	 */
 	public function test_each_imported_class_is_named_in_its_file(): void {
-		self::assertSame( self::HELD, self::unused( '(?!function |const )', static fn( string $short ): string => '/(?<![\w$\\\\])' . $short . '(?!\w)/' ) );
+		self::assertSame( array(), self::unused( '(?!function |const )', static fn( string $short ): string => '/(?<![\w$\\\\])' . $short . '(?!\w)/' ) );
 	}
 
 	/**

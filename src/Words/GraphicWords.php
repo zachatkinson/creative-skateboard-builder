@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypeName;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
@@ -136,7 +135,7 @@ final class GraphicWords {
 	 * @since 1.9.0
 	 * @api Nothing of this release calls it: A3 lifts the cart hold and the line goes with it (D-2505). 1.9.0's
 	 *      `Front\BuilderView\GraphicView` and its editor's template do, and a request that began on 1.9.0 still runs
-	 *      them (D-208). It goes in 1.14.0 if 1.13.0's list no longer names it (D-3686).
+	 *      them (D-208). It goes in 1.15.0 if 1.14.0's list no longer names it (D-3686).
 	 */
 	public static function held(): string {
 		return __( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' );
@@ -283,7 +282,7 @@ final class GraphicWords {
 		return sprintf(
 			/* translators: %s: a length, such as ⅛″. */
 			__( 'Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank.', 'creative-skateboard-builder' ),
-			self::inches( $reach )
+			ArtInches::of( $reach )
 		);
 	}
 
@@ -296,7 +295,7 @@ final class GraphicWords {
 		return sprintf(
 			/* translators: %s: a length, such as ¼″. */
 			__( 'Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it.', 'creative-skateboard-builder' ),
-			self::inches( DeckSize::SAFE )
+			ArtInches::of( DeckSize::SAFE )
 		);
 	}
 
@@ -308,15 +307,6 @@ final class GraphicWords {
 	 */
 	private static function units( int $count, int $unit ): string {
 		return 0 === $count % $unit ? PlainNumber::of( intdiv( $count, $unit ) ) : PlainNumber::of( intdiv( $count * 10, $unit ) / 10, 1 );
-	}
-
-	/**
-	 * A deck's length in micrometres, in inches as a skater reads them: ⅛″.
-	 *
-	 * @param int $micrometres The length.
-	 */
-	private static function inches( int $micrometres ): string {
-		return MeasureWords::measure( ArtSize::inches( $micrometres ), true );
 	}
 
 	/**

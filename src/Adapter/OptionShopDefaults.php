@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
-use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -61,7 +60,7 @@ final class OptionShopDefaults implements ShopDefaults {
 	 */
 	public function save( ShopSwitches $switches ): void {
 		StoredSettings::over( array( ShopSwitches::SETTING => $switches->toArray() ) );
-		foreach ( self::kits() as $kit ) {
+		foreach ( SetUpKits::live() as $kit ) {
 			$product  = wc_get_product( $kit );
 			$settings = $product instanceof WC_Product ? KitDocuments::read( $product, Options::META_KIT_SETTINGS ) : null;
 			if ( null === $settings || array() === ShopSwitches::follows( $settings ) || ! $product instanceof WC_Product ) {
@@ -81,37 +80,16 @@ final class OptionShopDefaults implements ShopDefaults {
 	 */
 	public function overriding(): array {
 		$kits = array();
-		foreach ( self::kits() as $kit ) {
-			$product = wc_get_product( $kit );
-			if ( ! $product instanceof WC_Product ) {
-				continue;
-			}
-			$settings = KitDocuments::read( $product, Options::META_KIT_SETTINGS );
-			// A kit with no slots stored has never been set up: its Build tab starts it on the shop's defaults (D-476).
-			if ( null === KitDocuments::read( $product, Options::META_KIT_SLOTS ) ) {
-				continue;
-			}
-			$own = array_values( array_diff( ShopSwitches::SWITCHES, ShopSwitches::follows( $settings ?? array() ) ) );
+		foreach ( SetUpKits::of() as $kit => $found ) {
+			$own = array_values( array_diff( ShopSwitches::SWITCHES, ShopSwitches::follows( $found['settings'] ?? array() ) ) );
 			if ( array() !== $own ) {
 				$kits[ $kit ] = array(
-					'name' => $product->get_name(),
-					'edit' => (string) get_edit_post_link( $kit, 'raw' ),
+					'name' => $found['name'],
+					'edit' => $found['edit'],
 					'own'  => $own,
 				);
 			}
 		}
-		return $kits;
-	}
-
-	/**
-	 * Every kit but those binned, each read with its meta and terms together first, so the list on every view of the
-	 * settings and the save ask as many queries for six kits as for two (the 1.11.0 release audit's D-16, D-3567).
-	 *
-	 * @return list<int>
-	 */
-	private static function kits(): array {
-		$kits = WooKitMeta::live();
-		Primed::posts( $kits, true, true );
 		return $kits;
 	}
 }

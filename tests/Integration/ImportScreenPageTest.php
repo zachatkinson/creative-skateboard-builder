@@ -37,11 +37,13 @@ final class ImportScreenPageTest extends IntegrationTestCase {
 
 		$this->signedInAs( 'shop_manager' );
 		$hooks = $this->service( BuilderHooks::class );
+		// From 1.14.0 the page's own address is the Overview's, and Spec tables has its tab (#391, D-4073).
+		$_GET['tab'] = 'tables';
 		ob_start();
 		$hooks->render();
 		$charts = (string) ob_get_clean();
 		self::assertStringContainsString( '<nav class="cbuild-tabs" aria-label="Builder">', $charts );
-		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
+		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=tables"\s+aria-current="page"\s*>Spec tables</a>#', $charts );
 		self::assertMatchesRegularExpression( '#<a\s+class="cbuild-tabs__tab"\s+href="[^"]*admin\.php\?page=cbuild&\#038;tab=import"\s*>Import and export</a>#', $charts );
 		self::assertStringContainsString( 'Add a chart', $charts );
 
@@ -77,7 +79,7 @@ final class ImportScreenPageTest extends IntegrationTestCase {
 		$page = self::drawn( $this->screen() );
 		self::assertSame( 'Import', self::step( $page ) );
 		self::assertStringContainsString( '<progress id="cbuild-progress" max="1" value="0" aria-labelledby="cbuild-progress-said"></progress>', $page );
-		self::assertMatchesRegularExpression( '#<p id="cbuild-progress-said">\s*0 of 1 row done\.#', $page );
+		self::assertMatchesRegularExpression( '#<p id="cbuild-progress-said" role="status">\s*0 of 1 row done\.#', $page );
 
 		self::work();
 		$page = self::drawn( $this->screen() );
@@ -317,7 +319,7 @@ final class ImportScreenPageTest extends IntegrationTestCase {
 		$page = self::drawn( $this->screen() );
 		self::assertStringContainsString( '<div class="notice notice-error" role="status"><p>The import stopped: a batch failed 4 times.', $page );
 		self::assertStringContainsString( '90 parts were changed.', $page );
-		self::assertStringContainsString( '10 rows were the same as the shop had.', $page );
+		self::assertStringContainsString( '10 parts were already as the file has them.', $page );
 		self::assertStringContainsString( 'type="file"', $page );
 	}
 

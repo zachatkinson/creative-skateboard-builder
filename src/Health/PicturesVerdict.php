@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Health;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\Health;
@@ -62,10 +63,14 @@ final class PicturesVerdict {
 			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot compose pictures on this server', 'creative-skateboard-builder' ), __( 'PHP has neither GD nor Imagick able to read PNG and WebP and write WebP and JPEG, so carts and share cards show the deck\'s photo instead of the built board. The page\'s own picture is not affected. Your host can turn on GD or Imagick with WebP.', 'creative-skateboard-builder' ), '' );
 		}
 		if ( ComposedPictures::HEALTH_UNWRITABLE === $verdict['code'] ) {
-			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
+			// The site's own uploads folder, which a host may have moved from wp-content/uploads (the rotation read's ROT-A-502).
+			$folder = wp_upload_dir( null, false )['basedir'];
+			/* translators: %s: the uploads folder's path on the server, such as /var/www/wp-content/uploads. */
+			$says = sprintf( __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make %s writable by the web server.', 'creative-skateboard-builder' ), $folder );
+			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), $says, '' );
 		}
 		if ( PictureHealth::FAILED === $verdict['code'] ) {
-			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. This clears once a picture is drawn.', 'creative-skateboard-builder' ), '' );
+			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), sprintf( /* translators: %s: the log's source, creative-skateboard-builder. */ __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under %s. This clears once a picture is drawn.', 'creative-skateboard-builder' ), Options::LOG_SOURCE ), '' );
 		}
 		// Cowork's M7 review, F2: a part whose layer image has no resized copy is drawn from the full-size file (D-209).
 		$parts      = null === $this->renditions ? array() : ( $this->renditions )()->unrenderedParts();
@@ -76,13 +81,13 @@ final class PicturesVerdict {
 			$says  = __( 'The builder draws each part from copies of its layer image in AVIF and WebP at the sizes it shows, made in the background when the part is saved. Without them the page loads the full-size image, which is slower.', 'creative-skateboard-builder' );
 			// The fix named is the one for the cause, and each says only what is so (Cowork's 0.7.0 recheck, N1; D-214):
 			// a host whose editors write neither type; a copy that failed in the last 30 days, whose reason is logged;
-			// or copies not made yet, which "Read every part again" queues the parts' jobs to make.
+			// or copies not made yet, which the Catalogue check's reindex button queues the parts' jobs to make.
 			if ( ! self::writesOne() ) {
-				$says = ListWords::sentences( $says, __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "Read every part again" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ) );
+				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( 'This server\'s image editors write neither AVIF nor WebP. Your host can turn on WebP in GD or Imagick, and then "%s" on the Catalogue check makes them in the background.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
 			} elseif ( false !== get_transient( Options::RENDITIONS_FAILED ) ) {
-				$says = ListWords::sentences( $says, __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under creative-skateboard-builder. Once it is fixed, "Read every part again" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ) );
+				$says = ListWords::sentences( $says, sprintf( /* translators: 1: the log's source, creative-skateboard-builder. 2: the Catalogue check's button, Read every part again. */ __( 'Making a copy failed in the last 30 days. WooCommerce > Status > Logs has the reason, under %1$s. Once it is fixed, "%2$s" on the Catalogue check makes the missing copies in the background.', 'creative-skateboard-builder' ), Options::LOG_SOURCE, ReindexButton::label() ) );
 			} else {
-				$says = ListWords::sentences( $says, __( '"Read every part again" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' ) );
+				$says = ListWords::sentences( $says, sprintf( /* translators: %s: the Catalogue check's button, Read every part again. */ __( '"%s" on the Catalogue check makes the missing copies in the background, a part at a time.', 'creative-skateboard-builder' ), ReindexButton::label() ) );
 			}
 			$named = self::named( $parts );
 			$says  = '' === $named ? $says : ListWords::sentences( $says, $named );

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Look;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\JudgedSize;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
@@ -27,10 +28,13 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\CountingRule;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * A step's shelf: its parts as looks, searched, chipped, ordered and paged (SPEC-CONFIGURATOR, Finding a part).
@@ -142,7 +146,17 @@ final class ShelfTest extends TestCase {
 			}
 			return null;
 		};
-		return ( new Shelf( new SizePicker( $engine ), $order ) )->of( KitDocuments::kit(), $slot, $build, $offered, $find( $picked ), $find( $recommended ), $shelved, $ask );
+		return ( new Shelf( new SizePicker( $engine ), $order, new JudgedSize( $engine ) ) )->of( KitDocuments::kit(), $slot, $build, $offered, $find( $picked ), $find( $recommended ), $shelved, $ask );
+	}
+
+	/**
+	 * The tool step's listing, a slot with no size, which two tests wrote out in full (the 1.14.0 audit's TDOM-F6).
+	 *
+	 * @param list<Option>        $tools   The tools offered.
+	 * @param array<int, Shelved> $shelved What the shelf knows of them.
+	 */
+	private static function tools( array $tools, array $shelved ): Listing {
+		return ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( KitDocuments::withTool() ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
 	}
 
 	/**
@@ -236,6 +250,28 @@ final class ShelfTest extends TestCase {
 			self::assertSame( $order( $parts, $sort ), $order( array_reverse( $parts ), $sort ), $sort );
 		}
 		self::assertSame( array( '20:3:0', '10:1:0', '10:2:0' ), $order( array_reverse( $parts ), 'recommended' ), 'Mint, whose parts are 301 and 302, before Black, 303' );
+	}
+
+	/**
+	 * D-340's tie under every sort and both recommended orders, the parts handed in any order (the 1.14.0 audit's
+	 * TDOM-F3, where one reversal under three sorts held it): a seeded walk (Mt19937, seed 61) of shuffles, every part
+	 * at one price, so each sort ties wherever its keys can. In the group `invariant`, which the domain's path coverage and
+	 * Infection leave out (D-059); the test above pins the order.
+	 */
+	#[Group( 'invariant' )]
+	public function test_a_tie_is_broken_by_the_part_ids_under_every_sort_and_order_whatever_order_the_parts_come_in(): void {
+		[ $parts, $shelved ] = self::wheels();
+		$parts               = array_map( static fn( Part $part ): Part => new Part( $part->id, $part->brand, $part->specs, 5000, $part->inStock ), $parts );
+		$random              = new Randomizer( new Mt19937( 61 ) );
+		foreach ( \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::cases() as $recommended ) {
+			foreach ( \CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort::values() as $sort ) {
+				$order = static fn( array $given ): array => self::cards( self::list( SlotKey::WHEELS, $given, $shelved, new ShelfAsk( sort: $sort ), null, null, null, $recommended->value )->looks );
+				$cards = $order( $parts );
+				for ( $run = 0; $run < 30; ++$run ) {
+					self::assertSame( $cards, $order( $random->shuffleArray( $parts ) ), "seed 61, run {$run}: {$sort}, {$recommended->value}" );
+				}
+			}
+		}
 	}
 
 	public function test_sort_by_the_price_of_the_part_each_card_shows_or_by_newest(): void {
@@ -489,13 +525,29 @@ final class ShelfTest extends TestCase {
 		self::assertSame( array( '8.5in' ), array_map( SizeName::of( ... ), $listing->looks[0]->sizes ), 'the 139 does not fit the deck, so it is hidden and no size of the card' );
 	}
 
+	// The 1.14.0 re-read's RR-D-1: the build link carries `width=all` to every step, but All widths is the deck's. On the
+	// risers step a look's card shows the size the build asks, not its thinnest (D-4128, amended).
+	public function test_all_widths_is_the_decks_alone_so_a_later_step_shows_the_size_the_build_asks(): void {
+		$build   = Parts::picks( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ), SlotKey::WHEELS => Builds::wheel( '58' ) ) );
+		$risers  = array();
+		$shelved = array();
+		foreach ( array( 1001 => '0.125', 1002 => '0.25', 1003 => '0.5' ) as $id => $thickness ) {
+			$risers[]       = Parts::of( array( 'riser_thickness' => $thickness, 'set_size' => 2 ), $id, 1000 );
+			$shelved[ $id ] = self::shelved( 1000, 1000 );
+		}
+		$one   = self::list( SlotKey::RISERS, $risers, $shelved, new ShelfAsk(), $build );
+		$every = self::list( SlotKey::RISERS, $risers, $shelved, new ShelfAsk( every: true ), $build );
+		self::assertSame( self::cards( $one->looks ), self::cards( $every->looks ), 'the same card either way' );
+		self::assertSame( array( '1000:1000:0' => 1002 ), self::cards( $every->looks ), 'the 0.25″ the build asks, not the thinnest' );
+	}
+
 	public function test_a_slot_with_no_size_has_brand_chips_alone_and_cards_with_no_sizes(): void {
 		$tools   = array( new Option( Parts::of( array(), 801, 900, 'shorty' ), array(), 1 ), new Option( Parts::of( array(), 802, 900, 'mob' ), array(), 1 ) );
 		$shelved = array(
 			801 => self::shelved( 81, 1 ),
 			802 => self::shelved( 82, 2 ),
 		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( KitDocuments::withTool() ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing = self::tools( $tools, $shelved );
 		self::assertSame( array( 'brand' ), array_map( static fn( ChipGroup $group ): string => $group->name, $listing->groups ) );
 		self::assertSame( array( array(), array() ), array_map( static fn( ShelfLook $look ): array => $look->sizes, $listing->looks ) );
 	}
@@ -515,7 +567,7 @@ final class ShelfTest extends TestCase {
 			802 => self::shelved( 82, 2 ),
 			803 => self::shelved( 83, 3 ),
 		);
-		$listing          = ( new Shelf( new SizePicker( FitEngine::standard() ), \CreativeBranding\SkateboardBuilder\Domain\Kit\RecommendedOrder::BestSelling->value ) )->of( KitDocuments::kit( KitDocuments::withTool() ), 'tool', Picks::none(), $tools, null, null, $shelved, new ShelfAsk() );
+		$listing = self::tools( $tools, $shelved );
 		self::assertSame( array( 'shorty', 'mob' ), array_map( static fn( Chip $chip ): string => $chip->value, $listing->groups[0]->chips ) );
 	}
 
@@ -533,11 +585,42 @@ final class ShelfTest extends TestCase {
 	public function test_a_part_the_shelf_knows_nothing_of_is_left_off(): void {
 		[ $parts, $shelved ] = self::wheels();
 		unset( $shelved[304] );
-		self::assertArrayNotHasKey( '20:3:0', self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks ) );
+		// The rest are listed as before, only Formula Four's card gone (the 1.14.0 audit's TDOM-F5).
+		self::assertSame(
+			array(
+				'10:1:0' => 301,
+				'10:2:0' => 303,
+			),
+			self::cards( self::list( SlotKey::WHEELS, $parts, $shelved )->looks )
+		);
 	}
 
 	// The previous release builds a step with six arguments (PreviousContainerTest): that step asks one width (#381).
 	public function test_a_step_built_as_the_previous_release_builds_it_asks_one_width(): void {
 		self::assertFalse( ( new ShelfStep( KitDocuments::kit(), SlotKey::DECK, Picks::none(), null, null, null ) )->every );
+	}
+
+	// The 1.14.0 rotation's ROT-D-2: each card's size was picked by the engine judging the look's parts again, and on
+	// the risers step by the build's findings asked again a look, on parts the step's own pass had judged. Once that
+	// pass is made, the shelf runs the rules the same number of times at 500 looks as at 5: on the risers step, the
+	// findings once a step; on the wheels step, none.
+	public function test_after_the_steps_own_pass_the_shelf_judges_no_part_again(): void {
+		$runs  = static function ( string $slot, int $looks ): int {
+			[ $engine, $counter ] = CountingRule::engine();
+			$build                = Parts::picks( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ), SlotKey::WHEELS => Builds::wheel( '58' ) ) );
+			$parts                = array();
+			$shelved              = array();
+			for ( $n = 0; $n < $looks; ++$n ) {
+				$parts[]               = SlotKey::RISERS === $slot ? Parts::of( array( 'riser_thickness' => 0 === $n % 2 ? '0.125' : '0.25', 'set_size' => 2 ), 1000 + $n, 1000 + $n ) : self::wheel( 1000 + $n, '54', 1000 + $n );
+				$shelved[ 1000 + $n ] = self::shelved( 1000 + $n, 1000 + $n );
+			}
+			$offered       = $engine->options( KitDocuments::kit(), $slot, $build, $parts )->offered;
+			$counter->runs = 0;
+			$listing       = ( new Shelf( new SizePicker( $engine ), 'best_selling', new JudgedSize( $engine ) ) )->of( KitDocuments::kit(), $slot, $build, $offered, null, null, $shelved, new ShelfAsk() );
+			self::assertSame( $looks, $listing->offered, 'every look on the shelf' );
+			return $counter->runs;
+		};
+		self::assertSame( $runs( SlotKey::RISERS, 5 ), $runs( SlotKey::RISERS, 500 ), 'risers: the findings once a step' );
+		self::assertSame( 0, $runs( SlotKey::WHEELS, 500 ), 'wheels: no rule run' );
 	}
 }

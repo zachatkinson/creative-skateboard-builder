@@ -11,9 +11,10 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\AloneMode;
 use CreativeBranding\SkateboardBuilder\Front\BoardFor;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
+use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\FromCart;
+use CreativeBranding\SkateboardBuilder\Front\GuideKeys;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\WidthHelp;
 use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
@@ -79,5 +80,31 @@ final class LinkKeysTest extends TestCase {
 		self::assertSame( array( 'Front/LinkKeys.php' ), SourceCode::holding( "PARAM . '['" ) );
 		$templates = array_values( array_filter( SourceCode::files( 'templates' ), static fn( string $file ): bool => str_contains( (string) file_get_contents( dirname( __DIR__, 3 ) . '/' . $file ), "PARAM . '['" ) ) );
 		self::assertSame( array(), $templates );
+	}
+
+	/**
+	 * The guide's answers' keys are named once, in `GuideKeys`, for the form's fields (`GuideView`) and the link's
+	 * reading and writing (`GuideAnswers`), which each spelt `shoe`, `style`, `budget` and `asked` (the 1.14.0 audit's
+	 * FRT-303, D-402). It covers the form's field names and the link's reads and writes; the view's and a row's own keys of the same
+	 * names are not query keys.
+	 */
+	public function test_the_guide_s_keys_are_named_once(): void {
+		self::assertSame( array( 'shoe', 'style', 'budget', 'asked' ), array( GuideKeys::SHOE, GuideKeys::STYLE, GuideKeys::BUDGET, GuideKeys::ASKED ) );
+		foreach ( array( 'src/Front/BuilderView/GuideView.php', 'src/Front/GuideAnswers.php' ) as $file ) {
+			self::assertDoesNotMatchRegularExpression( "/'\\[(shoe|style|budget|asked)\\]'|\\$(sent|query)\\[\\s*'(shoe|style|budget|asked)'/", SourceCode::code( $file ), $file );
+		}
+	}
+
+	/**
+	 * `BuildLink`'s docblock names every underscore key the link writes, LinkKeys' own and the ones 1.13.0 added beside
+	 * the code that reads them (the 1.14.0 audit's FRT-108): it stopped at `_cart`, leaving out `_saved`, `_guide`,
+	 * `_choose`, `_alone` and `_fit`. It reads the docblock, not what each key means.
+	 */
+	public function test_the_links_docblock_names_each_key_it_writes(): void {
+		$keys = array_values( ( new ReflectionClass( LinkKeys::class ) )->getConstants() );
+		$keys = array( ...$keys, AloneMode::KEY, WidthHelp::KEY, ArtworkState::KEY, FromCart::KEY );
+		$doc  = (string) ( new ReflectionClass( BuildLink::class ) )->getDocComment();
+		$left = array_values( array_filter( $keys, static fn( mixed $key ): bool => ! str_contains( $doc, '`' . (string) $key . '`' ) ) );
+		self::assertSame( array(), $left );
 	}
 }

@@ -1,0 +1,197 @@
+/**
+ * #420 (D-4124): the deck step starts on "What width do you ride?" alone: its widths, All widths and "I don't know",
+ * which opens the sizing chart. With the script the chart is a modal dialog: focus stays inside it, Escape closes it
+ * and focus comes back to "I don't know", and a width picked from its answer closes it. Without the script the link
+ * loads the step with the chart drawn open in place. The shelf kit's decks come in 8″ and 8.25″.
+ */
+import { type Locator, type Page } from '@playwright/test';
+import { axe } from './support/axe';
+import { overflows } from './support/builder-layout';
+import { builderReady, expect, test } from './support/test';
+import { shelf } from './support/shelf';
+
+/** The words the test reads, in English and in the fr_CA translation. */
+const WORDS = {
+	question: /^(What width do you ride\?|Quelle largeur roulez-vous\u00a0\?)$/,
+	unsure: /^(I don't know|Je ne sais pas)$/,
+	heading: /^(Help me pick a width|Aidez-moi à choisir une largeur)$/,
+	close: /^(Close|Fermer)$/,
+};
+
+/**
+ * The deck step at its start.
+ *
+ * @param page The page.
+ * @param who  A 1.13.0 link's answer of who the board is for, which is read as none.
+ */
+async function start( page: Page, who = '' ) {
+	const url = new URL( shelf().page );
+	if ( '' !== who ) {
+		url.searchParams.set( 'cbuild[_for]', who );
+	}
+	await page.goto( url.toString() );
+	await builderReady( page );
+}
+
+/**
+ * "I don't know", among the widths.
+ *
+ * @param page The page.
+ */
+const unsure = ( page: Page ): Locator =>
+	page.locator( '.cbuild-width__options .cbuild-width__ask a' );
+
+test.describe( 'The deck step starts on the width (#420)', () => {
+	test( 'asks the width alone, with I don’t know beside the widths and nothing else', async ( {
+		page,
+	} ) => {
+		await start( page );
+		await expect( page.locator( '.cbuild-for' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.cbuild-bar__for' ) ).toHaveCount( 0 );
+		await expect(
+			page.locator( '.cbuild-width > .cbuild-width__legend' )
+		).toHaveText( WORDS.question );
+		await expect(
+			page.locator( '.cbuild-width__option' ).first()
+		).toBeVisible();
+		await expect( unsure( page ) ).toHaveText( WORDS.unsure );
+		await expect( unsure( page ) ).toBeVisible();
+		// No table, no shoe or height buttons.
+		await expect( page.getByRole( 'table' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.cbuild-width__help' ) ).toHaveCount( 0 );
+		await expect( page.locator( '.cbuild-width__guide' ) ).toBeHidden();
+		expect( await overflows( page ) ).toEqual( [] );
+	} );
+
+	test( 'a link that says who the board is for starts the same', async ( {
+		page,
+	} ) => {
+		await start( page, 'gift' );
+		await expect(
+			page.locator( '.cbuild-width > .cbuild-width__legend' )
+		).toHaveText( WORDS.question );
+		await expect( page.locator( '.cbuild-width__guide' ) ).toBeHidden();
+		await expect(
+			page.locator( '.cbuild-guide__summary' )
+		).not.toHaveClass( /cbuild-button/ );
+	} );
+
+	test( 'I don’t know opens the sizing chart, a modal that keeps focus and closes on Escape', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await start( page );
+		const chart = page.locator( 'dialog.cbuild-width__guide' );
+		await unsure( page ).focus();
+		await unsure( page ).press( 'Enter' );
+		await expect( chart ).toBeVisible();
+		await expect(
+			page.getByRole( 'heading', { name: WORDS.heading } )
+		).toBeVisible();
+		await expect( chart.getByRole( 'table' ) ).toBeVisible();
+		await expect( chart.locator( '.cbuild-width__help' ) ).toHaveCount( 2 );
+		await expect(
+			chart.getByRole( 'link', { name: WORDS.close } )
+		).toBeVisible();
+		if ( ! javaScriptEnabled ) {
+			// The page the link loads; with the script, the address is the step's own, as only the request that sent
+			// `_fit` holds it (D-3885).
+			await expect( page ).toHaveURL( /cbuild(%5B|\[)_fit(%5D|\])=open/ );
+			// Without the script it is drawn open in the page, in place, and Close is a link back.
+			expect(
+				await chart.evaluate( ( node ) =>
+					( node as HTMLDialogElement ).matches( ':modal' )
+				)
+			).toBe( false );
+			await chart.getByRole( 'link', { name: WORDS.close } ).click();
+			await expect( chart ).toBeHidden();
+			await expect( unsure( page ) ).toBeVisible();
+			return;
+		}
+		await expect
+			.poll( () =>
+				chart.evaluate( ( node ) =>
+					( node as HTMLDialogElement ).matches( ':modal' )
+				)
+			)
+			.toBe( true );
+		await expect( chart ).toHaveAccessibleName( WORDS.heading );
+		await axe(
+			page,
+			'the open sizing chart',
+			'dialog.cbuild-width__guide'
+		);
+		// Focus stays inside: the page behind is inert, so Tab reaches none of it. Past the chart's last control a
+		// browser moves focus out to its own toolbar, where the page has none (body), and on into the chart again.
+		const where = () =>
+			page.evaluate( () => {
+				const { body } = document;
+				const now = body.ownerDocument.activeElement;
+				if ( null === now || now === body ) {
+					return 'none';
+				}
+				return null === now.closest( 'dialog.cbuild-width__guide' )
+					? `outside: ${ now.outerHTML.slice( 0, 80 ) }`
+					: 'inside';
+			} );
+		// Out to the toolbar once, then in again: focus left on body Tab after Tab is no trap (RR-J-8).
+		let was = '';
+		for ( let at = 0; at < 14; at++ ) {
+			await page.keyboard.press( 'Tab' );
+			const now = await where();
+			expect( [ 'inside', 'none' ], `Tab ${ at + 1 }` ).toContain( now );
+			expect(
+				'none' === was && 'none' === now,
+				`Tab ${ at + 1 }: not on body twice in a row`
+			).toBe( false );
+			was = now;
+		}
+		await page.keyboard.press( 'Escape' );
+		await expect( chart ).toBeHidden();
+		await expect( unsure( page ) ).toBeFocused();
+		await expect( page ).not.toHaveURL( /_fit/ );
+	} );
+
+	test( 'a width picked from the chart’s answer sets it and closes the chart', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		await start( page );
+		await unsure( page ).click();
+		const chart = page.locator( 'dialog.cbuild-width__guide' );
+		await expect( chart ).toBeVisible();
+		// 8.5 to 9 rides 8″ to 8.25″, both in stock.
+		await chart.locator( 'button[value="shoe-2"]' ).click();
+		const answer = chart.locator( '.cbuild-width__said .cbuild-chip' );
+		await expect( answer.first() ).toBeVisible();
+		if ( javaScriptEnabled ) {
+			await expect
+				.poll(
+					() =>
+						chart.evaluate( ( node ) =>
+							( node as HTMLDialogElement ).matches( ':modal' )
+						),
+					'still a modal with its answer'
+				)
+				.toBe( true );
+		}
+		// By the keyboard, so focus is read where a keyboard user has it on every engine (#417): on the width chosen, not
+		// on "I don't know", which folds away with the question (RR-J-3).
+		await answer.first().focus();
+		await answer.first().press( 'Enter' );
+		await expect( chart ).toBeHidden();
+		await expect( page.locator( '.cbuild-width__chosen' ) ).toBeVisible();
+		if ( javaScriptEnabled ) {
+			await expect(
+				page.locator( '.cbuild-width__chosen' ),
+				'focus on the width chosen'
+			).toBeFocused();
+		}
+		await expect( page.locator( '.cbuild-width__chosen' ) ).toContainText(
+			/8(,|\.)?(25)?″/
+		);
+		await expect(
+			page.locator( '.cbuild-cards > li' ).first()
+		).toBeVisible();
+	} );
+} );

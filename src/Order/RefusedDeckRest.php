@@ -60,7 +60,7 @@ final class RefusedDeckRest {
 			if ( '' === $line['build'] ) {
 				continue;
 			}
-			if ( $line['kit'] && $line['assembled'] ) {
+			if ( AssembledKitLine::is( $line ) ) {
 				$assembled[] = $line['build'];
 			}
 			if ( self::refused( $deck, $line ) ) {

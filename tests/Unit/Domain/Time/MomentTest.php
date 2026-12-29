@@ -35,7 +35,8 @@ final class MomentTest extends TestCase {
 	}
 
 	public function test_what_is_no_kept_time_reads_as_none(): void {
-		foreach ( array( null, 1733220930, '', '3 December 2026', '2026-12-03' ) as $kept ) {
+		// The 1.14.0 rotation's ROT-D-5: a time that names no real day or hour read as another, rolled over.
+		foreach ( array( null, 1733220930, '', '3 December 2026', '2026-12-03', '2026-02-30 10:00:00', '0000-00-00 00:00:00', '2026-13-01 00:00:00', '2026-12-03 25:61:61' ) as $kept ) {
 			self::assertNull( Moment::read( $kept ), var_export( $kept, true ) );
 		}
 	}

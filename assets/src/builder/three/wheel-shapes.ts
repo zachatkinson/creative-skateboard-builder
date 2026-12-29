@@ -7,13 +7,11 @@
  * - **A bearing:** its races and its shield in the wheel's outer seat.
  */
 import type { Wheels } from './scene';
+import { TRUCK } from './hardware';
 import { mm } from './shapes';
 
 /** A 608 bearing, which every skateboard wheel takes: 22 mm across and 7 mm deep. */
 export const BEARING = { radius: 11, depth: 7 } as const;
-
-/** The 8 mm axle's hole through the wheel. */
-export const AXLE_RADIUS = 4;
 
 /**
  * A street wheel's turning: its lip a third of the way from the seat to the tread, its face dished in by up to a millimetre
@@ -79,7 +77,7 @@ export function seated( wheels: Wheels ): {
 		half,
 		seat,
 		depth,
-		hole: Math.min( AXLE_RADIUS, seat * 0.5 ),
+		hole: Math.min( TRUCK.axle, seat * 0.5 ),
 		dish: Math.min( WHEEL.dish, depth / 4 ),
 	};
 }

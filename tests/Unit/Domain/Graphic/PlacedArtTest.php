@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Covering;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
@@ -19,7 +20,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SafeEdge;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 /**
  * The server decides (spec: The editor (A2)): the placement the browser sends, its offset, scale and turn as numbers,
@@ -75,7 +79,6 @@ final class PlacedArtTest extends TestCase {
 
 	public function test_a_placement_is_kept_on_the_deck_whatever_was_sent(): void {
 		$deck = Decks::usual();
-		$art  = self::art();
 		self::assertEquals( new Placement( 0, 0, 6350, 0 ), ( new Placement( 0, 0, 1, 0 ) )->within( $deck ), 'at least 1/4 in wide' );
 		self::assertEquals( new Placement( 0, 0, 6350, 0 ), ( new Placement( 0, 0, 6350, 0 ) )->within( $deck ) );
 		self::assertEquals( new Placement( 0, 0, 6351, 0 ), ( new Placement( 0, 0, 6351, 0 ) )->within( $deck ) );
@@ -89,7 +92,6 @@ final class PlacedArtTest extends TestCase {
 		self::assertEquals( new Placement( 0, 0, 209550, 0 ), ( new Placement( 0, 0, 209550, 360 ) )->within( $deck ) );
 		self::assertEquals( new Placement( 0, 0, 209550, 359 ), ( new Placement( 0, 0, 209550, 359 ) )->within( $deck ) );
 		self::assertEquals( new Placement( 0, 0, 209550, 359 ), ( new Placement( 0, 0, 209550, -1 ) )->within( $deck ) );
-		self::assertSame( 2550, $art->width );
 	}
 
 	public function test_art_is_measured_at_its_printed_width(): void {
@@ -256,7 +258,7 @@ final class PlacedArtTest extends TestCase {
 		self::assertSame( Placement::WIDEST * Decks::usual()->length, $placed->placement->width );
 		self::assertSame( array( 'left', 'right' ), array_map( static fn( SafeEdge $edge ): string => $edge->value, $placed->edges ), 'past the sides, short of the ends' );
 		$covered = PlacedArt::check( Decks::usual(), new ArtSize( 3900, 1000 ), Framing::fill( Decks::usual(), new ArtSize( 3900, 1000 ), 0 ) );
-		self::assertCount( 4, $covered->edges, 'under the widest, Fill reaches past every edge' );
+		self::assertSame( SafeEdge::cases(), $covered->edges, 'under the widest, Fill reaches past every edge' );
 	}
 
 	public function test_reset_is_fit_to_deck_unturned(): void {
@@ -283,5 +285,38 @@ final class PlacedArtTest extends TestCase {
 		self::assertSame( $wide->dpi, $narrow->dpi );
 		self::assertSame( array(), $wide->edges );
 		self::assertSame( array( SafeEdge::Nose ), $narrow->edges, 'the shorter deck\'s safe area ends sooner' );
+	}
+
+	/**
+	 * Fit to deck rounds down so the graphic fits, Fill to edges up so it covers, at any art and turn (the 1.14.0
+	 * audit's TDOM-C2): a seeded walk (Mt19937, seed 21) over art 1 to 9,000 px a side and every turn, on the usual deck.
+	 * Fit's turned box is inside the cut line's and a micrometre wider is not; Fill, where it is under the widest a
+	 * graphic prints at, leaves no edge bare. The cases above pin the roundings; the walk holds them everywhere. In the
+	 * group `invariant`, which the domain's path coverage and Infection leave out (D-059).
+	 */
+	#[Group( 'invariant' )]
+	public function test_fit_always_fits_and_fill_always_covers(): void {
+		$deck   = Decks::usual();
+		$cut    = $deck->cut();
+		$random = new Randomizer( new Mt19937( 21 ) );
+		$box    = static function ( ArtSize $art, int $width, int $turn ): array {
+			[ $cos, $sin ] = ArtSize::turned( $turn );
+			$height        = $width * $art->height / $art->width;
+			return array( $width * $cos + $height * $sin, $width * $sin + $height * $cos );
+		};
+		for ( $run = 0; $run < 5000; ++$run ) {
+			$art  = new ArtSize( $random->getInt( 1, 9000 ), $random->getInt( 1, 9000 ) );
+			$turn = $random->getInt( 0, 359 );
+			$said = "seed 21, run {$run}: {$art->width} by {$art->height}, turned {$turn}";
+			$fit  = Framing::fit( $deck, $art, $turn );
+			[ $across, $along ] = $box( $art, $fit->width, $turn );
+			self::assertTrue( $across <= $cut->width + 1e-6 && $along <= $cut->length + 1e-6, $said . ': fit inside the cut line' );
+			[ $across, $along ] = $box( $art, $fit->width + 1, $turn );
+			self::assertTrue( $across > $cut->width || $along > $cut->length, $said . ': a micrometre more, past it' );
+			$fill = Framing::fill( $deck, $art, $turn );
+			if ( $fill->width <= Placement::WIDEST * $deck->length ) {
+				self::assertSame( array(), Covering::bare( $deck, $art, $fill ), $said . ': fill covers' );
+			}
+		}
 	}
 }

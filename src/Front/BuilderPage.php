@@ -154,19 +154,20 @@ final class BuilderPage {
 		}
 		$this->rendered = true;
 		$level          = ob_get_level();
+		$title          = $titled ? get_the_title( $kit ) : '';
 		try {
 			$shown = $this->shown( $kit, $link, $base );
 			if ( null === $shown ) {
 				// A published kit whose settings do not read: the state has logged it, and the page has already given the
 				// builder the theme's title and form (PageHooks::kitLayout()), so it says so here (spec: Resilience, S12-1).
-				return self::failed( $titled ? get_the_title( $kit ) : '', UnreadKitWords::sentence() );
+				return self::failed( $title, UnreadKitWords::sentence() );
 			}
 			$this->publish( $kit, $shown['view'] );
 			// The panel's head: a way back to the shop for a theme whose header has none, and the h1 where the builder
 			// takes the theme's title's place (spec: Where it renders).
 			$head = array(
 				'shop'  => (string) wc_get_page_permalink( 'shop' ),
-				'title' => $titled ? get_the_title( $kit ) : '',
+				'title' => $title,
 			);
 			// The root's classes, from the kit's layout (S6-18).
 			$root = self::root( $shown['view'] );
@@ -191,7 +192,7 @@ final class BuilderPage {
 				'The builder could not be shown.',
 				array( 'kit' => $kit ) + ThrownContext::of( $failure )
 			);
-			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );
+			return self::failed( $title, $failure->getMessage() );
 		}
 	}
 
@@ -368,10 +369,11 @@ final class BuilderPage {
 
 	/**
 	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.9.0's container lists it
-	 * (`services.json`), so it stays; it goes in 1.14.0 if 1.13.0's list no longer names it (D-1838, D-3686).
+	 * (`services.json`), so it stays; it goes in 1.15.0 if 1.14.0's list no longer names it (D-1838, D-3686).
 	 *
 	 * @since 0.6.0
-	 * @api 1.6.0's hooks call it while an update runs (PreviousContainerTest, D-208).
+	 * @api 1.6.0's hooks called it, and 1.13.0's container still lists the class (PreviousContainerTest), so a request
+	 *      that began on 1.13.0 may run it while an update runs (D-208).
 	 */
 	public static function sent(): mixed {
 		return RequestedBuild::sent();

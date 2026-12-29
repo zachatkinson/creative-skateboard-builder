@@ -169,7 +169,7 @@ final readonly class ReindexState {
 			is_int( $data['finished_at'] ?? null ) ? $data['finished_at'] : null,
 			true === ( $data['again'] ?? null ),
 			$int( $data['failures'] ?? null ),
-			is_string( $data['error'] ?? null ) ? $data['error'] : '',
+			StoredValue::text( $data['error'] ?? null ),
 			max( 1, $int( $data['run'] ?? null ) )
 		);
 	}

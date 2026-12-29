@@ -46,10 +46,7 @@ final class CommonWidth {
 		if ( null === $common ) {
 			return self::DEFAULT;
 		}
-		if ( $common < SizeGuide::NARROWEST || $common > SizeGuide::WIDEST ) {
-			$refused = InvalidDocument::because( DocumentError::OutOfRange, $root->path( self::KEY ) );
-			throw $refused;
-		}
+		AmountRange::hold( $root, self::KEY, $common, SizeGuide::NARROWEST, SizeGuide::WIDEST );
 		return $common;
 	}
 }

@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Words;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PayBackRefusal;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
+use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
 use PHPUnit\Framework\TestCase;
 
@@ -40,5 +42,11 @@ final class PaidBackWordsTest extends TestCase {
 			),
 			array_map( static fn( PayBackRefusal $refusal ): string => PaidBackWords::refused( $refusal ), PayBackRefusal::cases() )
 		);
+	}
+
+	// The 1.14.0 whole read's SRV-76: NotRecorded's refusal wrote failed()'s sentence again in its own msgid.
+	public function test_a_refund_not_recorded_says_failed_then_what_to_do(): void {
+		self::assertSame( ListWords::sentences( PaidBackWords::failed( '' ), 'Check the order\'s notes, then try again.' ), PaidBackWords::refused( PayBackRefusal::NotRecorded ) );
+		self::assertSame( 1, substr_count( SourceCode::code( 'src/Words/PaidBackWords.php' ), 'so it isn\\\'t marked as paid back' ) );
 	}
 }

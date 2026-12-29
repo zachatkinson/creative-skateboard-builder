@@ -4,7 +4,7 @@
 import { browser } from './forms';
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { ending } from './graphic-actions';
-import { narrows, nav } from './nav';
+import { moved, narrows, nav } from './nav';
 import { state } from './store-state';
 import type { Move } from './navigate';
 /**
@@ -71,6 +71,10 @@ export const linkActions = {
 		);
 	} ),
 	back(): void {
+		// A Back or Forward to an entry that differs only in its fragment, as the skip link makes, is the page shown.
+		if ( ! moved() ) {
+			return;
+		}
 		narrows( false );
 		// The address is read now: the browser's Back has already moved it.
 		const fields = [ ...new URLSearchParams( window.location.search ) ];

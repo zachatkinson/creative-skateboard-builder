@@ -58,7 +58,7 @@ vi.mock( 'three', async ( original ) => {
 		setClearColor( color: unknown, alpha: number ) {
 			this.cleared = [ color, alpha ];
 		}
-		dispose() {}
+		dispose = vi.fn();
 	}
 	class PMREMGenerator {
 		target = { texture: new three.Texture(), dispose: vi.fn() };
@@ -120,9 +120,24 @@ vi.mock( 'three/addons/environments/RoomEnvironment.js', async () => {
 	};
 } );
 
-const { open, tricks: TRICKS } =
-	await import( '../../assets/src/builder/three/index' );
+const three = await import( '../../assets/src/builder/three/index' );
+const { tricks: TRICKS } = three;
+
+/** Each view a test opens, closed after it, passed or not (TJS-29); closing one twice does nothing. */
+const views: ReturnType< typeof three.open >[] = [];
+
+/**
+ * The view opened, as the module opens it, and kept to be closed after the test.
+ *
+ * @param opening What it opens on.
+ */
+const open: typeof three.open = ( opening ) => {
+	const view = three.open( opening );
+	views.push( view );
+	return view;
+};
 const { images } = await import( '../../assets/src/builder/three/images' );
+const { UNSTAGED } = await import( '../../assets/src/builder/picture' );
 
 beforeEach( () => {
 	// jsdom draws no WebGL: the context a canvas gives the renderer stands in for the browser's (D-2260).
@@ -151,6 +166,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	views.splice( 0 ).forEach( ( view ) => view?.close() );
 	vi.useRealTimers();
 	document.documentElement.removeAttribute( 'data-cbuild-probe' );
 	delete ( window as Window & { cbuildProbe?: unknown } ).cbuildProbe;
@@ -200,6 +216,23 @@ function withGraphic( view: ReturnType< typeof open > ): void {
 	view.show( textured, false );
 }
 
+/**
+ * The first frames drawn, then the room's lighting and the frame it asks for: the stage at rest, and its frames so far.
+ */
+function atRest(): {
+	renderer: { info: { render: { frame: number } } };
+	frames: number;
+} {
+	const [ renderer ] = made.renderers as unknown as {
+		info: { render: { frame: number } };
+	}[];
+	for ( let one = 0; one < 5; one++ ) {
+		vi.advanceTimersToNextFrame();
+		vi.advanceTimersByTime( 50 );
+	}
+	return { renderer: renderer!, frames: renderer!.info.render.frame };
+}
+
 describe( 'open', () => {
 	// The 1.9.0 audit's TEST-2 (D-2260): no WebGL 2 context, no renderer, so three logs no error of its own.
 	it( 'asks the canvas for WebGL 2 first, and makes no renderer where it gives none', () => {
@@ -216,6 +249,30 @@ describe( 'open', () => {
 			powerPreference: 'low-power',
 		} );
 		expect( made.renderers ).toHaveLength( 0 );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-603: a stage that threw kept its renderer, and was reported as no WebGL 2.
+	it( 'gives the renderer back where the stage cannot be set up, and names it an error that may pass', () => {
+		const canvas = document.createElement( 'canvas' );
+		const broken = new Error( 'a listener' );
+		vi.spyOn( canvas, 'addEventListener' ).mockImplementation( () => {
+			throw broken;
+		} );
+		let thrown: unknown;
+		try {
+			open( { canvas, reduced: () => false, failed: vi.fn() } );
+		} catch ( error ) {
+			thrown = error;
+		}
+		expect( thrown ).toMatchObject( {
+			name: UNSTAGED,
+			message: 'The 3D view could not be set up.',
+			cause: broken,
+		} );
+		const [ renderer ] = made.renderers as unknown as {
+			dispose: () => void;
+		}[];
+		expect( renderer!.dispose ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'draws on the server’s canvas with a WebGL 2 renderer in sRGB', () => {
@@ -242,7 +299,7 @@ describe( 'open', () => {
 		expect( renderer!.cleared ).toEqual( [ 0x000000, 0 ] );
 	} );
 
-	it( 'lights the room through PMREM after the first frame, and gives it back on close', () => {
+	it( 'lights the room through PMREM after the first frame, gives the generator back at once and the map on close', () => {
 		const { view } = opened();
 		view.show( scene(), false );
 		vi.advanceTimersToNextFrame();
@@ -254,9 +311,11 @@ describe( 'open', () => {
 			0.04
 		);
 		expect( made.rooms ).toBe( 0 );
-		view.close();
+		// The generator's own cube target goes once the map is made, not at close (ROT-F-601).
 		expect( generator!.dispose ).toHaveBeenCalled();
-		// The lit room's render target too, which holds its own GPU memory (#176).
+		expect( generator!.target.dispose ).not.toHaveBeenCalled();
+		view.close();
+		// The lit room's render target, which holds its own GPU memory, at close (#176).
 		expect( generator!.target.dispose ).toHaveBeenCalled();
 	} );
 
@@ -297,6 +356,35 @@ describe( 'open', () => {
 		made.refusals[ 0 ]!();
 		expect( texture!.userData.refused ).toBe( true );
 		expect( changed ).toHaveBeenCalledOnce();
+		view.close();
+	} );
+
+	// The 1.14.0 rotation's ROT-F-602: an image that arrives after its part was replaced, by a second pick within one
+	// load, was put on the group already given back, and told the view of a change, so AR's Quick Look made its model
+	// again (D-1852's "one export a pick"). It is put on nothing, and nothing is drawn or told.
+	it( 'puts an image that arrives after its part was replaced on nothing, and tells no change', () => {
+		const changed = vi.fn();
+		const view = watched( changed );
+		withGraphic( view );
+		view.show( scene(), false );
+		const { renderer, frames } = atRest();
+		changed.mockClear();
+		made.loads[ 0 ]![ 1 ]();
+		vi.advanceTimersToNextFrame();
+		expect( changed ).not.toHaveBeenCalled();
+		expect( renderer.info.render.frame ).toBe( frames );
+		view.close();
+	} );
+
+	// And one refused after its part was replaced is waited for by no export: it tells no change either.
+	it( 'tells no change when an image fails after its part was replaced', () => {
+		const changed = vi.fn();
+		const view = watched( changed );
+		withGraphic( view );
+		view.show( scene(), false );
+		changed.mockClear();
+		made.refusals[ 0 ]!();
+		expect( changed ).not.toHaveBeenCalled();
 		view.close();
 	} );
 
@@ -580,20 +668,12 @@ describe( 'open, to the letter', () => {
 	it( 'draws again once an image arrives', () => {
 		const { view } = opened();
 		withGraphic( view );
-		const [ renderer ] = made.renderers as unknown as {
-			info: { render: { frame: number } };
-		}[];
-		// The first frame, then the room's lighting and the frame it asks for: then the stage is at rest.
-		for ( let one = 0; one < 5; one++ ) {
-			vi.advanceTimersToNextFrame();
-			vi.advanceTimersByTime( 50 );
-		}
-		const frames = renderer!.info.render.frame;
+		const { renderer, frames } = atRest();
 		vi.advanceTimersToNextFrame();
-		expect( renderer!.info.render.frame ).toBe( frames );
+		expect( renderer.info.render.frame ).toBe( frames );
 		made.loads[ 0 ]![ 1 ]();
 		vi.advanceTimersToNextFrame();
-		expect( renderer!.info.render.frame ).toBe( frames + 1 );
+		expect( renderer.info.render.frame ).toBe( frames + 1 );
 	} );
 
 	it( 'loads nothing for an address that is not http or https', () => {

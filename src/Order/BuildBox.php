@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
-use CreativeBranding\SkateboardBuilder\Support\StaffSeesOrder;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -74,8 +74,8 @@ final class BuildBox {
 		if ( wc_get_page_screen_id( 'shop-order' ) !== $screen ) {
 			return;
 		}
-		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
+		$order = StaffScreenOrder::of( $subject );
+		if ( null === $order ) {
 			return;
 		}
 		$view = $this->view->of( $order );
@@ -84,9 +84,7 @@ final class BuildBox {
 		}
 		$this->shown[ $order->get_id() ] = $view;
 		add_meta_box( self::ID, __( 'Build', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'default' );
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, BoardSheets::text() . Inline::text( Sheets::ORDER_BOX ) );
-		wp_enqueue_style( self::STYLE );
+		InlineStyle::add( self::STYLE, BoardSheets::text() . Inline::text( Sheets::ORDER_BOX ) );
 	}
 
 	/**
@@ -97,8 +95,8 @@ final class BuildBox {
 	 * @param mixed $subject The order, or its post.
 	 */
 	public function render( mixed $subject = null ): void {
-		$order = ScreenOrder::of( $subject );
-		if ( null === $order || ! StaffSeesOrder::of( $order ) ) {
+		$order = StaffScreenOrder::of( $subject );
+		if ( null === $order ) {
 			return;
 		}
 		$view     = $this->shown[ $order->get_id() ] ?? $this->view->of( $order );

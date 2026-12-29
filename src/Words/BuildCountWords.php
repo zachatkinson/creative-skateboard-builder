@@ -14,7 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * "Complete skateboard (1 of 2)" in a held build's notice, and "1 of 2" on its line in the cart (#388, D-3845).
+ * "Complete skateboard (1 of 2)" in a held build's notice (#388, D-3845), and from 1.14.0 as its line's name, its Edit
+ * build's and its remove's in the carts (#412, D-4083).
  *
  * @since 1.13.0
  */
@@ -38,6 +39,9 @@ final class BuildCountWords {
 	 * The build's place on its line in the cart, under `KitLineData`'s label, Build.
 	 *
 	 * @since 1.13.0
+	 * @api Nothing of this release calls it: from 1.14.0 the line's name says its place, and the entry under Build that
+	 *      said it is gone (#412, D-4083). 1.13.0's `Cart\KitLineData` calls it, and a request that began on 1.13.0
+	 *      still runs it (D-208, D-1610). It goes in 2.0.0, with the other removals.
 	 *
 	 * @param int $place The build's place among them, from 1.
 	 * @param int $of    How many builds of the kit the cart holds.

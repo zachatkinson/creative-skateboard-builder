@@ -163,7 +163,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 				'sizes'    => '2',
 				'parts'    => '3',
 				'read'      => 'November 12, 2026',
-				'url'       => admin_url( 'admin.php?page=cbuild&table=' . $indy ),
+				'url'       => admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $indy ),
 				'sort-read' => '2026-11-12',
 				'question' => 'Delete the chart Independent?',
 				'said'     => '3 parts name this chart and will lose its figures.',
@@ -180,7 +180,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'maker', 'sizes', 'parts', 'read' ), array_keys( $columns ) );
 		self::assertSame( 'Parts', $columns['parts']['short'], 'Parts using it, headed short (D-1000)' );
 		self::assertSame( 'Actions for %s', $list['menu'], "each row's menu, named by its chart (D-801)" );
-		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['empty'] );
+		self::assertSame( 'There are no charts yet. A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['empty'] );
 		self::assertSame( 'cbuild-chart-delete', $list['asks']['form'], "each Delete posts the page's own form (D-1826)" );
 
 		// With no script the server's table is the list, with the same columns and a way to delete each chart.
@@ -191,7 +191,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		// the day it is sent as it is stored.
 		self::assertStringContainsString( '<td>November 12, 2026</td>', $page );
 		self::assertStringNotContainsString( '<td>2026-11-12</td>', $page );
-		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'admin.php?page=cbuild&table=' . $indy . '&delete=1' ) ) . '"', $page );
+		self::assertStringContainsString( 'href="' . esc_url( admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $indy . '&delete=1' ) ) . '"', $page );
 		self::assertMatchesRegularExpression( '#<form method="post" action="[^"]*" id="cbuild-chart-delete" hidden>\s*<input type="hidden" name="_wpnonce" value="[0-9a-f]{10}" />#', $page, "the script sends the server's own delete form" );
 		self::assertSame( 1, substr_count( $page, 'id="_wpnonce"' ), 'one nonce has an id: the add form\'s' );
 
@@ -507,7 +507,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 				),
 			)
 		);
-		self::assertSame( admin_url( 'admin.php?page=cbuild&table=' . $id . '&notice=saved' ), $next );
+		self::assertSame( admin_url( 'admin.php?page=cbuild&tab=tables&table=' . $id . '&notice=saved' ), $next );
 		$rows = $this->service( SpecTables::class )->all()[ $id ]['table']->toArray();
 		self::assertSame( array( '159', '149' ), array_column( $rows, 'size' ), 'in the order the table holds them' );
 		self::assertSame(

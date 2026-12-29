@@ -82,6 +82,15 @@ export interface WebXr {
 }
 
 /**
+ * End a session, where there is one, and let an end that fails go: a session already over has nothing to end (FRT-713).
+ *
+ * @param session The session.
+ */
+function ending( session: XRSession | undefined ): void {
+	void session?.end().catch( () => undefined );
+}
+
+/**
  * WebXR's half for the open 3D view: the session asked for at a press, begun on the lent renderer, and ended.
  */
 class Immersion implements WebXr {
@@ -189,7 +198,7 @@ class Immersion implements WebXr {
 	};
 
 	readonly exit = (): void => {
-		void this.running?.session.end().catch( () => undefined );
+		ending( this.running?.session );
 	};
 
 	readonly close = (): void => {
@@ -226,7 +235,7 @@ class Immersion implements WebXr {
 	 * @param why     Why.
 	 */
 	private refused( session: XRSession, why: unknown ): void {
-		void session.end().catch( () => undefined );
+		ending( session );
 		this.needs.failed( why );
 	}
 
@@ -240,7 +249,7 @@ class Immersion implements WebXr {
 	private readonly begin = async ( session: XRSession ): Promise< void > => {
 		this.asking = false;
 		if ( this.closed ) {
-			void session.end().catch( () => undefined );
+			ending( session );
 			return;
 		}
 		const board = this.granted( session );

@@ -253,7 +253,7 @@ final class WheelFaceTest extends TestCase {
 			$wheel = self::wheel();
 			return static fn( int $x, int $y ): array => isset( $marks[ $x . ',' . $y ] ) ? self::DARK : $wheel( $x, $y );
 		};
-		self::assertNotSame( WheelFace::NO_PLAIN_BACKGROUND, WheelFace::read( 1200, 1200, self::photo( $painted( 25 ) ) )->refused );
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( $painted( 25 ) ) )->refused, 'taken (TDOM-E1)' );
 		self::assertSame( WheelFace::NO_PLAIN_BACKGROUND, WheelFace::read( 1200, 1200, self::photo( $painted( 26 ) ) )->refused );
 	}
 
@@ -394,7 +394,7 @@ final class WheelFaceTest extends TestCase {
 			$disc = self::disc( 34, 3, 3 );
 			return static fn( int $x, int $y ): array => $y * 5 + $x < $count && $x < 5 && $y < 5 ? self::DARK : $disc( $x, $y );
 		};
-		self::assertNotSame( WheelFace::NO_PLAIN_BACKGROUND, WheelFace::read( 1200, 1200, self::photo( $painted( 10 ), 40 ) )->refused );
+		self::assertNull( WheelFace::read( 1200, 1200, self::photo( $painted( 10 ), 40 ) )->refused, 'taken (TDOM-E1)' );
 		self::assertSame( WheelFace::NO_PLAIN_BACKGROUND, WheelFace::read( 1200, 1200, self::photo( $painted( 11 ), 40 ) )->refused );
 	}
 

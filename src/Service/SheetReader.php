@@ -64,7 +64,7 @@ final class SheetReader {
 		if ( SpecImport::MAX_ROWS + 1 === count( $rows ) ) {
 			return array( SpecImport::ROWS_MANY );
 		}
-		$key      = SpecSheet::SKU === $key ? SpecSheet::SKU : SpecSheet::ID;
+		$key      = MatchKey::of( $key );
 		$map      = SpecSheet::map( $header );
 		$problems = array();
 		if ( ! isset( $map['columns'][ $key ] ) ) {

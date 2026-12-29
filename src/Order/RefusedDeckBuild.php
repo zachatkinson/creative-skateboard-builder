@@ -50,7 +50,7 @@ final class RefusedDeckBuild {
 		}
 		$assembled = false;
 		foreach ( $lines as $line ) {
-			$assembled = $assembled || ( '' !== $build && $line['build'] === $build && $line['kit'] && $line['assembled'] );
+			$assembled = $assembled || ( '' !== $build && $line['build'] === $build && AssembledKitLine::is( $line ) );
 		}
 		return array(
 			'assembled' => $assembled,

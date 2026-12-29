@@ -31,8 +31,9 @@ final class ReviewHoldTest extends TestCase {
 		self::assertSame( array( 'lock', 'unlock' ), $locks->locks );
 		try {
 			ReviewHold::during( $locks, $clock, 40, 7, static fn (): never => throw new \RuntimeException( 'failed' ), ReviewRefusal::Busy );
-		} catch ( \RuntimeException ) {
-			// Let through.
+			self::fail( 'the work\'s failure is let through' );
+		} catch ( \RuntimeException $failed ) {
+			self::assertSame( 'failed', $failed->getMessage() );
 		}
 		self::assertSame( array(), $locks->locked, 'let go after a failure' );
 	}

@@ -65,12 +65,7 @@ trait SendsSettings {
 	 * @return array<string, mixed>
 	 */
 	private static function field( SettingsPage $page, string $id ): array {
-		foreach ( $page->form()->toArray()['fields'] as $field ) {
-			if ( $id === $field['id'] ) {
-				return $field;
-			}
-		}
-		self::fail( "No field {$id}." );
+		return FormDescription::field( $page->form()->toArray(), $id );
 	}
 
 	/**

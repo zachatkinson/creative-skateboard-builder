@@ -241,7 +241,7 @@ final class LayerCheckTest extends TestCase {
 	public function test_a_pages_column_reads_its_own_parts_and_leaves_the_column_it_came_from_as_it_was(): void {
 		$layers      = new InMemoryPartLayers();
 		$layers->own = array( 7 => 70 );
-		$column      = new LayerColumn( $this->check, $layers );
+		$column      = new LayerColumn( $this->check, $layers, $this->needs, $layers );
 
 		$page = $column->page( array( 7 ), array( '' ), array( 7 ) );
 		self::assertSame( array( 'own' => 70, 'variation' => false ), $page->own( 7 ) );
@@ -256,22 +256,4 @@ final class LayerCheckTest extends TestCase {
 		self::assertSame( LayerCheck::NOT_FOUND, LayerCheck::named( 'deck-katie.png', $layers, array() )[1][0]['code'] ?? null, 'the sheet found none of the name' );
 	}
 
-	// The 1.8.0 release audit's TEST-1: a column built without LayerNeeds, as 1.6.0's import built it (D-1352), asks
-	// the check part by part, and answers as one built with it.
-	public function test_a_column_without_the_pages_needs_asks_the_check_and_answers_alike(): void {
-		$layers      = new InMemoryPartLayers();
-		$layers->own = array(
-			7 => 70,
-			8 => 80,
-		);
-		$this->kits->slotsOf[8] = array( 'deck' );
-		$this->source->says[8]  = $this->source->says[7];
-		$with                   = ( new LayerColumn( $this->check, $layers, $this->needs ) )->page( array( 7, 8 ), array( '71', '81' ), array( 7, 8 ) );
-		$without                = ( new LayerColumn( $this->check, $layers ) )->page( array( 7, 8 ), array( '71', '81' ), array( 7, 8 ) );
-
-		foreach ( array( 7 => '71', 8 => '81' ) as $part => $cell ) {
-			self::assertNotSame( array( SpecImport::KEEP_LAYER, array() ), $with->asked( $cell, $part ), 'the image is checked' );
-			self::assertSame( $with->asked( $cell, $part ), $without->asked( $cell, $part ), 'part ' . $part );
-		}
-	}
 }

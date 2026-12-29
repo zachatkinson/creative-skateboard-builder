@@ -114,7 +114,7 @@ final class WooWheelPacks implements WheelPacks, PackHolders {
 				array(
 					'limit'        => self::PAGE,
 					'page'         => ++$page,
-					'status'       => array_values( array_diff( array_keys( get_post_stati() ), array( 'trash', 'auto-draft' ) ) ),
+					'status'       => LiveStatuses::of(),
 					'orderby'      => 'ID',
 					'order'        => 'ASC',
 					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Once a Catalogue check run, for the few products that hold a pack.

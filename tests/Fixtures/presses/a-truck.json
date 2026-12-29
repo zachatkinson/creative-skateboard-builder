@@ -12,7 +12,6 @@
             "offered": true,
             "shown": false,
             "asked": false,
-            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -129,12 +128,6 @@
                     "value": "102"
                 }
             ],
-            "for": {
-                "shown": false,
-                "legend": "",
-                "name": "cbuild[_for]",
-                "options": []
-            },
             "artwork": false,
             "away": false,
             "stage": "cbuild-picture-heading",
@@ -276,6 +269,11 @@
                         "link": "Search decks",
                         "url": ""
                     },
+                    "nearest": {
+                        "shown": false,
+                        "nearest": "",
+                        "widths": []
+                    },
                     "guide": {
                         "open": false,
                         "shown": false,
@@ -284,6 +282,11 @@
                             "url": ""
                         },
                         "summary": "",
+                        "heading": "",
+                        "close": {
+                            "text": "",
+                            "url": ""
+                        },
                         "caption": "",
                         "shoe": "",
                         "width": "",
@@ -442,13 +445,6 @@
                 "disabled": false,
                 "ready": false,
                 "missing": "Choose your trucks first."
-            },
-            "for": {
-                "shown": false,
-                "text": "",
-                "change": "Change",
-                "label": "Change who the board is for",
-                "url": ""
             }
         },
         "picture": {
@@ -511,7 +507,6 @@
             "offered": true,
             "shown": false,
             "asked": false,
-            "button": false,
             "summary": "Help me choose",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
@@ -632,12 +627,6 @@
                     "value": "144"
                 }
             ],
-            "for": {
-                "shown": false,
-                "legend": "",
-                "name": "cbuild[_for]",
-                "options": []
-            },
             "artwork": false,
             "away": false,
             "stage": "cbuild-picture-heading",
@@ -779,6 +768,11 @@
                         "link": "Search decks",
                         "url": ""
                     },
+                    "nearest": {
+                        "shown": false,
+                        "nearest": "",
+                        "widths": []
+                    },
                     "guide": {
                         "open": false,
                         "shown": false,
@@ -787,6 +781,11 @@
                             "url": ""
                         },
                         "summary": "",
+                        "heading": "",
+                        "close": {
+                            "text": "",
+                            "url": ""
+                        },
                         "caption": "",
                         "shoe": "",
                         "width": "",
@@ -945,13 +944,6 @@
                 "disabled": false,
                 "ready": true,
                 "missing": "Choose your trucks first."
-            },
-            "for": {
-                "shown": false,
-                "text": "",
-                "change": "Change",
-                "label": "Change who the board is for",
-                "url": ""
             }
         },
         "picture": {

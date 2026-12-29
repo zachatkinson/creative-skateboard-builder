@@ -54,5 +54,9 @@ final class UnitSignsTest extends IntegrationTestCase {
 
 		$chart = TypedChart::read( array( array( 'size' => 'M', 'specs' => array( 'deck_min' => '8 po', 'deck_max' => '8,5 po' ) ) ), ',' );
 		self::assertSame( array(), $chart->problems, 'a maker\'s chart' );
+		// And each reads as its number alone, 8 and 8.5 (TINT-32).
+		$plain = TypedChart::read( array( array( 'size' => 'M', 'specs' => array( 'deck_min' => '8', 'deck_max' => '8,5' ) ) ), ',' );
+		self::assertNotSame( array(), $plain->rows );
+		self::assertEquals( $plain->rows, $chart->rows, 'as the numbers alone' );
 	}
 }

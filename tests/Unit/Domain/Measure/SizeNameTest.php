@@ -33,10 +33,23 @@ final class SizeNameTest extends TestCase {
 			self::assertTrue( $size->equals( $read ), SizeName::of( $size ) );
 			self::assertSame( $size->unit, $read->unit );
 		}
-		foreach ( array( "8.25in\n", '8.25', '8.25 in', 'in', '1234in', '8.12345in', '8.25cm', '', '-8in' ) as $not ) {
+		foreach ( array( "8.25in\n", '8.25', '8.25 in', 'in', '1234567in', '8.12345in', '8.25cm', '', '-8in' ) as $not ) {
 			self::assertNull( SizeName::read( $not ), var_export( $not, true ) );
 		}
 		self::assertSame( 1, preg_match( '/' . SizeName::PATTERN . '/', '8.25in' ) );
 		self::assertSame( 0, preg_match( '/' . SizeName::PATTERN . '/', "8.25in\n" ) );
+	}
+
+	// The 1.14.0 audit's TDOM-B1: a size of a thousand units was named and not read back. A name takes six whole digits,
+	// as the specs index and MeasureParser keep; MeasureWalkTest holds the round trip at any size up to there.
+	public function test_a_size_of_a_thousand_units_or_more_reads_back(): void {
+		foreach ( array( '1000mm' => Measure::millimetres( 10000000 ), '999999.9999in' => Measure::inches( 9999999999 ), '123456mm' => Measure::millimetres( 1234560000 ) ) as $name => $size ) {
+			self::assertSame( $name, SizeName::of( $size ) );
+			$read = SizeName::read( $name );
+			self::assertNotNull( $read, $name );
+			self::assertSame( $size->tenThousandths, $read->tenThousandths, $name );
+			self::assertSame( $size->unit, $read->unit, $name );
+		}
+		self::assertNull( SizeName::read( '1000000in' ), 'seven whole digits, more than a spec holds' );
 	}
 }

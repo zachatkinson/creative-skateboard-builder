@@ -20,12 +20,13 @@ export function takes( picked: Picked, row: Record_ ): boolean {
  *
  * @param picked The action.
  * @param count  How many.
- * @param locale The page's language, such as fr-CA.
+ * @param locale The page's language, such as fr-CA; `written()`'s own, the page's, where none is given (the 1.14.0
+ *               audit's ADM-616).
  */
 export function counted(
 	picked: Picked,
 	count: number,
-	locale = document.documentElement.lang
+	locale?: string
 ): string {
 	return filled( picked.words.count, written( count, locale ) );
 }

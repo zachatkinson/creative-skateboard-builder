@@ -17,7 +17,8 @@
  *   Focus goes to the Add button, which is always there.
  * - **Each row's menu is named by its row,** "Actions for 8", where DataViews names every one "Actions": the mount
  *   names them as DataViews draws the rows (mount.ts, D-801).
- * - **A fixed set** (D-608) is only moved: its menu holds Move up and Move down, and it has no Add.
+ * - **A fixed set** (D-608) is only moved: each row has its own arrows, Move up and Move down, and no menu, and the
+ *   list has no Add (list-moves.ts, D-1063, D-4080).
  * - **A move is said** to a screen reader, as the Build tab's Slots say theirs: the row, named by what its first column
  *   shows, and its new place, in the list's own words from the server (Field::ordered(), #203).
  * - **A column shown by another** shows in the modal only while that column holds one of its values, and is emptied
@@ -30,12 +31,7 @@
  */
 import { Button, Snackbar } from '@wordpress/components';
 import { DataViews, type View } from '@wordpress/dataviews';
-import {
-	createElement,
-	useRef,
-	useState,
-	type FormEvent,
-} from '@wordpress/element';
+import { createElement, useRef } from '@wordpress/element';
 import type {
 	Data,
 	FieldDescription,
@@ -44,33 +40,27 @@ import type {
 	ListEdit,
 	Row,
 } from './describe';
-import { afterFrames } from './frames';
-import { KEY, rowActions, type Acts, type Item } from './list-actions';
-import { columnsOf, shapedOf, type Column } from './list-columns';
-import { checked, listModal, type Editing } from './list-modal';
-import { laidOut, listView } from './list-layout';
 import {
-	added,
-	cell,
-	emptyOf,
-	moved,
-	placed,
-	removed,
-	replaced,
-	restored,
-	type Speak,
-} from './rows';
-import { keptView, shownView, useNarrow } from './phone-view';
+	KEY,
+	rowActions,
+	rowArrows,
+	type Acts,
+	type Item,
+} from './list-actions';
+import { movesColumn, withMoves } from './list-moves';
+import { columnsOf, shapedOf, type Column } from './list-columns';
+import { listModal } from './list-modal';
+import { laidOut } from './list-layout';
+import { emptyOf, restored } from './rows';
+import { keptView, shownView } from './phone-view';
+import { actsOf, modalOf, useList } from './list-state';
 
 /** What DataForm gives a field's control. */
-type EditProps = {
+export type EditProps = {
 	data: Data;
 	onChange: ( edits: Partial< Data > ) => void;
 	validity?: { custom?: { message?: string } };
 };
-
-/** A row removed, which Undo puts back where it was. */
-type Removed = { row: Row; key: string; at: number };
 
 /**
  * A blank row: each column's empty value.
@@ -81,38 +71,6 @@ function blank( columns: FieldDescription[] ): Row {
 	return Object.fromEntries(
 		columns.map( ( column ) => [ column.id, emptyOf( column ) ] )
 	);
-}
-
-/**
- * Say a move to a screen reader, as the Build tab's Slots say theirs: the row, named by what its first column shows,
- * and its new place, in the list's own words (Field::ordered(), #203).
- *
- * @param list  The list.
- * @param rows  The rows before the move.
- * @param place The row's place before it.
- * @param by    One up (-1) or down (1).
- */
-function sayMove(
-	list: ListDescription,
-	rows: Row[],
-	place: number,
-	by: -1 | 1
-): void {
-	const speak = ( window as { wp?: { a11y?: { speak?: Speak } } } ).wp?.a11y
-		?.speak;
-	if ( undefined !== list.moved && undefined !== speak ) {
-		speak(
-			placed(
-				list.moved,
-				cell(
-					rows[ place ] as Row,
-					list.columns[ 0 ] as FieldDescription
-				),
-				place + by + 1,
-				rows.length
-			)
-		);
-	}
 }
 
 /**
@@ -209,12 +167,14 @@ function undoing( words: KitWords, closed: () => void, undone: () => void ) {
 }
 
 /**
- * The list's rows as DataViews' table, at a phone's width with the columns the list names for it (D-792).
+ * The list's rows as DataViews' table, at a phone's width with the columns the list names for it (D-792): an edited
+ * list's moves in each row's menu, a fixed set's arrows in a column of their own (list-moves.ts, #400, D-4080).
  *
  * @param list         The list.
+ * @param words        The kit's own words.
  * @param shaped       Its columns as the table shows them.
  * @param items        The rows, each with its key.
- * @param actions      The rows' actions.
+ * @param acts         What the rows' actions do.
  * @param shown        The view, and what keeps a change to it.
  * @param shown.view   The view.
  * @param shown.narrow Whether the screen is a phone's width.
@@ -222,22 +182,32 @@ function undoing( words: KitWords, closed: () => void, undone: () => void ) {
  */
 function table(
 	list: ListDescription,
+	words: KitWords,
 	shaped: Column[],
 	items: Item[],
-	actions: ReturnType< typeof rowActions >,
+	acts: Acts,
 	shown: { view: View; narrow: boolean; set: ( view: View ) => void }
 ) {
 	const { view, narrow, set } = shown;
+	const viewed = shownView( list.narrow, view, narrow );
 	return createElement(
 		DataViews< Item >,
 		{
-			view: shownView( list.narrow, view, narrow ),
+			view: list.fixed ? withMoves( viewed ) : viewed,
 			onChangeView: ( next: View ) =>
 				set( keptView( list.narrow, view, next, narrow ) ),
-			fields: shaped as never,
+			fields: ( list.fixed
+				? [
+						...shaped,
+						movesColumn(
+							words.moves,
+							rowArrows( list, words, acts )
+						),
+					]
+				: shaped ) as never,
 			data: items,
 			getItemId: ( item: Item ) => item[ KEY ],
-			actions: actions as never,
+			actions: rowActions( list, words, acts ) as never,
 			search: false,
 			paginationInfo: { totalItems: items.length, totalPages: 1 },
 			defaultLayouts: { table: {} },
@@ -245,159 +215,6 @@ function table(
 		},
 		createElement( DataViews.Layout )
 	);
-}
-
-/**
- * The list's state: its rows from DataForm's data and their keys, the view, the row the modal holds, why Done refused
- * it, the row removed, and the Add button; with what changes the rows, which posts them through DataForm's `onChange`.
- *
- * @param list     The list.
- * @param key      A new row's key.
- * @param data     DataForm's data.
- * @param onChange DataForm's `onChange`.
- */
-function useList(
-	list: ListDescription,
-	key: () => string,
-	data: Data,
-	onChange: EditProps[ 'onChange' ]
-) {
-	const rows = ( data[ list.id ] ?? [] ) as Row[];
-	const [ keys, setKeys ] = useState< string[] >( () => rows.map( key ) );
-	const [ view, setView ] = useState< View >( () => listView( list ) );
-	// At a phone's width, the columns the list names for it; a row's Edit shows the rest (D-792).
-	const narrow = useNarrow();
-	const [ editing, setEditing ] = useState< Editing | null >( null );
-	const [ clash, setClash ] = useState< string | null >( null );
-	const [ undo, setUndo ] = useState< Removed | null >( null );
-	const add = useRef< HTMLButtonElement >( null );
-	return {
-		rows,
-		keys,
-		view,
-		setView,
-		narrow,
-		editing,
-		setEditing,
-		clash,
-		setClash,
-		undo,
-		setUndo,
-		add,
-		// Two frames on, once the row's menu has closed and handed focus back to its button, which a removal takes away.
-		toAdd: () => afterFrames( 2, () => add.current?.focus() ),
-		change: ( next: Row[], nextKeys: string[] ) => {
-			setKeys( nextKeys );
-			setUndo( null );
-			onChange( { [ list.id ]: next } );
-		},
-	};
-}
-
-/** The list's state, as useList() gives it. */
-type Listed = ReturnType< typeof useList >;
-
-/**
- * What the rows' actions do: a move said to a screen reader, Edit opening the row in the modal, and Remove with its
- * Undo, focus going to Add.
- *
- * @param list  The list.
- * @param state The list's state.
- */
-function actsOf( list: ListDescription, state: Listed ): Acts {
-	const { rows, keys, change } = state;
-	return {
-		at: ( item: Item ) => keys.indexOf( item[ KEY ] ),
-		count: rows.length,
-		move: ( place, by ) => {
-			change( moved( rows, place, by ), moved( keys, place, by ) );
-			sayMove( list, rows, place, by );
-		},
-		edit: ( place ) =>
-			state.setEditing( { at: place, row: rows[ place ] as Row } ),
-		remove: ( place ) => {
-			change( removed( rows, place ), removed( keys, place ) );
-			state.setUndo( {
-				row: rows[ place ] as Row,
-				key: keys[ place ] as string,
-				at: place,
-			} );
-			state.toAdd();
-		},
-	};
-}
-
-/**
- * Done: the row kept, added or put in its place, and the modal closed; or the modal kept open, saying why it refused
- * the row.
- *
- * @param list  The list.
- * @param state The list's state.
- * @param key   A new row's key.
- * @param event The modal form's submit.
- * @param held  The row the modal holds.
- */
-function done(
-	list: ListDescription,
-	state: Listed,
-	key: () => string,
-	event: FormEvent< HTMLFormElement >,
-	held: Editing
-): void {
-	const { rows, keys, change } = state;
-	event.preventDefault();
-	const kept = checked( list, rows, held );
-	if ( 'refused' in kept ) {
-		state.setClash( kept.refused );
-		return;
-	}
-	state.setClash( null );
-	if ( null === held.at ) {
-		change(
-			added( rows, kept.row, list.max ),
-			added( keys, key(), list.max )
-		);
-	} else {
-		change( replaced( rows, held.at, kept.row ), keys );
-	}
-	state.setEditing( null );
-}
-
-/**
- * The modal, while it holds a row.
- *
- * @param list  The list.
- * @param words The kit's own words.
- * @param drawn The modal's columns, and its form.
- * @param state The list's state.
- * @param key   A new row's key.
- */
-function modalOf(
-	list: ListDescription,
-	words: KitWords,
-	drawn: Parameters< typeof listModal >[ 2 ],
-	state: Listed,
-	key: () => string
-) {
-	const { editing, setClash, setEditing } = state;
-	if ( null === editing ) {
-		return null;
-	}
-	return listModal( list, words, drawn, editing, state.clash, {
-		edited: ( edits ) => {
-			setClash( null );
-			setEditing( {
-				...editing,
-				row: { ...editing.row, ...edits } as Row,
-			} );
-		},
-		// Given the row the modal holds, so it is there only while the modal is.
-		done: ( event ) => done( list, state, key, event, editing ),
-		cancelled: () => {
-			setClash( null );
-			setEditing( null );
-		},
-	} );
 }
 
 /**
@@ -434,17 +251,11 @@ function control(
 				tabIndex: -1,
 			},
 			...labelled( list ),
-			table(
-				list,
-				drawn.shaped,
-				items,
-				rowActions( list, words, actsOf( list, state ) ),
-				{
-					view: state.view,
-					narrow: state.narrow,
-					set: state.setView,
-				}
-			),
+			table( list, words, drawn.shaped, items, actsOf( list, state ), {
+				view: state.view,
+				narrow: state.narrow,
+				set: state.setView,
+			} ),
 			undefined !== message && erred( list, message ),
 			! list.fixed &&
 				adding( list, rows.length >= list.max, state.add, () =>

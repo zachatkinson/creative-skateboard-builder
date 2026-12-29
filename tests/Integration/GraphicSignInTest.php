@@ -49,8 +49,7 @@ final class GraphicSignInTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		wp_set_current_user( 0 );
 		parent::tear_down();
 	}
@@ -70,6 +69,22 @@ final class GraphicSignInTest extends CartTestCase {
 		self::assertSame( GraphicOwner::session( 'ffffffffffffffffffffffffffffffff' )->key, $store->find( self::OTHER )?->owner, 'another visitor\'s stays theirs' );
 		self::assertNull( WC()->session->get( GraphicKeys::SESSION ), 'the token goes: nothing is left for it to own' );
 		self::assertSame( self::TOKENS[0], WC()->session->get( GraphicKeys::PLACED )[ $this->kit ]['token'] ?? null, 'the placement stays with the session' );
+	}
+
+	// ROT-S-7: a graphic the site would not move was left with a token let go, so the shopper could no longer place it.
+	public function test_a_graphic_the_site_will_not_move_stays_with_the_token_it_keeps(): void {
+		$shopper = self::factory()->user->create( array( 'role' => 'customer', 'user_email' => 'shopper+8@example.com' ) );
+		wp_set_current_user( $shopper );
+		$refuse = static fn( bool $empty, array $post ): bool => $empty || GraphicKeys::POST_TYPE === ( $post['post_type'] ?? '' );
+		add_filter( 'wp_insert_post_empty_content', $refuse, 10, 2 );
+		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			do_action( 'woocommerce_guest_session_to_user_id', 't_0123456789abcdef0123456789abc', (string) $shopper );
+		} finally {
+			remove_filter( 'wp_insert_post_empty_content', $refuse );
+		}
+		self::assertSame( GraphicOwner::session( self::VISITOR )->key, $this->service( GraphicStore::class )->find( self::TOKENS[0] )?->owner );
+		self::assertSame( self::VISITOR, WC()->session->get( GraphicKeys::SESSION ), 'the token stays, to carry them at the next sign-in' );
 	}
 
 	public function test_a_session_with_no_token_or_no_account_carries_nothing(): void {

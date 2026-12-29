@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
+use CreativeBranding\SkateboardBuilder\Support\PartTypes;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WP_Post;
 
@@ -25,11 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PartPosts {
 
 	/**
-	 * The post types a part has.
-	 */
-	private const array TYPES = array( 'product', 'product_variation' );
-
-	/**
 	 * The parts' posts, by ID, in the order asked, each ID once; an ID that is no part has none.
 	 *
 	 * @since 1.7.0
@@ -38,7 +35,7 @@ final class PartPosts {
 	 * @return array<int, WP_Post>
 	 */
 	public static function of( array $ids ): array {
-		$ids = array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
+		$ids = DistinctIds::of( $ids );
 		if ( array() === $ids ) {
 			return array();
 		}
@@ -47,7 +44,7 @@ final class PartPosts {
 		$parents = array();
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );
-			if ( $post instanceof WP_Post && in_array( $post->post_type, self::TYPES, true ) ) {
+			if ( $post instanceof WP_Post && in_array( $post->post_type, PartTypes::ALL, true ) ) {
 				$posts[ $id ] = $post;
 				if ( $post->post_parent > 0 ) {
 					$parents[] = $post->post_parent;

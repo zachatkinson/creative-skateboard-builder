@@ -9,7 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Service\AssemblyKeys;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
@@ -91,8 +93,8 @@ final class Cards {
 			),
 			GraphicTermFields::CARD => array(
 				'title' => __( 'Shoppers\' own graphics', 'creative-skateboard-builder' ),
-				'desc'  => __( 'How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose Your own graphic switch is on offers an upload, on a deck that takes one. A build that holds a shopper\'s graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it.', 'creative-skateboard-builder' ),
-				'help'  => /* translators: A card's help, 140 characters at most. */ __( 'Only a kit whose Your own graphic switch is on offers an upload. Staff approve a confirmed proof before it is printed.', 'creative-skateboard-builder' ),
+				'desc'  => sprintf( /* translators: %s: the Build tab's switch, Your own graphic. */ __( 'How big a graphic a shopper may upload, how many one shopper keeps, and how long each is kept. Only a kit whose "%s" switch is on offers an upload, on a deck that takes one. A build that holds a shopper\'s graphic goes to the cart once the shopper confirms its proof, and is printed once staff approve it.', 'creative-skateboard-builder' ), Switches::label( GraphicSwitch::KEY ) ),
+				'help'  => sprintf( /* translators: A card's help, 140 characters at most. %s: the Build tab's switch, Your own graphic. */ __( 'Only a kit whose "%s" switch is on offers an upload. Staff approve a confirmed proof before it is printed.', 'creative-skateboard-builder' ), Switches::label( GraphicSwitch::KEY ) ),
 				'terms' => array_keys( GraphicSettings::RANGES ),
 			),
 			PrintTermFields::CARD   => array(

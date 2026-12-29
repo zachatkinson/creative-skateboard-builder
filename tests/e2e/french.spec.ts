@@ -1,4 +1,5 @@
-import { builderFixture, threeKitAtWheels } from './support/fixture';
+import { atWheels } from './support/builds';
+import { builderFixture } from './support/fixture';
 import { clockTaken, holdState, pastLimit } from './support/state';
 import { withLook } from './support/look';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import { axe } from './support/axe';
 import { immersive } from './support/xr';
 import { uploadsCleared } from './support/uploads';
 import { withoutWebGL } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 
 /*
  * Milestone 9 (D-233, D-234): the builder in the French it ships, in the fr-ca project alone. The other specs run there
@@ -217,9 +218,11 @@ test.describe( 'The builder in French', () => {
 			name: /^Étape \d+ sur \d+\s:/,
 		} );
 		await expect( heading ).toHaveText( /^Étape 1 sur 7\s:\s/ );
-		await expect(
-			page.getByText( 'Votre montage' ).first()
-		).toBeAttached();
+		// Where the steps stand, in French. "Votre montage" was read here until 1.14.0, which only the review's hidden
+		// heading, "Vérifiez votre montage", said on this step (#413, D-4084).
+		await expect( page.locator( '.cbuild-progress' ) ).toContainText(
+			'étape en cours'
+		);
 		// The width first (D-241), in the shop's French.
 		await expect(
 			page.getByRole( 'group', {
@@ -294,11 +297,9 @@ test.describe( 'The builder in French', () => {
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'See it at real size is the store’s.' );
 		await immersive( page );
-		await page.goto( threeKitAtWheels() );
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here.'
-		);
+		// Asked before the page opens (D-3775, TJS-22).
+		await needsWebGL( page, 'the 3D view never shows' );
+		await page.goto( atWheels( builderFixture().three.page ) );
 		await page.getByRole( 'button', { name: 'Voir en 3D' } ).click();
 		const ar = page.getByRole( 'button', {
 			name: 'La voir en vraie grandeur',

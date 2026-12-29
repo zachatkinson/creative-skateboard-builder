@@ -13,6 +13,7 @@ import {
 	SRGBColorSpace,
 	type Texture,
 } from 'three';
+import type { PartFinish } from '../../types/state';
 import type { Laid } from './needs';
 import type { Slot } from './scene';
 
@@ -30,7 +31,10 @@ export interface Textures {
 	) => Texture | null;
 }
 
-/** The colours of a part with no texture, and of the parts that never have one. */
+/**
+ * The colours of a part with no texture, and of the parts that never have one. A truck's is raw metal's, as the server
+ * draws a raw truck (`Domain\Scene\PartColour::RAW`, which three-materials.test.ts holds it to; DOM-23).
+ */
 export const COLOURS = {
 	maple: '#dcbf8f',
 	grip: '#26272b',
@@ -44,8 +48,11 @@ export const COLOURS = {
 	ply: [ '#e7cf9f', '#c9a26a' ],
 } as const;
 
-/** A metal's finish, as the scene names it from the part's photo (D-1953). */
-export type Finish = 'raw' | 'black' | 'gold' | 'colour';
+/**
+ * A metal's finish, as the scene names it from the part's photo (D-1953): the generated type's, so a finish the server
+ * adds fails FINISHES' check (DOM-24).
+ */
+type Finish = NonNullable< PartFinish >;
 
 /**
  * How each finish is drawn (L1-8, D-1860): raw and gold as bright metal, black as a duller one, and a colour as paint
@@ -114,7 +121,7 @@ export function rgb( hex: string ): [ number, number, number ] {
  * near-white wheel stays under white where the room lights it most and shows its shading round the shoulder, where at
  * full strength it clipped to one flat white. The wheel's colour is still the server's.
  */
-export const URETHANE = { roughness: 0.42, light: 0.7 } as const;
+const URETHANE = { roughness: 0.42, light: 0.7 } as const;
 
 /**
  * A wheel's urethane material in its colour, roughness and share of the room's light as URETHANE has them: one that

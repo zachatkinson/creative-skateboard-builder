@@ -255,6 +255,24 @@ if ( ! function_exists( 'add_action' ) ) {
 		return true;
 	}
 }
+// The actions run, by hook, as a unit test sets them: none unless it does (Admin\BuilderHooks' task, D-4111).
+if ( ! function_exists( 'did_action' ) ) {
+	function did_action( string $hook_name ): int {
+		return (int) ( $GLOBALS['cbuild_test_did'][ $hook_name ] ?? 0 );
+	}
+}
+if ( ! function_exists( 'doing_action' ) ) {
+	function doing_action( ?string $hook_name = null ): bool {
+		return false;
+	}
+}
+// The filters added, by hook, for Admin\BuilderHooks' lists (#391): a test reads and clears them.
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+		$GLOBALS['cbuild_test_added_filters'][ $hook_name ][] = array( $callback, $priority, $accepted_args );
+		return true;
+	}
+}
 if ( ! function_exists( 'has_action' ) ) {
 	function has_action( string $hook_name, callable|false $callback = false ): bool|int {
 		foreach ( $GLOBALS['cbuild_test_actions'][ $hook_name ] ?? array() as [ $added, $priority ] ) {
@@ -264,6 +282,13 @@ if ( ! function_exists( 'has_action' ) ) {
 		}
 		return false;
 	}
+}
+// WooCommerce's Add to cart printers, named so has_action() can be asked of them: for Front\CartShown (#419).
+if ( ! function_exists( 'woocommerce_simple_add_to_cart' ) ) {
+	function woocommerce_simple_add_to_cart(): void {}
+}
+if ( ! function_exists( 'woocommerce_single_variation_add_to_cart_button' ) ) {
+	function woocommerce_single_variation_add_to_cart_button(): void {}
 }
 // Each priming of the posts' caches, kept, and each post's parent, which a test sets by ID: for Adapter\KeptPartFacts.
 if ( ! function_exists( '_prime_post_caches' ) ) {
@@ -509,6 +534,12 @@ if ( ! function_exists( 'remove_accents' ) ) {
 if ( ! function_exists( 'wc_get_product' ) ) {
 	function wc_get_product( mixed $product = false ): mixed {
 		return $GLOBALS['cbuild_test_wc_products'][ $product ] ?? false;
+	}
+}
+// WooCommerce's order by its ID: none unless a test puts one under its global, as the product's.
+if ( ! function_exists( 'wc_get_order' ) ) {
+	function wc_get_order( mixed $order = false ): mixed {
+		return $GLOBALS['cbuild_test_wc_orders'][ $order ] ?? false;
 	}
 }
 if ( ! function_exists( 'determine_locale' ) ) {

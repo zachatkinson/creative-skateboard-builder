@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Port\KitMeta;
 use WC_Order;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,6 +31,23 @@ final class OrdersList {
 	 * @since 0.8.0
 	 */
 	public const string COLUMN = 'cbuild_assembly';
+
+	/**
+	 * The shop's kits' IDs, once read in this request.
+	 *
+	 * @var list<int>|null
+	 */
+	private ?array $kitIds = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param KitMeta|null $kits The kits' stored data, for their IDs; none in a copy an earlier release's container
+	 *                           built, which loads each line's product as 1.13.0 did (D-208).
+	 */
+	public function __construct( private ?KitMeta $kits = null ) {}
 
 	/**
 	 * Add the Assembly column before the order's total, or at the end where there is no total.
@@ -73,7 +91,7 @@ final class OrdersList {
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
-		$reading = OrderLines::read( $order );
+		$reading = null === $this->kits ? OrderLines::read( $order ) : ( new LinesReader( $this->isKit( ... ) ) )->read( $order );
 		echo esc_html( WorkshopWords::column( count( $reading->builds ), $reading->toAssemble() ) );
 	}
 
@@ -117,5 +135,17 @@ final class OrdersList {
 			}
 		}
 		return array() === $picked ? $redirect : TicketPage::url( array_values( array_unique( $picked ) ) );
+	}
+
+	/**
+	 * Whether the product with this ID is a kit, by the kits' IDs, read once a request: the column asked each line's
+	 * product by loading it, so a page of orders loaded a product a line (the 1.14.0 rotation read's ROT-S-2). The IDs
+	 * hold kits in the bin too, as an order may have a kit since put there.
+	 *
+	 * @param int $product The product's ID.
+	 */
+	private function isKit( int $product ): bool {
+		$this->kitIds ??= null === $this->kits ? array() : $this->kits->ids();
+		return in_array( $product, $this->kitIds, true );
 	}
 }

@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
+use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
@@ -35,11 +36,6 @@ final class Rules {
 	private const int SPARE = 2;
 
 	/**
-	 * The rules a switch turns on, in order.
-	 */
-	private const array KEYS = array( 'r1', 'r2', 'r3', 'r4', 'r5', 'r6' );
-
-	/**
 	 * Constructor.
 	 *
 	 * @since 1.6.0
@@ -58,12 +54,12 @@ final class Rules {
 	 */
 	public function groups( array $document ): array {
 		$id     = Cards::IDS . '-rules';
-		$switch = fn( string $key ): array => $this->fields->field( $id . '-' . $key . '-enabled', Cards::FIELD . '[rules][' . $key . '][enabled]', self::name( $key ), 'checkbox', true === ( self::rule( $document, $key )['enabled'] ?? false ) ? '1' : '' );
+		$switch = fn( string $key ): array => $this->fields->field( $id . '-' . $key . '-enabled', Cards::FIELD . '[rules][' . $key . '][enabled]', self::name( $key ), 'checkbox', Cards::ticked( self::rule( $document, $key )['enabled'] ?? false ) );
 		$r6     = self::rule( $document, 'r6' );
 		$groups = array(
-			array( self::name( 'r1' ), 'r1', array( $switch( 'r1' ), ...$this->first( self::rule( $document, 'r1' ) ) ) ),
+			array( self::name( 'r1' ), 'r1', array( $switch( 'r1' ), ...$this->truckFields( self::rule( $document, 'r1' ) ) ) ),
 			array( self::name( 'r2' ), 'r2', array( $switch( 'r2' ) ) ),
-			array( self::name( 'r3' ), 'r3', array( $switch( 'r3' ), ...$this->third( self::rule( $document, 'r3' ) ) ) ),
+			array( self::name( 'r3' ), 'r3', array( $switch( 'r3' ), ...$this->clearanceFields( self::rule( $document, 'r3' ) ) ) ),
 			array( self::name( 'r4' ), 'r4', array( $switch( 'r4' ) ) ),
 			array( self::name( 'r5' ), 'r5', array( $switch( 'r5' ) ) ),
 			array(
@@ -71,7 +67,7 @@ final class Rules {
 				'r6',
 				array(
 					$switch( 'r6' ),
-					$this->fields->field( $id . '-r6-check_length', Cards::FIELD . '[rules][r6][check_length]', ControlLabels::rule( 'check_length' ), 'checkbox', true === ( $r6['check_length'] ?? false ) ? '1' : '' ),
+					$this->fields->field( $id . '-r6-check_length', Cards::FIELD . '[rules][r6][check_length]', ControlLabels::rule( 'check_length' ), 'checkbox', Cards::ticked( $r6['check_length'] ?? false ) ),
 				),
 			),
 			array(
@@ -103,19 +99,22 @@ final class Rules {
 	public static function form( array $document ): array {
 		$on     = 0;
 		$fields = array();
-		foreach ( self::KEYS as $key ) {
+		// The rules a switch turns on, in order: those a kit's rules document switches (DOM-11, ADM-204).
+		foreach ( RuleKeys::all() as $key ) {
 			$enabled  = true === ( self::rule( $document, $key )['enabled'] ?? false );
 			$on      += $enabled ? 1 : 0;
 			$fields[] = Cards::toggle( $key . '_on', 'rules.' . $key . '.enabled', self::name( $key ), $enabled ? '1' : '' );
 			$fields   = array( ...$fields, ...self::settings( $document, $key ) );
 		}
+		// The card holds each field built above, in their order, so none is named twice (the 1.14.0 audit's ADM-208).
+		$held     = array_map( static fn( Field $field ): string => $field->id, $fields );
 		$fields[] = Field::says(
 			'rules_said',
 			CardTitles::of( Codes::RULES ),
 			/* translators: 1: how many of the rules are checked. 2: how many rules there are, 6. */
-			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( self::KEYS ) ) )
+			sprintf( _n( '%1$s of %2$s rule checked', '%1$s of %2$s rules checked', $on, 'creative-skateboard-builder' ), number_format_i18n( $on ), number_format_i18n( count( RuleKeys::all() ) ) )
 		);
-		$card = Card::of( 'rules_card', CardTitles::of( Codes::RULES ), array( 'r1_on', 'r1_range', 'r1_fit', 'r1_warn', 'r2_on', 'r3_on', 'r3_low', 'r3_mid', 'r3_high', 'r3_risers', 'r4_on', 'r5_on', 'r6_on', 'r6_length' ) )
+		$card = Card::of( 'rules_card', CardTitles::of( Codes::RULES ), $held )
 			->help( /* translators: A card's help, under its heading, 140 characters at most. */ __( 'Quantities are always checked. Wheelbase and deck length change how a board turns, not whether it fits, so no rule checks them.', 'creative-skateboard-builder' ) )
 			->closed( 'rules_said' );
 		return array(
@@ -129,16 +128,18 @@ final class Rules {
 	 *
 	 * @since 1.6.0
 	 *
-	 * @param string $key The rule's key, r1 to r6.
+	 * @param string $key The rule's key, one of `RuleKeys::all()`.
 	 */
 	public static function name( string $key ): string {
 		return match ( $key ) {
-			'r1'    => __( 'Truck fits the deck\'s width', 'creative-skateboard-builder' ),
-			'r2'    => __( 'Mounting holes match', 'creative-skateboard-builder' ),
-			'r3'    => __( 'Wheels clear the trucks', 'creative-skateboard-builder' ),
-			'r4'    => __( 'Bolts are long enough', 'creative-skateboard-builder' ),
-			'r5'    => __( 'Bearings fit the wheels', 'creative-skateboard-builder' ),
-			default => __( 'Grip tape covers the deck', 'creative-skateboard-builder' ),
+			RuleId::R1->value => __( 'Truck fits the deck\'s width', 'creative-skateboard-builder' ),
+			RuleId::R2->value => __( 'Mounting holes match', 'creative-skateboard-builder' ),
+			RuleId::R3->value => __( 'Wheels clear the trucks', 'creative-skateboard-builder' ),
+			RuleId::R4->value => __( 'Bolts are long enough', 'creative-skateboard-builder' ),
+			RuleId::R5->value => __( 'Bearings fit the wheels', 'creative-skateboard-builder' ),
+			RuleId::R6->value => __( 'Grip tape covers the deck', 'creative-skateboard-builder' ),
+			// A rule this tab does not know yet is named by its key, not by another rule's name (D-4149).
+			default           => $key,
 		};
 	}
 
@@ -173,7 +174,7 @@ final class Rules {
 	 * @param array<mixed> $r1 The rule's settings.
 	 * @return list<array<string, mixed>>
 	 */
-	private function first( array $r1 ): array {
+	private function truckFields( array $r1 ): array {
 		$first = array();
 		foreach ( self::truck() as $field => [ , $help ] ) {
 			$first[] = $this->text( 'r1', $field, UnitLabel::of( ControlLabels::rule( $field ), Labels::sign( Unit::Inch ) ), $r1[ $field ] ?? '', $help );
@@ -204,7 +205,7 @@ final class Rules {
 	 * @param array<mixed> $r3 The rule's settings.
 	 * @return list<array<string, mixed>>
 	 */
-	private function third( array $r3 ): array {
+	private function clearanceFields( array $r3 ): array {
 		$limits = is_array( $r3['limits'] ?? null ) ? $r3['limits'] : array();
 		$third  = array(
 			$this->text( 'r3', 'limits.low', UnitLabel::of( ControlLabels::rule( 'limits.low' ), Labels::sign( Unit::Millimetre ) ), $limits['low'] ?? '', self::lowNote() ),

@@ -25,7 +25,9 @@ final class BuildPartsTest extends TestCase {
 			'wheels' => Builds::wheel( '54', 301 ),
 		);
 		$picks = BuildParts::picks( $parts );
-		self::assertEqualsCanonicalizing( array( 'deck', 'wheels' ), $picks->slots() );
+		// Picks::with() puts each new pick first, so the slots read last given first; the IDs keep the parts' order
+		// (the 1.14.0 audit's TDOM-D5).
+		self::assertSame( array( 'wheels', 'deck' ), $picks->slots() );
 		self::assertSame( $parts['deck'], $picks->part( 'deck' ) );
 		self::assertSame( $parts['wheels'], $picks->part( 'wheels' ) );
 		self::assertSame(

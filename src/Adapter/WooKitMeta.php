@@ -47,7 +47,7 @@ final class WooKitMeta implements KitMeta {
 	 * @return list<int>
 	 */
 	public static function live(): array {
-		return self::query( array( 'trash', 'auto-draft' ) );
+		return self::query( LiveStatuses::LEFT_OUT );
 	}
 
 	/**

@@ -244,12 +244,7 @@ abstract class CartTestCase extends IntegrationTestCase {
 	 * @param string $price Its price.
 	 */
 	protected static function looseProduct( string $name, string $price ): int {
-		$product = new \WC_Product_Simple();
-		$product->set_name( $name );
-		$product->set_status( 'publish' );
-		$product->set_regular_price( $price );
-		$product->save();
-		return $product->get_id();
+		return PlainProduct::of( $name, $price );
 	}
 
 	/**

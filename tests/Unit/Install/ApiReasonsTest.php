@@ -20,16 +20,44 @@ use PHPUnit\Framework\TestCase;
  */
 final class ApiReasonsTest extends TestCase {
 
-	public function test_each_reason_kept_for_the_previous_release_names_it(): void {
+
+	/**
+	 * The previous release, the last `tools/upgrade-releases.sh` lists.
+	 */
+	private static function previous(): string {
 		self::assertSame( 1, preg_match( "/^schemas='([^']+)'/m", (string) file_get_contents( SourceCode::path( 'tools/upgrade-releases.sh' ) ), $schemas ) );
 		$releases = array_map( static fn( string $pair ): string => explode( ':', $pair )[0], explode( ' ', $schemas[1] ) );
-		$previous = (string) end( $releases );
+		return (string) end( $releases );
+	}
+
+	public function test_each_reason_kept_for_the_previous_release_names_it(): void {
+		$previous = self::previous();
 		$stale    = array();
 		foreach ( SourceCode::files() as $file ) {
 			preg_match_all( '/@api The previous release\'s container pins it[^:]*: (\d+\.\d+\.\d+) calls/', (string) file_get_contents( SourceCode::path( $file ) ), $found );
 			foreach ( $found[1] as $version ) {
 				if ( $previous !== $version ) {
 					$stale[] = $file . ': ' . $version;
+				}
+			}
+		}
+		self::assertSame( array(), $stale, 'the previous release is ' . $previous );
+	}
+
+	// The 1.14.0 whole read's SRV-19 and SRV-94: a reason that cites the previous release's fixtures (its container's
+	// services, its members or its reaches) named only 1.6.0 or 1.9.0, though the fixtures are 1.13.0's. Such a reason
+	// names the previous release, whatever older ones it tells the history of.
+	public function test_each_reason_that_cites_the_previous_releases_fixtures_names_it(): void {
+		$previous = self::previous();
+		$stale    = array();
+		foreach ( SourceCode::files() as $file ) {
+			preg_match_all( '/@api (.+(?:\n\s*\*      .+)*)/', (string) file_get_contents( SourceCode::path( $file ) ), $reasons );
+			foreach ( $reasons[1] as $reason ) {
+				if ( 1 !== preg_match( '/services\.json|members\.json|reaches\.json|Previous(?:Container|Members|Reaches)Test/', $reason ) ) {
+					continue;
+				}
+				if ( ! str_contains( $reason, $previous . "'s" ) && ! str_contains( strtolower( $reason ), "the previous release's" ) ) {
+					$stale[] = $file . ': ' . strtok( $reason, "\n" );
 				}
 			}
 		}

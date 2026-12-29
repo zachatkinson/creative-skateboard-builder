@@ -29,6 +29,7 @@ import {
 import { buttons } from './form/buttons';
 import { writeWhereDrawn } from './form/inputs';
 import { describe } from './form/printed';
+import { KIT, SUMMARY } from './form/classes';
 
 /** What the modal is drawn from: the server's form and its words. */
 export type Adding = {
@@ -63,7 +64,7 @@ export function addingOf( page: Document = document ): Adding | null {
 			? null
 			: page.getElementById( link.getAttribute( 'href' )!.slice( 1 ) );
 	const form = section?.querySelector( 'form' );
-	const kit = form?.querySelector< HTMLElement >( '.cbuild-form' );
+	const kit = form?.querySelector< HTMLElement >( KIT );
 	const submit = form?.querySelector< HTMLInputElement >(
 		'input[type="submit"]'
 	);
@@ -73,7 +74,7 @@ export function addingOf( page: Document = document ): Adding | null {
 		! kit ||
 		! submit ||
 		! heading ||
-		null !== kit.querySelector( '.cbuild-form__summary' )
+		null !== kit.querySelector( SUMMARY )
 	) {
 		return null;
 	}

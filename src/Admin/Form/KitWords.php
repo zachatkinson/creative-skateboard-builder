@@ -27,7 +27,7 @@ final class KitWords {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, moveUpNamed: string, moveDownNamed: string, removed: string, undo: string, cancel: string, done: string}
+	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, moveUpNamed: string, moveDownNamed: string, moves: string, removed: string, undo: string, cancel: string, done: string}
 	 */
 	public static function list(): array {
 		return array(
@@ -40,6 +40,8 @@ final class KitWords {
 			'moveUpNamed'   => __( 'Move up %s', 'creative-skateboard-builder' ),
 			/* translators: %s: the words in a row's first column, such as a layer's slot. Names the row's arrow. */
 			'moveDownNamed' => __( 'Move down %s', 'creative-skateboard-builder' ),
+			// The heading of a fixed set's column of arrows (#400, D-4080).
+			'moves'         => __( 'Actions', 'creative-skateboard-builder' ),
 			'removed'       => __( 'Row removed.', 'creative-skateboard-builder' ),
 			'undo'          => __( 'Undo', 'creative-skateboard-builder' ),
 			'cancel'        => __( 'Cancel', 'creative-skateboard-builder' ),

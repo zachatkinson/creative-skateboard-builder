@@ -9,12 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
-use CreativeBranding\SkateboardBuilder\Service\GraphicRemoval;
-use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
@@ -22,22 +19,17 @@ use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedBuild;
 use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
-use CreativeBranding\SkateboardBuilder\Front\ShareCard;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
-use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuildCheck;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeComposedLayers;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemorySavedBuilds;
 use DateTimeImmutable;
@@ -74,9 +66,9 @@ final class MyBuildsViewEntryTest extends TestCase {
 		$files               = new InMemoryPictureFiles();
 		$state               = Answers::buildState( $kits );
 		$this->answers       = new FakeComposedLayers();
-		$this->pictures      = ( new ComposedPictures( $kits, $state, new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, new FakeQueue(), new FakeClock(), new FakeLogger() ) )->withLayers( $this->answers, $files );
+		$this->pictures      = Answers::pictures( $kits, $state, $layers, $files )->withLayers( $this->answers, $files );
 		$saved               = Answers::savedBuilds( new InMemorySavedBuilds(), $kits, new FakeMoney(), state: $state );
-		$this->view          = new MyBuildsView( $saved, $state, $kits, new FakeMoney(), new ShareCard( $this->pictures, new InMemoryPartCards() ), $this->pictures );
+		$this->view          = Answers::myBuildsView( $saved, $state, $kits, pictures: $this->pictures );
 		$this->check         = new SavedBuildCheck( $state, new FakeMoney() );
 	}
 
@@ -145,7 +137,7 @@ final class MyBuildsViewEntryTest extends TestCase {
 		$graphics->asking   = GraphicOwner::signedIn( 7 );
 		$graphics->add( new Graphic( $token, GraphicOwner::signedIn( 7 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
 		$graphics->add( new Graphic( str_repeat( 'd', 32 ), GraphicOwner::signedIn( 8 )->key, GraphicType::Png, 2400, 9600, 5, new DateTimeImmutable( '@1800000000' ), 0 ) );
-		$view  = $this->view->withGraphics( new OwnGraphics( $graphics, $graphics, $graphics, new GraphicRemoval( $graphics, $graphics, new FakeLogger() ) ) );
+		$view  = $this->view->withGraphics( KeptGraphics::own( $graphics ) );
 		$at    = new DateTimeImmutable( '2026-11-01' );
 		$photo = static fn( int $deck ): string => '<img deck=' . $deck . '>';
 		$kept  = static fn( string $kept ): SavedBuild => new SavedBuild( 'a0000000-0000-4000-8000-000000000001', 7, self::KIT, Shop::COMPLETE, true, 'Street', $at, $at, null, new SavedArt( $kept, '0,0,150000,0' ) );

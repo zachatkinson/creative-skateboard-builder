@@ -25,6 +25,7 @@ import { SLOTS, type Scene } from '../../assets/src/builder/three/scene';
 import { scene } from './support/scene';
 import { look, meshes, none } from './support/three-parts';
 
+// L1-8 (D-1953, D-1860): the bearings the build counts, in each wheel's two seats, in their photo's colour.
 describe( 'bearings', () => {
 	const bearing = ( group: Group | null ): Mesh[] =>
 		meshes( group ).filter( ( one ) => 'bearing' === one.name );
@@ -239,6 +240,18 @@ describe( 'bolts', () => {
 		);
 		const bare = { ...scene(), trucks: null };
 		expect( nuts( bare )[ 0 ]!.position.z ).toBeCloseTo(
+			top - 11 - BOLT.hex / 2,
+			6
+		);
+		// Risers picked with no trucks are not drawn (they take the baseplate's size), so the nut sits under the deck,
+		// not a riser's thickness below it with nothing there (the 1.14.0 audit's FRT-701).
+		const unheld = {
+			...scene(),
+			trucks: null,
+			risers: { part: 9, thickness: 6000 },
+			bolts: { ...scene().bolts!, length: 31750 },
+		};
+		expect( nuts( unheld )[ 0 ]!.position.z ).toBeCloseTo(
 			top - 11 - BOLT.hex / 2,
 			6
 		);

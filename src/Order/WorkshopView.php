@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @phpstan-type Spec array{label: string, value: string}
  * @phpstan-type Row array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<Spec>, ticket: list<Spec>}
- * @phpstan-type Board array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}
+ * @phpstan-type Board array{style: string, layers: list<array{slot: string, style: string, sizes: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}
  * @phpstan-type Graphic array{src: string, said: string}
  * @phpstan-type Shown array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<Row>, problems: list<string>, board: Board|null, graphic: Graphic|null, description: string, steps: list<string>}
  * @phpstan-type View array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<Shown>, assembles: bool}
@@ -263,13 +263,11 @@ final class WorkshopView {
 	 * @return Board|null
 	 */
 	private function board( OrderedBuild $build, ?PictureSettings $settings ): ?array {
-		$picks = Picks::none();
 		$parts = array();
 		foreach ( $build->picks as $slot => $pick ) {
 			$parts[ $slot ] = new Part( $pick->part, '', Specs::fromIndex( $pick->specs ), 0, true );
-			$picks          = $picks->with( $slot, $parts[ $slot ] );
 		}
-		$layout = Layout::of( $picks, $settings );
+		$layout = Layout::of( BuildParts::picks( $parts ), $settings );
 		return OrderBoard::placed( $this->renderer->render( $layout, $this->artwork->of( $layout, $parts ) ) );
 	}
 }

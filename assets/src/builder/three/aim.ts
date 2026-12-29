@@ -3,6 +3,7 @@
  * deck to fit.
  */
 import type { Place } from '../picture';
+import { DEGREE } from './shapes';
 
 /** The lens: a long one, so the board's proportions read true. */
 export const FOV = 30;
@@ -47,7 +48,7 @@ export function aim(
  * @param aspect The canvas's width over its height.
  */
 export function distance( length: number, aspect: number ): number {
-	const vertical = ( FOV * Math.PI ) / 180;
+	const vertical = FOV * DEGREE;
 	const across = 2 * Math.atan( Math.tan( vertical / 2 ) * aspect );
 	const fit = Math.min( vertical, across );
 	return ( ( length / 2 ) * 1.2 ) / Math.tan( fit / 2 );

@@ -2,6 +2,138 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.14.0] - 2026-12-29
+
+### Added
+
+- The state route's answer gains `view.step.shelf.width.nearest`, which `schema/state.json` describes: for a width listed with none in stock, the line above the nearest widths that have decks and those widths as the width question's buttons (#414, D-4092).
+- WooCommerce > Builder opens on an Overview (#391, D-4065): "Set up the builder", six steps ticked from the shop's state that the shop can hide for the site (`cbuild_setup_hidden`); four tiles for the graphics to approve, the Catalogue check, the kits and the decks that take a graphic; the oldest orders with a graphic waiting for staff; and the plugin's Site Health results. Server markup with no script, styled by `cbuild-overview`.
+- WooCommerce Home's "Things to do next" gains "Set up the skateboard builder", done when the Overview's list is, from the same reading of the shop, through WooCommerce's own task list (D-4066).
+- An order with a shopper's graphic waiting for staff carries `_cbuild_graphic_to_approve`, set at checkout and cleared by the review, and the migration `to_approve_1` marks the orders placed before (D-4070). The Orders list gains the view "Graphics to approve", at the query parameter `cbuild_to_approve`, with HPOS on or off, and the Products list lists the decks that take a graphic at the parameter `cbuild_takes_graphic`.
+
+### Changed
+
+- On a deck sold only with artwork, Add artwork to this board stands in for Add to cart and is drawn as the page's main action, as Add to cart is, with its words and hover, not as the theme's second button (#419, D-4122).
+- The Import screen and `wp cbuild specs import` say the parts a file leaves as they are, and once done the parts changed and those already as the file has them, in the same words: "4 parts would stay as they are", "90 parts were changed", "10 parts were already as the file has them".
+- In the graphic editor, Fill to edges is a quick icon button beside Turn left 90° and Turn right 90°, in view without opening Adjust, and the bare deck's note no longer sends the shopper into Adjust for it (#421, D-4123).
+- Spec tables moves to `admin.php?page=cbuild&tab=tables`; an address with `table` and no tab still opens the chart (D-4073).
+- WooCommerce > Settings > Builder's "Kits that set their own features" is a card shut until opened, listing only how each kit differs from the shop's defaults (D-4075).
+- The builder's styles' budget is 10,520 B, Zach's call for the stage at 200 % text (D-4108).
+- A complete added with the graphic of a deck already in the cart on its own, which takes that deck's line over, now says so: "The deck already in your cart is now part of this build." in WooCommerce's notices, by the plain form and by the Store API, and with the script in the builder's words once the add is done (#415, D-4077).
+- The deck step starts on "What width do you ride?" alone: its widths, All widths and "I don't know", which opens the sizing chart, the shoe-size table with the shoe-size and height pickers, as a dialog. Focus stays inside it, Escape closes it and focus comes back to "I don't know", and a width picked closes it. Without the script "I don't know" loads the step with the chart drawn open (#420, D-4124).
+- On the Settings tab with no script, each whole number's note says what the setting does, then its range, in one pattern; the requests-a-minute note said its range first (ADM-403).
+- The specs import's dry run in WP-CLI counts the rows it cannot read as the Import screen does (ADM-502).
+- CI's Lighthouse job says the runner's speed, Lighthouse's median benchmarkIndex, beside its medians, and a red on LCP or TBT on a runner under the floor of 2,500 is rerun by itself, at most twice a run, as the benchmarks and browser jobs on a slow runner are. A red on a runner at normal speed stays red (D-4198).
+
+### Deprecated
+
+- `Admin\Capability::held()`, `Admin\PartSpecs\Refusals` and `Service\Health::since()`, which no code of this release calls, wait for 1.15.0: 1.13.0's container still lists them, by the names its code calls on other objects (D-3899, D-3929). So do the members and classes 1.13.0's code still reaches or its container still lists, each noted where it is.
+
+### Removed
+
+- "Who's this board for?", with the bar's "For: … Change" line, the width question worded for a gift or a first board, and Help me choose drawn as a button for them (#420, D-4124, amending D-3803, D-3965, D-4036 and D-4091). The link key `cbuild[_for]` is read no more, the add's `cbuild[for]` is ignored, and no cart line or order is given `cbuild_for` or `_cbuild_line_for` (amending D-3891 and D-4010). An order placed on 1.13.0 keeps its `_cbuild_line_for`: the order screen hides it and the personal data export still lists it. The state route's `view.step.for`, `view.bar.for` and `view.guide.button` are gone, and `view.step.shelf.width.guide` gains `heading` and `close`. What 1.13.0's code reaches in the update's request stays until 1.15.0: `Front\BuilderView\ForQuestion`, `Front\BuilderView\WidthAsked`, `Front\BoardFor`, `Front\LinkAdded::boardFor()`, `Front\BuilderView\DeckStepLink::of()`'s second argument, `Front\BuildLink`'s `boardFor`, `Cart\BoardForHooks::sent()` and `::posted()`, and `Order\BoardForOrder`, each answering as for a link that says nothing. `Front\BoardFor::helped()`, which only 1.13.0's step reached, is removed.
+- `Admin\Form\Field`'s thirteen list methods (`listed()`, `words()`, `ordered()`, `distinct()`, `fixed()`, `carries()`, `range()`, `narrow()`, `titled()`, `headed()`, `figures()`, `linking()` and `compact()`), `Admin\Form\Rows::edits()` and `::table()`, which only they read, `Admin\BuildTab\Cards::kinds()` and `::slotLabel()`, and `Abilities\CatalogueCheckAbility::CATEGORY` and `::category()`: only 1.12.0's code called them (ADM-7, ADM-12, W6-10; D-3899, D-3920). The category is `Abilities\AbilityCategory::NAME`.
+
+### Fixed
+
+- On a step after the deck, a link that keeps "All widths" no longer shows each look in its smallest size: the card shows the size the build asks, as it does without it (D-4213).
+- In deck-alone mode the panel, the bar, the summary and the status region say the deck's own price, which Add this deck to cart charges, not its price as a part of a complete less the build discount; the summary shows no build discount, and the deck step's cards show their own prices with no "Included" or change under them (#401, D-4076).
+- In the deck step's artwork state the list's count, Show more and Show sold out are hidden with the other cards, and come back with Choose a different deck (#406, D-4090).
+- With risers too thin picked, the review's risers row and the cart's kit line say "Too thin for your wheels, which need ¼″", as the riser's card does, where they said the wheels' "Needs ¼″ risers with your trucks" (D-4117).
+- A background job that keeps parts' rows reads each part from the shop as it is at that moment, not as an earlier job in the same Action Scheduler batch left it in WordPress's runtime cache. A part put back in stock while a batch ran could be kept as sold out, and every visitor was then told it was (#416).
+- In a complete's flow, an upload placed on the deck step asks for the step's view again, as deck-alone mode does: the bar's arrival date counts the graphic's days, and the status region no longer asks for an upload, without Next or a reload. A move's answer that comes in after that view is drawn in the editor the view brings (#405).
+- In the graphic editor the shopper's later choice wins: Remove graphic and then a new image before the removal is answered places the new graphic, where its placement was sent with no graphic and lost; a move answered after a new image is placed no longer draws the old graphic; and a turn or a framing pressed while Remove graphic is on its way sends nothing. A refusal the plugin did not write, as WordPress's "No route was found", is said in the builder's own words (#402, D-4078, D-4079).
+- Under a theme that shortens animations for reduced motion, the graphic editor's form no longer moves down as the builder's script loads (D-4224).
+- On a touch screen, a graphic dragged with one finger is kept when a second finger touches the deck and lifts without moving (D-4215).
+- The graphic editor keeps what the shopper did while the view it asks for after an upload is on its way: a refusal stays on the screen, a placement the shop kept is not put back, and an upload chosen meanwhile keeps its progress (#418, D-4094).
+- A deck width with none in stock, reached by a link, offers the nearest widths that have decks, with their counts, as buttons, as Help me pick a width does for an empty width (#414, D-4092).
+- On the risers step, a riser too thin for the wheels says "Too thin for your wheels, which need ¼″", not the wheels' own "Needs ¼″ risers with your trucks" (W6 of the M24 walkthrough, D-4107).
+- A swap is checked with the whole build only once its own slot judges it fits, and a step's shelf takes the step's own judgement and size target, so a full shelf no longer judges each part twice (ROT-D-1, ROT-D-2; D-4127, D-4128).
+- A kept time that names no real time, such as 31 February, reads as none, and a shopper's graphic whose time does not read stays while an order holds it (ROT-D-5, D-4129).
+- The graphic editor's requests and the cart's Add to cart give up after 10 seconds and say so, so a request that never answers no longer holds the button (ROT-F-702, ROT-F-502; D-4130).
+- The graphic editor's refusals are said again when the same one repeats (ROT-F-703, D-4131).
+- Without the script, the error summary takes focus as the page loads where it stopped the shopper's move (the state's `view.errors.focus`, new), and the skip link no longer asks the server for the build again (ROT-F-402, ROT-F-501; D-4132, D-4133).
+- An image that arrives for a part already replaced in the 3D view is put on nothing, so AR exports once a pick (ROT-F-602, D-4134).
+- The lists' Add artwork button's accessible name starts with the words it shows (ROT-F-101, D-4135).
+- The review's link and name fields are bounded by 3:1 or more, a swipe on the proof's deck scrolls the review, and the graphic editor keeps its deck drawn at 320 px with the text at 200 % (ROT-F-704, ROT-F-401, ROT-F-701; D-4136 to D-4138).
+- A Save build that is refused goes back to the kit's review with the build, not to an empty My builds (ROT-F-201, D-4139).
+- A width chosen from the sizing chart's answer takes the keyboard's focus, where focus was left on the page (D-4223).
+- A screen reader hears "Help me pick a width"'s answer while the sizing chart is open: the chart has its own status, as the QR code's dialog does (D-4214).
+- At 200 % text on an upright phone, the picture's stage scrolls with the page and grows to hold its words and the whole board, where it stuck at the top with the board squeezed and Underside and Top cut in half (WCAG 1.4.4, 1.4.10; W3 of the M24 walkthrough, D-4108).
+- Once the graphic is turned, the editor says the width it covers across the deck, so turned a quarter and fitted it is said as 100 % of the deck's width, not the unturned 70 % (W1 of the M24 walkthrough, #411, D-4106).
+- A link that filters a step by a brand the shop has no name for lists the step's parts unfiltered, where it listed them narrowed with no Clear to undo it (D-4217).
+- A `cbuild_guided_start` answer whose wheels end below where they start no longer leaves the guided start with no ready build: the end is left out, so the wheels run from the start up (ROT-D-4).
+- A price, a shipping amount or a currency setting past what the plugin can add up (an amount too large to hold) is refused, where it gave a wrong amount: such a part is not offered, the cart keeps the shop's price and the shipping line names no amount (D-4211, D-4228).
+- A size of a thousand units or more is read back where it is named: the state route's `width`, the build link's size and width, and a plugin's answer to the guided start take up to six whole digits, as a part's specs do, where they took three, so a size the chips name is never refused (TDOM-B1).
+- A part a link brings that the kit cannot take is listed in the error summary with a link to its own step, not to the page shown (ROT-F-301).
+- A brand the shop has deleted, which has no name, is left out of the step's brand filter and the shelf's chips, where it showed as its slug (ROT-F-204).
+- Add to cart shows the builder busy only once the add has taken 300 ms, as a step's answer does, so a quick add no longer mutes the total (ROT-F-503).
+- The page keeps the control in use where it was after an answer on a theme that scrolls smoothly (ROT-F-504).
+- View in 3D takes focus at its press, and once the view has loaded leaves focus where the shopper has taken it meanwhile (ROT-F-505).
+- A 3D view that cannot be set up after its renderer is made gives the renderer back and opens again on the next press, and the `cbuild:3d-failed` event's reason for it is `error`, not `webgl` (ROT-F-603).
+- The 3D view frees its lighting's working memory once the lighting is made, and keeps only the 16 images that arrived last for parts that ask again (ROT-F-601, ROT-F-604).
+- A tap on the graphic editor's deck sends nothing, and an upload whose last byte has gone gives the shop 60 seconds to answer (ROT-F-708, ROT-F-707).
+- The start button reads a background with no alpha in either colour syntax as none (FRT-507).
+- The graphic editor and the proofs draw the bare deck in the same maple as the board picture and the 3D view (FRT-506, D-4225).
+- With Windows' contrast themes on, the shopper's graphic on the board picture and the editor's art keep their own colours (ROT-F-706).
+- When the builder's script never loads, the deck step no longer keeps empty room for the editor's controls after the wait (ROT-F-705).
+- An order's part pictures on the order screens and tickets ask for an image sized to each layer, not one size for all (FRT-512).
+- The Catalogue check no longer names the shop's own image host as another where the uploads address writes the scheme's port, such as `:443` (D-4148).
+- A table in the admin whose drawing fails gives the server's table back, as a form does (D-4155).
+- A guest's ordered graphic is listed in a personal data export with the order's number, as the shop numbers it (D-4152).
+- The Overview's list views and filters for the Orders and Products lists are added on admin screens alone, no longer on every REST request, and WooCommerce Home's task only where Home reads it, for a user who may manage the shop (D-4142, D-4143).
+- The Overview lists the plugin's Site Health results only to someone who may view Site Health (D-4144).
+- The Overview's count of steps done says "1 of 6 steps done" (D-4147).
+- The Overview's figures for the decks that take a graphic and for the kits set up are read the same way as the settings' (D-4162, D-4163).
+- In the cart, each build's Choose risers link is named by its build, as Edit build is, so two builds' links no longer read the same to a screen reader (ROT-S-3).
+- A shop that keeps its sessions through its own session handler now has a deleted build kept for Undo reported by the personal data eraser (ROT-S-1).
+- The orders list's Assembly column no longer loads each line's product to find a kit (ROT-S-2).
+- A write the spec index refuses is logged and tried again, where it counted as done (ROT-S-4).
+- In the list of spec charts, each chart's Edit button is named by its maker for a screen reader (ROT-A-201).
+- The builder's abilities answer a failure they did not expect with "could not answer just now" and log it once an hour by its kind, where they answered with the failure's own message and logged nothing (ROT-A-301).
+- Site Health's note on a data update that keeps failing says the last failure's message, where it said the logs held it, which they never did (ROT-A-501).
+- In the admin's lists, a short column heading is named by the words it shows, then the column's full name, so a voice user can say what they see (ROT-A-601).
+- A running import's progress sentence is a status, so a screen reader hears it change (ROT-A-602).
+- The Overview's tiles say each number inside its sentence, such as "2 orders wait for your review", show no number for a check that has not run or a shop with no kit, and name their links "List the kits" and "List the decks" (A-12, ROT-A-203).
+- The Overview's count of graphics to approve agrees with its table on the load that clears an order no line still holds (A-9).
+- The Catalogue check's notice no longer counts the parts kept out on purpose among its notes (ROT-A-202).
+- A part's chart choice says "Not set" when empty, as every other spec does (ROT-A-302).
+- The list of spec charts says the same when empty with or without its script (ROT-A-402).
+- The assembly tickets page keeps its heading and tools in its main landmark (ROT-A-401).
+- An expired form for a graphic's review, the name key or the assembly tickets has a link back (ROT-A-503).
+- Site Health names the site's own uploads folder where the composed pictures cannot be saved (ROT-A-502).
+- A failed read of the update manifest is one warning in WooCommerce's log, saying why (ROT-A-504).
+- On the Settings tab, "Kits that set their own features" is in a screen reader's list of headings (A-13).
+- A second Catalogue check link to a variation on the same product screen opens it, where it did nothing and moved focus later (ROT-A-603).
+- Site Health and the Catalogue check count failed background jobs to 100 in all, where three kinds of job were each counted to 100 and summed (ROT-S-9).
+- A build already in the cart whose assembly fee the shop's currency settings can no longer write stops the order, as adding it would be refused, where it was charged no fee (ROT-S-6).
+- A visitor's graphic the site would not move to the account they sign in to stays theirs to place, and is moved at their next sign-in, where it was left with no one who could place it (ROT-S-7).
+- An order email that another mail plugin may send shows no picture of the shopper's own graphic, where it showed a broken image (ROT-S-14).
+- A build can no longer be added to the cart with a part the shop marked out of stock while its stock count still showed some left; the cart now reads the part as the builder does (SRV-15).
+- A part's colour or attribute names, and the shipping note's place names, show as plain text where a shop's term or WooCommerce's name holds markup or an HTML5 entity such as `&apos;` (SRV-13).
+- The Catalogue check's and Site Health's sentences quote the "Read every part again" button by its own string, and the settings' and the part's help quote the "Your own graphic" switch by its label, so a translation of either reaches every sentence that names it (D-4150).
+- The Layer image field's caption writes the part's size as the site writes numbers, each length with its unit, not with the price's decimal separator (D-4157).
+- Two builds of one kit in the cart are named apart, "Complete skateboard (1 of 2)", in the line's name, Edit build and the remove control, in the Cart block and the classic cart, so a screen reader's list of links tells them apart. The line's "Build: 1 of 2" entry goes, as its name says it (#412, D-4083).
+- The Products list opened from the Overview's "Decks that take a graphic" names its filter: a view, "Decks that take a graphic", with its count, shown as the current one in place of All (#391, D-4112).
+- The artwork editor draws the deck the graphic leaves bare in maple, as the proof does, on any theme. On a dark theme it was near black (#408, D-4100).
+- After each move, scale, turn or fit in the artwork editor, a screen reader hears where the graphic now is, once: its width as a share of the deck's, its turn and how far it is from the centre (#411, D-4101).
+- The deck step with a graphic on the deck, and a deck bought alone: the editor's controls keep their room from the page's first paint, so nothing under them moves down as the script arrives. On a phone the print line, the legend and Remove graphic dropped about 500 px (#403, D-4081).
+- WooCommerce Home's "Things to do next" lists "Set up the skateboard builder". Home reads its task lists over the REST API, where the task was never added (#391, D-4111).
+- Under WooCommerce > Settings > Builder, the shut "Kits that set their own features" card is drawn as the cards above it: full width, its count beside its title and a chevron on the right (#391, D-4113).
+- A build the shop no longer sells, or can't price just now, says what to do next when the cart refuses it: start another build, or try again in a moment.
+- A chart's or an attribute's name of up to 190 letters in any alphabet saves, as the form allows; a name in Cyrillic or Greek was refused as too long at about half that.
+- A deck bought alone finds its size's variation through the shop's product data store, so a plugin that replaces the store is asked.
+- WooCommerce > Settings > Builder's Which source wins, and the Build tab's layers: each move is an arrow again, named by its row for a screen reader and in a tooltip, where it showed its full name as words, "Move down The maker's chart". The arrows show at a phone's width too, in place of a menu (#400, D-4080).
+- At 320 px with the text at 200 %, words break between words, in English and French: a card's name and price, the review's rows and the width help's table no longer break a letter or two a line, and Change is no longer drawn over the review's price. A card's picture gives way to its words, and each review row puts its price and Change on a line of their own (#404, D-4082).
+- An upload no longer deletes a graphic an order let go of, by a refusal or the order's end, while its order's line still names it: the graphic stays until its retention runs out. On the order, a refused line's box says how long the shop keeps the graphic and the date it goes, and says it again once the graphic is gone (#409, D-4096).
+- The review says "Check your build" once, in the step's heading: the hidden heading that said it again is gone, and the proof's heading sits under the step's with no level skipped (#413, D-4084).
+- The review says a part the engine warns of in its own words, as the step did: wheels that need risers with the trucks say "Needs ¼″ risers with your trucks" in place of "Fits", with a "Choose risers" link to the risers step. The cart's kit line says the same, with the same link (#410, D-4095).
+- The width help's focus tests read focus after a keyboard press, so they pass on the Mac's WebKit as on Linux's (#417, D-4085).
+
+### Security
+
+- The development build's domutils, which svgo reads through `@wordpress/scripts`, is pinned to 4.1 by an npm override (Dependabot alerts 18, 21 and 22). Nothing the plugin ships carries it (D-4064).
+
 ## [1.13.0] - 2026-12-22
 
 ### Added
@@ -2403,6 +2535,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.14.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.10.0...v1.11.0

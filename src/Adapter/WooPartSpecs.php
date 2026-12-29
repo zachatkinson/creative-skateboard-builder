@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartSpecs;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PartSpecsMeta;
+use CreativeBranding\SkateboardBuilder\Support\PartTypes;
 use CreativeBranding\SkateboardBuilder\Support\SpecsMeta;
 use WP_Query;
 
@@ -98,7 +99,7 @@ final class WooPartSpecs implements PartSpecs {
 		foreach ( array_chunk( $skus, self::SKUS ) as $chunk ) {
 			$query = new WP_Query(
 				array(
-					'post_type'      => array( 'product', 'product_variation' ),
+					'post_type'      => PartTypes::ALL,
 					'post_status'    => array_values( array_diff( array_keys( get_post_stati() ), array( 'trash' ) ) ),
 					'posts_per_page' => self::PAGE,
 					'orderby'        => 'ID',

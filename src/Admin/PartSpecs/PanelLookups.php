@@ -10,11 +10,13 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\PartSpecs;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\TakesSets;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Origin;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Reading;
+use CreativeBranding\SkateboardBuilder\Port\EveryKit;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Port\PartSlots;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Service\PartSlotsOf;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use WC_Product;
@@ -108,10 +110,10 @@ final class PanelLookups {
 	 */
 	public function slots( int $product ): array {
 		if ( ! isset( $this->slotted[ $product ] ) ) {
-			$kits          = $this->kits();
-			$this->slotted = $this->kits instanceof PartSlots
-				? array_replace( $this->slotted, $this->kits->slotsOfEach( self::page( $product ), ...$kits ) )
-				: array_replace( $this->slotted, array( $product => $this->kits->slotsOf( $product, ...$kits ) ) );
+			$kits = $this->kits();
+			// The page's parts in one go where the kits can, else this part alone (`PartSlotsOf::each()`, SRV-28).
+			$asked         = null === PartSlotsOf::kits( $this->kits ) ? array( $product ) : self::page( $product );
+			$this->slotted = array_replace( $this->slotted, PartSlotsOf::each( $this->kits, $asked, $kits ) );
 		}
 		return $this->slotted[ $product ] ?? array();
 	}
@@ -154,7 +156,7 @@ final class PanelLookups {
 	public function inSets( array $slots ): bool {
 		foreach ( $this->kits() as $kit ) {
 			foreach ( $kit->slots->all() as $slot ) {
-				if ( $slot->units > 1 && in_array( $slot->key, $slots, true ) ) {
+				if ( TakesSets::slot( $slot ) && in_array( $slot->key, $slots, true ) ) {
 					return true;
 				}
 			}
@@ -252,7 +254,7 @@ final class PanelLookups {
 	 * @return list<\CreativeBranding\SkateboardBuilder\Domain\Kit\Kit>
 	 */
 	private function kits(): array {
-		$this->read ??= array_column( $this->kits->all(), 'kit' );
+		$this->read ??= EveryKit::of( $this->kits );
 		return $this->read;
 	}
 }

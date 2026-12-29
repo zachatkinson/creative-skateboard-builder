@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Look\ChipGroup;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfLook;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Variant;
@@ -20,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BrandLabel;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
@@ -133,15 +135,9 @@ final class ShelfAnswer {
 		$sized  = SlotSize::spec( $slot )?->value;
 		$groups = array();
 		foreach ( $view->listing->groups as $group ) {
-			$chips = array();
-			foreach ( $group->chips as $chip ) {
-				$measure = $group->name === $sized ? ( $view->sizes[ $chip->value ] ?? null ) : null;
-				$chips[] = array(
-					'value'    => $chip->value,
-					'label'    => null === $measure ? ( $view->labels[ $group->name ][ $chip->value ] ?? $chip->value ) : $size( $measure )['text'],
-					'count'    => $chip->count,
-					'selected' => $chip->chosen,
-				);
+			$chips = self::chips( $view, $group, $sized, $size );
+			if ( array() === $chips ) {
+				continue;
 			}
 			$groups[] = array(
 				'name'  => $group->name,
@@ -155,6 +151,46 @@ final class ShelfAnswer {
 		}
 		return $groups;
 	}
+
+	/**
+	 * A group's chips, each named and with its count. A brand the shop has no name for is left out, not shown by its
+	 * slug (ROT-F-204), as the step's filters do.
+	 *
+	 * @param ShelfView                                             $view  The shelf and its names.
+	 * @param ChipGroup                                             $group The group.
+	 * @param string|null                                           $sized The slot's size spec, or null.
+	 * @param callable(Measure): array{value: string, text: string} $size  A size as the answer names it.
+	 * @return list<array{value: string, label: string, count: int, selected: bool}>
+	 */
+	private static function chips( ShelfView $view, ChipGroup $group, ?string $sized, callable $size ): array {
+		$chips = array();
+		foreach ( $group->chips as $chip ) {
+			$measure = $group->name === $sized ? ( $view->sizes[ $chip->value ] ?? null ) : null;
+			$label   = null === $measure ? self::named( $view, $group->name, $chip->value ) : $size( $measure )['text'];
+			if ( '' !== $label ) {
+				$chips[] = array(
+					'value'    => $chip->value,
+					'label'    => $label,
+					'count'    => $chip->count,
+					'selected' => $chip->chosen,
+				);
+			}
+		}
+		return $chips;
+	}
+
+	/**
+	 * A chip's name, as the shop names its value: a brand's name, or empty where the shop has none; any other
+	 * attribute's term, or the value itself. A brand's is `BrandLabel`'s rule.
+	 *
+	 * @param ShelfView $view  The shelf and its names.
+	 * @param string    $group The chip's group.
+	 * @param string    $value The chip's value.
+	 */
+	private static function named( ShelfView $view, string $group, string $value ): string {
+		return Shelf::BRAND === $group ? ( BrandLabel::of( $view->labels[ $group ] ?? array(), $value ) ?? '' ) : ( $view->labels[ $group ][ $value ] ?? $value );
+	}
+
 	/**
 	 * The sizes of the look the step's pick is of, where nothing in the build decides its size: each the part of
 	 * that size with the same choices as the pick, smallest first, for the radio group after the picked card (spec:

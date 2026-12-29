@@ -29,6 +29,7 @@ final class SpaceActionWords {
 	 * @since 1.13.0
 	 */
 	public static function action(): string {
+		/* translators: "Free space to keep" is the setting of that name; word it, and the settings' path, as they are there. */
 		return __( 'Free some space on the host, ask your host for more, or lower Free space to keep in WooCommerce > Settings > Builder, Shoppers\' own graphics.', 'creative-skateboard-builder' );
 	}
 }

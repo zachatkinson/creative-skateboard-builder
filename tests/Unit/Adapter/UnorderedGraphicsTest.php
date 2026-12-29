@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\UnorderedGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,9 @@ final class UnorderedGraphicsTest extends TestCase {
 			),
 			UnorderedGraphics::QUERY
 		);
-		$root = dirname( __DIR__, 3 );
+		// Read as code, so a comment naming the condition is not a reader (the 1.14.0 audit's TUNIT-15).
 		foreach ( array( 'src/Adapter/PostGraphics.php', 'tools/lane-reset.php' ) as $file ) {
-			$code = (string) file_get_contents( $root . '/' . $file );
+			$code = SourceCode::code( $file );
 			self::assertStringContainsString( 'UnorderedGraphics::QUERY', $code, $file . ' reads the condition from its home' );
 			self::assertDoesNotMatchRegularExpression( "/'post_parent'\\s*=>\\s*0\\b/", $code, $file . ' writes the condition again' );
 		}

@@ -22,6 +22,7 @@ final class PreviousCallsTest extends TestCase {
 
 	private const TARGET = 'Plug\\Sub\\Target';
 	private const OTHER  = 'Plug\\Other';
+	private const LONELY = 'Plug\\Lonely';
 
 	/**
 	 * The release's methods on each service before the narrowing: every one listed as graph.php's reflection lists it.
@@ -29,6 +30,7 @@ final class PreviousCallsTest extends TestCase {
 	private const LISTED = array(
 		self::TARGET => array( 'viaObject', 'viaNullsafe', 'viaAlias', 'viaCallback', 'viaArray', 'viaString', 'viaTemplate', 'viaVariableStatic', 'onThis', 'onThisNullsafe', 'onSelf', 'onStatic', 'onParent', 'selfNamed', 'viaVendor', 'neverCalled', '__invoke' ),
 		self::OTHER  => array( 'viaAlias', 'nothing' ),
+		self::LONELY => array( 'run', '__invoke' ),
 	);
 
 	/**
@@ -123,6 +125,7 @@ final class PreviousCallsTest extends TestCase {
 					}
 				}
 				PHP,
+			'src/Lonely.php'                  => "<?php\nnamespace Plug;\n\n// Named here, in Plug\\Lonely's own file, and in no other.\nfinal class Lonely {\n\tpublic function run(): void {\n\t\tLonely::class;\n\t}\n}\n",
 			'templates/view.php'              => "<p><?php echo \$view->viaTemplate(); ?></p>\n",
 			'vendor/lib/Library.php'          => "<?php\n\$x->viaVendor();\n\\Plug\\Sub\\Target::viaVendor();\n",
 		);
@@ -141,6 +144,21 @@ final class PreviousCallsTest extends TestCase {
 		self::assertSame( array(), $kept[ self::OTHER ], 'a static call through an alias keeps the method on that class alone' );
 	}
 
+	/**
+	 * A class the release names in no file but its own is no service its callbacks can ask for, so the list leaves it
+	 * off, and a later release may remove it: 1.13.0's list kept `GraphicRoom`, empty since D-3743, which its container
+	 * builds and nothing names, so every release's list would have kept it (the 1.14.0 audit's DOM-8, D-4119). It covers
+	 * names in code and in a string; a name only in a comment is no name.
+	 */
+	public function test_a_class_named_in_no_file_but_its_own_is_left_off_the_list(): void {
+		[ $code, $said, $written ] = $this->narrow( self::release() );
+		self::assertSame( 0, $code, $said );
+		$kept = (array) json_decode( $written, true );
+		self::assertArrayNotHasKey( self::LONELY, $kept );
+		self::assertArrayHasKey( self::TARGET, $kept, 'named through an alias' );
+		self::assertArrayHasKey( self::OTHER, $kept, 'named as Other::class' );
+	}
+
 	public function test_a_call_on_this_through_self_static_or_parent_by_the_class_itself_or_in_vendor_is_not_kept(): void {
 		[ , , $written ] = $this->narrow( self::release() );
 		$kept            = (array) json_decode( $written, true );
@@ -153,6 +171,53 @@ final class PreviousCallsTest extends TestCase {
 		[ , , $written ] = $this->narrow( self::release() );
 		self::assertSame( (string) json_encode( json_decode( $written, true ), JSON_PRETTY_PRINT ), $written );
 		self::assertStringEndsNotWith( "\n", $written );
+	}
+
+	/**
+	 * `npm run upgrade` holds the committed fixture to the list graph.php makes from the previous release's zip. The
+	 * fixture is kept as that release's publication made it, so it may still hold a class the narrowing now leaves off
+	 * (D-4119): the comparison narrows the fixture the same way first, and a fixture missing a service or a method, or
+	 * with a method's arguments changed, still fails it (D-4166). It does not cover upgrade.sh's call of the script.
+	 */
+	public function test_the_fixture_is_held_to_the_list_made_once_narrowed_the_same_way(): void {
+		[ $code, $said, $made ] = $this->narrow( self::release() );
+		self::assertSame( 0, $code, $said );
+		$full = array();
+		foreach ( self::LISTED as $class => $methods ) {
+			foreach ( $methods as $method ) {
+				$full[ $class ][ $method ] = array(
+					'needs' => 0,
+					'takes' => array(),
+				);
+			}
+		}
+		self::assertSame( array( 0, '' ), $this->same( $full, $made ), 'the release\'s own list, Plug\\Lonely still in it' );
+		self::assertSame( array( 0, '' ), $this->same( (array) json_decode( $made, true ), $made ), 'the narrowed list itself' );
+
+		$missing = $full;
+		unset( $missing[ self::OTHER ] );
+		self::assertSame( array( 1, self::OTHER . ' is in the list made and not in the fixture.' ), $this->same( $missing, $made ) );
+		$fewer = $full;
+		unset( $fewer[ self::TARGET ]['viaObject'] );
+		self::assertSame( array( 1, self::TARGET . '\'s methods differ.' ), $this->same( $fewer, $made ) );
+		$changed                                     = $full;
+		$changed[ self::TARGET ]['viaArray']['needs'] = 1;
+		self::assertSame( array( 1, self::TARGET . '\'s methods differ.' ), $this->same( $changed, $made ) );
+	}
+
+	/**
+	 * Runs `tools/upgrade/same-services.php` on the small release with this fixture and the list made.
+	 *
+	 * @param array<mixed> $fixture The fixture's services.
+	 * @param string       $made    The list made, as the tool wrote it.
+	 * @return array{0: int, 1: string} The exit code, and the first line it said when it failed.
+	 */
+	private function same( array $fixture, string $made ): array {
+		file_put_contents( $this->release . '/fixture.json', (string) json_encode( $fixture, JSON_PRETTY_PRINT ) );
+		file_put_contents( $this->release . '/made.json', $made );
+		$command = 'php ' . escapeshellarg( dirname( __DIR__, 3 ) . '/tools/upgrade/same-services.php' ) . ' ' . escapeshellarg( $this->release . '/source' ) . ' ' . escapeshellarg( $this->release . '/fixture.json' ) . ' ' . escapeshellarg( $this->release . '/made.json' ) . ' 2>&1';
+		exec( $command, $lines, $code );
+		return array( $code, 0 === $code ? '' : (string) ( $lines[0] ?? '' ) );
 	}
 
 	// D-1450: with a third argument it also writes each class of the release's own that its code builds with `new`
@@ -241,11 +306,11 @@ final class PreviousCallsTest extends TestCase {
 	}
 
 	// The committed fixture is the previous release's list as calls.php narrows it (`php tools/upgrade/calls.php <the
-	// release's folder> tests/Fixtures/previous-release/services.json`, D-1950), 1.12.0's since D-3789. Its BuildTab\Save
+	// release's folder> tests/Fixtures/previous-release/services.json`, D-1950), 1.13.0's since 1.13.0 was published. Its BuildTab\Save
 	// calls KitEditor::draft, its Builder calls reopened(), a name BuilderView has, and its cart hooks call
 	// BuildCart::consider; KitEditor::fieldOf, the delegate 1.7.0's split left for 1.6.0, is reached by none of its code,
 	// which calls KitEditor\Codes::fieldOf.
-	public function test_the_committed_fixture_keeps_what_1_12_0_calls_and_drops_what_it_never_reaches(): void {
+	public function test_the_committed_fixture_keeps_what_1_13_0_calls_and_drops_what_it_never_reaches(): void {
 		$known  = (array) json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/Fixtures/previous-release/services.json' ), true );
 		$editor = (array) $known['CreativeBranding\\SkateboardBuilder\\Service\\KitEditor'];
 		self::assertArrayHasKey( 'draft', $editor );

@@ -255,6 +255,18 @@ final class BuildLinesTest extends TestCase {
 		self::assertNull( $this->lines->mayResize( $key, 99 ) );
 	}
 
+	// The 1.14.0 whole read's SRV-15: the room read the counted stock and not whether the part is in stock, which
+	// `Part::covers()` asks first. A part the shop marks out of stock, its count still at 5, allows no build.
+	public function test_a_part_out_of_stock_with_its_count_left_allows_no_build(): void {
+		$key                  = $this->build( 1 );
+		$this->kits->now[103] = Shop::priced( Shop::parts()['deck'][2], 7000, false, 5 );
+		self::assertSame( 0, $this->lines->limit( $key ) );
+		self::assertSame( array( array( 'part_short', 'deck', 103 ) ), self::problems( $this->lines->mayResize( $key, 1 ) ) );
+		// And the parts after it are still read: wheels the shop has one set of are short for two builds too.
+		$this->kits->now[302] = Shop::priced( Shop::parts()['wheels'][1], 3200, true, 1 );
+		self::assertSame( array( array( 'part_short', 'deck', 103 ), array( 'part_short', 'wheels', 302 ) ), self::problems( $this->lines->mayResize( $key, 2 ) ) );
+	}
+
 	public function test_a_part_in_two_slots_is_counted_in_both(): void {
 		// The fixture shop's grip slot is given the bolts as well, and a build takes them in both.
 		$bolts                                      = Shop::priced( Shop::parts()['hardware'][0], 400, true, 7 );

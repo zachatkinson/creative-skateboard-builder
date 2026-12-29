@@ -69,7 +69,10 @@ describe( 'steady', () => {
 		const picked = radio();
 		steady( () => picked.moves() );
 		drawn();
-		expect( window.scrollBy ).toHaveBeenCalledWith( 0, 300 );
+		expect( window.scrollBy ).toHaveBeenCalledWith( {
+			top: 300,
+			behavior: 'instant',
+		} );
 	} );
 
 	it( 'holds it where focus stays outside the builder, or the view focuses the control held', () => {
@@ -78,7 +81,10 @@ describe( 'steady', () => {
 		document.getElementById( 'outside' )?.focus();
 		steady( () => picked.moves() );
 		drawn();
-		expect( window.scrollBy ).toHaveBeenCalledWith( 0, 300 );
+		expect( window.scrollBy ).toHaveBeenCalledWith( {
+			top: 300,
+			behavior: 'instant',
+		} );
 
 		vi.mocked( window.scrollBy ).mockClear();
 		builder();
@@ -88,6 +94,9 @@ describe( 'steady', () => {
 			again.focus();
 		} );
 		drawn();
-		expect( window.scrollBy ).toHaveBeenCalledWith( 0, 300 );
+		expect( window.scrollBy ).toHaveBeenCalledWith( {
+			top: 300,
+			behavior: 'instant',
+		} );
 	} );
 } );

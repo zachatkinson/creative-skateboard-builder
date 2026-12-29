@@ -62,7 +62,7 @@ function itemLink( link: string | undefined ) {
  * @param table  The table.
  * @param fields Its fields.
  */
-export function shortened(
+function shortened(
 	table: TableDescription,
 	fields: Field< Record_ >[]
 ): Field< Record_ >[] {

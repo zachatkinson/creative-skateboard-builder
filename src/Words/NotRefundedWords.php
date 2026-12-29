@@ -31,11 +31,6 @@ final class NotRefundedWords {
 	 * @param string $said What WooCommerce or the payment method said, or empty.
 	 */
 	public static function note( string $said ): string {
-		$failed = __( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting.', 'creative-skateboard-builder' );
-		if ( '' === $said ) {
-			return $failed;
-		}
-		/* translators: %s: what WooCommerce said. */
-		return ListWords::sentences( $failed, sprintf( __( 'It said: %s', 'creative-skateboard-builder' ), $said ) );
+		return SaidAfter::of( __( 'WooCommerce couldn\'t refund the deck, so the graphic is still waiting.', 'creative-skateboard-builder' ), $said );
 	}
 }

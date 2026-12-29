@@ -29,20 +29,6 @@
 	margin: 0;
 }
 
-:where(
-	.cbuild-graphic__lead,
-	.cbuild-graphic__rights,
-	.cbuild-graphic__sharp,
-	.cbuild-graphic__drop,
-	.cbuild-graphic__chosen,
-	.cbuild-graphic__resolution,
-	.cbuild-graphic__safe,
-	.cbuild-graphic__refused,
-	.cbuild-graphic__next
-) {
-	margin: 0;
-}
-
 /* A grid at the builder's weight: Storefront's reset, `section { display: block }`, outweighed the bare `:where()`, so
    there alone the editor lost its gap and its pieces' margins collapsed, and the room held from the press, a grid, was
    14 px taller than the editor the answer drew: the footer rose under the screen as it came (#335, D-3275). */
@@ -72,8 +58,9 @@
 	display: none;
 }
 
-/* The controls' rows, apart as the editor's other pieces are; hidden until the script runs. Adjust's too (#377). */
-:where(.cbuild-graphic__controls:not([hidden]), .cbuild-graphic__adjust[open]) {
+/* The controls' rows, apart as the editor's other pieces are, their room kept from the first paint (#403); `.cbuild
+   [hidden]` hides them until the script runs. Adjust's too (#377). */
+:where(.cbuild-graphic__controls, .cbuild-graphic__adjust[open]) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
 }
@@ -156,6 +143,21 @@
 	align-items: start;
 }
 
+/* Where the builder is under 15rem, as at 320 px with the text at 200 %, where 10rem of side left the deck no room,
+   the editor is one column, the side under the deck (WCAG 1.4.10; ROT-F-701, D-4138). At the text's own size the
+   deck stays beside its side, so its width, and the room the page keeps for it, are as the server drew them (#403). */
+@container cbuild (width < 15rem) {
+	.cbuild-graphic__editor {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* The editor's deck, its first child, takes every touch, for the drag; the proofs, which nothing moves, scroll the
+   page (ROT-F-401, D-4137). */
+:where(.cbuild-graphic__editor > :first-child) {
+	touch-action: none;
+}
+
 :where(.cbuild-graphic__side) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
@@ -214,19 +216,42 @@
 	".cbuild-graphic__hint-fine"
 );
 
-/* The file field's button is drawn as a chip, as Upload is (the 1.9.0 walkthrough's D-13, D-2266). */
-.cbuild .cbuild-graphic__file::file-selector-button {
-	@include cbuild-chip-look;
-}
-
-.cbuild .cbuild-graphic__file:hover::file-selector-button {
-	border-color: var(--cbuild-text);
-}
+// The file field's button is drawn as a chip, as Upload is, in _buttons.scss's list with the chips (D-13, D-2266).
 
 /* With the script, the upload is a drop zone around its field, a tile, its line the text's while a file is dragged over
    it (#390, D-3826). */
 :where(.cbuild-graphic__zone) {
 	@include cbuild-tile;
+}
+
+/* A page that will run the script keeps, from its first paint, the room of what the script shows: the controls and the
+   drop line held unseen, the drop zone's tile drawn and Upload out of the flow, so the store's showing them moves
+   nothing under them. They were 451 to 475 px tall on a phone, and the print line, the legend and Remove graphic moved
+   down by as much (#403). Without the script, scripting is none and none of it is drawn. Should the script never come,
+   the room is held for the same wait as Upload's and no longer, so no blank stays where the form is (ROT-F-705). */
+@media (scripting: enabled) {
+	.cbuild:not([data-ready])
+		:is(.cbuild-graphic__controls, .cbuild-graphic__drop)[hidden] {
+		display: grid;
+		max-block-size: 0;
+		visibility: hidden;
+		// Unclipped while the wait lasts, so the room is held; at its end, none (ROT-F-705). A delay, not a duration, as
+		// a theme's reduced-motion reset shortens durations alone (RR-J-4): the run reversed fills its start, unclipped,
+		// before it, and its end, the rule's own, after.
+		animation: cbuild-unclip 0s $settle reverse both;
+	}
+
+	.cbuild:not([data-ready]) .cbuild-graphic__upload {
+		@include cbuild-tile;
+	}
+
+	/* Upload, which the store hides, out of the flow and unseen, and back after 4 s should the script never come, as
+	   the other no-script submits are (#107, _filters.scss). */
+	.cbuild:not([data-ready]) .cbuild-graphic__send {
+		position: absolute;
+		visibility: hidden;
+		animation: cbuild-submit-back 0s $settle forwards;
+	}
 }
 
 :where(.cbuild-graphic__over) {

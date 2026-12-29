@@ -27,6 +27,7 @@ final class NoGraphicDeckWords {
 	 * @since 1.10.0
 	 */
 	public static function line(): string {
+		/* translators: "Takes your own graphic" is the box of that name in a deck's Part specs; word it as the box is. */
 		return __( 'No deck takes a shopper\'s own graphic yet. Tick Takes your own graphic in a blank deck\'s Part specs to offer one.', 'creative-skateboard-builder' );
 	}
 }

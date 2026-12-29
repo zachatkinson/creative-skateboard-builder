@@ -9,9 +9,11 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\JudgedSize;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShelfSearch;
@@ -102,7 +104,7 @@ final class StepShelf {
 		$ask                                  = $this->ask( $state, $query, $current, $text, $ids );
 		$width                                = null === $ask->width ? '' : SizeName::of( $ask->width );
 		// In the shop's Recommended order (D-661), read on each listing, so a change shows on the next.
-		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
+		$listing = ( new Shelf( $this->sizes, $this->settings->terms()->recommendedOrder, new JudgedSize( $this->fit->engine ) ) )->of( $state->kit, $slot, $build, $offered, $current->picked, $current->leads, $shelved, $ask );
 		$named   = array();
 		foreach ( $listing->groups as $group ) {
 			if ( isset( $labels[ $group->name ] ) && Shelf::BRAND !== $group->name ) {
@@ -120,17 +122,12 @@ final class StepShelf {
 	 */
 	private static function current( State $state ): array {
 		$current = null;
-		$build   = Picks::none();
 		foreach ( $state->steps as $step ) {
 			if ( $step->slot->key === $state->step ) {
 				$current = $step;
 			}
-			$counts = $step->counted();
-			if ( null !== $counts ) {
-				$build = $build->with( $step->slot->key, $counts->part );
-			}
 		}
-		return array( $current, $build );
+		return array( $current, BuildParts::picks( $state->counted() ) );
 	}
 
 	/**

@@ -59,9 +59,6 @@ trait RendersTheBuilder {
 		unset( $_GET[ BuildLink::PARAM ], $GLOBALS['product'] );
 		remove_all_filters( 'cbuild_part_classes' );
 		remove_all_filters( 'cbuild_builder_url' );
-		foreach ( (array) glob( wp_get_upload_dir()['basedir'] . '/creative-skateboard-builder/layers/*' ) as $file ) {
-			wp_delete_file( (string) $file );
-		}
 		wp_dequeue_style( CartAssets::HANDLE );
 		wp_dequeue_style( BuilderPage::STYLE );
 		parent::tear_down();

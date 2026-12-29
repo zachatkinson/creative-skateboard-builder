@@ -73,8 +73,8 @@ final class SpecsFields {
 		if ( null !== $layer ) {
 			// The Picture, a card of the kit's like the groups, its thumbnail and buttons as the server drew them, since
 			// the Media Library's modal is WordPress's own (the admin styling research's Should 6, D-1066).
-			$fields[] = Field::drawn( 'picture', __( 'Picture', 'creative-skateboard-builder' ), $layer['id'] . '-picture' );
-			$card     = Card::of( 'picture', __( 'Picture', 'creative-skateboard-builder' ), array( 'picture' ) );
+			$fields[] = Field::drawn( 'picture', CardNames::picture(), $layer['id'] . '-picture' );
+			$card     = Card::of( 'picture', CardNames::picture(), array( 'picture' ) );
 			$cards[]  = $layer['open'] ? $card : $card->closed( '' );
 		}
 		return Form::of( $id, $fields, $cards )->failed( $errors )->listedByHost();

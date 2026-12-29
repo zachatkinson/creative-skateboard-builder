@@ -1,0 +1,141 @@
+{
+	"listed": {
+		"id": "sizes",
+		"name": "cbuild_rows",
+		"label": "Sizes",
+		"type": "rows",
+		"value": "",
+		"columns": [
+			{
+				"id": "size",
+				"name": "[size]",
+				"label": "Size",
+				"type": "text",
+				"value": ""
+			},
+			{
+				"id": "from",
+				"name": "[from]",
+				"label": "From",
+				"type": "number",
+				"value": ""
+			},
+			{
+				"id": "to",
+				"name": "[to]",
+				"label": "To",
+				"type": "number",
+				"value": ""
+			},
+			{
+				"id": "note",
+				"name": "[note]",
+				"label": "Note",
+				"type": "text",
+				"value": ""
+			}
+		],
+		"rows": [
+			{
+				"size": "8",
+				"from": "8",
+				"to": "8.25",
+				"note": "Narrow"
+			},
+			{
+				"size": "9",
+				"from": "",
+				"to": "",
+				"note": ""
+			}
+		],
+		"max": 10,
+		"carried": [ "note" ],
+		"range": {
+			"id": "span",
+			"label": "Span",
+			"from": "from",
+			"to": "to",
+			"message": "Ends before it starts.",
+			"words": {
+				"both": "%1$s to %2$s",
+				"from": "From %s",
+				"to": "Up to %s"
+			},
+			"separator": ","
+		},
+		"ordered": true,
+		"words": {
+			"add": "Add",
+			"edit": "Edit",
+			"empty": "None yet.",
+			"full": "Full."
+		},
+		"distinct": {
+			"columns": [ "size" ],
+			"message": "Twice."
+		},
+		"moved": "Moved.",
+		"fixed": true,
+		"titled": {
+			"title": "size"
+		},
+		"headed": {
+			"size": "Size"
+		},
+		"figures": [ "span" ],
+		"linking": [ "size" ],
+		"compact": true,
+		"narrow": {
+			"title": "size",
+			"columns": [ "span" ]
+		}
+	},
+	"ordered": {
+		"id": "guide",
+		"name": "cbuild[guide]",
+		"label": "Guide",
+		"type": "rows",
+		"value": "",
+		"columns": [
+			{
+				"id": "size",
+				"name": "[size]",
+				"label": "Size",
+				"type": "text",
+				"value": ""
+			},
+			{
+				"id": "from",
+				"name": "[from]",
+				"label": "From",
+				"type": "number",
+				"value": ""
+			},
+			{
+				"id": "to",
+				"name": "[to]",
+				"label": "To",
+				"type": "number",
+				"value": ""
+			},
+			{
+				"id": "note",
+				"name": "[note]",
+				"label": "Note",
+				"type": "text",
+				"value": ""
+			}
+		],
+		"rows": [],
+		"max": 3,
+		"ordered": true,
+		"moved": "Moved.",
+		"words": {
+			"add": "",
+			"edit": "",
+			"empty": "None.",
+			"full": ""
+		}
+	}
+}

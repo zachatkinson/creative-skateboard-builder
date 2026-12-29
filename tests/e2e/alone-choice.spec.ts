@@ -5,6 +5,7 @@
  * trucks with the art kept, and Back reaches the deck. With and without the script, and in every language the
  * projects run.
  */
+import type { Page } from '@playwright/test';
 import { builderReady, expect, test } from './support/test';
 import {
 	axeInView,
@@ -15,10 +16,76 @@ import {
 import { graphicsRemoved } from './support/uploads';
 import { png } from './support/png';
 import { tab } from './support/keys';
+import { php, phpValue } from './support/php';
+import { addedToCart } from './support/cart';
 
 clearUploads();
 
 const DECK = 'builder-test-deck-8-0';
+
+/**
+ * The deck's page's Add artwork to this board, a graphic that prints sharp placed, the proof's boxes ticked, and Add
+ * this deck to cart pressed, once the page has read what is shown before it.
+ *
+ * @param page              The page.
+ * @param javaScriptEnabled Whether the project runs the script.
+ * @param shown             What to read on the builder before the add.
+ */
+async function addedAlone(
+	page: Page,
+	javaScriptEnabled: boolean | undefined,
+	shown: () => Promise< void > = async () => {}
+): Promise< void > {
+	await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
+	await page.locator( '.cbuild-start__link' ).click();
+	await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
+	await builderReady( page );
+	// One that prints sharp: the fixtures are too small, and the cart refuses them (D-3300).
+	const editor = page.locator( '#cbuild-graphic' );
+	// The upload answered, and with the script placed by Fit to deck, before the panel is looked for: the server
+	// reads 13 megapixels, longer than an expectation's 5 s on a slow runner, while the editor says it is uploading.
+	const answered = page.waitForResponse(
+		( answer ) =>
+			'POST' === answer.request().method() &&
+			( /\/graphics(\?|$)/.test( answer.url() ) ||
+				answer.request().isNavigationRequest() )
+	);
+	const fitted =
+		false === javaScriptEnabled
+			? null
+			: page.waitForResponse(
+					( answer ) =>
+						answer.url().includes( '/placement' ) &&
+						( answer.request().postData() ?? '' ).includes(
+							'"frame":"fit"'
+						)
+				);
+	await editor.locator( 'input[type=file]' ).setInputFiles( {
+		name: 'sharp.png',
+		mimeType: 'image/png',
+		buffer: png( 1800, 7200 ),
+	} );
+	if ( false === javaScriptEnabled ) {
+		await editor
+			.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
+			.click();
+	}
+	await answered;
+	await fitted;
+	const form = page.locator( '.cbuild-alone form.cbuild-alone__form' );
+	await expect( form ).toBeVisible();
+	for ( const check of await form
+		.locator( '.cbuild-proof__check:visible input' )
+		.all() ) {
+		await check.check();
+	}
+	await shown();
+	// The page the add answers with, loaded: the server has added the deck before it answers. The load state alone
+	// was the page's own, already loaded, where the engine had not yet begun the form's navigation (WebKit).
+	const left = page.url();
+	await form.locator( 'button[type="submit"]' ).click();
+	await page.waitForURL( ( url ) => url.href !== left );
+}
 
 test.describe( 'A deck bought alone (#374)', () => {
 	test.afterEach( () => graphicsRemoved() );
@@ -173,60 +240,141 @@ test.describe( 'A deck bought alone (#374)', () => {
 		page,
 		javaScriptEnabled,
 	} ) => {
-		await page.goto( `/?p=${ fixture().parts[ DECK ] }` );
-		await page.locator( '.cbuild-start__link' ).click();
-		await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
-		await builderReady( page );
-		// One that prints sharp: the fixtures are too small, and the cart refuses them (D-3300).
-		const editor = page.locator( '#cbuild-graphic' );
-		// The upload answered, and with the script placed by Fit to deck, before the panel is looked for: the server
-		// reads 13 megapixels, longer than an expectation's 5 s on a slow runner, while the editor says it is uploading.
-		const answered = page.waitForResponse(
-			( answer ) =>
-				'POST' === answer.request().method() &&
-				( /\/graphics(\?|$)/.test( answer.url() ) ||
-					answer.request().isNavigationRequest() )
-		);
-		const fitted =
-			false === javaScriptEnabled
-				? null
-				: page.waitForResponse(
-						( answer ) =>
-							answer.url().includes( '/placement' ) &&
-							( answer.request().postData() ?? '' ).includes(
-								'"frame":"fit"'
-							)
-					);
-		await editor.locator( 'input[type=file]' ).setInputFiles( {
-			name: 'sharp.png',
-			mimeType: 'image/png',
-			buffer: png( 1800, 7200 ),
-		} );
-		if ( false === javaScriptEnabled ) {
-			await editor
-				.getByRole( 'button', { name: /^(Upload|Téléverser)$/ } )
-				.click();
-		}
-		await answered;
-		await fitted;
-		const form = page.locator( '.cbuild-alone form.cbuild-alone__form' );
-		await expect( form ).toBeVisible();
-		for ( const check of await form
-			.locator( '.cbuild-proof__check:visible input' )
-			.all() ) {
-			await check.check();
-		}
-		// The page the add answers with, loaded: the server has added the deck before it answers. The load state alone
-		// was the page's own, already loaded, where the engine had not yet begun the form's navigation (WebKit).
-		const left = page.url();
-		await form.locator( 'button[type="submit"]' ).click();
-		await page.waitForURL( ( url ) => url.href !== left );
+		await addedAlone( page, javaScriptEnabled );
 		const cart = ( await (
 			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
 		).json() ) as { items: Array< { id: number; quantity: number } > };
 		expect(
 			cart.items.map( ( item ) => [ item.id, item.quantity ] )
 		).toEqual( [ [ fixture().parts[ DECK ], 1 ] ] );
+	} );
+
+	// #401: on a shop whose build discount prices a part below its own price, as the demo's does, the panel, the bar
+	// and the summary said the deck as a part of the complete while the cart charged its own price, and the picked
+	// card said Included. Each says what the cart charges.
+	test( 'with a build discount, the panel, the bar and the picked card say the price the cart charges (#401)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		const was = php(
+			"echo wp_json_encode( get_option( 'cbuild_settings', null ) );"
+		);
+		php(
+			"$s = get_option( 'cbuild_settings', array() ); $s = is_array( $s ) ? $s : array(); $s['build_discount'] = '10'; update_option( 'cbuild_settings', $s );"
+		);
+		try {
+			const digits = ( text: string | null ): string =>
+				( text ?? '' ).replace( /\D/g, '' );
+			let price = '';
+			await addedAlone( page, javaScriptEnabled, async () => {
+				const panel = page.locator( '.cbuild-alone' );
+				price =
+					( await panel
+						.locator( '.cbuild-alone__deck > span' )
+						.nth( 1 )
+						.textContent() ) ?? '';
+				await expect(
+					page.locator( '.cbuild-bar__amount > :first-child' )
+				).toHaveText( price );
+				const card = page.locator( '.cbuild-cards > li:visible' );
+				await expect( card ).toHaveCount( 1 );
+				await expect(
+					card.locator( '.cbuild-card__price' )
+				).toHaveText( price );
+				await expect(
+					card.locator( '.cbuild-card__delta' )
+				).toBeHidden();
+			} );
+			const cart = ( await (
+				await page.request.get( '/?rest_route=/wc/store/v1/cart' )
+			).json() ) as {
+				items: Array< { id: number; prices: { price: string } } >;
+			};
+			expect(
+				cart.items.map( ( item ) => [ item.id, item.prices.price ] )
+			).toEqual( [ [ fixture().parts[ DECK ], digits( price ) ] ] );
+		} finally {
+			php(
+				`$was = json_decode( ${ phpValue(
+					was
+				) }, true ); null === $was ? delete_option( 'cbuild_settings' ) : update_option( 'cbuild_settings', $was );`
+			);
+		}
+	} );
+
+	// #415 (D-4077): a complete added with the graphic of a deck bought alone takes that deck's line over (D-3810), and
+	// nothing said so: the shopper could think the deck lost, or charged twice. The cart's notices say it, and with the
+	// script the builder's status says it as the add is done.
+	test( 'a complete built with the deck bought alone says the deck is now part of it (#415)', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		// The plugin's French where the project asks for it (french.spec.ts, D-234), its English otherwise.
+		const taken =
+			/The deck already in your cart is now part of this build\.|La planche déjà dans votre panier fait maintenant partie de ce montage\./;
+		await addedAlone( page, javaScriptEnabled );
+		const { graphic, parts } = fixture();
+		const review = new URL( graphic.page );
+		for ( const [ slot, sku ] of Object.entries( {
+			deck: DECK,
+			trucks: 'builder-test-trucks-139',
+			wheels: 'builder-test-wheels-52',
+			bearings: 'builder-test-bearings',
+			hardware: 'builder-test-bolts-1',
+			grip: 'builder-test-grip',
+		} ) ) {
+			review.searchParams.set(
+				`cbuild[${ slot }]`,
+				String( parts[ sku ] )
+			);
+		}
+		review.searchParams.set( 'cbuild[step]', 'review' );
+		await page.goto( review.toString() );
+		for ( const box of await page
+			.locator( '.cbuild-proof__confirm' )
+			.getByRole( 'checkbox' )
+			.all() ) {
+			await box.check();
+		}
+		const add = page.locator( '.cbuild' ).getByRole( 'button', {
+			name: /^(Add to cart|Ajouter au panier)$/,
+		} );
+		if ( false === javaScriptEnabled ) {
+			// The form posts to the page it is on: its answer, loaded, is the page the add answers with.
+			const answered = page.waitForResponse(
+				( answer ) =>
+					'POST' === answer.request().method() &&
+					answer.request().isNavigationRequest()
+			);
+			await add.click();
+			await answered;
+			await page.waitForLoadState();
+		} else {
+			await addedToCart( page, () => add.click() );
+			await expect(
+				page.locator( '.cbuild-review__added' ),
+				"the builder's status"
+			).toContainText( taken );
+		}
+		// The Cart block is drawn by its script; the classic cart is the server's.
+		await page.goto(
+			false === javaScriptEnabled ? '/cart-test-classic-cart/' : '/cart/'
+		);
+		// WooCommerce's information notice, a status message (WCAG 4.1.3), once.
+		await expect(
+			page.getByRole( 'status' ).filter( { hasText: taken } ),
+			"among the cart's notices"
+		).toHaveCount( 1 );
+		await expect(
+			page.getByRole( 'status' ).filter( { hasText: taken } )
+		).toBeVisible();
+		const cart = ( await (
+			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
+		).json() ) as { items: Array< { id: number } > };
+		expect(
+			cart.items.filter( ( item ) => item.id === parts[ DECK ] ),
+			"one deck, the build's"
+		).toHaveLength( 1 );
 	} );
 
 	test( 'opened any other way, the deck step goes on as before', async ( {

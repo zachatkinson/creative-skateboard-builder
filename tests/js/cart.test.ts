@@ -111,7 +111,7 @@ describe( 'the build as the Store API takes it', () => {
 		} );
 	} );
 
-	it( 'carries who the board is for, as the review form sends it (#380)', () => {
+	it( 'leaves out who the board is for, which no form sends from 1.14.0 (#420)', () => {
 		expect(
 			body( [
 				[ 'add-to-cart', '7' ],
@@ -120,7 +120,7 @@ describe( 'the build as the Store API takes it', () => {
 		).toEqual( {
 			id: 7,
 			quantity: 1,
-			cbuild: { picks: {}, for: 'gift' },
+			cbuild: { picks: {} },
 		} );
 		expect( body( [ [ 'cbuild[_for]', 'gift' ] ] ).cbuild ).toEqual( {
 			picks: {},
@@ -178,7 +178,9 @@ describe( 'adding', () => {
 			nonced( 'n0nce' ),
 			new Response( '{}', { status: 201 } )
 		);
-		expect( await add( { cart: CART, fetch }, FIELDS ) ).toBe( true );
+		expect( await add( { cart: CART, fetch }, body( FIELDS ) ) ).toBe(
+			true
+		);
 		expect( asked ).toHaveLength( 2 );
 		expect( asked[ 0 ]!.url ).toBe( CART );
 		expect( asked[ 0 ]!.init ).toMatchObject( {
@@ -206,7 +208,7 @@ describe( 'adding', () => {
 			nonced( 'n' ),
 			new Response( '{}', { status: 201 } )
 		);
-		await add( { cart: plain, fetch }, FIELDS );
+		await add( { cart: plain, fetch }, body( FIELDS ) );
 		expect( asked[ 1 ]!.url ).toBe(
 			'https://shop.example/?rest_route=%2Fwc%2Fstore%2Fv1%2Fcart%2Fadd-item'
 		);
@@ -219,7 +221,7 @@ describe( 'adding', () => {
 			nonced( 'n' ),
 			new Response( '{}', { status: 201 } )
 		);
-		await add( { cart: french, fetch }, FIELDS );
+		await add( { cart: french, fetch }, body( FIELDS ) );
 		expect( asked[ 1 ]!.url ).toBe(
 			'https://shop.example/wp-json/wc/store/v1/cart/add-item?lang=fr'
 		);
@@ -232,7 +234,9 @@ describe( 'adding', () => {
 			new Error( 'offline' ),
 		] ) {
 			const { asked, fetch } = fetcher( first );
-			expect( await add( { cart: CART, fetch }, FIELDS ) ).toBe( false );
+			expect( await add( { cart: CART, fetch }, body( FIELDS ) ) ).toBe(
+				false
+			);
 			expect( asked ).toHaveLength( 1 );
 		}
 	} );
@@ -243,13 +247,17 @@ describe( 'adding', () => {
 			new Error( 'offline' ),
 		] ) {
 			const { fetch } = fetcher( nonced( 'n' ), second );
-			expect( await add( { cart: CART, fetch }, FIELDS ) ).toBe( false );
+			expect( await add( { cart: CART, fetch }, body( FIELDS ) ) ).toBe(
+				false
+			);
 		}
 	} );
 
 	it( 'fails, asking nothing, with no cart to ask', async () => {
 		const { asked, fetch } = fetcher();
-		expect( await add( { cart: '', fetch }, FIELDS ) ).toBe( false );
+		expect( await add( { cart: '', fetch }, body( FIELDS ) ) ).toBe(
+			false
+		);
 		expect( asked ).toHaveLength( 0 );
 	} );
 } );

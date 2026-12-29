@@ -267,15 +267,16 @@ final class StateAnswer {
 		}
 		$page     = OptionPage::size( $link );
 		$all      = $current->options->offered ?? array();
-		$matching = OptionPage::matching( $state->step, $all, $link );
+		$counted  = $state->counted();
+		$slugs    = NamedParts::brands( $all, $counted );
+		$brands   = array() === $slugs ? array() : $this->cards->brands( $slugs );
+		$filter   = BrandLabel::kept( $brands, $link );
+		$matching = OptionPage::matching( $state->step, $all, $filter );
 		// The part the step counts is one of those offered, or a pick that is hidden: it is listed with its own kind.
 		$counts  = $current?->counted();
 		$kept    = null === $current || null === $counts ? null : $current->options->offer( $counts->part->id );
 		$offered = OptionPage::shown( $matching, $kept, $page );
 		$hidden  = null === $current ? array() : OptionPage::shown( $current->options->hidden, null === $kept ? $counts : null, $page );
-		$counted = $state->counted();
-		$slugs   = NamedParts::brands( $all, $counted );
-		$brands  = array() === $slugs ? array() : $this->cards->brands( $slugs );
 		$amounts = Amounts::shops( $this->money );
 		$swaps   = $this->swaps( $state, $amounts->decimals );
 		$cards   = $this->timed( 'cards', fn(): array => $this->cards->cards( NamedParts::parts( $state, array_merge( $offered, $hidden ), $view, $swaps ) ) );
@@ -287,14 +288,14 @@ final class StateAnswer {
 			'step'       => $state->step,
 			'ready'      => $state->ready(),
 			'texts'      => array(
-				'lead_time'      => self::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
-				'returns_notice' => self::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
+				'lead_time'      => OwnerWords::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
+				'returns_notice' => OwnerWords::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
 			),
 			'presets'    => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
 			'steps'      => StepsAnswer::of( $state, $labels ),
 			'options'    => array_map( $listed, $offered ),
 			'hidden'     => array_map( $listed, $hidden ),
-			'filters'    => StepFilters::of( $state->step, $all, $brands, $link ),
+			'filters'    => StepFilters::of( $state->step, $all, $brands, $filter ),
 			'matching'   => count( $matching ),
 			'more'       => OptionPage::more( count( $matching ), $page ),
 			// The step's dearest part, listed or not, which bounds the room its cards keep for a pick's answer, and how many
@@ -378,8 +379,9 @@ final class StateAnswer {
 	 *
 	 * @since 0.7.0
 	 * @since 1.7.0 `StateAnswer\SizeWords` names it, and the front asks it there (C-72).
-	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.6.0
-	 *      still runs them (D-208, D-1445).
+	 * @api 1.6.0's classes called it, and 1.13.0's container still lists them
+	 *      (`tests/Fixtures/previous-release/services.json`), so a request that began on 1.13.0 may run them (D-208,
+	 *      D-1445).
 	 *
 	 * @param string $slot The slot's key.
 	 * @param Part   $part The part.

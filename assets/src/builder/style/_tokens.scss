@@ -54,9 +54,17 @@
 // limited line's insets, which line up with them.
 $panel-inset: max(var(--cbuild-gap), (100% - var(--cbuild-measure)) / 2);
 
+// How long a page that will run the script waits for it before it shows what the script would have laid out or
+// shown: the filters' clipped row and no-script submits, and the graphic editor's Upload and held room (FRT-814).
+$settle: 4s;
+
 // The accent: the theme's `--cbuild-accent`, else the builder's own, which a fill whose `color` is not the text's works
 // out again (D-2429).
 $accent: var(--cbuild-accent, var(--cbuild-accent-own));
+
+// The stage's height, a theme's or the usual third of the screen (D-284), said once: the scroll padding and the 3D
+// view's room follow it (FRT-807).
+$stage-height: var(--cbuild-stage-height, 34svh);
 
 // The deck's maple where nothing covers it, the theme's or the usual (D-601), said once (COH-D-7, D-2352).
 $maple: var(--cbuild-maple, #dcbf8f);
@@ -109,13 +117,19 @@ $artwork-picked: ":where(#{cbuild-artwork-picked('.cbuild-step')})";
 	cursor: pointer;
 }
 
+// Words on a fill in the accent: the text's colour kept as `color`, so the fill's ground, and the words painted in the
+// colour on the accent (the fill rule below says why), written once (FRT-816).
+@mixin cbuild-on-fill {
+	color: var(--cbuild-text);
+	-webkit-text-fill-color: var(--cbuild-on-accent);
+}
+
 // A pressed button of the picture's, filled in the accent, in bold: the board's sides and the 3D view's Open, one rule
 // each, so a theme can reach either (S5-10).
 @mixin cbuild-pressed {
 	border-color: $accent;
 	background: $accent;
-	color: var(--cbuild-text);
-	-webkit-text-fill-color: var(--cbuild-on-accent);
+	@include cbuild-on-fill;
 	font-weight: 600;
 }
 
@@ -366,6 +380,5 @@ $-guarded: -guarded(currentcolor);
 .cbuild .cbuild-chip[aria-pressed="true"],
 .cbuild .cbuild-chips__control:checked + .cbuild-chip,
 .cbuild .cbuild__skip {
-	color: var(--cbuild-text);
-	-webkit-text-fill-color: var(--cbuild-on-accent);
+	@include cbuild-on-fill;
 }

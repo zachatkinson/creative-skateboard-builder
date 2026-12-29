@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Cli\CheckCommand;
 use CreativeBranding\SkateboardBuilder\Cli\ReindexCommand;
 use CreativeBranding\SkateboardBuilder\Cli\SpecsCommand;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Support\HookGuards;
 use WP_CLI;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,7 +56,7 @@ final class CliCommands implements Hookable {
 	 * @since 1.7.0
 	 */
 	public function register(): void {
-		if ( ! class_exists( WP_CLI::class ) || ! in_array( (string) ( WP_CLI::get_runner()->arguments[0] ?? '' ), self::ASKING, true ) ) {
+		if ( ! class_exists( WP_CLI::class ) || ! HookGuards::asks( (string) ( WP_CLI::get_runner()->arguments[0] ?? '' ), self::ASKING ) ) {
 			return;
 		}
 		WP_CLI::add_command( 'cbuild specs', ( $this->specs )() );

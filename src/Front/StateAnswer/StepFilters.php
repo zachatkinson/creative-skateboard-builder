@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Front\BrandLabel;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,10 +41,12 @@ final class StepFilters {
 		$measures = array();
 		foreach ( $offered as $option ) {
 			$brand = $option->part->brand;
-			if ( '' !== $brand ) {
+			// A brand the shop has no name for is left out, not shown by its slug (ROT-F-204, BrandLabel).
+			$label = BrandLabel::of( $names, $brand );
+			if ( null !== $label ) {
 				$brands[ $brand ] ??= array(
 					'value'    => $brand,
-					'label'    => $names[ $brand ] ?? $brand,
+					'label'    => $label,
 					'count'    => 0,
 					'selected' => $brand === $link->brand,
 				);

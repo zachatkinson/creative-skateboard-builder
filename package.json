@@ -1,6 +1,6 @@
 {
 	"name": "creative-skateboard-builder",
-	"version": "1.13.0",
+	"version": "1.14.0",
 	"private": true,
 	"description": "Complete skateboards built from the parts a WooCommerce shop stocks.",
 	"author": "Zach Atkinson",
@@ -75,6 +75,7 @@
 		"@octokit/webhooks": "^13.9.1",
 		"basic-ftp": "^6.2.6",
 		"css-what": "^8.1.0",
+		"domutils": "^4.1.0",
 		"eslint": "^10.14.0",
 		"isomorphic-git": "^1.44.12",
 		"js-yaml@>=5.0.0 <=5.4.0": "^5.5.0",

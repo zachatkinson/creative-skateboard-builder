@@ -72,7 +72,7 @@ final class GraphicCartAnswer {
 	 * @param mixed $sent The request's `cbuild` parameter.
 	 */
 	public function store( int $kit, mixed $sent ): GraphicLine|OrderRefusal|null {
-		$placed = KitType::is( $kit ) ? $this->checkout->placed( $kit, Cast::map( Cast::map( $sent )[ BuildRequestKeys::PICKS ] ?? null ) ) : null;
+		$placed = KitType::is( $kit ) ? $this->checkout->placed( $kit, self::picks( $sent ) ) : null;
 		return null === $placed ? null : $this->judged( $placed, $sent );
 	}
 
@@ -84,7 +84,17 @@ final class GraphicCartAnswer {
 	 * @param mixed         $sent   The build sent: its picks and its confirmations.
 	 */
 	private function judged( PlacedGraphic $placed, mixed $sent ): GraphicLine|OrderRefusal {
-		$deck = Cast::int( Cast::map( Cast::map( $sent )[ BuildRequestKeys::PICKS ] ?? null )[ SlotKey::DECK ] ?? null );
+		$deck = Cast::int( self::picks( $sent )[ SlotKey::DECK ] ?? null );
 		return ( new SentConfirmations( $this->checkout ) )->judged( $placed, $deck, $sent );
+	}
+
+	/**
+	 * The build's picks, as sent: `store()` and `judged()` each read them (the 1.14.0 whole read's SRV-68).
+	 *
+	 * @param mixed $sent The request's `cbuild` parameter.
+	 * @return array<mixed>
+	 */
+	private static function picks( mixed $sent ): array {
+		return Cast::map( Cast::map( $sent )[ BuildRequestKeys::PICKS ] ?? null );
 	}
 }

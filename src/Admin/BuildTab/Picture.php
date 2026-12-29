@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\Form\{Card, Field, RowEdits, Rows, RowsField};
 use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Admin\LimitWords;
+use CreativeBranding\SkateboardBuilder\Admin\SlotName;
 use CreativeBranding\SkateboardBuilder\Admin\UnitLabel;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -172,7 +173,7 @@ final class Picture {
 			$key = Cards::text( $row, 'key' );
 			if ( in_array( $key, Layout::DRAWN, true ) ) {
 				$drawn[]        = $key;
-				$labels[ $key ] = '' === Cards::text( $row, 'label' ) ? $key : Cards::text( $row, 'label' );
+				$labels[ $key ] = SlotName::of( Cards::text( $row, 'label' ), $key );
 			}
 		}
 		$order = is_array( $document['order'] ?? null ) ? array_values( array_intersect( array_filter( $document['order'], 'is_string' ), $drawn ) ) : array();

@@ -30,7 +30,7 @@ final readonly class RuleSettings {
 	 * spec seeds them, and R6's length check on.
 	 */
 	public const array DEFAULTS = array(
-		'schema_version' => 1,
+		'schema_version' => Fields::VERSION,
 		'r1'             => array(
 			'enabled'         => true,
 			'range_tolerance' => '0',

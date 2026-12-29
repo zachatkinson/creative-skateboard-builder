@@ -23,6 +23,7 @@ import {
 	setConfig,
 	state,
 	upload,
+	refused,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -61,6 +62,18 @@ describe( 'a move', () => {
 		} );
 		// The server's answer replaces what was drawn: it decides.
 		expect( editor( shop ).art.at ).toBe( '0,-3175,215900,0' );
+	} );
+
+	it( 'waits for the pause after the last move, not the first', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '0,-6350,215900,0' ) ) );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE - 50 );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE - 50 );
+		expect( sent, 'the shopper has not paused' ).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync( 50 );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'sends a framing alone, the move before it dropped', async () => {
@@ -155,6 +168,9 @@ describe( 'a move', () => {
 			new Response( '<html>502</html>', { status: 502 } )
 		);
 		await frame( shop, 'fit' );
+		// The same words again, said again: emptied, then back on the next frame (ROT-F-703).
+		expect( editor( shop ).said ).toBe( '' );
+		vi.advanceTimersToNextFrame();
 		expect( editor( shop ).said, 'no answer it can read' ).toBe( UNSAVED );
 		// Kept, the words go.
 		sent.mockResolvedValueOnce( answer( 200, art( '0,-3175,215900,0' ) ) );
@@ -173,7 +189,7 @@ describe( 'a move', () => {
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		move( shop, 'left' );
 		const moved = editor( shop ).art.at;
-		answered( answer( 429, { message: 'Too many.' } ) );
+		answered( refused( 429, 'Too many.' ) );
 		await vi.advanceTimersByTimeAsync( 0 );
 		expect( editor( shop ).art.at, 'the move made since stays' ).toBe(
 			moved
@@ -190,6 +206,8 @@ describe( 'a signed-in shopper', () => {
 		await frame( shop, 'fit' );
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
 		await remove( shop );
+		// TJS-16: the framing's and the removal's, so the loop below reads two.
+		expect( sent ).toHaveBeenCalledTimes( 2 );
 		for ( const [ , init ] of sent.mock.calls as [
 			string,
 			RequestInit,
@@ -228,6 +246,48 @@ describe( 'drag and pinch', () => {
 		expect( sent ).toHaveBeenCalledTimes( 1 );
 		drag( shop, pointer( 1, 200, 200 ) );
 		expect( editor( shop ).art.at ).toBe( '10000,-20000,215900,0' );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-708: a tap on the deck sent the placement it already had, and in deck-alone mode
+	// asked for the whole view again.
+	it( 'sends nothing for a tap that moves the graphic nowhere, and sends a drag', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '0,0,215900,0' ) ) );
+		grab( shop, pointer( 1, 100, 100 ) );
+		drop( shop, pointer( 1, 100, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).not.toHaveBeenCalled();
+		grab( shop, pointer( 1, 100, 100 ) );
+		drag( shop, pointer( 1, 140, 100 ) );
+		drop( shop, pointer( 1, 140, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// The 1.14.0 re-read's RR-J-2 (D-4215): a second finger that lands and lifts without moving rebased the gesture on
+	// the place the first had dragged to, so the last lift saw no move and the drag was never sent.
+	it( 'sends a drag when a second pointer lands and lifts without moving, at the last lift', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '40000,0,215900,0' ) ) );
+		grab( shop, pointer( 1, 100, 100 ) );
+		drag( shop, pointer( 1, 140, 100 ) );
+		grab( shop, pointer( 2, 200, 100 ) );
+		drop( shop, pointer( 2, 200, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect(
+			sent,
+			'one pointer still down: nothing sent yet'
+		).not.toHaveBeenCalled();
+		drop( shop, pointer( 1, 140, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		// A tap with two pointers after it moves nothing from where that gesture began.
+		grab( shop, pointer( 1, 100, 100 ) );
+		grab( shop, pointer( 2, 200, 100 ) );
+		drop( shop, pointer( 2, 200, 100 ) );
+		drop( shop, pointer( 1, 100, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'scales the graphic with the spread of two pointers, its middle kept', () => {

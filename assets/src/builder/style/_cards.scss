@@ -85,10 +85,6 @@ $-deck-block: 7rem;
 	@include cbuild-thumb;
 }
 
-:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
-	grid-template-columns: minmax(0, 1fr);
-}
-
 /* Its words by their classes, not `> *`: a compound after a `:has()` that names nothing makes Chromium restyle the whole
    list of cards at each focus and pick (#268, D-2471). */
 :where(
@@ -109,11 +105,6 @@ $-deck-block: 7rem;
 	display: grid;
 	gap: $gap-hair;
 	margin-block-start: $gap-tight;
-}
-
-:where(.cbuild-card__brand) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
 }
 
 :where(.cbuild-card__name) {
@@ -142,12 +133,15 @@ $-deck-block: 7rem;
 	content: "\a0";
 }
 
+// The card's quiet words, and a hidden part's reasons, in one rule.
 :where(
+	.cbuild-card__brand,
 	.cbuild-card__also,
 	.cbuild-card__stock,
 	.cbuild-card__fit,
 	.cbuild-card__recommended,
-	.cbuild-card__notes
+	.cbuild-card__notes,
+	.cbuild-hidden__reasons
 ) {
 	color: var(--cbuild-muted);
 	font-size: var(--cbuild-small);
@@ -286,9 +280,15 @@ $-deck-block: 7rem;
 }
 
 :where(.cbuild-cards--compact) :where(.cbuild-card__body) {
-	grid-template-columns: 3.5rem minmax(0, 1fr);
+	grid-template-columns: minmax(0, 3.5rem) minmax(min-content, 1fr);
 	column-gap: var(--cbuild-gap);
 	padding-inline-end: 1.75rem;
+}
+
+/* A card with no photo, compact or not, has the one column: after the compact body's two, so one rule holds both
+   (D-4108). */
+:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
+	grid-template-columns: minmax(0, 1fr);
 }
 
 :where(.cbuild-cards--compact) :where(.cbuild-card__photo) {
@@ -303,11 +303,6 @@ $-deck-block: 7rem;
 // 1,500 px placeholder height. Set at `.cbuild` weight, as the theme's lists are (D-321).
 .cbuild .cbuild-cards--compact .cbuild-card__photo {
 	block-size: $-deck-block;
-}
-
-:where(.cbuild-cards--compact)
-	:where(.cbuild-card__body:not(:has(> .cbuild-card__photo:not([hidden])))) {
-	grid-template-columns: minmax(0, 1fr);
 }
 
 :where(.cbuild-cards--compact) :where(.cbuild-card__about) {
@@ -398,11 +393,6 @@ $-deck-block: 7rem;
 
 .cbuild.cbuild :where(.cbuild-hidden__groups, .cbuild-hidden__parts) {
 	margin-block-start: var(--cbuild-gap-small);
-}
-
-:where(.cbuild-hidden__reasons) {
-	color: var(--cbuild-muted);
-	font-size: var(--cbuild-small);
 }
 
 /* The room a pick's answer may need, from its press until the shopper's next press (#228, D-2213, D-2616): the step's

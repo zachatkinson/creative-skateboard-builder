@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Plugin;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
+use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
@@ -149,14 +150,16 @@ final class SaveBuildTest extends CartTestCase {
 		}
 
 		wp_set_current_user( $this->ana );
-		self::assertSame( SavedBuildHooks::url(), $this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'After' ) ) );
+		// Refused, it goes back to the review with the build (ROT-F-201, D-4139).
+		self::assertStringStartsWith( (string) get_permalink( $this->kit ), (string) $this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ), 'After' ) ) );
 		self::assertSame( array( 'Builds of this kit are not saved.' ), self::notices( 'error' ) );
 		self::assertSame( array( 'Before' ), array_map( static fn( $build ): string => $build->name, $this->service( SavedBuilds::class )->of( $this->ana ) ), 'My builds keeps the build saved before' );
 	}
 
 	public function test_a_form_without_its_nonce_or_from_no_one_changes_nothing(): void {
 		wp_set_current_user( $this->ana );
-		self::assertSame( SavedBuildHooks::url(), $this->post( $this->saveFields( 'stale' ) ) );
+		// Refused, it goes back to the review with the build (ROT-F-201, D-4139).
+		self::assertStringStartsWith( (string) get_permalink( $this->kit ), (string) $this->post( $this->saveFields( 'stale' ) ) );
 		self::assertSame( array( 'That form has expired. Try again.' ), self::notices( 'error' ) );
 		self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ) );
 
@@ -164,6 +167,43 @@ final class SaveBuildTest extends CartTestCase {
 		self::assertNull( $this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ) ) ), 'signed out: no answer, so WooCommerce\'s page shows its sign-in form' );
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 		self::assertNull( $this->service( SavedBuildHooks::class )->answer(), 'a GET is no form' );
+	}
+
+	// The 1.14.0 rotation's ROT-F-201: a save refused, the truck no longer fitting since the review was drawn or the
+	// form's nonce expired, sent the customer to My builds, where nothing was saved, and the build they had made was
+	// lost. It goes back to the kit's review with the picks it posted, where the review says what does not fit and Save
+	// is there again with a fresh nonce. A kit no visitor may see still lands on My builds (S7-1, D-1104).
+	public function test_a_save_refused_goes_back_to_the_kits_review_with_the_picks_it_posted(): void {
+		wp_set_current_user( $this->ana );
+		$trucks = wc_get_product( $this->parts['trucks'] );
+		self::assertInstanceOf( \WC_Product::class, $trucks );
+		$trucks->update_meta_data( Options::META_SPECS, array( 'axle_width' => '10.0000', 'deck_min' => '9.7500', 'deck_max' => '10.2500', 'baseplate' => 'new_school', 'max_wheel' => '60.0000', 'axle_diameter' => '8.0000', 'set_size' => '1' ) );
+		$trucks->save();
+		$this->service( SpecIndexer::class )->index( $trucks->get_id() );
+		$cases = array(
+			'the truck no longer fits' => array( wp_create_nonce( SavedBuildHooks::SAVE ), 'This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it.' ),
+			'the nonce expired'        => array( 'stale', 'That form has expired. Try again.' ),
+		);
+		foreach ( $cases as $case => [ $nonce, $said ] ) {
+			$to = (string) $this->post( $this->saveFields( $nonce, 'Mine' ) );
+			self::assertSame( array( $said ), self::notices( 'error' ), $case );
+			self::assertNotSame( SavedBuildHooks::url(), $to, $case . ': not My builds' );
+			self::assertStringStartsWith( (string) get_permalink( $this->kit ), $to, $case . ': the kit\'s builder' );
+			parse_str( (string) wp_parse_url( $to, PHP_URL_QUERY ), $query );
+			$link = BuildLink::read( $query[ BuildLink::PARAM ] ?? null );
+			self::assertSame( 'review', $link->step, $case . ': at the review' );
+			self::assertSame( $this->picks(), $link->picks, $case . ': with the picks it posted' );
+			self::assertArrayNotHasKey( MyBuildsView::PARAM, $query, $case . ': no build of My builds to update' );
+			self::assertSame( array(), $this->service( SavedBuilds::class )->of( $this->ana ), $case . ': nothing saved' );
+		}
+
+		$kit = wc_get_product( $this->kit );
+		self::assertInstanceOf( \WC_Product::class, $kit );
+		$kit->set_status( 'private' );
+		$kit->save();
+		self::assertSame( SavedBuildHooks::url(), $this->post( $this->saveFields( wp_create_nonce( SavedBuildHooks::SAVE ) ) ), 'a kit no visitor may see: My builds' );
+		$kit->set_status( 'publish' );
+		$kit->save();
 	}
 
 	/**

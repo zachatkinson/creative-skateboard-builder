@@ -941,6 +941,10 @@
 							"description": "Whether the error summary is shown.",
 							"type": "boolean"
 						},
+						"focus": {
+							"description": "Since 1.14.0. Whether the summary takes the page's focus as it loads: only where it kept the shopper from the step asked for.",
+							"type": "boolean"
+						},
 						"heading": { "type": "string" },
 						"items": {
 							"description": "Each problem, linked to the step that fixes it.",
@@ -982,7 +986,6 @@
 						"shelf",
 						"stepName",
 						"tail",
-						"for",
 						"artwork",
 						"away"
 					],
@@ -1297,6 +1300,7 @@
 										"name",
 										"options",
 										"search",
+										"nearest",
 										"guide"
 									],
 									"properties": {
@@ -1372,6 +1376,39 @@
 											},
 											"additionalProperties": true
 										},
+										"nearest": {
+											"description": "From 1.14.0, for a width listed with none in stock, as a link reaches it: the line above the nearest widths that have decks, and those widths as the width question's own buttons, as the width help's answer has them (#414).",
+											"type": "object",
+											"required": [
+												"shown",
+												"nearest",
+												"widths"
+											],
+											"properties": {
+												"shown": { "type": "boolean" },
+												"nearest": { "type": "string" },
+												"widths": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"required": [
+															"value",
+															"text",
+															"count",
+															"said"
+														],
+														"properties": {
+															"value": { "type": "string" },
+															"text": { "type": "string" },
+															"count": { "type": "string" },
+															"said": { "type": "string" }
+														},
+														"additionalProperties": true
+													}
+												}
+											},
+											"additionalProperties": true
+										},
 										"guide": {
 											"type": "object",
 											"required": [
@@ -1379,6 +1416,8 @@
 												"shown",
 												"ask",
 												"summary",
+												"heading",
+												"close",
 												"caption",
 												"shoe",
 												"width",
@@ -1387,12 +1426,12 @@
 											],
 											"properties": {
 												"open": {
-													"description": "Whether the guide is open: a first board or a gift (1.13.0, #380), once the help is asked, or by its link (D-4000). Its table and help are drawn only open.",
+													"description": "Whether the sizing chart is open: once \"I don't know\" is followed, or the help asked, and only while the width is asked (1.14.0, #420, D-4124). Its table and help are drawn only open (D-4000).",
 													"type": "boolean"
 												},
 												"shown": { "type": "boolean" },
 												"ask": {
-													"description": "The closed guide's summary, a link to the guide open, which the store follows in place (1.13.0, D-4000). Not shown, and no address, while it is open or not shown.",
+													"description": "\"I don't know\", beside the widths: a link to the sizing chart open, which the store follows in place (1.13.0, D-4000). From 1.14.0 shown wherever the guide is, open or not, so focus can come back to it (#420, D-4124).",
 													"type": "object",
 													"required": [
 														"shown",
@@ -1405,6 +1444,20 @@
 													"additionalProperties": true
 												},
 												"summary": { "type": "string" },
+												"heading": {
+													"description": "The sizing chart's heading, which names its dialog (1.14.0, #420, D-4124). Empty while it is closed.",
+													"type": "string"
+												},
+												"close": {
+													"description": "The sizing chart's Close: a link to the step with it closed (1.14.0, #420, D-4124). Empty while it is closed.",
+													"type": "object",
+													"required": [ "text", "url" ],
+													"properties": {
+														"text": { "type": "string" },
+														"url": { "type": "string" }
+													},
+													"additionalProperties": true
+												},
 												"caption": { "type": "string" },
 												"shoe": { "type": "string" },
 												"width": { "type": "string" },
@@ -1762,34 +1815,6 @@
 						"stage": {
 							"description": "From 1.13.0: the id of the title that names the stage, the picture's, or the editor's in the deck step's artwork state (D-3970).",
 							"type": "string"
-						},
-						"for": {
-							"description": "Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).",
-							"type": "object",
-							"required": [
-								"shown",
-								"legend",
-								"name",
-								"options"
-							],
-							"properties": {
-								"shown": { "type": "boolean" },
-								"legend": { "type": "string" },
-								"name": { "type": "string" },
-								"options": {
-									"type": "array",
-									"items": {
-										"type": "object",
-										"required": [ "value", "text" ],
-										"properties": {
-											"value": { "type": "string" },
-											"text": { "type": "string" }
-										},
-										"additionalProperties": true
-									}
-								}
-							},
-							"additionalProperties": true
 						}
 					},
 					"additionalProperties": true
@@ -2110,26 +2135,9 @@
 						"hide",
 						"parts",
 						"shown",
-						"total",
-						"for"
+						"total"
 					],
 					"properties": {
-						"for": {
-							"description": "Who the board is for, with Change, which asks again with every pick kept; Skip says nothing (1.13.0, #380, D-3803).",
-							"type": "object",
-							"required": [ "shown", "text", "change", "label", "url" ],
-							"properties": {
-								"shown": { "type": "boolean" },
-								"text": { "type": "string" },
-								"change": { "type": "string" },
-								"label": {
-									"description": "Change's name, for a list of links (1.13.0).",
-									"type": "string"
-								},
-								"url": { "type": "string" }
-							},
-							"additionalProperties": true
-						},
 						"amount": {
 							"description": "The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).",
 							"type": "string"
@@ -2714,13 +2722,17 @@
 							}
 						},
 						"routes": {
-							"description": "Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.",
+							"description": "Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `token`, and Remove graphic.",
 							"type": "object",
-							"required": [ "upload", "place", "remove" ],
+							"required": [ "upload", "place", "remove", "token" ],
 							"properties": {
 								"upload": { "type": "string" },
 								"place": { "type": "string" },
-								"remove": { "type": "string" }
+								"remove": { "type": "string" },
+								"token": {
+									"description": "From 1.14.0 (FRT-311): the placeholder the placement's address holds where the graphic's token goes, said once by the server.",
+									"type": "string"
+								}
 							}
 						}
 					}
@@ -3094,7 +3106,7 @@
 													"minimum": 0
 												},
 												"height": {
-													"description": "From the baseplate's bottom to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).",
+													"description": "From the baseplate's top, at the deck's underside or the riser's, to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).",
 													"type": "integer",
 													"minimum": 0
 												},

@@ -314,7 +314,7 @@ final class CartAddTest extends CartTestCase {
 		);
 		self::assertSame( 404, $response->get_status() );
 		self::assertSame( 'cbuild_kit_not_found', $response->get_data()['code'] );
-		self::assertSame( 'This build is no longer sold. Nothing was added to the cart.', $response->get_data()['message'] );
+		self::assertSame( 'This build is no longer sold. Nothing was added to the cart. Start another build from the shop.', $response->get_data()['message'] );
 		self::assertSame( array(), WC()->cart->get_cart() );
 
 		$this->form( array( 'picks' => $this->picks() ) );
@@ -384,6 +384,27 @@ final class CartAddTest extends CartTestCase {
 		self::assertSame( array(), wc_get_notices( 'success' ) );
 	}
 
+	// TINT-5: a part ID that names no part a shopper may buy, sent as the deck, is refused by both routes as a part the
+	// slot does not offer: one that names nothing, none at all, and a draft.
+	public function test_a_pick_that_names_no_part_on_sale_is_refused_by_both_routes(): void {
+		$draft = new WC_Product_Simple();
+		$draft->set_name( 'Draft deck' );
+		$draft->set_status( 'draft' );
+		$draft->set_regular_price( '70' );
+		$draft->save();
+		foreach ( array( 'none' => 999999, 'zero' => 0, 'draft' => $draft->get_id() ) as $case => $id ) {
+			$picks         = $this->picks();
+			$picks['deck'] = $id;
+			$data          = $this->refusedBuild( $picks );
+			self::assertContains( array( 'part_not_in_slot', 'deck' ), array_map( static fn( array $problem ): array => array( $problem['code'], $problem['slot'] ), $data['data']['problems'] ), $case );
+			self::assertSame( array(), WC()->cart->get_cart(), $case );
+			$this->form( array( 'picks' => $picks ) );
+			self::assertSame( array(), WC()->cart->get_cart(), $case . ', by the form' );
+			self::assertSame( array(), wc_get_notices( 'success' ), $case );
+			wc_clear_notices();
+		}
+	}
+
 	public function test_a_build_the_shop_can_no_longer_price_is_refused_by_both_routes(): void {
 		// A shop set to more decimals than a price can be kept in: the fee has no such minor unit.
 		update_option( 'woocommerce_price_num_decimals', '9' );
@@ -400,10 +421,10 @@ final class CartAddTest extends CartTestCase {
 		);
 		self::assertSame( 400, $response->get_status() );
 		self::assertSame( 'cbuild_no_price', $response->get_data()['code'] );
-		self::assertSame( 'This build cannot be priced at the moment. Nothing was added to the cart.', $response->get_data()['message'] );
+		self::assertSame( 'This build cannot be priced at the moment. Nothing was added to the cart. Try again in a moment.', $response->get_data()['message'] );
 
 		$this->form( $build );
-		self::assertSame( array( 'This build cannot be priced at the moment. Nothing was added to the cart.' ), self::errors() );
+		self::assertSame( array( 'This build cannot be priced at the moment. Nothing was added to the cart. Try again in a moment.' ), self::errors() );
 		self::assertSame( array(), WC()->cart->get_cart() );
 	}
 

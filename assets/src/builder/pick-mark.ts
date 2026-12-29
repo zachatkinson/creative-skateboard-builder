@@ -1,9 +1,15 @@
 /**
  * Marks a pick in the store at its press as its answer will show it, so the late answer moves nothing (#47; F20, #118;
- * D-356), and who the board is for passed by at a width's or a deck's press (#380).
+ * D-356).
  */
 import type { Shown } from './shape';
 import { cards } from './step-cards';
+
+/**
+ * The value of the step's radio that leaves its slot empty, No risers (templates/builder/step.php), as the server
+ * writes it in a build's link (FRT-601).
+ */
+export const LEFT = '0';
 
 /**
  * Mark a pick in the store at once: the step's cards bind their radios' checked to it, so a card drawn again while the
@@ -25,7 +31,7 @@ export function chosen( view: Shown, value: string ): void {
 	}
 	// A step with no No risers has none to mark.
 	if ( view.step.leave instanceof Object ) {
-		view.step.leave.checked = '0' === value;
+		view.step.leave.checked = LEFT === value;
 	}
 	// A radio of the step is checked, a part or No risers, so Next sends a pick: lit before the route answers, as the
 	// card is, so that a Next pressed straight after the pick goes on (#100). The answer then says the same.
@@ -53,7 +59,7 @@ export function foretell( view: Shown, value: string ): void {
 	if ( view.presets ) {
 		view.presets.shown = false;
 	}
-	const part = '0' !== value;
+	const part = LEFT !== value;
 	// The build has a part: the bar keeps the line for the estimate its answer brings (D-374).
 	if ( view.bar && part ) {
 		view.bar.started = true;
@@ -65,17 +71,5 @@ export function foretell( view: Shown, value: string ): void {
 		card.hasDelta = part;
 		// A step recommends a part only while it has none picked.
 		card.recommended = card.recommended && ! part;
-	}
-}
-
-/**
- * Who the board is for passed by at a width's or a deck's press, as the answer will have it: gone at the press, not once
- * the builder is busy with a slow answer, it leaves a late answer nothing to move (#380, D-3803).
- *
- * @param step The step's view.
- */
-export function passBy( step: Shown[ 'step' ] ): void {
-	if ( step.for ) {
-		step.for.shown = false;
 	}
 }

@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\AloneMode;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FollowedLink;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,10 +21,9 @@ final class AloneModeTest extends TestCase {
 
 	public function test_an_address_with_the_mode_reads_as_the_mode(): void {
 		$url = AloneMode::onto( 'https://shop.example.com/kit/?cbuild%5Bdeck%5D=12' );
-		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
-		self::assertIsArray( $query['cbuild'] );
-		self::assertTrue( BuildLink::read( $query['cbuild'] )->alone );
-		self::assertSame( 12, BuildLink::read( $query['cbuild'] )->picks['deck'] ?? null );
+		$link = FollowedLink::of( $url );
+		self::assertTrue( $link->alone );
+		self::assertSame( 12, $link->picks['deck'] ?? null );
 	}
 
 	public function test_a_graphic_placed_in_the_mode_comes_back_with_no_fragment_and_anything_else_at_the_editor(): void {

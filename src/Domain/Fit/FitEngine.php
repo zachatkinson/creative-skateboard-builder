@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Fit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\TakesSets;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleId;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\RuleSet;
@@ -59,11 +60,12 @@ final readonly class FitEngine {
 	 * @param Part   $part The part.
 	 */
 	public function quantity( Kit $kit, string $slot, Part $part ): ?int {
-		$units = $kit->slots->get( $slot )?->units;
-		if ( 1 === $units ) {
+		$taken = $kit->slots->get( $slot );
+		if ( ! TakesSets::slot( $taken ) ) {
 			return 1;
 		}
-		$size = $part->specs->count( SpecKey::SetSize );
+		$units = $taken?->units;
+		$size  = $part->specs->count( SpecKey::SetSize );
 		if ( null === $units || null === $size ) {
 			return null;
 		}
@@ -89,7 +91,7 @@ final readonly class FitEngine {
 				$findings[] = $finding;
 			}
 		}
-		if ( 1 !== $kit->slots->get( $slot )?->units && null === $part->specs->count( SpecKey::SetSize ) ) {
+		if ( TakesSets::slot( $kit->slots->get( $slot ) ) && null === $part->specs->count( SpecKey::SetSize ) ) {
 			$findings[] = Finding::missing( RuleId::R7, $slot, SpecKey::SetSize );
 		}
 		return $findings;

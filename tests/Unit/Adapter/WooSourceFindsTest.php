@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\WooSourceFinds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Support\BrandTaxonomy;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\SlotSources;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -38,9 +39,7 @@ final class WooSourceFindsTest extends TestCase {
 	 * @param array<string, mixed> $sources The slot's `sources` object.
 	 */
 	private static function deck( array $sources ): \CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources {
-		$document                        = KitDocuments::slots();
-		$document['slots'][0]['sources'] = $sources;
-		return Slots::fromDocument( $document )->get( 'deck' )?->sources ?? self::fail( 'no deck' );
+		return SlotSources::slot( 'deck', $sources )->sources;
 	}
 
 	public function test_what_is_found_is_in_every_list_a_category_with_its_children_and_sorted(): void {

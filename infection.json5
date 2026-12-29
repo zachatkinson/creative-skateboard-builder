@@ -22,6 +22,19 @@
 			"Admin/SpecTablesScreen.php",
 			"Admin/ImportScreen.php",
 			"Admin/CheckScreen.php",
+			"Admin/OverviewScreen.php",
+			// The Overview's Site Health rows run WordPress's own tests (D-4074), and its task extends WooCommerce Home's Task,
+			// a class only WooCommerce loads (D-4066).
+			"Admin/Overview/HealthRows.php",
+			"Admin/Overview/SetupTask.php",
+			// The lists' filters and addresses (D-4070, D-4142): HPOS's OrderUtil, the order statuses, the posts list's
+			// global type and WooCommerce Home's TaskLists; the tiles link through them. OverviewScreenTest and
+			// GraphicsToApproveTest prove them in wp-env.
+			"Admin/Overview/Links.php",
+			"Admin/Overview/ListViews.php",
+			"Admin/Overview/HomeTask.php",
+			"Admin/Overview/Tiles.php",
+			"Support/OrdersListAddress.php",
 			// Each screen's form, acted on apart from its page since C-48 (D-1228): the request, the nonce and the capability.
 			"Admin/Check/CheckActions.php",
 			"Admin/Import/ImportActions.php",
@@ -60,6 +73,9 @@
 			// Its lists and its IDs, Choices and Ids, are mutated.
 			"Admin/Settings/Terms.php",
 			"Admin/Settings/TabForm.php",
+			// The card of the kits that differ, drawn (ADM-102, D-4156): its template. Its rows and summary, KitsDiffer, are mutated;
+			// SettingsPageTest and OverviewScreenTest prove the card.
+			"Admin/Settings/KitsDifferCard.php",
 			// The part's specs panel's pieces (D-1176): each reads or writes the product through WooCommerce's CRUD. Its IDs,
 			// Ids, are mutated.
 			"Admin/PartSpecs/Chart.php",
@@ -149,6 +165,9 @@
 			// WordPress's image editor choice and memory limit for image work: GraphicLimitsTest under GD with the limit
 			// filtered, refused, and under Imagick and with more memory, taken; the arithmetic, GdMemory, is mutated (D-2238).
 			"Adapter/WpGdRoom.php",
+			"Adapter/WooGraphicsToApprove.php",
+			"Adapter/WooShopStanding.php",
+			"Adapter/WooWaitingMark.php",
 			"Adapter/ActionSchedulerQueue.php",
 			"Adapter/AttributeSpecSource.php",
 			"Adapter/DiskFiles.php",
@@ -159,6 +178,10 @@
 			"Adapter/OptionReindexStore.php",
 			"Adapter/FolderDiskSpace.php",
 			"Adapter/OptionShopDefaults.php",
+			// The kits set up, read through WooCommerce's products and the edit link (SRV-3, D-4163), split from the two above:
+			// OverviewScreenTest's settings card and ShopDefaultsQueriesTest prove it. SetUpKitsTest reads its source alone,
+			// so the unit run Infection mutates through never runs it.
+			"Adapter/SetUpKits.php",
 			"Adapter/OptionShopSettings.php",
 			"Adapter/PostSpecTables.php",
 			"Adapter/Products.php",
@@ -228,6 +251,23 @@
 			// The option read as an array and some keys stored over the rest (P-18, D-3025), through SettingsOption above:
 			// SettingsPageTest proves each adapter's save in wp-env.
 			"Adapter/StoredSettings.php",
+			// The 1.14.0 whole read's one-home classes (SRV-14 to SRV-87, D-4194), moved out of adapters excluded above: a
+			// call into WordPress or WooCommerce, get_post_stati() (LiveStatuses; WheelPackCheckTest, KitHiddenTest), the
+			// kit product's load and reading (LoadedKit; KitProductTest, PublicKitsTest), a slot's sources' WP_Query
+			// (SlotTakes; WooPartSlotsTest, PrimedCachesTest), the graphics' WP_Query (TokenPosts, PostGraphicsLeft;
+			// GraphicReleaseTest, GraphicSignInTest), wc_get_order() (WooApprovalMarks; GraphicsToApproveTest) and the
+			// order screen's WC_Order (StaffScreenOrder; GraphicReviewApprovalTest, GraphicBuildShownTest). Two also join
+			// what they read (RR-S-3): SlotTakes keeps each ID once through Domain\Kit\DistinctIds, which is mutated, and
+			// StaffScreenOrder keeps the screen's order only where Support/StaffSeesOrder (excluded below) lets staff see
+			// it, a join GraphicBuildShownTest's order clerk proves in wp-env. What they read is otherwise decided by
+			// classes mutated here: GraphicToken, PagedTotal and the domain.
+			"Adapter/LiveStatuses.php",
+			"Adapter/LoadedKit.php",
+			"Adapter/SlotTakes.php",
+			"Adapter/TokenPosts.php",
+			"Adapter/PostGraphicsLeft.php",
+			"Adapter/WooApprovalMarks.php",
+			"Order/StaffScreenOrder.php",
 			// A3's printing settings (1.10.0, D-2200) through WordPress's options, as OptionGraphicTerms. SettingsPageTest
 			// proves it; what it reads and keeps is Domain\Graphic\PrintSettings', which is mutated.
 			"Adapter/OptionPrintTerms.php",
@@ -261,6 +301,9 @@
 			// The takeover, moved from DeckAloneAnswer unchanged but for AloneLine's one reading of the line: the cart's
 			// lines (the 1.13.0 release audit's SRV-7, D-3872). ArtRequiredCartTest proves it, the token too (TST-1).
 			"Cart/DeckAloneTakeOver.php",
+			// From 1.14.0 whether the cart holds a deck bought alone with a graphic (#415, D-4077): the cart's lines.
+			// ArtRequiredCartTest proves it in wp-env; what the review says of it is Front\BuilderView\TakeOverSaid's, mutated.
+			"Cart/AloneInCart.php",
 			// The variation a Store API add names by its product and its attributes, read through wc_get_product(), the
 			// attributes' WooCommerce functions and the product data store (the 1.13.0 audit's TST-2, D-3874).
 			// ArtRequiredCartTest proves it in wp-env, with a deliberate break.
@@ -471,6 +514,7 @@
 			// TicketTest in wp-env. What they show is decided in Service\OrderReading and Order\WorkshopWords and
 			// OrderBoard, which are mutated; TicketPage's ids() and pages() are unit tested but sit beside print().
 			"Order/OrderLines.php",
+			"Order/LinesReader.php",
 			"Order/WorkshopView.php",
 			"Order/BuildBox.php",
 			"Order/TicketPage.php",
@@ -552,8 +596,10 @@
 			// SQL through $wpdb.
 			"Repository",
 			// The classes that add hooks and hand WordPress's arguments on, each named: a rule of their own goes in a class
-			// Infection reaches, as CardHooks' taxonomies (Support/PartTerms.php) and InstallHooks' migrations
-			// (Install/Migrations/MigrationTurns.php) are; it excluded all of Hooks/ before (ALL-H4-1, D-2324).
+			// Infection reaches, as CardHooks' taxonomies (Support/PartTerms.php), InstallHooks' migrations
+			// (Install/Migrations/MigrationTurns.php) and the post types and WP-CLI words SpecTableHooks,
+			// GraphicHooks and CliCommands test (Support/HookGuards.php; SRV-87, ROT-S-19) are; it excluded all
+			// of Hooks/ before (ALL-H4-1, D-2324).
 			// HooksRegisteredOnceTest and the integration suite prove each hook.
 			"Hooks/CardHooks.php",
 			"Hooks/CliCommands.php",
@@ -611,6 +657,9 @@
 			// A product's own specs through WooCommerce's CRUD, as PartSettings reads its other meta (the 1.12.0 release
 			// audit's DRY finding 6, D-3730). PartSpecsPanelTest and SpecSourcesTest prove it in wp-env.
 			"Support/PartSpecsMeta.php",
+			// A layer image written through WooCommerce's CRUD (the 1.14.0 audit's ADM-302), as WooPartLayers and LayerSave,
+			// its two callers, are left out; the import's and the Layer image field's integration tests prove it in wp-env.
+			"Support/LayerWrite.php",
 			"Support/PublicPost.php",
 			"Support/SchemaFile.php",
 			"Support/ShopCart.php",
@@ -731,7 +780,9 @@
 			"CreativeBranding\\SkateboardBuilder\\Adapter\\WpPartColours::prime",
 			// Site Health's filter for the graphics' memory note: SiteHealthTest, under GD and Imagick (D-2238). tests()
 			// and memory() are mutated.
-			"CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth::register"
+			"CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth::register",
+			// The product's type read through WooCommerce's CRUD: ArtworkStartTest (#419, D-4122). drawn() is mutated.
+			"CreativeBranding\\SkateboardBuilder\\Front\\CartShown::on"
 		],
 		"CastInt": {
 			"ignore": [
@@ -801,10 +852,10 @@
 				"\\$blurred = \\$scale\\(.+",
 				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
 				// Equivalent (D-2616): a swap down's words take no change, so StepRoom's -1 for it says nothing.
-				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),",
+				"'down' => SwapWords::swap\\( SwapKind::Less->value, \\$name, -1, \\$price \\),",
 				// Equivalent in English, the suite's language (D-2781): a step up's words take only its change's sign, and
 				// "same price" is shorter than "$1.00 more" or "less", so any change the mutant gives keeps the longest.
-				"'up'   => self::widest\\( array\\( SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),.+"
+				"'up'   => self::widest\\( array\\( SwapWords::swap\\( SwapKind::Better->value, \\$name, 1, \\$price \\),.+"
 			]
 		},
 		"IncrementInteger": {
@@ -821,10 +872,10 @@
 				// Equivalent (D-2140): each side is CELLS (6) cells at least.
 				"return array\\( max\\( 1, \\$across \\), max\\( 1, \\$down \\) \\);",
 				// Equivalent (D-2616): a swap down's words take no change, so StepRoom's -1 as -0 says the same words.
-				"'down' => SwapWords::swap\\( 'less', \\$name, -1, \\$price \\),",
+				"'down' => SwapWords::swap\\( SwapKind::Less->value, \\$name, -1, \\$price \\),",
 				// Equivalent in English, the suite's language (D-2781): a step up's words take only its change's sign, and
 				// "same price" is shorter than "$1.00 more" or "less", so any change the mutant gives keeps the longest.
-				"'up'   => self::widest\\( array\\( SwapWords::swap\\( 'better', \\$name, 1, \\$price \\),.+"
+				"'up'   => self::widest\\( array\\( SwapWords::swap\\( SwapKind::Better->value, \\$name, 1, \\$price \\),.+"
 			]
 		},
 		"Minus": {
@@ -925,6 +976,13 @@
 				// Equivalent (D-2838): the value marks a key in a set read by isset() alone, which false marks as true does.
 				"CreativeBranding\\SkateboardBuilder\\Install\\QueuePages::drain",
 				"CreativeBranding\\SkateboardBuilder\\Service\\BilledGraphics::page"
+			]
+		},
+		"FalseValue": {
+			"ignore": [
+				// Equivalent (D-4124): the argument is kept for 1.13.0's callers in the request that replaces the files
+				// (D-208), and its signature with it (PreviousReachesTest), but read by nothing, so its default is too.
+				"CreativeBranding\\SkateboardBuilder\\Words\\WidthHelpWords::question"
 			]
 		}
 	},

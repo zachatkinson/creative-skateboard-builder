@@ -12,16 +12,20 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\Delivery;
+use CreativeBranding\SkateboardBuilder\Front\MyBuildsView;
 use CreativeBranding\SkateboardBuilder\Front\PageRenderer;
+use CreativeBranding\SkateboardBuilder\Front\ShareCard;
 use CreativeBranding\SkateboardBuilder\Front\ShippingWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\Money;
 use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
+use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Port\Ranking;
 use CreativeBranding\SkateboardBuilder\Port\SavedBuildStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
@@ -29,6 +33,8 @@ use CreativeBranding\SkateboardBuilder\Port\TextFolding;
 use CreativeBranding\SkateboardBuilder\Port\Uuids;
 use CreativeBranding\SkateboardBuilder\Service\BuildCart;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
+use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
+use CreativeBranding\SkateboardBuilder\Service\LayerArtwork;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ShopFit;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
@@ -37,11 +43,15 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\CountingUuids;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeMoney;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeRanking;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeShippingZones;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeTextFolding;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerImages;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryLayerRenditions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 
 /**
@@ -136,5 +146,32 @@ final class Answers {
 	 */
 	public static function savedBuilds( SavedBuildStore $store, Kits $kits, ?Money $money, ?BuildState $state = null, Clock $clock = new FakeClock(), Logger $logger = new FakeLogger() ): SavedBuilds {
 		return new SavedBuilds( $store, $state ?? self::buildState( $kits ), new CountingUuids(), $clock, $logger, $money, $kits );
+	}
+
+	/**
+	 * The builds' pictures over fakes, drawn from the layers given (the 1.14.0 audit's TUNIT-32).
+	 *
+	 * @param Kits         $kits   The kits.
+	 * @param BuildState   $state  Works a build out.
+	 * @param LayerImages  $layers The parts' layer images.
+	 * @param PictureFiles $files  The pictures' files.
+	 */
+	public static function pictures( Kits $kits, BuildState $state, LayerImages $layers = new InMemoryLayerImages(), PictureFiles $files = new InMemoryPictureFiles() ): ComposedPictures {
+		return new ComposedPictures( $kits, $state, new LayerArtwork( $layers, new InMemoryLayerRenditions() ), $files, new FakeQueue(), new FakeClock(), new FakeLogger() );
+	}
+
+	/**
+	 * My builds' view of the builds given, its pictures the fakes' unless a test gives its own (TUNIT-32).
+	 *
+	 * @param SavedBuilds           $saved    The customer's builds.
+	 * @param BuildState            $state    Checks and prices each one.
+	 * @param Kits                  $kits     The kits.
+	 * @param Money                 $money    Writes an amount.
+	 * @param PartCards             $cards    The parts' cards, for a build's name.
+	 * @param ComposedPictures|null $pictures The builds' pictures, or the fakes'.
+	 */
+	public static function myBuildsView( SavedBuilds $saved, BuildState $state, Kits $kits, Money $money = new FakeMoney(), PartCards $cards = new InMemoryPartCards(), ?ComposedPictures $pictures = null ): MyBuildsView {
+		$pictures ??= self::pictures( $kits, $state );
+		return new MyBuildsView( $saved, $state, $kits, $money, new ShareCard( $pictures, $cards ), $pictures );
 	}
 }

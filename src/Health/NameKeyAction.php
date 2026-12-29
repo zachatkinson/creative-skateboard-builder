@@ -56,7 +56,15 @@ final class NameKeyAction {
 		}
 		$nonce = Posted::text( '_wpnonce' );
 		if ( false === wp_verify_nonce( $nonce, self::ADOPT ) ) {
-			wp_die( esc_html__( 'This form has expired. Go back to Site Health and try again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
+			// With the link back it asks for, as the failure below has (the rotation read's ROT-A-503).
+			wp_die(
+				esc_html__( 'This form has expired. Go back to Site Health and try again.', 'creative-skateboard-builder' ),
+				'',
+				array(
+					'response'  => 403,
+					'back_link' => true,
+				)
+			);
 		}
 		if ( ! NameKeyHolds::adopted( ( $this->files )() ) ) {
 			// Said, where Site Health would only show the same test again (the release audit's UPD-4, D-2838).

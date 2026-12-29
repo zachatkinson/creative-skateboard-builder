@@ -52,7 +52,9 @@ final class ErrorsView {
 			$refused[] = $slot;
 			$errors[]  = array(
 				'text' => Cast::str( $problem['message'] ?? null ),
-				'url'  => $url( $link ),
+				// To the refused part's own step, where it is one, as the review's problems link (ROT-F-301): not the
+				// page shown, which a stale link's optional slot, or a required one after the step asked, lands past.
+				'url'  => self::to( $state, $link, $url, $steps, $slot ),
 			);
 		}
 		// The slot a refused part left empty is said once, by that part's line, not again as "nothing is chosen yet".
@@ -72,7 +74,7 @@ final class ErrorsView {
 				$errors[] = array(
 					// A part the build holds is named: one a preset or a link brought may be one the shopper never saw.
 					'text' => ProblemText::of( $problem, $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ),
-					'url'  => $url( $link->at( in_array( $slot, $steps, true ) ? $slot : $state->step ) ),
+					'url'  => self::to( $state, $link, $url, $steps, $slot ),
 				);
 			}
 		}
@@ -80,14 +82,32 @@ final class ErrorsView {
 	}
 
 	/**
+	 * The address that puts a slot's error right: its own step, or the step shown where the slot is not a step.
+	 *
+	 * @param State                       $state The build's state.
+	 * @param BuildLink                   $link  The address.
+	 * @param callable(BuildLink): string $url   An address on the builder's page.
+	 * @param list<string>                $steps The slots that are steps, in step order.
+	 * @param string                      $slot  The slot.
+	 */
+	private static function to( State $state, BuildLink $link, callable $url, array $steps, string $slot ): string {
+		return $url( $link->at( in_array( $slot, $steps, true ) ? $slot : $state->step ) );
+	}
+
+	/**
 	 * The errors as the page lists them, under their heading.
 	 *
-	 * @param list<array{text: string, url: string}> $errors The errors.
-	 * @return array{shown: bool, heading: string, items: list<array{text: string, url: string}>}
+	 * @param list<array{text: string, url: string}> $errors  The errors.
+	 * @param bool                                   $stopped @since 1.14.0. Whether they kept the shopper from the step
+	 *                                                        asked for: only then does the summary take the page's
+	 *                                                        focus, as the answer to their move, not over a panel the
+	 *                                                        page opens for them (ROT-F-402, D-4132).
+	 * @return array{shown: bool, focus: bool, heading: string, items: list<array{text: string, url: string}>}
 	 */
-	public static function shown( array $errors ): array {
+	public static function shown( array $errors, bool $stopped = false ): array {
 		return array(
 			'shown'   => array() !== $errors,
+			'focus'   => $stopped && array() !== $errors,
 			'heading' => __( 'Fix these before going on', 'creative-skateboard-builder' ),
 			'items'   => $errors,
 		);

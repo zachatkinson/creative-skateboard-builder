@@ -25,24 +25,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WidthHelpWords {
 
 	/**
-	 * The deck step's question, where it asks for a width: the rider's, so a gift's asks what width they ride (the M23
-	 * walkthrough's W7, D-4036).
+	 * The deck step's question, where it asks for a width. Until 1.14.0 it was worded for who the board is for, a
+	 * gift's asking what width they ride (D-4036) and, in 1.14.0's work, a first board's which width suits them
+	 * (D-4091); from 1.14.0 there is no such answer, so it is asked one way (#420, D-4124). It still takes the
+	 * argument a caller from 1.13.0 passes, in the request that replaces the files (D-208), and reads it not.
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 Asks one way.
 	 *
-	 * @param bool $gift Whether the board is a gift.
+	 * @param bool $gift Until 1.14.0, whether the board is a gift. Read by nothing.
 	 */
 	public static function question( bool $gift = false ): string {
-		return $gift ? __( 'What width do they ride?', 'creative-skateboard-builder' ) : __( 'What width do you ride?', 'creative-skateboard-builder' );
+		unset( $gift );
+		return __( 'What width do you ride?', 'creative-skateboard-builder' );
 	}
 
 	/**
-	 * The guide's summary, which opens it.
+	 * The guide's label, which opens it: from 1.14.0 "I don't know", a choice beside the widths that opens the sizing
+	 * chart (#420, D-4124).
 	 *
 	 * @since 1.13.0
+	 * @since 1.14.0 Says "I don't know".
 	 */
 	public static function summary(): string {
-		return __( 'Not sure? Help me pick a width', 'creative-skateboard-builder' );
+		return __( 'I don\'t know', 'creative-skateboard-builder' );
 	}
 
 	/**
@@ -93,7 +99,7 @@ final class WidthHelpWords {
 	 */
 	public static function common( ?string $width, string $widths ): string {
 		if ( null === $width ) {
-			/* translators: %s: a deck width, such as 8.25″. */
+			/* translators: %s: deck widths, such as 8″ to 8.25″. */
 			return sprintf( __( 'The shop\'s most common width for adults is %s, and none is in stock right now.', 'creative-skateboard-builder' ), $widths );
 		}
 		/* translators: %s: a deck width, such as 8.25″. */

@@ -77,7 +77,7 @@ test.describe( 'WooCommerce > Builder, Import and export', () => {
 		await login( page );
 
 		// The tab is reached from the charts, and says which tab it is.
-		await page.goto( '/wp-admin/admin.php?page=cbuild' );
+		await page.goto( '/wp-admin/admin.php?page=cbuild&tab=tables' );
 		await page
 			.getByRole( 'navigation', { name: 'Builder' } )
 			.getByRole( 'link', { name: 'Import and export' } )

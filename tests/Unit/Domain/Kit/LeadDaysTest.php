@@ -132,4 +132,35 @@ final class LeadDaysTest extends TestCase {
 			self::assertSame( 'document_out_of_range', $refused->getMessage() );
 		}
 	}
+
+	// The 1.14.0 audit's TDOM-D2: value() works each digit out from its UTF-8 bytes, and the cases above pin six scripts
+	// of about seventy. Every code point ICU names a decimal digit, and PCRE reads as \p{Nd} as LeadDays does, is read as
+	// the digit ICU says it is. Without intl it is skipped; a digit only one of the two libraries knows is not read here.
+	public function test_every_decimal_digit_of_every_script_is_read_as_its_value(): void {
+		if ( ! class_exists( \IntlChar::class ) ) {
+			self::markTestSkipped( 'intl is not loaded' );
+		}
+		$read = 0;
+		$said = array();
+		\IntlChar::enumCharTypes(
+			static function ( int $start, int $limit, int $type ) use ( &$read, &$said ): void {
+				if ( \IntlChar::CHAR_CATEGORY_DECIMAL_DIGIT_NUMBER !== $type ) {
+					return;
+				}
+				for ( $point = $start; $point < $limit; ++$point ) {
+					$digit = (string) \IntlChar::chr( $point );
+					if ( 1 !== preg_match( '/\A\p{Nd}\z/u', $digit ) ) {
+						continue;
+					}
+					++$read;
+					$days = LeadDays::read( $digit );
+					if ( array( \IntlChar::charDigitValue( $point ), (string) \IntlChar::charDigitValue( $point ) ) !== array( $days->from, $days->stored() ) ) {
+						$said[] = sprintf( 'U+%04X read as %d', $point, $days->from );
+					}
+				}
+			}
+		);
+		self::assertSame( array(), $said );
+		self::assertGreaterThan( 600, $read, 'every script\'s digits, not a few' );
+	}
 }

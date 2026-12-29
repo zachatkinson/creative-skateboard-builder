@@ -28,25 +28,13 @@ import {
 	type TableDescription,
 } from '../../assets/src/admin/form/table';
 import { written } from '../../assets/src/admin/form/number';
-import { FINDINGS, FINDINGS_TABLE } from './support/findings';
+import { FINDINGS, FINDINGS_PICKED, FINDINGS_TABLE } from './support/findings';
 import {
 	mountTable,
 	type TableDraw,
 } from '../../assets/src/admin/form/table-mount';
 
-const picked = {
-	name: 'cbuild_parts[]',
-	submit: 'cbuild-offer',
-	column: 'kind',
-	values: [ 'kept' ],
-	words: {
-		label: 'Offer in the builder again',
-		lead: 'The parts picked go back into the builder.',
-		count: 'Parts picked: %s',
-		confirm: 'Offer them again',
-		cancel: 'Cancel',
-	},
-};
+const picked = FINDINGS_PICKED;
 
 const table: TableDescription = {
 	...FINDINGS_TABLE,
@@ -387,6 +375,28 @@ describe( 'the mount of a table', () => {
 		expect(
 			kit.querySelector< HTMLElement >( '.cbuild-table__server' )?.hidden
 		).toBe( false );
+	} );
+
+	// The 1.14.0 audit's ADM-601 (D-4155): a draw that throws gives the page back, as the form's does (D-3345).
+	it( 'gives the server table back where the draw throws', () => {
+		const kit = document.querySelector< HTMLElement >( '.cbuild-table' )!;
+		const keep = vi.fn( ( _screen: string, fallback: View ) => ( {
+			load: () => fallback,
+			save: () => {},
+		} ) );
+		expect( () =>
+			mountTable(
+				kit,
+				() => {
+					throw new Error( 'not drawn' );
+				},
+				keep
+			)
+		).toThrow( 'not drawn' );
+		expect(
+			kit.querySelector< HTMLElement >( '.cbuild-table__server' )?.hidden
+		).toBe( false );
+		expect( kit.querySelector( '.cbuild-table__app' ) ).toBeNull();
 	} );
 } );
 

@@ -203,11 +203,7 @@ final class StateRoute implements Hookable {
 		// of the answer that ran, in milliseconds, in the order it first ran: the shelf, the cards and the decks'
 		// boards (#125, D-365).
 		if ( null !== $this->clock && null !== $start && $answer instanceof WP_REST_Response && StaffCapability::held() ) {
-			$timing = sprintf( 'cbuild-route;dur=%.1F, cbuild-queries;desc="%d"', Phases::between( $start, $this->clock->now() ), get_num_queries() - $queries );
-			foreach ( $this->phases?->took() ?? array() as $phase => $took ) {
-				$timing .= sprintf( ', cbuild-%s;dur=%.1F', $phase, $took );
-			}
-			$answer->header( 'Server-Timing', $timing );
+			$answer->header( 'Server-Timing', ServerTiming::of( Phases::between( $start, $this->clock->now() ), get_num_queries() - $queries, $this->phases?->took() ?? array() ) );
 		}
 		return $answer;
 	}

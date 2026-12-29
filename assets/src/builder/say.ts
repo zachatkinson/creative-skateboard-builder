@@ -36,8 +36,8 @@ function first( view: Shown ): string {
 	return view.step.artwork ? EDITOR : '.cbuild__heading';
 }
 
-/** The editor on the stage, by its anchor. */
-const EDITOR = '#cbuild-graphic';
+/** The editor on the stage, by its block's class, which only its section carries: the server writes its anchor once (FRT-301). */
+const EDITOR = '.cbuild-graphic';
 
 /**
  * Focus what the template's selector finds once the page shows the new view, as the Interactivity API renders it
@@ -188,12 +188,6 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
 	if ( more ) {
 		focusOn( `.cbuild-cards > li:nth-child(${ shown + 1 }) input` );
-	}
-	// The width guide's link, followed, gives way to the guide open, which takes focus at its summary (D-4000). Read
-	// before the view is drawn, while the link still has it.
-	const ask = root?.querySelector( '.cbuild-width__ask a' );
-	if ( ask && ask === ask.ownerDocument.activeElement ) {
-		focusOn( '.cbuild-width__guide > summary' );
 	}
 	// Choose a different deck ends the artwork state, its link gone with it: focus goes to the picked deck's card in the
 	// cards it brings back (the M23 walkthrough's W6, D-4034).

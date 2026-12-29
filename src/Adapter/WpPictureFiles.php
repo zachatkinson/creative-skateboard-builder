@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\PictureFailure;
 use CreativeBranding\SkateboardBuilder\Port\PictureFiles;
 use CreativeBranding\SkateboardBuilder\Support\FolderFiles;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Support\Quietly;
 use CreativeBranding\SkateboardBuilder\Support\StoredNames;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -134,14 +135,17 @@ final class WpPictureFiles implements PictureFiles, PictureFailure, PictureBytes
 	 * @param string $name A composition's name.
 	 * @param int    $now  The moment, a UTC timestamp.
 	 */
-	public function used( string $name, int $now ): void {
+	public function used( string $name, int $now ): bool {
 		$folder = UploadsFolder::of( self::FOLDER );
 		$path   = null === $folder ? '' : $folder['dir'] . '/' . basename( $name );
 		$then   = '' !== $path && file_exists( $path ) ? filemtime( $path ) : false;
-		if ( PictureFolder::stale( $then, $now ) ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_touch -- The path is in wp_get_upload_dir()'s folder, the plugin's own.
-			touch( $path, $now );
+		if ( ! PictureFolder::stale( $then, $now ) ) {
+			return true;
 		}
+		// A file another user of the server owns warns "Utime failed" and answers false: the answer says it, and the
+		// warning stays off the shopper's page (ROT-S-12).
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_touch, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_touch -- The path is in wp_get_upload_dir()'s folder, the plugin's own.
+		return Quietly::run( static fn(): bool => touch( $path, $now ) );
 	}
 
 	/**

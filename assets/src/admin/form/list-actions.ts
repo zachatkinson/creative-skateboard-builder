@@ -1,6 +1,6 @@
 /**
  * Gives each row of a list the actions its menu or its arrows hold: Edit, Move up, Move down, Remove (D-608, D-801,
- * D-1063).
+ * D-1063, D-4080).
  */
 import { filled } from './filled';
 import { afterFrames } from './frames';
@@ -35,8 +35,25 @@ export interface Acts {
 }
 
 /**
+ * Whether the row at a place can move one row up or down: the one rule the arrows, the menu's moves and where focus
+ * goes after a move read (the 1.14.0 audit's ADM-602).
+ *
+ * @param acts  What the actions do, with the list's count of rows.
+ * @param place The row's place.
+ * @param by    Up, -1, or down, 1.
+ */
+export function canMove(
+	acts: Pick< Acts, 'count' >,
+	place: number,
+	by: -1 | 1
+): boolean {
+	const to = place + by;
+	return to >= 0 && to < acts.count;
+}
+
+/**
  * The arrow WordPress's icons draw for a move up or down (`@wordpress/icons`' `arrowUp` and `arrowDown`), drawn here
- * so the kit imports no package of icons for two, as table-view.ts draws Edit's pencil (D-1000, D-1063).
+ * so the kit imports no package of icons for two, as table-actions.ts draws Edit's pencil (D-1000, D-1063).
  *
  * @param which Which arrow.
  */
@@ -54,23 +71,16 @@ function arrow( which: 'arrow-up' | 'arrow-down' ) {
 	);
 }
 
-/**
- * The words that name a move: an edited list's sit in a menu its row already names (D-801), and a fixed set's arrows
- * stand one pair a row, so each names its row, "Move up Wheels", as the Slots' arrows do. Filled as every caller
- * fills the server's words, so a "$" in a row is kept (S9-7, D-2359).
- *
- * @param list    The list.
- * @param plain   The words alone.
- * @param withRow The words with `%s` for the row.
- */
-function named( list: ListDescription, plain: string, withRow: string ) {
-	return list.fixed
-		? ( [ item ]: Item[] ) =>
-				filled(
-					withRow,
-					cell( item as Item, list.columns[ 0 ] as FieldDescription )
-				)
-		: plain;
+/** A fixed set's arrow: its row's own button, drawn by list-moves.ts (#400, D-4080). */
+export interface Arrow {
+	id: 'move-up' | 'move-down';
+	/** The arrow drawn. */
+	icon: ReturnType< typeof arrow >;
+	/** The button's name for a screen reader and its tooltip: the move with its row, "Move up Wheels". */
+	label: ( item: Item ) => string;
+	/** Whether the row has somewhere to go: the arrow is not drawn on the row at that end (D-1063). */
+	isEligible: ( item: Item ) => boolean;
+	callback: ( item: Item ) => void;
 }
 
 /**
@@ -95,67 +105,93 @@ function onToOther( other: string ): void {
 			return;
 		}
 		Array.from( group.querySelectorAll< HTMLElement >( 'button' ) )
-			// By its words: DataViews draws a row's own action as a compact button with its label as its text.
-			.find( ( button ) => other === button.textContent )
+			// By its name: an arrow shows no words, only its icon (#400).
+			.find( ( button ) => other === button.getAttribute( 'aria-label' ) )
 			?.focus();
 	} );
 }
 
 /**
- * Move up and Move down, where the list's order matters. A fixed set's moves are its only actions, so they are its
- * row's own buttons, each an arrow; a list that is edited too keeps them in its menu beside Edit and Remove (the admin
- * styling research's Should 2, D-1063).
+ * A fixed set's Move up and Move down, its only actions, so they are its row's own buttons, each an arrow (the admin
+ * styling research's Should 2, D-1063), named by its row, "Move up Wheels", as the Slots' arrows are, so the buttons
+ * tell the rows apart (S9-7). Filled as every caller fills the server's words, so a "$" in a row is kept (D-2359).
+ *
+ * @param list  The list.
+ * @param words The kit's own words.
+ * @param acts  What the actions do.
+ */
+export function rowArrows(
+	list: ListDescription,
+	words: KitWords,
+	acts: Acts
+): Arrow[] {
+	const { at, move } = acts;
+	const named = ( withRow: string ) => ( item: Item ) =>
+		filled( withRow, cell( item, list.columns[ 0 ] as FieldDescription ) );
+	const up = named( words.moveUpNamed );
+	const down = named( words.moveDownNamed );
+	// The row's place after the move; a row at either end, focus on to its other arrow.
+	const moving = ( item: Item, by: -1 | 1 ) => {
+		const from = at( item );
+		move( from, by );
+		// At either end once it can move no further the same way.
+		if ( ! canMove( acts, from + by, by ) ) {
+			onToOther( ( -1 === by ? down : up )( item ) );
+		}
+	};
+	return [
+		{
+			id: 'move-up',
+			icon: arrow( 'arrow-up' ),
+			label: up,
+			isEligible: ( item ) => canMove( acts, at( item ), -1 ),
+			callback: ( item ) => moving( item, -1 ),
+		},
+		{
+			id: 'move-down',
+			icon: arrow( 'arrow-down' ),
+			label: down,
+			isEligible: ( item ) => canMove( acts, at( item ), 1 ),
+			callback: ( item ) => moving( item, 1 ),
+		},
+	];
+}
+
+/**
+ * An edited list's Move up and Move down, where its order matters: in the row's menu beside Edit and Remove, which the
+ * row already names (D-801, D-1063).
  *
  * @param list  The list.
  * @param words The kit's own words.
  * @param acts  What the actions do.
  */
 function moves( list: ListDescription, words: KitWords, acts: Acts ) {
-	const inline = list.fixed
-		? ( which: 'arrow-up' | 'arrow-down' ) => ( {
-				isPrimary: true,
-				icon: arrow( which ),
-			} )
-		: // Stryker disable next-line ArrowFunction: spreading undefined into an action adds nothing, as spreading an empty object does.
-			() => ( {} );
 	const { at, move } = acts;
-	const up = named( list, words.moveUp, words.moveUpNamed );
-	const down = named( list, words.moveDown, words.moveDownNamed );
-	// The row's place after the move; a fixed set's row at either end, focus on to its other arrow.
-	const moving = ( item: Item, by: -1 | 1 ) => {
-		const from = at( item );
-		move( from, by );
-		const place = from + by;
-		if ( list.fixed && ( 0 === place || acts.count - 1 === place ) ) {
-			const other = ( -1 === by ? down : up ) as (
-				items: Item[]
-			) => string;
-			onToOther( other( [ item ] ) );
-		}
-	};
 	return list.ordered
 		? [
 				{
 					id: 'move-up',
-					...inline( 'arrow-up' ),
-					label: up,
-					isEligible: ( item: Item ) => at( item ) > 0,
+					label: words.moveUp,
+					isEligible: ( item: Item ) =>
+						canMove( acts, at( item ), -1 ),
 					callback: ( [ item ]: Item[] ) =>
-						moving( item as Item, -1 ),
+						move( at( item as Item ), -1 ),
 				},
 				{
 					id: 'move-down',
-					...inline( 'arrow-down' ),
-					label: down,
-					isEligible: ( item: Item ) => at( item ) < acts.count - 1,
-					callback: ( [ item ]: Item[] ) => moving( item as Item, 1 ),
+					label: words.moveDown,
+					isEligible: ( item: Item ) =>
+						canMove( acts, at( item ), 1 ),
+					callback: ( [ item ]: Item[] ) =>
+						move( at( item as Item ), 1 ),
 				},
 			]
 		: [];
 }
 
 /**
- * The actions on the list's rows: a fixed set's moves alone, or Edit, the moves and Remove.
+ * The actions in the list's rows' menus: none for a fixed set, whose moves are its arrows (rowArrows()), or Edit, the
+ * moves and Remove.
  *
  * @param list  The list.
  * @param words The kit's own words.
@@ -166,9 +202,8 @@ export function rowActions(
 	words: KitWords,
 	acts: Acts
 ) {
-	const moving = moves( list, words, acts );
 	return list.fixed
-		? moving
+		? []
 		: [
 				{
 					id: 'edit',
@@ -176,7 +211,7 @@ export function rowActions(
 					callback: ( [ item ]: Item[] ) =>
 						acts.edit( acts.at( item as Item ) ),
 				},
-				...moving,
+				...moves( list, words, acts ),
 				{
 					id: 'remove',
 					label: words.remove,

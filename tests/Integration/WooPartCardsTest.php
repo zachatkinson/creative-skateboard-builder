@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartCards;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\UnhookedSave;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -25,12 +26,6 @@ use WC_Product_Variation;
  * the part changes (milestone 4's plan, card data).
  */
 final class WooPartCardsTest extends IntegrationTestCase {
-
-	/**
-	 * When something that fires none of WooCommerce's hooks saves the part: a fixed time later than any run's own
-	 * save, where `time() + 60` read the wall clock (the 1.11.0 audit's ALL-L4-5).
-	 */
-	private const string SAVED_SINCE = '2036-01-01 00:00:00';
 
 	/**
 	 * What a whole-cache cold read of a step's cards asks, however many parts the step has (ALL-L4-4, D-3500).
@@ -241,7 +236,7 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		$this->cards()->cards( array( $deck ) );
 		self::quietly( $deck, '75' );
 		// Saved a minute later by something that fires none of WooCommerce's hooks.
-		$wpdb->update( $wpdb->posts, array( 'post_modified_gmt' => self::SAVED_SINCE ), array( 'ID' => $deck ) );
+		$wpdb->update( $wpdb->posts, array( 'post_modified_gmt' => UnhookedSave::AT ), array( 'ID' => $deck ) );
 		clean_post_cache( $deck );
 		self::assertSame( self::price( 75 ), $this->cards()->cards( array( $deck ) )[ $deck ]['price'] );
 	}
@@ -404,6 +399,44 @@ final class WooPartCardsTest extends IntegrationTestCase {
 		$before = $wpdb->num_queries;
 		self::assertCount( 24, $this->cards()->cards( $ids ) );
 		self::assertSame( 0, $wpdb->num_queries - $before, 'kept' );
+	}
+
+	// ROT-S-10: each part's card was one read of the object cache and one write, a round trip a part with Redis. A step's
+	// cards are read in one call and written in one.
+	public function test_a_steps_cards_are_read_from_the_object_cache_and_kept_in_it_in_one_call_each(): void {
+		$ids = array();
+		for ( $n = 1; $n <= 4; $n++ ) {
+			$ids[] = self::product( 'Part ' . $n );
+		}
+		$real  = $GLOBALS['wp_object_cache'];
+		// Each call the plugin makes, counted, the cache's own work left to it: get_multiple() is the real cache's.
+		$count = new class( $real ) {
+			/** @var array<string, int> */
+			public array $calls = array();
+
+			public function __construct( private object $real ) {}
+
+			/**
+			 * @param array<mixed> $args
+			 */
+			public function __call( string $name, array $args ): mixed {
+				// The group is the third argument of set() and the second of the others.
+				if ( Options::CACHE_GROUP === ( $args[ 'set' === $name ? 2 : 1 ] ?? null ) ) {
+					$this->calls[ $name ] = ( $this->calls[ $name ] ?? 0 ) + 1;
+				}
+				return $this->real->$name( ...$args );
+			}
+		};
+		$GLOBALS['wp_object_cache'] = $count; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Counted for this read, and put back.
+		try {
+			self::assertCount( 4, $this->cards()->cards( $ids ) );
+		} finally {
+			$GLOBALS['wp_object_cache'] = $real; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back.
+		}
+		self::assertSame( 0, $count->calls['get'] ?? 0, 'no card read alone' );
+		self::assertSame( 0, $count->calls['set'] ?? 0, 'no card kept alone' );
+		self::assertGreaterThanOrEqual( 1, $count->calls['get_multiple'] ?? 0 );
+		self::assertGreaterThanOrEqual( 1, $count->calls['set_multiple'] ?? 0 );
 	}
 
 	public function test_brands_are_named_as_the_shop_names_them_in_one_query_and_a_slug_with_no_brand_has_none(): void {

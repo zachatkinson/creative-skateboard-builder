@@ -12,13 +12,13 @@ namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\AssemblyChoice;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ChoiceKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
@@ -39,7 +39,8 @@ final class SettingsDocument {
 	/**
 	 * The boxes that send 0 unticked: smart swaps (#135, D-397), Help me choose, the cards' picks and ratings (1.3.0,
 	 * D-409), the 3D view and its tricks (1.4.0, D-474), See it at real size (1.6.0, D-909), and Save build and the
-	 * build's link (1.5.0, D-650). From 1.8.0 each of the 3D view's controls, `ViewControls`' keys (D-1904).
+	 * build's link (1.5.0, D-650). From 1.8.0 each of the 3D view's controls sends 0 unticked too: `ViewControlKeys`
+	 * lists them, beside this list (D-1904).
 	 */
 	private const array BOXES = array( ...SettingsKeys::BOXES, GraphicSwitch::KEY );
 
@@ -73,17 +74,17 @@ final class SettingsDocument {
 			$document[ SettingsDocumentKeys::WHEEL_GUIDE ] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
 		}
 		// A switch sent as Shop default keeps the kit's value here: the kit's documents are written with the shop's (D-2492).
-		foreach ( array( ...self::BOXES, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ) ) as $key ) {
+		foreach ( array( ...self::BOXES, ...ViewControlKeys::all() ) as $key ) {
 			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): ?bool => ShopSwitches::SHOP === $box ? null : self::ticked( $box ), true );
 		}
 		$document = self::follows( $document, $sent, $stored );
 		$document = self::board( $document, $sent, $stored );
 		// Where the 3D view opens (1.5.0, the options audit's T2, D-660): only a place it offers is stored; anything else
 		// sent is left out, so the view opens on the build.
-		$document = self::field( $document, $sent, $stored, 'view_3d_opens', static fn( string $opens ): ?string => ViewOpens::tryFrom( $opens )?->value );
+		$document = self::field( $document, $sent, $stored, ChoiceKeys::VIEW_OPENS, static fn( string $opens ): ?string => ViewOpens::tryFrom( $opens )?->value );
 		// Who decides assembly, from 1.5.0 (B6, D-651): one of its choices, stored as sent (S2-5); anything else keeps
 		// the kit's too, and one with none stored leaves it out, the shopper's.
-		$document = self::field( $document, $sent, $stored, 'assembly', static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );
+		$document = self::field( $document, $sent, $stored, ChoiceKeys::ASSEMBLY, static fn( string $assembly ): ?string => null === AssemblyChoice::tryFrom( $assembly ) ? null : $assembly, true );
 		// Each slot's question is sent with the slots, not the settings (D-652): the kit's is kept here.
 		if ( isset( $stored[ SettingsDocumentKeys::SLOT_QUESTIONS ] ) ) {
 			$document[ SettingsDocumentKeys::SLOT_QUESTIONS ] = $stored[ SettingsDocumentKeys::SLOT_QUESTIONS ];
@@ -184,15 +185,15 @@ final class SettingsDocument {
 	 * @return array<string, mixed>
 	 */
 	private static function board( array $document, array $sent, ?array $stored ): array {
-		$board = self::sent( $sent, 'board_view' );
-		$kept  = $stored['board_view'] ?? null;
+		$board = self::sent( $sent, ShopSwitches::BOARD );
+		$kept  = $stored[ ShopSwitches::BOARD ] ?? null;
 		// Whether the kit's view offers the 3D view: only the 2D picture does not.
 		$solid = BoardView::Flat->value !== $kept;
 		if ( null !== $board && null !== BoardView::tryFrom( $board ) ) {
-			$document['board_view']            = $board;
+			$document[ ShopSwitches::BOARD ]   = $board;
 			$document[ SettingsKeys::VIEW_3D ] = BoardView::from( $board )->offers3d();
 		} elseif ( is_string( $kept ) && ( ! isset( $document[ SettingsKeys::VIEW_3D ] ) || $solid === $document[ SettingsKeys::VIEW_3D ] ) ) {
-			$document['board_view'] = $kept;
+			$document[ ShopSwitches::BOARD ] = $kept;
 		}
 		return $document;
 	}

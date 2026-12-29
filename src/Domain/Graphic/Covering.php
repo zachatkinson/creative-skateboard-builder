@@ -81,9 +81,25 @@ final class Covering {
 		if ( abs( $along ) <= $wide + self::SLACK && abs( $below ) <= $high + self::SLACK ) {
 			return new Placement( $held->x, $held->y, $width, $held->turn );
 		}
-		$along = max( -$wide, min( $wide, $along ) );
-		$below = max( -$high, min( $high, $below ) );
-		return new Placement( self::written( $along * $side[0] + $below * $down[0] ), self::written( $along * $side[1] + $below * $down[1] ), $width, $held->turn );
+		$along     = max( -$wide, min( $wide, $along ) );
+		$below     = max( -$high, min( $high, $below ) );
+		[ $x, $y ] = self::capped( $along * $side[0] + $below * $down[0], $along * $side[1] + $below * $down[1] );
+		return new Placement( self::written( $x ), self::written( $y ), $width, $held->turn );
+	}
+
+	/**
+	 * A middle brought back, within the farthest a placement is written. Past it, it is brought toward the deck's middle
+	 * along its own line, not capped on one side alone: the room the rule leaves is a box about the deck's middle, so a
+	 * point on that line nearer the middle is still in it, and a placement kept is kept again as it is (TDOM-C1, D-4116).
+	 *
+	 * @param float $x Across.
+	 * @param float $y Along.
+	 * @return array{0: float, 1: float}
+	 */
+	private static function capped( float $x, float $y ): array {
+		// Within the farthest the scale is exactly 1, so the middle is as it was, with no boundary to fall either side of.
+		$scale = self::FARTHEST / max( abs( $x ), abs( $y ), self::FARTHEST );
+		return array( $x * $scale, $y * $scale );
 	}
 
 	/**

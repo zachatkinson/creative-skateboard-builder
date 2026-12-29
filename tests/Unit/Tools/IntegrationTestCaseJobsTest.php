@@ -63,5 +63,14 @@ final class IntegrationTestCaseJobsTest extends TestCase {
 			self::assertStringContainsString( "\tuse " . $trait . ';', $base );
 		}
 		self::assertStringNotContainsString( 'RunsWpCli', $base );
+		// The 1.14.0 audit's TUNIT-18: and each test class that takes the trait calls one of its helpers.
+		$idle = array();
+		foreach ( SourceCode::files( 'tests/Integration' ) as $file ) {
+			$code = SourceCode::code( $file );
+			if ( str_contains( $code, "\tuse RunsWpCli;" ) && 1 !== preg_match( '/(?:self|static)::(?:' . implode( '|', self::TRAITS['RunsWpCli'] ) . ')\(/', $code ) ) {
+				$idle[] = $file;
+			}
+		}
+		self::assertSame( array(), $idle );
 	}
 }

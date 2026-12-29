@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
@@ -132,21 +134,21 @@ final class BuilderViewReviewTest extends TestCase {
 		self::assertNull( $banner( array( 'view_3d' => false ), $ready ), 'none without the 3D view' );
 	}
 
-	// Walkthrough D-4 (D-2771, D-2825): a deck sold from a kit with the deck required and the rest optional is a deck
-	// until a part besides it is picked: the picture is "Your deck", the 3D view offers no tricks, and the summary
-	// neither offers nor names assembly. With wheels on it, it is a board again.
 	// #380 (D-3891): the review's add carries who the board is for where the link holds an answer; Save build never does.
-	public function test_the_reviews_add_carries_who_the_board_is_for_and_save_build_does_not(): void {
+	// #420 (D-4124): no add carries who the board is for, whatever a link from 1.13.0 says.
+	public function test_the_reviews_add_carries_no_answer_of_who_the_board_is_for(): void {
 		$picks = array( SlotKey::DECK => 101 );
-		foreach ( array( 'gift' => array( 'cbuild[for]' => 'gift' ), 'first' => array( 'cbuild[for]' => 'first' ), 'skip' => array(), 'ask' => array(), '' => array() ) as $answer => $sent ) {
+		foreach ( array( 'gift', 'first', 'skate', 'skip', '' ) as $answer ) {
 			$review = Cast::map( $this->view( array(), 'review', new BuildLink( $picks, null, 'review', boardFor: $answer ) )['review'] ?? null );
 			$fields = array_column( Cast::items( $review['fields'] ?? null ), 'value', 'name' );
-			self::assertSame( $sent, array_intersect_key( $fields, array( 'cbuild[for]' => true ) ), 'the add, for ' . $answer );
+			self::assertSame( array( 'add-to-cart', 'cbuild[assembly]' ), array_keys( $fields ), 'the add, for ' . $answer );
 			self::assertNotContains( 'cbuild[for]', array_column( Cast::items( $review['saveFields'] ?? null ), 'name' ), 'Save build, for ' . $answer );
-			self::assertSame( array_merge( array( 'add-to-cart', 'cbuild[assembly]' ), array_keys( $sent ) ), array_keys( $fields ), 'after the build\'s own fields, for ' . $answer );
 		}
 	}
 
+	// Walkthrough D-4 (D-2771, D-2825): a deck sold from a kit with the deck required and the rest optional is a deck
+	// until a part besides it is picked: the picture is "Your deck", the 3D view offers no tricks, and the summary
+	// neither offers nor names assembly. With wheels on it, it is a board again.
 	public function test_a_deck_alone_is_a_deck_with_no_tricks_and_no_assembly(): void {
 		$slots = KitDocuments::slots();
 		foreach ( $slots['slots'] as $at => $slot ) {
@@ -401,5 +403,29 @@ final class BuilderViewReviewTest extends TestCase {
 	// at every depth, so the template binds the same paths.
 	public function test_the_reviews_empty_step_has_every_field_a_step_has(): void {
 		self::assertSame( self::shape( $this->view( array(), SlotKey::DECK )['step'] ), self::shape( $this->view( array(), 'review' )['step'] ) );
+	}
+
+	// The 1.14.0 rotation's ROT-F-402 (D-4132): the error summary takes the page's focus where it stopped the shopper's
+	// move, and only there: errors on a page the shopper reached, as a part a link brought that the kit refused, are
+	// listed without taking it.
+	public function test_the_error_summary_takes_focus_only_where_it_stopped_the_shoppers_move(): void {
+		$link    = new BuildLink( array(), null, SlotKey::DECK );
+		$state   = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, SlotKey::DECK );
+		$refused = array(
+			'refused' => array(
+				array(
+					'slot'    => SlotKey::TRUCKS,
+					'message' => 'This truck is no longer offered.',
+				),
+			),
+		);
+		self::assertNotNull( $state );
+		foreach ( array( 'stopped' => true, 'reached' => false ) as $how => $focus ) {
+			$stopped = $focus ? new BuildProblem( Problem::SlotEmpty, SlotKey::DECK ) : null;
+			$view    = ( new BuilderView() )->of( $state, $refused + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), $stopped );
+			$errors  = Cast::map( $view['errors'] ?? null );
+			self::assertTrue( $errors['shown'] ?? null, $how );
+			self::assertSame( $focus, $errors['focus'] ?? null, $how );
+		}
 	}
 }

@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
 use CreativeBranding\SkateboardBuilder\Service\PartsUpkeepJobs;
 use CreativeBranding\SkateboardBuilder\Service\SavedSources;
+use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use WC_Product;
 use WP_Post;
@@ -146,7 +147,7 @@ final class IndexHooks implements Hookable {
 	public function terms( mixed $id, mixed $terms, mixed $now, mixed $taxonomy, mixed $append, mixed $before ): void {
 		unset( $terms, $append );
 		if ( is_numeric( $id ) && is_string( $taxonomy ) && is_array( $now ) && is_array( $before ) ) {
-			$this->saved->terms( (int) $id, $taxonomy, array_map( 'intval', array_filter( $now, 'is_numeric' ) ), array_map( 'intval', array_filter( $before, 'is_numeric' ) ) );
+			$this->saved->terms( (int) $id, $taxonomy, Cast::ints( $now ), Cast::ints( $before ) );
 		}
 	}
 

@@ -12,7 +12,14 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\CardIntros;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\SaveNotices;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
+use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Switches;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
+use CreativeBranding\SkateboardBuilder\Admin\Check\FindingSentence;
+use CreativeBranding\SkateboardBuilder\Admin\Check\ReindexButton;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
+use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
+use CreativeBranding\SkateboardBuilder\Service\CheckFinding;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
@@ -31,7 +38,7 @@ final class QuotedLabelsTest extends TestCase {
 	public function test_the_guides_introduction_quotes_the_deck_steps_own_labels(): void {
 		$GLOBALS['cbuild_test_translations'] = array(
 			'What width do you ride?'        => 'Quelle largeur?',
-			'Not sure? Help me pick a width' => 'Aidez-moi',
+			'I don\'t know'                   => 'Aidez-moi',
 			'I don\'t know the size'       => 'Je ne sais pas',
 		);
 		$intro = CardIntros::of( Cards::GUIDE );
@@ -41,9 +48,36 @@ final class QuotedLabelsTest extends TestCase {
 	}
 
 	public function test_the_common_widths_note_quotes_the_deck_steps_own_label(): void {
-		$GLOBALS['cbuild_test_translations'] = array( 'Not sure? Help me pick a width' => 'Aidez-moi' );
+		$GLOBALS['cbuild_test_translations'] = array( 'I don\'t know' => 'Aidez-moi' );
 		self::assertStringNotContainsString( 'Help me pick a width', SourceCode::code( 'src/Admin/BuildTab/WidthGuideCard.php' ) );
 		self::assertStringNotContainsString( 'Help me pick a width', SourceCode::code( 'src/Admin/BuildTab/CardIntros.php' ) );
+		// The 1.14.0 audit's TUNIT-1 (D-4150): the note itself, drawn, quotes the translated label.
+		self::assertStringContainsString( '"Aidez-moi"', ( new WidthGuideCard( new Fields() ) )->groups( array() )[0]['fields'][2]['note'] ?? '' );
+	}
+
+	/**
+	 * The 1.14.0 audit's ADM-401 (D-4150): the Catalogue check's and Site Health's sentences quote the reindex button by
+	 * its own string.
+	 */
+	public function test_the_reindex_button_is_quoted_from_its_own_string(): void {
+		$GLOBALS['cbuild_test_translations'] = array( 'Read every part again' => 'Relire toutes les pièces' );
+		self::assertSame( 'Relire toutes les pièces', ReindexButton::label() );
+		self::assertStringContainsString( '"Relire toutes les pièces"', FindingSentence::of( new CheckFinding( CatalogueCheck::REINDEX_FAILED, 0, 0, '' ) ) );
+		foreach ( array( 'src/Health/IndexVerdict.php', 'src/Health/PicturesVerdict.php', 'src/Admin/Check/FindingSentence.php', 'templates/admin/check.php' ) as $file ) {
+			self::assertStringNotContainsString( 'Read every part again\'', SourceCode::code( $file ), $file . ' names the button by its own string' );
+			self::assertStringNotContainsString( '"Read every part again"', SourceCode::code( $file ), $file );
+		}
+	}
+
+	/**
+	 * The 1.14.0 audit's ADM-402 (D-4150): the settings' and the part's help quote the Build tab's switch by its label.
+	 */
+	public function test_the_own_graphic_switch_is_quoted_from_its_label(): void {
+		$GLOBALS['cbuild_test_translations'] = array( 'Your own graphic' => 'Votre propre image' );
+		self::assertSame( 'Votre propre image', Switches::label( GraphicSwitch::KEY ) );
+		foreach ( array( 'src/Admin/Settings/Cards.php', 'src/Admin/PartSpecs/GraphicBox.php' ) as $file ) {
+			self::assertStringNotContainsString( 'Your own graphic switch', SourceCode::code( $file ), $file );
+		}
 	}
 
 	public function test_a_save_quotes_the_builders_rows_by_its_label(): void {

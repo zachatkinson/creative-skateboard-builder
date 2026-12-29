@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Words\ArtWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
+use CreativeBranding\SkateboardBuilder\Words\PlaceWords;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -70,9 +71,10 @@ final class ArtViewTest extends TestCase {
 				// pre-audit walkthrough's defect 9, D-3298).
 				'safe'       => '',
 				// Turned a quarter, 8 in along the deck: short of the ends and, near them, of the rails (#343, D-3181).
-				'bare'       => 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.',
-				// What the editor says aloud: the sentences not empty, put together by the server, not the script (U-1, D-3545).
-				'spoken'     => ArtWords::resolution( $placed->placed ) . ' The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.',
+				'bare'       => 'The rest of the deck stays bare maple. Fill to edges covers the whole deck.',
+				// What the editor says aloud: the sentences not empty, put together by the server, not the script (U-1, D-3545),
+				// the placement first (#411, D-4101).
+				'spoken'     => PlaceWords::of( $placed->placed->placement, $placed->size, new ArtSize( 2400, 9600 ) ) . ' ' . ArtWords::resolution( $placed->placed ) . ' The rest of the deck stays bare maple. Fill to edges covers the whole deck.',
 				'box'        => '-120650 -422275 241300 844550',
 				'image'      => array(
 					'x'         => -101600,
@@ -145,8 +147,6 @@ final class ArtViewTest extends TestCase {
 		self::assertNotSame( '', $view['bare'], 'the rails bare near the ends: the blank is said, and the cut held back (D-3298)' );
 	}
 
-	// A frame or an outline with no size is drawn against one of a micrometre, and its ends' share of nought, so a deck
-	// whose size the scene doesn't know yet draws its graphic and guides rather than dividing by nought.
 	// The pre-audit walkthrough's defects 9 and 10 (D-3297, D-3298): a 1,000 by 4,000 px graphic as uploaded, at Fit to
 	// deck on an 8.0 by 32 in deck, is 126 DPI. Fit to deck makes it no sharper, so the advice names Smaller alone; and
 	// it leaves every edge bare, so the editor says that, not that the same edges may be cut off. Larger than Fit, the
@@ -158,7 +158,7 @@ final class ArtViewTest extends TestCase {
 		$fitted = $view( \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fit( $deck, $art, 0 ) );
 		self::assertSame( 'It may print a little soft: 125 DPI at print size. Smaller makes it sharper, or you can order it as it is.', $fitted['resolution'] );
 		self::assertSame( '', $fitted['safe'] );
-		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges, in Adjust, covers the whole deck.', $fitted['bare'] );
+		self::assertSame( 'The rest of the deck stays bare maple. Fill to edges covers the whole deck.', $fitted['bare'] );
 		self::assertSame( array( 'nose', 'tail', 'left', 'right' ), $fitted['edges'], 'the edges past the safe area, as before' );
 		$larger = $view( new Placement( 0, 0, 220000, 0 ) );
 		self::assertStringContainsString( 'Smaller or Fit to deck makes it sharper', $larger['resolution'] );
@@ -167,10 +167,15 @@ final class ArtViewTest extends TestCase {
 		self::assertSame( 'Part of your graphic is outside the safe area at the nose, the tail, the left rail and the right rail. It may be cut off there.', $filled['safe'] );
 		self::assertStringContainsString( 'Fit to deck', $filled['resolution'], 'filled, Fit to deck makes it smaller' );
 		// Said aloud as one, by ListWords' pattern, each empty sentence left out (U-1, D-3545).
-		self::assertSame( ListWords::sentencesOf( array( $fitted['resolution'], $fitted['bare'] ) ), $fitted['spoken'] );
-		self::assertSame( ListWords::sentencesOf( array( $filled['resolution'], $filled['safe'] ) ), $filled['spoken'] );
+		self::assertSame( ListWords::sentencesOf( array( PlaceWords::of( \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fit( $deck, $art, 0 ), $deck, $art ), $fitted['resolution'], $fitted['bare'] ) ), $fitted['spoken'] );
+		self::assertSame( ListWords::sentencesOf( array( PlaceWords::of( \CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing::fill( $deck, $art, 0 ), $deck, $art ), $filled['resolution'], $filled['safe'] ) ), $filled['spoken'] );
+		// #411 (D-4101): a move changes what is said, so each placement is said once.
+		self::assertStringStartsWith( 'Your graphic is', $fitted['spoken'] );
+		self::assertNotSame( $view( new Placement( 3175, 0, 101600, 0 ) )['spoken'], $view( new Placement( 6350, 0, 101600, 0 ) )['spoken'] );
 	}
 
+	// A frame or an outline with no size is drawn against one of a micrometre, and its ends' share of nought, so a deck
+	// whose size the scene doesn't know yet draws its graphic and guides rather than dividing by nought.
 	public function test_a_deck_with_no_size_draws_without_dividing_by_nought(): void {
 		$styles = ArtView::of( $this->placed( new DeckSize( 0, 0, array() ), new Placement( 0, 0, 6350, 0 ) ) )['styles'];
 		// The graphic, 6350 by 25400, on the deck's own box of nought by nought, measured against one by one.

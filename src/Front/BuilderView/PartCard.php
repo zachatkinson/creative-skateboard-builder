@@ -274,10 +274,10 @@ final readonly class PartCard {
 	private static function classes( int $kit, string $slot, int $part, string $fit, bool $available, bool $checked ): string {
 		$classes = array( ThemeClasses::CLASS_CARD, ThemeClasses::CLASS_CARD . '--' . sanitize_html_class( $fit ) );
 		if ( ! $available ) {
-			$classes[] = 'cbuild-card--sold-out';
+			$classes[] = ThemeClasses::CLASS_CARD . '--sold-out';
 		}
 		if ( $checked ) {
-			$classes[] = 'cbuild-card--chosen';
+			$classes[] = ThemeClasses::CLASS_CARD . '--chosen';
 		}
 		return PartClasses::flagged( $classes, $kit, $slot, $part );
 	}

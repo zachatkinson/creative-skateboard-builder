@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Cart;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Rest\BuildArguments;
 use CreativeBranding\SkateboardBuilder\Rest\BuildFieldWords;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -46,6 +47,13 @@ abstract class BuildAbility implements Hookable {
 	 * @var (Closure(): UserRateLimit)|null
 	 */
 	private ?Closure $limit = null;
+
+	/**
+	 * Builds the plugin's log, for a failure the ability did not expect, or null where the container gave none.
+	 *
+	 * @var (Closure(): Logger)|null
+	 */
+	private ?Closure $logger = null;
 
 	/**
 	 * Constructor.
@@ -83,6 +91,19 @@ abstract class BuildAbility implements Hookable {
 	}
 
 	/**
+	 * Log a failure the ability did not expect, which it answers `cbuild_unavailable` (the 1.14.0 rotation read's
+	 * ROT-A-301). Set by the container; an ability built without it answers so and logs nothing (D-208).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param Closure(): Logger $logger Builds the plugin's log where something failed.
+	 */
+	final public function withLogger( Closure $logger ): static {
+		$this->logger = $logger;
+		return $this;
+	}
+
+	/**
 	 * Register the ability.
 	 *
 	 * @since 0.4.0
@@ -103,7 +124,7 @@ abstract class BuildAbility implements Hookable {
 			// wp-includes/rest-api/endpoints/class-wp-rest-abilities-v1-run-controller.php:143), and the answer
 			// is the state route's, which is counted for each address: open, this would be that route uncounted.
 			'permission_callback' => 'is_user_logged_in',
-			'execute_callback'    => array( $this, 'run' ),
+			'execute_callback'    => AbilityGuard::around( array( $this, 'run' ), $this->logger ),
 			'input_schema'        => self::inputSchema(),
 			'meta'                => array(
 				'annotations'  => array(

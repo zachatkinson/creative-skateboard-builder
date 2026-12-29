@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintLayout;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintMemory;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Upright;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -130,5 +131,19 @@ final class PrintMemoryTest extends TestCase {
 		// The plan's figure: the 25.8-megapixel sheet and a 30-megapixel original at nine bytes, 502 million bytes, 479 MB
 		// as PHP counts.
 		self::assertSame( 479, PrintMemory::megabytes( 25790625 + 30000000 ) );
+	}
+
+	/**
+	 * The memory is sized for the path GD draws: both read whether a layout is upright from one place, `Upright::is()`,
+	 * so a full turn is drawn and sized straight, and any other turn turned (the 1.14.0 audit's DOM-7). It covers the
+	 * rule and the memory's branch; GD's and ImageMagick's drawing call it, which their integration tests run.
+	 */
+	public function test_the_memory_and_the_drawing_read_upright_from_one_place(): void {
+		self::assertTrue( Upright::is( 0 ) );
+		self::assertTrue( Upright::is( 360 ) );
+		self::assertFalse( Upright::is( 90 ) );
+		self::assertFalse( Upright::is( 359 ) );
+		self::assertSame( PrintMemory::pixels( self::layout( 0 ), new ArtSize( 4000, 5000 ) ), PrintMemory::pixels( self::layout( 360 ), new ArtSize( 4000, 5000 ) ) );
+		self::assertSame( array(), array_values( array_filter( array( 'Domain/Graphic/PrintMemory.php', 'Adapter/GdPrintSheet.php', 'Adapter/ImagickPrintSheet.php' ), static fn( string $file ): bool => str_contains( (string) file_get_contents( dirname( __DIR__, 4 ) . '/src/' . $file ), '% 360' ) ) ) );
 	}
 }

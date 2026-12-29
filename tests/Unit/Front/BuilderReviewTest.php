@@ -12,12 +12,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Tests\Support\NoWidthGuide;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FollowedLink;
 
 /**
  * Spec, The review: each step's row, what does not fit or is sold out, assembly, the arrival, save build and the link,
@@ -67,23 +68,14 @@ final class BuilderReviewTest extends BuilderTestCase {
 					'link'  => 'Search decks',
 					'url'   => '',
 				),
-				// A guide not shown has no words either, from 1.2.0 (#114).
-				'guide'   => array(
-					'open'    => false,
+				// From 1.14.0 the nearest widths for a width with none in stock (#414, D-4092): none.
+				'nearest' => array(
 					'shown'   => false,
-					// From 1.13.0 its closed summary is a link to it open, gone with it (D-4000).
-					'ask'     => array(
-						'shown' => false,
-						'url'   => '',
-					),
-					'summary' => '',
-					'caption' => '',
-					'shoe'    => '',
-					'width'   => '',
-					'rows'    => array(),
-					// From 1.13.0 "Help me pick a width" is in the guide, and goes with it (#381, D-3885).
-					'help'    => WidthHelpView::none(),
+					'nearest' => '',
+					'widths'  => array(),
 				),
+				// A guide not shown has no words either, from 1.2.0 (#114).
+				'guide'   => NoWidthGuide::view(),
 			),
 			'search'  => array(
 				'shown'  => false,
@@ -133,12 +125,6 @@ final class BuilderReviewTest extends BuilderTestCase {
 				'before'    => array(),
 				'after'     => array(),
 				'tail'      => array(),
-				'for'       => array(
-					'shown'   => false,
-					'legend'  => '',
-					'name'    => 'cbuild[_for]',
-					'options' => array(),
-				),
 				'artwork'   => false,
 				'away'      => false,
 				'stage'     => 'cbuild-picture-heading',
@@ -239,6 +225,16 @@ final class BuilderReviewTest extends BuilderTestCase {
 		self::assertStringStartsWith( 'Error: ', $view['title'] );
 	}
 
+	// The 1.14.0 rotation's ROT-F-301: a refused part's line links to its own step, as the summary's heading promises,
+	// not to the page shown, which a required slot after the step asked lands before.
+	public function test_a_refused_part_after_the_step_asked_links_to_its_own_step(): void {
+		$shown = $this->show( new BuildLink( array( SlotKey::TRUCKS => 301 ) + self::STREET, null, SlotKey::DECK ) );
+		$view  = $shown['view'];
+		self::assertSame( array( $shown['answer']['refused'][0]['message'] ), array_column( $view['errors']['items'], 'text' ) );
+		self::assertStringContainsString( 'step%5D=trucks', $view['errors']['items'][0]['url'], 'to the trucks step' );
+		self::assertNotSame( $view['url'], $view['errors']['items'][0]['url'], 'not the page shown' );
+	}
+
 	// Spec, Review and add to cart: "It also shows assembly on or off with its fee and lead time, the arrival date,
 	// the total, and the returns notice the owner writes, all before Add to cart."
 	public function test_the_review_says_assembly_the_arrival_and_the_total_before_add_to_cart(): void {
@@ -313,11 +309,7 @@ final class BuilderReviewTest extends BuilderTestCase {
 	// F1 (#211, D-1850): the link AR carries, in the QR code and as Quick Look's page, opens the build as it stands: the
 	// review once the build is ready, and the step the shopper is on until then, so a phone never opens on an error.
 	public function test_ars_link_opens_the_review_only_once_the_build_is_ready_and_the_step_shown_until_then(): void {
-		$step = static function ( string $url ): string {
-			parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
-			$build = $query['cbuild'] ?? array();
-			return is_array( $build ) && is_string( $build['step'] ?? null ) ? $build['step'] : '';
-		};
+		$step = static fn( string $url ): ?string => FollowedLink::of( $url )->step;
 		$deck  = array( SlotKey::DECK => self::STREET[ SlotKey::DECK ] );
 		$alone = $this->show( new BuildLink( $deck, null, SlotKey::TRUCKS ) )['view']['review'];
 		self::assertSame( State::REVIEW, $step( $alone['link'] ), 'Link to this build keeps its step (D-157).' );

@@ -12,6 +12,7 @@ import {
 // Imported with the file, not inside a test: it brings DataForm, whose first transform on a cold CI runner took longer
 // than a test's 5 seconds (D-574).
 import { refusals } from '../../assets/src/admin/form/draw';
+import { words as listWords } from './support/admin-form-list';
 
 const description = {
 	id: 'cbuild-settings',
@@ -339,19 +340,8 @@ describe( 'the summary of the refusals', () => {
 } );
 
 describe( 'a list in the form', () => {
-	const words = {
-		actions: 'Actions for %s',
-		edit: 'Edit',
-		remove: 'Remove',
-		moveUp: 'Move up',
-		moveDown: 'Move down',
-		moveUpNamed: 'Move up %s',
-		moveDownNamed: 'Move down %s',
-		removed: 'Row removed.',
-		undo: 'Undo',
-		cancel: 'Cancel',
-		done: 'Done',
-	};
+	// The kit's words for a list, as support/admin-form-list.ts gives them (TJS-30).
+	const words = listWords;
 	const guide = {
 		id: 'guide',
 		name: 'cbuild[guide]',

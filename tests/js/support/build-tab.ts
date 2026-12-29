@@ -1,4 +1,5 @@
 import { beforeEach, vi } from 'vitest';
+import { putBack } from './put-back';
 
 /**
  * The Build tab's script (spec: Admin, The kit's Build tab): a slot's row moves by its buttons as well as by
@@ -79,6 +80,7 @@ export function disabled() {
 export function cleanScreen(): void {
 	beforeEach( () => {
 		document.body.innerHTML = '';
+		putBack( Element.prototype, 'scrollIntoView' );
 		Element.prototype.scrollIntoView = vi.fn();
 	} );
 }

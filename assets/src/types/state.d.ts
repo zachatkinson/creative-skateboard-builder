@@ -599,6 +599,10 @@ export interface CbuildState {
 			 * Whether the error summary is shown.
 			 */
 			shown: boolean;
+			/**
+			 * Since 1.14.0. Whether the summary takes the page's focus as it loads: only where it kept the shopper from the step asked for.
+			 */
+			focus?: boolean;
 			heading: string;
 			/**
 			 * Each problem, linked to the step that fixes it.
@@ -829,14 +833,29 @@ export interface CbuildState {
 						url: string;
 						[k: string]: unknown;
 					};
+					/**
+					 * From 1.14.0, for a width listed with none in stock, as a link reaches it: the line above the nearest widths that have decks, and those widths as the width question's own buttons, as the width help's answer has them (#414).
+					 */
+					nearest: {
+						shown: boolean;
+						nearest: string;
+						widths: {
+							value: string;
+							text: string;
+							count: string;
+							said: string;
+							[k: string]: unknown;
+						}[];
+						[k: string]: unknown;
+					};
 					guide: {
 						/**
-						 * Whether the guide is open: a first board or a gift (1.13.0, #380), once the help is asked, or by its link (D-4000). Its table and help are drawn only open.
+						 * Whether the sizing chart is open: once "I don't know" is followed, or the help asked, and only while the width is asked (1.14.0, #420, D-4124). Its table and help are drawn only open (D-4000).
 						 */
 						open: boolean;
 						shown: boolean;
 						/**
-						 * The closed guide's summary, a link to the guide open, which the store follows in place (1.13.0, D-4000). Not shown, and no address, while it is open or not shown.
+						 * "I don't know", beside the widths: a link to the sizing chart open, which the store follows in place (1.13.0, D-4000). From 1.14.0 shown wherever the guide is, open or not, so focus can come back to it (#420, D-4124).
 						 */
 						ask: {
 							shown: boolean;
@@ -844,6 +863,18 @@ export interface CbuildState {
 							[k: string]: unknown;
 						};
 						summary: string;
+						/**
+						 * The sizing chart's heading, which names its dialog (1.14.0, #420, D-4124). Empty while it is closed.
+						 */
+						heading: string;
+						/**
+						 * The sizing chart's Close: a link to the step with it closed (1.14.0, #420, D-4124). Empty while it is closed.
+						 */
+						close: {
+							text: string;
+							url: string;
+							[k: string]: unknown;
+						};
 						caption: string;
 						shoe: string;
 						width: string;
@@ -980,20 +1011,6 @@ export interface CbuildState {
 			 * From 1.13.0: the id of the title that names the stage, the picture's, or the editor's in the deck step's artwork state (D-3970).
 			 */
 			stage?: string;
-			/**
-			 * Who's this board for? at the deck step's top, each answer a button of the step's form (1.13.0, #380, D-3803).
-			 */
-			for: {
-				shown: boolean;
-				legend: string;
-				name: string;
-				options: {
-					value: string;
-					text: string;
-					[k: string]: unknown;
-				}[];
-				[k: string]: unknown;
-			};
 			[k: string]: unknown;
 		};
 		review: {
@@ -1179,20 +1196,6 @@ export interface CbuildState {
 			[k: string]: unknown;
 		};
 		bar?: {
-			/**
-			 * Who the board is for, with Change, which asks again with every pick kept; Skip says nothing (1.13.0, #380, D-3803).
-			 */
-			for: {
-				shown: boolean;
-				text: string;
-				change: string;
-				/**
-				 * Change's name, for a list of links (1.13.0).
-				 */
-				label: string;
-				url: string;
-				[k: string]: unknown;
-			};
 			/**
 			 * The total as the bar shows it: the server's string, which the counting total writes its frames over and ends on (1.1.0).
 			 */
@@ -1586,12 +1589,16 @@ export interface CbuildState {
 				};
 			};
 			/**
-			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.
+			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `token`, and Remove graphic.
 			 */
 			routes: {
 				upload: string;
 				place: string;
 				remove: string;
+				/**
+				 * From 1.14.0 (FRT-311): the placeholder the placement's address holds where the graphic's token goes, said once by the server.
+				 */
+				token: string;
 			};
 		};
 		/**
@@ -1800,7 +1807,7 @@ export interface CbuildState {
 				 */
 				axle: number;
 				/**
-				 * From the baseplate's bottom to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).
+				 * From the baseplate's top, at the deck's underside or the riser's, to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).
 				 */
 				height: number;
 				hanger: number;

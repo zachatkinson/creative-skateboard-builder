@@ -54,7 +54,7 @@ final class StampedKeep {
 		$others = array();
 		foreach ( $stamps as $id => $stamp ) {
 			$entry = ( $this->cached )( KeptByStamp::key( $kind, $id ) );
-			$held  = is_array( $entry ) && ( $entry['stamp'] ?? null ) === $stamp && is_array( $entry[ $kind . 's' ] ?? null ) ? $entry[ $kind . 's' ] : array();
+			$held  = StampedEntry::held( $entry, $stamp, $kind );
 			$value = $read( $held[ $context ] ?? null );
 			if ( null === $value ) {
 				unset( $held[ $context ] );

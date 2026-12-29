@@ -63,6 +63,20 @@ function set( control: HTMLElement, value: Value ): boolean {
 }
 
 /**
+ * A control a script has written: turned on, so the form sends it, and a bubbling change fired, as WooCommerce's
+ * Settings and its variations wait for one. The kit's writes and the media modal's each do it (the 1.14.0 audit's
+ * ADM-605).
+ *
+ * @param control The control written.
+ */
+export function sent(
+	control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+): void {
+	control.disabled = false;
+	control.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+}
+
+/**
  * Writes a value into the server form's control of a name, firing a bubbling change on each control it changed.
  *
  * @param  root  The kit's part of the server form.
@@ -80,8 +94,7 @@ export function write( root: HTMLElement, name: string, value: Value ): void {
 			// A control the server drew turned off sends nothing, as a closed group's on Part specs (issue #23): one
 			// the kit has written is sent (D-620).
 			// Only an input, a select or a textarea is changed, and each can be turned off.
-			( control as HTMLInputElement ).disabled = false;
-			control.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			sent( control as HTMLInputElement );
 		}
 	}
 }
@@ -102,35 +115,4 @@ export function writeWhereDrawn(
 	if ( 0 !== controls( root, name ).length ) {
 		write( root, name, value );
 	}
-}
-
-/** Each form taken over: how many kits hold it, and whether its checks were off before the first. */
-const held = new WeakMap< HTMLFormElement, { kits: number; was: boolean } >();
-
-/**
- * Takes the form over while the kit is mounted: the browser's own checks are turned off, so a hint never blocks a save
- * the server would take, and a field in a closed card can't stop the form with no word said. The server decides
- * (docs/research/admin-handbooks-2026.md). Several kits may share one form, as the product page's variations do: the
- * checks come back as they were once the last gives it back.
- *
- * @param form The server's form.
- * @return What gives the form back, once.
- */
-export function takeOver( form: HTMLFormElement ): () => void {
-	const hold = held.get( form ) ?? { kits: 0, was: form.noValidate };
-	hold.kits++;
-	held.set( form, hold );
-	form.noValidate = true;
-	let given = false;
-	return () => {
-		if ( given ) {
-			return;
-		}
-		given = true;
-		hold.kits--;
-		if ( 0 === hold.kits ) {
-			form.noValidate = hold.was;
-			held.delete( form );
-		}
-	};
 }

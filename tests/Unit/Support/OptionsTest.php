@@ -24,7 +24,7 @@ final class OptionsTest extends TestCase {
 
 	public function test_every_option_is_listed_once_with_the_prefix(): void {
 		$names = Options::names();
-		self::assertSame( array( 'cbuild_db_version', 'cbuild_migrations', 'cbuild_migration_lock', 'cbuild_settings', 'cbuild_reindex_state', 'cbuild_reindex_owed', 'cbuild_import_state', 'cbuild_import_rows', 'cbuild_endpoints', 'cbuild_check_run', 'cbuild_check_fresh', 'cbuild_picture_failed', 'cbuild_picture_bytes', 'cbuild_my_builds_endpoint', 'cbuild_graphic_name_key' ), $names );
+		self::assertSame( array( 'cbuild_db_version', 'cbuild_migrations', 'cbuild_migration_lock', 'cbuild_settings', 'cbuild_reindex_state', 'cbuild_reindex_owed', 'cbuild_import_state', 'cbuild_import_rows', 'cbuild_endpoints', 'cbuild_check_run', 'cbuild_check_fresh', 'cbuild_picture_failed', 'cbuild_picture_bytes', 'cbuild_my_builds_endpoint', 'cbuild_graphic_name_key', 'cbuild_setup_hidden' ), $names );
 		self::assertSame( $names, array_unique( $names ) );
 		foreach ( $names as $name ) {
 			self::assertStringStartsWith( 'cbuild_', $name );
@@ -50,7 +50,7 @@ final class OptionsTest extends TestCase {
 		self::assertSame( array( 'cbuild_kit' ), Options::productTypes() );
 		self::assertSame( array( 'cbuild', 'cbuild_children', 'cbuild_parent', 'cbuild_slot', 'cbuild_graphic', 'cbuild_for' ), Options::cartKeys() );
 		self::assertSame( array( 'role', 'build', 'parent', 'slot', 'name', 'removed' ), CartLineExtension::fields() );
-		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print', '_cbuild_graphic_lead_days', '_cbuild_graphic_paid_back' ), Options::orderItemKeys() );
+		self::assertSame( array( '_cbuild_id', '_cbuild_role', '_cbuild_parent', '_cbuild_children', '_cbuild_slot', '_cbuild_snapshot', '_cbuild_graphic_line', '_cbuild_graphic_review', '_cbuild_graphic_print', '_cbuild_graphic_lead_days', '_cbuild_graphic_paid_back', '_cbuild_line_for' ), Options::orderItemKeys(), 'from 1.14.0 the answer an order placed on 1.13.0 holds is hidden (#420)' );
 		self::assertLessThanOrEqual( 32, strlen( Options::PRODUCT_TYPE_KIT ), 'a term\'s slug, well inside its 200 characters' );
 		self::assertSame( array( 'cbuild_spec_table', 'cbuild_graphic' ), Options::postTypes() );
 		self::assertStringStartsWith( 'cbuild_', \CreativeBranding\SkateboardBuilder\Support\GraphicKeys::POST_TYPE );
@@ -63,6 +63,17 @@ final class OptionsTest extends TestCase {
 		foreach ( Options::metaKeys() as $key ) {
 			self::assertStringStartsWith( '_cbuild_', $key, 'hidden from the custom fields box, and the plugin\'s own' );
 		}
+	}
+
+	/**
+	 * The 1.14.0 audit's SRV-84 (D-4159): the kit's documents are listed once, by their names; their keys follow.
+	 */
+	public function test_each_kit_document_key_is_named_once_beside_its_declaration(): void {
+		$code = SourceCode::code( 'src/Support/Options.php' );
+		foreach ( array( 'SLOTS', 'RULES', 'PRESETS', 'ASSEMBLY', 'PICTURE', 'LAYOUT', 'SETTINGS' ) as $name ) {
+			self::assertSame( 1, substr_count( $code, 'self::META_KIT_' . $name ), 'META_KIT_' . $name );
+		}
+		self::assertSame( array_values( Options::kitDocumentNames() ), Options::kitDocuments() );
 	}
 
 	public function test_the_group_and_the_log_source_are_the_slug(): void {

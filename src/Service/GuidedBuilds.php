@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\PickIds;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
@@ -55,8 +56,8 @@ final readonly class GuidedBuilds {
 		 *
 		 * @api The previous release's GuidedStart builds guided builds with the kits' place first, as null
 		 *      (`src/Front/GuidedStart.php:106` at v1.8.0, as 1.9.0's does), and in the update's request its code may
-		 *      still run on this class (D-208, D-1450, D-1343); 1.6.0's passed the kits there. It goes in the release
-		 *      after the first whose GuidedStart passes it no longer.
+		 *      still run on this class (D-208, D-1450, D-1343); 1.6.0's passed the kits there. It goes in 2.0.0
+		 *      (D-4199).
 		 */
 		public ?Kits $kits,
 		private PartCards $cards,
@@ -122,14 +123,7 @@ final readonly class GuidedBuilds {
 			// Priced as the cart prices a build: each part with the quantity the engine gives it.
 			$built    = $engine->build( $kit, $build->picks );
 			$totals[] = $pricer->quote( $kit, $built, BuildAssembly::of( $kit, null, $built ), $state->discount, $decimals )->total;
-			$picks    = array();
-			foreach ( $kit->slots->keys() as $slot ) {
-				$part = $build->picks->part( $slot );
-				if ( null !== $part ) {
-					$picks[ $slot ] = $part->id;
-				}
-			}
-			$made[] = array( $build->tier, $picks );
+			$made[]   = array( $build->tier, PickIds::of( $kit, $build->picks ) );
 		}
 		// The budget is a whole amount; the totals are in the currency's smallest units (COH-A12, D-2336).
 		[ 'budget' => $budget, 'kept' => $kept, 'over' => $over ] = BudgetCover::of( $totals, $budget, $decimals );

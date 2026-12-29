@@ -5,6 +5,7 @@
  */
 import { expect, type Page } from '@playwright/test';
 import { editedId } from './html';
+import { twoFrames } from './shifts';
 import { answered } from './test';
 
 /**
@@ -67,13 +68,28 @@ export async function updateProduct( page: Page ): Promise< void > {
 	await answered( page, () => page.locator( '#publish' ).click() );
 }
 
-// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click.
+// WooCommerce binds its tabs when its script has run, which at phone width can be after the first click. A click that
+// lands on Product data's heading as the page moves shuts the box (#282, D-2454), so the box is opened first, on each
+// try, and the link is pressed once it has stopped moving. The Build tab's helper had this guard and this one did not
+// (the 1.14.0 audit's TJS-30): both are this one now.
 export async function tab( page: Page, target: string ) {
+	const toggle = page.locator(
+		'#woocommerce-product-data .handle-actions .handlediv'
+	);
+	const link = page.locator( `a[href="${ target }"]` );
+	await page.waitForLoadState( 'load' );
 	await expect( async () => {
-		await page.locator( `a[href="${ target }"]` ).click();
-		await expect( page.locator( target ) ).toBeVisible( {
+		if ( 'false' === ( await toggle.getAttribute( 'aria-expanded' ) ) ) {
+			await toggle.click();
+		}
+		await expect( toggle ).toHaveAttribute( 'aria-expanded', 'true', {
 			timeout: 2000,
 		} );
+		const before = await link.boundingBox();
+		await twoFrames( page );
+		expect( await link.boundingBox() ).toEqual( before );
+		await link.click();
+		await expect( page.locator( target ) ).toBeVisible( { timeout: 2000 } );
 	} ).toPass();
 }
 

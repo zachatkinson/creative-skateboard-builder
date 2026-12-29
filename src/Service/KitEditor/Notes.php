@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\TakesSets;
 use CreativeBranding\SkateboardBuilder\Port\KitOffers;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -57,7 +58,7 @@ final class Notes {
 		$engine = $this->engine;
 		$notes  = array();
 		foreach ( $kit->slots->all() as $slot ) {
-			if ( 1 === $slot->units ) {
+			if ( ! TakesSets::slot( $slot ) ) {
 				continue;
 			}
 			$count = 0;

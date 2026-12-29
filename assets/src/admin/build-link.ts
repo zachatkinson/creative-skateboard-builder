@@ -4,6 +4,8 @@
  */
 import { CONTROLS } from './form/controls';
 import { openTab, reachControl } from './product-tab';
+import { unfold } from './form/unfold';
+import { SERVER, SUMMARY } from './form/classes';
 
 /** The Build tab's panel, `BuildTab::PANEL` (BuildLinkTest holds the two together). */
 export const PANEL = 'cbuild_build';
@@ -54,7 +56,7 @@ function kitLink( server: HTMLElement, id: string ): HTMLElement | null {
 	// The server's form is inside the kit's mount, beside its summary.
 	( server.parentElement as HTMLElement )
 		.querySelectorAll< HTMLAnchorElement >(
-			'.cbuild-form__summary a[data-cbuild-field]'
+			`${ SUMMARY } a[data-cbuild-field]`
 		)
 		.forEach( ( link ) => {
 			// The address's fragment, without its #: none for a link with no address.
@@ -84,18 +86,14 @@ export function open( doc: Document, hash: string ): void {
 		return;
 	}
 	openTab( doc, PANEL );
-	const hidden = found.closest< HTMLElement >( '.cbuild-form__server' );
+	const hidden = found.closest< HTMLElement >( SERVER );
 	if ( hidden?.hidden ) {
 		// Behind the admin kit: its own link for the field opens the card and moves to DataForm's control (summary.ts).
 		kitLink( hidden, id )?.click();
 		return;
 	}
 	// Every group the field is folded into, and no other.
-	doc.querySelectorAll( 'details' ).forEach( ( group ) => {
-		if ( group.contains( found ) ) {
-			group.open = true;
-		}
-	} );
+	unfold( found );
 	// A row or a section takes no focus itself, so its first control does.
 	const control = found.matches( CONTROLS )
 		? found

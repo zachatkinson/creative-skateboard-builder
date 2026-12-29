@@ -23,7 +23,7 @@ foreach ( $shown as $cbuild_order => $cbuild_lines ) :
 		$cbuild_forms = (array) $cbuild_line['forms'];
 		foreach ( $cbuild_forms as $cbuild_form ) :
 			?>
-			<form id="<?php echo esc_attr( 'cbuild-review-graphic-' . $cbuild_item . '-' . $cbuild_form ); ?>" method="post" action="<?php echo esc_url( (string) $cbuild_line['action'] ); ?>" hidden>
+			<form id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Order\ReviewFormIds::form( $cbuild_item, (string) $cbuild_form ) ); ?>" method="post" action="<?php echo esc_url( (string) $cbuild_line['action'] ); ?>" hidden>
 				<input type="hidden" name="action" value="<?php echo esc_attr( GraphicReviewActions::ACTION ); ?>">
 				<input type="hidden" name="order" value="<?php echo esc_attr( (string) $cbuild_order ); ?>">
 				<input type="hidden" name="item" value="<?php echo esc_attr( (string) $cbuild_item ); ?>">

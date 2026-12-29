@@ -6,6 +6,7 @@ import { calm } from './motion';
 import {
 	flat,
 	scened,
+	UNSTAGED,
 	type Renderer,
 	type Trick,
 	type TrickName,
@@ -47,7 +48,7 @@ export function flatten( state: State ): void {
  * Why the 3D view could not be shown, or stopped, as `cbuild:3d-failed` says it (F8, D-481): its script did not load,
  * the browser draws no WebGL 2, its context was lost, or anything else was thrown while it drew.
  */
-export type Fall = 'load' | 'webgl' | 'lost' | 'error';
+type Fall = 'load' | 'webgl' | 'lost' | 'error';
 
 /**
  * Why the view last fell back to the board, or null while it hasn't since it last opened; `restored` once the browser
@@ -230,7 +231,14 @@ function drawn(
 				),
 		} );
 	} catch ( error ) {
-		fell( state, 'webgl', error );
+		// No WebGL 2, or the renderer could not be made: but a stage that failed after it is an error (ROT-F-603).
+		fell(
+			state,
+			error instanceof Error && UNSTAGED === error.name
+				? 'error'
+				: 'webgl',
+			error
+		);
 		return false;
 	}
 	try {

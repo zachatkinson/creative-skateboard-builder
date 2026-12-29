@@ -1,6 +1,6 @@
 <?php
 /**
- * Who the board is for, on the build's order line.
+ * What is left of who the board is for on the build's order line, for the previous release's code.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -9,30 +9,23 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
-use CreativeBranding\SkateboardBuilder\Front\BoardFor;
-use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\Options;
-use WC_Order_Item_Product;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * #380 (D-3891): the kit's order line keeps who the board is for, `skate`, `first` or `gift`, under `_cbuild_line_for`,
- * from its cart line, so a checkout plugin can read a gift. A line for people, as the kit's Assembly and Build are: the
- * order screen lists it, worded in the language it is read in, and the shopper's pages and emails leave it out, as they
- * leave out every underscored key (includes/wc-template-functions.php's wc_display_item_meta()). Through WooCommerce's
- * CRUD, so the same with HPOS on, off or syncing. `Cart\BoardForHooks` hooks it in, so the answer costs the boot one
- * hookable.
+ * #380 (D-3891) kept who the board is for on the kit's order line, `_cbuild_line_for`, and worded it for staff on the
+ * order screen. From 1.14.0 the question is gone (#420, D-4124): no line is given an answer, and the key an old order
+ * holds is one the order screen hides (`Options::orderItemKeys()`). 1.13.0's `Cart\BoardForHooks` hooks these three in
+ * the request that replaces the files (D-208), and each does nothing; the class goes in 1.15.0 if 1.14.0's code no
+ * longer reaches it.
  *
  * @since 1.13.0
  */
 final class BoardForOrder {
 
 	/**
-	 * An order item is made from a cart line: a kit's line with an answer keeps it.
+	 * An order item is made from a cart line: nothing is kept from 1.14.0.
 	 *
 	 * @since 1.13.0
 	 *
@@ -41,47 +34,32 @@ final class BoardForOrder {
 	 * @param mixed $values The cart item.
 	 */
 	public static function item( mixed $item, mixed $key = '', mixed $values = null ): void {
-		unset( $key );
-		$values = Cast::map( $values );
-		$answer = BoardFor::kept( $values[ BoardForKeys::CART ] ?? null );
-		if ( $item instanceof WC_Order_Item_Product && isset( $values[ Options::CART_BUILD ] ) && '' !== $answer ) {
-			$item->update_meta_data( BoardForKeys::ORDER, $answer );
-		}
+		unset( $item, $key, $values );
 	}
 
 	/**
-	 * The key's words: Who it's for.
+	 * The key's words, as they were.
 	 *
 	 * @since 1.13.0
 	 *
 	 * @param mixed $key  The key's words so far.
-	 * @param mixed $meta The meta, with its stored key.
+	 * @param mixed $meta The meta. Read by nothing.
 	 */
 	public static function key( mixed $key, mixed $meta = null ): mixed {
-		return self::ours( $meta ) ? __( 'Who it\'s for', 'creative-skateboard-builder' ) : $key;
+		unset( $meta );
+		return $key;
 	}
 
 	/**
-	 * The answer's words, for staff.
+	 * The value's words, as they were.
 	 *
 	 * @since 1.13.0
 	 *
 	 * @param mixed $value The value's words so far.
-	 * @param mixed $meta  The meta, with its stored key.
+	 * @param mixed $meta  The meta. Read by nothing.
 	 */
 	public static function value( mixed $value, mixed $meta = null ): mixed {
-		if ( ! self::ours( $meta ) ) {
-			return $value;
-		}
-		return BoardForSaid::of( $value ) ?? $value;
-	}
-
-	/**
-	 * Whether the meta is the answer's.
-	 *
-	 * @param mixed $meta The meta, with its stored key.
-	 */
-	private static function ours( mixed $meta ): bool {
-		return BoardForKeys::ORDER === ListedMeta::key( $meta );
+		unset( $meta );
+		return $value;
 	}
 }

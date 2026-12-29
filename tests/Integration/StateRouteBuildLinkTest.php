@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderUrl;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthHelpView;
 use CreativeBranding\SkateboardBuilder\Plugin;
+use CreativeBranding\SkateboardBuilder\Tests\Support\NoWidthGuide;
 use CreativeBranding\SkateboardBuilder\Tests\Support\StateRouteCase;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 
@@ -224,8 +224,9 @@ final class StateRouteBuildLinkTest extends StateRouteCase {
 
 		$this->whole( null, null, array( 'schema_version' => 1, 'width_guide' => array( 'shown' => false, 'rows' => $rows ) ) );
 		$body      = (string) wp_json_encode( $this->answer( $deck ) );
-		self::assertSame( array( 'open' => false, 'shown' => false, 'ask' => array( 'shown' => false, 'url' => '' ), 'summary' => '', 'caption' => '', 'shoe' => '', 'width' => '', 'rows' => array(), 'help' => json_decode( (string) wp_json_encode( WidthHelpView::none() ), true ) ), $guide( json_decode( $body, true ) ) );
+		self::assertSame( json_decode( (string) wp_json_encode( NoWidthGuide::view() ), true ), $guide( json_decode( $body, true ) ) );
 		self::assertStringNotContainsString( 'EU 38', $body, 'nothing of the rows in the answer' );
-		self::assertStringNotContainsString( 'Not sure? Help me pick a width', $body );
+		self::assertStringNotContainsString( 'I don\'t know', $body );
+		self::assertStringNotContainsString( 'Help me pick a width', $body, 'nor the chart\'s heading (#420)' );
 	}
 }

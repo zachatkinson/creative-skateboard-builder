@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Fit;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildValidator;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildWarnings;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\FitEngine;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Validation;
@@ -78,6 +79,32 @@ final class BuildValidatorTest extends TestCase {
 		$validation = self::validate( Builds::complete( array( SlotKey::WHEELS => Builds::wheel( '58' ) ) ) );
 		self::assertSame( Severity::Warn, $validation->build[ SlotKey::WHEELS ]->severity );
 		self::assertTrue( $validation->isValid() );
+	}
+
+	// #410: the review and the cart read the warnings from the engine's own answer, the step's. Low trucks with no maker's
+	// figure clear 53 mm by the kit's class, so 54 mm wheels want ¼″ risers: the wheels warn, and the trucks' assumed limit,
+	// a note that fits, is not a warning.
+	public function test_the_warnings_are_each_counted_parts_by_slot_and_clear_with_the_riser(): void {
+		$low    = Parts::indy(
+			'149',
+			array(
+				'baseplate'     => 'new_school',
+				'height_class'  => 'low',
+				'axle_diameter' => '8',
+				'set_size'      => 2,
+			)
+		);
+		$picks  = Builds::complete( array( SlotKey::TRUCKS => $low ) );
+		$warned = BuildWarnings::of( self::validate( $picks ) );
+		self::assertSame( array( SlotKey::WHEELS ), array_keys( $warned ) );
+		self::assertSame( array( MessageCode::WheelNeedsRiser ), array_column( $warned[ SlotKey::WHEELS ], 'code' ) );
+		self::assertEquals( Parts::inches( '0.25' ), $warned[ SlotKey::WHEELS ][0]->values['riser'] );
+		self::assertTrue( self::validate( $picks )->isValid(), 'a warning never keeps the build from the cart' );
+		self::assertSame( array(), BuildWarnings::of( self::validate( Builds::complete( array( SlotKey::TRUCKS => $low, SlotKey::RISERS => Builds::riser( '1/4' ) ) ) ) ), 'the riser clears it' );
+		self::assertSame( array(), BuildWarnings::of( self::validate( Builds::complete() ) ), 'a build that fits has none' );
+		$proud = BuildWarnings::of( self::validate( Builds::complete( array( SlotKey::TRUCKS => $low, SlotKey::HARDWARE => Builds::bolts( '1 1/2' ) ) ) ) );
+		self::assertSame( array( SlotKey::WHEELS, SlotKey::HARDWARE ), array_keys( $proud ), 'each slot\'s in step order' );
+		self::assertSame( array( MessageCode::BoltsTooLong ), array_column( $proud[ SlotKey::HARDWARE ], 'code' ) );
 	}
 
 	public function test_a_slot_the_kit_does_not_require_can_be_empty_or_filled(): void {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Who the board is for, on the build's cart and order lines.
+ * Who the board is for, kept on no line from 1.14.0.
  *
  * @package CreativeBranding\SkateboardBuilder\Tests
  */
@@ -10,18 +10,21 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ForQuestion;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthAsked;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
-use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Order\BoardForOrder;
+use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitOrderLine;
 
 /**
- * #380 (D-3891): "Who's this board for?" is passed on as the build's line meta, so a checkout plugin can read a gift.
- * The answer goes with the review's add, on the plain form and the Store API's, onto the kit's cart line and from there
- * onto its order line as `_cbuild_line_for`: `skate`, `first` or `gift`. Skip, Ask, no answer and anything else put
- * nothing there. The order screen words it for staff; the shopper's pages and emails leave it out, as the build's other
- * lines for people. The suite's HPOS variants run these with orders in posts, in their own tables, and in both.
+ * #420 (D-4124): "Who's this board for?" is gone. In 1.13.0 the answer went with the review's add onto the kit's cart
+ * line, `cbuild_for`, and its order line, `_cbuild_line_for` (#380, D-3891). From 1.14.0 an add that still sends one,
+ * on the plain form or the Store API's, puts it on no line, a link that says it is read as one that says nothing, and an
+ * order placed on 1.13.0 keeps its answer hidden from staff and worded by nothing. The suite's HPOS variants run these
+ * with orders in posts, in their own tables, and in both.
  */
 final class BoardForLineTest extends CartTestCase {
 
@@ -41,55 +44,40 @@ final class BoardForLineTest extends CartTestCase {
 	}
 
 	/**
-	 * Each answer kept.
+	 * Each answer 1.13.0 kept, and those it did not.
 	 *
-	 * @return array<string, array{string}>
+	 * @return array<string, array{mixed}>
 	 */
 	public static function answers(): array {
 		return array(
 			'already skate' => array( 'skate' ),
 			'first board'   => array( 'first' ),
 			'gift'          => array( 'gift' ),
-		);
-	}
-
-	/**
-	 * Each answer, or none, that puts nothing on the line.
-	 *
-	 * @return array<string, array{mixed}>
-	 */
-	public static function none(): array {
-		return array(
-			'skip'    => array( 'skip' ),
-			'ask'     => array( 'ask' ),
-			'unknown' => array( 'someone' ),
-			'a list'  => array( array( 'gift' ) ),
+			'skip'          => array( 'skip' ),
+			'a list'        => array( array( 'gift' ) ),
 		);
 	}
 
 	/**
 	 * @dataProvider answers
 	 *
-	 * @param string $answer The answer.
+	 * @param mixed $answer What a 1.13.0 review sent.
 	 */
-	public function test_the_store_apis_add_keeps_the_answer_on_the_kits_order_line( string $answer ): void {
+	public function test_the_store_apis_add_puts_no_answer_on_any_line( mixed $answer ): void {
 		$this->addBuild( array( 'for' => $answer ) );
-		self::assertKitsCartLineAlone( $answer );
-		$kit = self::orderKitLine( $this->classic() );
-		self::assertSame( $answer, $kit->get_meta( self::KEY ) );
-		foreach ( $kit->get_order()->get_items() as $item ) {
-			if ( $item->get_id() !== $kit->get_id() ) {
-				self::assertSame( '', $item->get_meta( self::KEY ), 'on the kit\'s line alone' );
-			}
+		self::assertNoLineCarriesIt();
+		$order = $this->classic();
+		foreach ( $order->get_items() as $item ) {
+			self::assertFalse( $item->meta_exists( self::KEY ), 'no order meta written' );
 		}
 	}
 
 	/**
 	 * @dataProvider answers
 	 *
-	 * @param string $answer The answer.
+	 * @param mixed $answer What a 1.13.0 review sent.
 	 */
-	public function test_the_plain_forms_add_keeps_the_answer_on_the_kits_order_line( string $answer ): void {
+	public function test_the_plain_forms_add_puts_no_answer_on_any_line( mixed $answer ): void {
 		$this->form(
 			array(
 				'picks' => array_map( 'strval', $this->picks() ),
@@ -97,103 +85,77 @@ final class BoardForLineTest extends CartTestCase {
 			)
 		);
 		self::assertSame( array(), self::errors() );
-		self::assertKitsCartLineAlone( $answer );
-		self::assertSame( $answer, self::orderKitLine( $this->classic() )->get_meta( self::KEY ) );
+		self::assertNoLineCarriesIt();
+		self::assertFalse( self::orderKitLine( $this->classic() )->meta_exists( self::KEY ), 'no order meta written' );
 	}
 
 	/**
-	 * The 1.13.0 audit's TST-6: the answer goes on the kit's cart line alone, the one with the build, never on a part's
-	 * (`BoardForCart::posted()`'s "a line without a build never gets it"). The order leaves a part's out by its own
-	 * check (`BoardForOrder::item()`), so only the cart shows it.
-	 *
-	 * @param string $answer The answer sent.
+	 * No cart line carries the answer, the kit's or a part's.
 	 */
-	private static function assertKitsCartLineAlone( string $answer ): void {
-		$carrying = array_filter( WC()->cart->get_cart(), static fn( array $line ): bool => isset( $line['cbuild_for'] ) );
-		self::assertCount( 1, $carrying, 'one cart line carries the answer' );
-		$line = reset( $carrying );
-		self::assertIsArray( $line );
-		self::assertArrayHasKey( Options::CART_BUILD, $line, 'the kit\'s, with the build' );
-		self::assertSame( $answer, $line['cbuild_for'] );
-	}
-
-	/**
-	 * @dataProvider none
-	 *
-	 * @param mixed $answer What is sent.
-	 */
-	public function test_skip_or_no_answer_puts_nothing_on_the_line( mixed $answer ): void {
-		$this->addBuild( array( 'for' => $answer ) );
-		$this->form(
-			array(
-				'picks' => array_map( 'strval', $this->picks() ),
-				'for'   => $answer,
-			)
-		);
+	private static function assertNoLineCarriesIt(): void {
+		self::assertNotSame( array(), WC()->cart->get_cart(), 'the build went in' );
 		foreach ( WC()->cart->get_cart() as $line ) {
-			self::assertArrayNotHasKey( 'cbuild_for', $line );
-		}
-		$order = $this->classic();
-		foreach ( $order->get_items() as $item ) {
-			self::assertFalse( $item->meta_exists( self::KEY ) );
+			self::assertArrayNotHasKey( BoardForKeys::CART, $line );
 		}
 	}
 
-	public function test_none_given_puts_nothing_on_the_line(): void {
+	// An order placed on 1.13.0 keeps its answer as the shop's record: the order screen hides it, as it hides the
+	// plugin's other keys, and nothing words it; the shopper's pages and emails leave it out, as before.
+	public function test_an_order_placed_on_1_13_0_keeps_its_answer_hidden_and_unworded(): void {
 		$this->addBuild();
-		self::assertFalse( self::orderKitLine( $this->classic() )->meta_exists( self::KEY ) );
-	}
-
-	public function test_staff_read_it_on_the_order_screen_and_the_shopper_does_not(): void {
-		$this->addBuild( array( 'for' => 'gift' ) );
 		$kit = self::orderKitLine( $this->classic() );
+		$kit->update_meta_data( self::KEY, 'gift' );
+		$kit->save();
+		$kit = self::orderKitLine( wc_get_order( $kit->get_order_id() ) );
+		self::assertSame( 'gift', $kit->get_meta( self::KEY ), 'kept' );
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its order screen applies it.
 		$hidden = apply_filters( 'woocommerce_hidden_order_itemmeta', array() );
-		$shown  = array();
+		self::assertContains( self::KEY, $hidden, 'the order screen hides it' );
 		foreach ( $kit->get_all_formatted_meta_data( '' ) as $meta ) {
-			if ( ! in_array( $meta->key, $hidden, true ) ) {
-				$shown[ wp_strip_all_tags( $meta->display_key ) ] = trim( wp_strip_all_tags( $meta->display_value ) );
+			if ( self::KEY === $meta->key ) {
+				self::assertSame( self::KEY, wp_strip_all_tags( $meta->display_key ), 'no words of the plugin\'s for it' );
+				self::assertSame( 'gift', trim( wp_strip_all_tags( $meta->display_value ) ) );
 			}
 		}
-		self::assertSame( 'A gift', $shown['Who it\'s for'] ?? null, 'the order screen words it' );
-		self::assertSame( array(), array_filter( $kit->get_formatted_meta_data(), static fn( object $meta ): bool => self::KEY === $meta->key ), 'the shopper\'s pages and emails leave it out' );
-		$said = wc_display_item_meta(
-			$kit,
-			array( 'echo' => false )
-		);
-		self::assertStringNotContainsString( 'gift', strtolower( (string) $said ) );
+		self::assertStringNotContainsString( 'gift', strtolower( (string) wc_display_item_meta( $kit, array( 'echo' => false ) ) ), 'the shopper\'s pages and emails leave it out' );
 	}
 
-	public function test_the_order_screen_words_it_in_the_language_it_is_read_in(): void {
-		$french = array(
-			'Who it\'s for'                  => 'Pour qui',
-			'A gift'                         => 'Un cadeau',
-			'The shopper, who already skates' => 'Le client, qui fait déjà du skate',
-			'The shopper\'s first board'      => 'La première planche du client',
-		);
-		$words  = static fn( string $translation, string $text ): string => $french[ $text ] ?? $translation;
-		$this->addBuild( array( 'for' => 'first' ) );
-		$kit = self::orderKitLine( $this->classic() );
-		add_filter( 'gettext_creative-skateboard-builder', $words, 10, 2 );
-		$said = array();
-		foreach ( $kit->get_meta_data() as $meta ) {
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as get_formatted_meta_data() applies it.
-			$key = (string) apply_filters( 'woocommerce_order_item_display_meta_key', $meta->key, $meta, $kit );
-			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as get_formatted_meta_data() applies it.
-			$said[ $key ] = apply_filters( 'woocommerce_order_item_display_meta_value', $meta->value, $meta, $kit );
-		}
-		remove_filter( 'gettext_creative-skateboard-builder', $words, 10 );
-		self::assertSame( 'La première planche du client', $said['Pour qui'] ?? null );
-		self::assertSame( 'first', $kit->get_meta( self::KEY ), 'stored as its code' );
-	}
-
-	public function test_the_reviews_add_sends_the_links_answer_and_save_build_does_not(): void {
-		foreach ( array( 'gift' => array( 'cbuild[for]' => 'gift' ), 'skip' => array(), '' => array() ) as $answer => $sent ) {
+	public function test_the_reviews_add_carries_no_answer_whatever_the_link_says(): void {
+		foreach ( array( 'gift', 'first', 'skip', '' ) as $answer ) {
 			$review = $this->review( $answer );
-			$fields = array_column( $review['fields'], 'value', 'name' );
-			self::assertSame( $sent, array_intersect_key( $fields, array( 'cbuild[for]' => true ) ), 'the add, for ' . $answer );
-			self::assertNotContains( 'cbuild[for]', array_column( $review['saveFields'], 'name' ), 'a saved build keeps no answer' );
+			self::assertNotContains( 'cbuild[for]', array_column( $review['fields'], 'name' ), 'the add, for ' . $answer );
+			self::assertNotContains( 'cbuild[for]', array_column( $review['saveFields'], 'name' ), 'Save build, for ' . $answer );
 		}
+	}
+
+	// A 1.13.0 link's `cbuild[_for]` is read as nothing: no question, no line in the bar, and no link carries it on.
+	public function test_the_link_key_is_ignored(): void {
+		$shown = $this->service( Builder::class )->show( $this->kit, BuildLink::read( array( '_for' => 'gift' ) ), (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $shown );
+		$view = $shown['view'];
+		self::assertArrayNotHasKey( 'for', $view['step'] );
+		self::assertArrayNotHasKey( 'for', $view['bar'] );
+		self::assertStringNotContainsString( '_for', (string) wp_json_encode( $view ) );
+	}
+
+	// What 1.13.0's code reaches in the request that replaces the files (D-208): its `BoardForHooks` hooks
+	// `BoardForOrder`'s three on WooCommerce's order hooks, and its step view asks `ForQuestion` and `WidthAsked`. Each
+	// answers as for a link that says nothing, so a checkout in that request writes no answer and words none.
+	public function test_what_the_previous_release_reaches_in_the_update_request_writes_and_words_nothing(): void {
+		$this->addBuild();
+		$kit   = self::orderKitLine( $this->classic() );
+		$lines = WC()->cart->get_cart();
+		$line  = reset( $lines );
+		self::assertIsArray( $line );
+		BoardForOrder::item( $kit, 'key', array( BoardForKeys::CART => 'gift' ) + $line );
+		self::assertFalse( $kit->meta_exists( self::KEY ), 'no order meta written' );
+		$meta = (object) array( 'key' => self::KEY );
+		self::assertSame( self::KEY, BoardForOrder::key( self::KEY, $meta ), 'the key as it was' );
+		self::assertSame( 'gift', BoardForOrder::value( 'gift', $meta ), 'the value as it was' );
+		$link = BuildLink::read( array( '_for' => 'gift' ) );
+		self::assertFalse( ForQuestion::asks( 'deck', $link, false ) );
+		self::assertFalse( ForQuestion::said( $link, static fn(): string => '' )['shown'] );
+		self::assertSame( array( 'legend' => 'x' ), WidthAsked::onto( array( 'legend' => 'x' ), 'gift' ) );
 	}
 
 	/**

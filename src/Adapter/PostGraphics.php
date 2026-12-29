@@ -261,7 +261,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 			wp_delete_post( $read, true );
 			return;
 		}
-		foreach ( GraphicPosts::found( array( 'name' => $token ) ) as $post ) {
+		foreach ( TokenPosts::of( $token ) as $post ) {
 			wp_delete_post( $post->ID, true );
 		}
 	}
@@ -276,7 +276,7 @@ final class PostGraphics implements GraphicStore, GraphicRecordNames {
 	 */
 	public function keep( string $token, string $stem ): bool {
 		$kept = false;
-		foreach ( GraphicPosts::found( array( 'name' => $token ) ) as $post ) {
+		foreach ( TokenPosts::of( $token ) as $post ) {
 			// A record that keeps it already is not written again: a new graphic's, nearly always (D-2719).
 			if ( get_post_meta( $post->ID, GraphicNameKey::STEM, true ) === $stem ) {
 				$kept = true;

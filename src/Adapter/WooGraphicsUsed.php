@@ -11,8 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsUsed;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
-use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,6 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WooGraphicsUsed implements GraphicsUsed {
 
 	/**
+	 * The answer, once read: Site Health's checks and the settings' cards each ask in one request (the lane audit's
+	 * minor 8, D-2746). The container builds one adapter a request.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $used = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.10.0
@@ -35,14 +41,6 @@ final class WooGraphicsUsed implements GraphicsUsed {
 	 * @param GraphicStore $store The graphics, read through their one query (`GraphicPosts`).
 	 */
 	public function __construct( private GraphicStore $store ) {}
-
-	/**
-	 * The answer, once read: Site Health's checks and the settings' cards each ask in one request (the lane audit's
-	 * minor 8, D-2746). The container builds one adapter a request.
-	 *
-	 * @var bool|null
-	 */
-	private ?bool $used = null;
 
 	/**
 	 * {@inheritDoc}
@@ -60,15 +58,9 @@ final class WooGraphicsUsed implements GraphicsUsed {
 	private static function ticked(): bool {
 		$found = wc_get_products(
 			array(
-				'limit'        => 1,
-				'return'       => 'ids',
-				'status'       => array_values( array_diff( array_keys( get_post_stati() ), array( 'trash', 'auto-draft' ) ) ),
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- On the settings screen and in Site Health alone, one row.
-				'meta_key'     => GraphicKeys::DECK,
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- As the key.
-				'meta_value'   => TakesGraphic::YES,
-				'meta_compare' => '=',
-			)
+				'limit'  => 1,
+				'return' => 'ids',
+			) + DeckFilter::query()
 		);
 		return is_array( $found ) && array() !== $found;
 	}

@@ -8,6 +8,7 @@ import {
 	SHIFT_STEP,
 	circled,
 	degrees,
+	radians,
 	sized,
 	type Place,
 	type Size,
@@ -24,13 +25,6 @@ export const QUARTER_SNAP = 3;
 
 /** The size floor's share of the deck's width: the server's, a tenth (Domain\Graphic\Covering). */
 const FLOOR = 10;
-
-/**
- * Degrees as radians.
- *
- * @param turn The angle, in degrees.
- */
-const radians = ( turn: number ): number => ( turn * Math.PI ) / 180;
 
 /**
  * A turn as the editor keeps it: whole degrees within one circle, by 15° with Shift, and on a quarter within 3° of one.

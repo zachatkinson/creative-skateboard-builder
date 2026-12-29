@@ -15,5 +15,11 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 enum MoneyError: string {
 
 	case DiscountOutOfRange = 'discount_out_of_range';
-	case TooManyDecimals    = 'price_decimals_over_eight';
+
+	/**
+	 * The fee's decimals past eight (`Assembly::fee()`), and from 1.14.0 an amount whose minor units are past what an
+	 * integer holds (`Pricing\MinorUnits::from()`): its code still says decimals, since a new case is barred on an
+	 * enum 1.13.0 shipped (D-1351, D-4201).
+	 */
+	case TooManyDecimals = 'price_decimals_over_eight';
 }

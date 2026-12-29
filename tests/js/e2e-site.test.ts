@@ -1,6 +1,6 @@
 // @vitest-environment node
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { siteOf, sites, siteTmp, urlOf } from '../e2e/support/site';
 
 /**
@@ -8,12 +8,8 @@ import { siteOf, sites, siteTmp, urlOf } from '../e2e/support/site';
  * each worker on its own by its parallel index.
  */
 describe( 'sites', () => {
-	afterEach( () => {
-		delete process.env.CBUILD_PORT;
-	} );
-
 	it( 'is this checkout\u2019s one site on the lane\u2019s port where none are listed', () => {
-		process.env.CBUILD_PORT = '8902';
+		vi.stubEnv( 'CBUILD_PORT', '8902' );
 		expect( sites( '' ) ).toEqual( [
 			{ port: '8902', root: process.cwd() },
 		] );

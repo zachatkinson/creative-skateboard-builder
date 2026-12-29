@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\MailImages;
 use PHPMailer\PHPMailer\PHPMailer;
+use ReflectionFunction;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,6 +32,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * CustomerOrderHooks hears for it, so no hookable more is built at boot), and the list is emptied there, so a graphic drawn for an email never sent goes to no other.
  * From 1.11.0 a display copy kept as WebP, which Outlook for Windows desktop doesn't show, is carried as the graphic's
  * own type, PNG or JPEG, made from it as the mail is sent and kept nowhere (#336, D-3273).
+ * From 1.14.0 an email core's mailer may not send carries no picture of the graphic: a mailer that answers
+ * `pre_wp_mail`, or a `wp_mail()` of its own, never fires `phpmailer_init`, so the part would not be added and the
+ * mail app would show a broken image (the 1.14.0 rotation read's ROT-S-14).
  *
  * @since 1.10.0
  */
@@ -72,7 +76,7 @@ final class GraphicMail {
 	 * @param int    $box     The box's side, in CSS pixels.
 	 */
 	public function img( string $token, string $alt, string $classes, int $box ): ?string {
-		$graphic = ( $this->store )()->find( $token );
+		$graphic = $this->carried() ? ( $this->store )()->find( $token ) : null;
 		if ( null === $graphic ) {
 			return null;
 		}
@@ -86,6 +90,18 @@ final class GraphicMail {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Whether core's mailer sends the mail, so `phpmailer_init` adds the part: no callback on `pre_wp_mail`, which
+	 * may send it another way, and `wp_mail()` WordPress's own, not a plugin's (wp-includes/pluggable.php:239).
+	 */
+	private function carried(): bool {
+		if ( has_filter( 'pre_wp_mail' ) ) {
+			return false;
+		}
+		$file = ( new ReflectionFunction( 'wp_mail' ) )->getFileName();
+		return is_string( $file ) && wp_normalize_path( $file ) === wp_normalize_path( ABSPATH . 'wp-includes/pluggable.php' );
 	}
 
 	/**

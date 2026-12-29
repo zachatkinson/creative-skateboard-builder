@@ -43,11 +43,19 @@ $-panel-min: 23.75rem;
 	// First in the builder's column, as the layout's comment above has it.
 	order: -1;
 	position: sticky;
-	inset-block-start: var(--cbuild-top, 0px);
+	// Where 12rem of the page's own text is more than the stage's height, as at 200 % text on a 640 px phone, the stage
+	// is at least 16rem and scrolls with the page, so its words and the board are whole (WCAG 1.4.4, 1.4.10): a sticky
+	// box set that difference times 999 above the screen never sticks. A media query reads the browser's first text
+	// size, not the page's, so the stage's own lengths decide. A screen wider than it is tall by more than 12rem, a
+	// phone held sideways, keeps its strip with the words beside the board (W3 of the M24 walkthrough, D-4108). The
+	// difference is written once, as both lengths must change together (FRT-808).
+	$short: "12rem - max(#{$stage-height}, 100vw - 100svh)";
+	inset-block-start: min(var(--cbuild-top, 0px), (#{$short}) * -999);
 	z-index: 2;
 	display: grid;
 	box-sizing: border-box;
-	block-size: var(--cbuild-stage-height, 34svh);
+	block-size: $stage-height;
+	min-block-size: min(16rem, (#{$short}) * 999);
 	padding: var(--cbuild-gap-small) var(--cbuild-gap-small) 0;
 	overflow: hidden;
 	background: var(--cbuild-ground);
@@ -113,6 +121,7 @@ $-panel-min: 23.75rem;
    page. */
 :where(.cbuild__body) {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	align-content: start;
 	gap: var(--cbuild-gap);
 	min-inline-size: 0;
@@ -132,10 +141,6 @@ $-panel-min: 23.75rem;
    left them (WCAG 2.4.7; ALL-G-8, D-2419). The error summary keeps its ring. The editor's region, from 1.13.0, too (#375). */
 .cbuild :is(.cbuild__heading, .cbuild-changes__heading, .cbuild-graphic):focus {
 	outline: none;
-}
-
-:where(.cbuild__heading + .cbuild-step__lead) {
-	color: var(--cbuild-muted);
 }
 
 /* Its margin at the words' reset's weight, after it (D-419). */

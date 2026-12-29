@@ -76,13 +76,7 @@ final class PrivacyHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function exporters( mixed $exporters ): mixed {
-		if ( is_array( $exporters ) ) {
-			$exporters[ self::ID ] = array(
-				'exporter_friendly_name' => __( 'Saved builds', 'creative-skateboard-builder' ),
-				'callback'               => array( $this, 'export' ),
-			);
-		}
-		return $exporters;
+		return PrivacyTools::added( $exporters, 'exporter', self::ID, PrivacyTools::savedBuilds(), array( $this, 'export' ) );
 	}
 
 	/**
@@ -94,13 +88,7 @@ final class PrivacyHooks implements Hookable {
 	 * @return mixed
 	 */
 	public function erasers( mixed $erasers ): mixed {
-		if ( is_array( $erasers ) ) {
-			$erasers[ self::ID ] = array(
-				'eraser_friendly_name' => __( 'Saved builds', 'creative-skateboard-builder' ),
-				'callback'             => array( $this, 'erase' ),
-			);
-		}
-		return $erasers;
+		return PrivacyTools::added( $erasers, 'eraser', self::ID, PrivacyTools::savedBuilds(), array( $this, 'erase' ) );
 	}
 
 	/**
@@ -139,9 +127,8 @@ final class PrivacyHooks implements Hookable {
 	 * @param mixed $user The user's ID.
 	 */
 	public function deleted( mixed $user ): void {
-		if ( is_numeric( $user ) ) {
-			( $this->saved )()->forget( (int) $user );
-		}
+		// Read as the network's handler reads it (the 1.14.0 audit's ADM-515); SavedBuilds::forget() refuses user 0.
+		( $this->saved )()->forget( Cast::int( $user ) );
 	}
 
 	/**

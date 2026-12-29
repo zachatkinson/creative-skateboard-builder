@@ -22,6 +22,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuilderTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
+use CreativeBranding\SkateboardBuilder\Tests\Support\FollowedLink;
 
 /**
  * Spec, How it fits: a change that breaks a later pick is a panel with Use these and Undo, and each swap a link with its
@@ -95,19 +96,6 @@ final class BuilderChangesTest extends BuilderTestCase {
 		);
 	}
 
-	/**
-	 * A link as the page reads it from an address.
-	 *
-	 * @param string $url The address.
-	 */
-	private static function followed( string $url ): BuildLink {
-		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
-		return BuildLink::read( $query['cbuild'] ?? null );
-	}
-
-	/**
-	 * A complete of the shop's parts that fits: an 8.5 deck on 149s with 54 mm wheels.
-	 */
 
 	// Issue #135 (D-397): each swap is a link, so it works without the script, to the build with the swap in place at
 	// the same step, carrying the picks before it; the swap's notice says what it swapped and holds Undo, a link back.
@@ -131,7 +119,7 @@ final class BuilderChangesTest extends BuilderTestCase {
 		self::assertFalse( $view['swapped']['shown'] );
 
 		// The board pressed: the build with the wheels for less, said, with Undo back to the build before.
-		$swapped = $this->swapping()->show( self::KIT, self::followed( $view['board']['url'] ), self::BASE )['view'] ?? array();
+		$swapped = $this->swapping()->show( self::KIT, FollowedLink::of( $view['board']['url'] ), self::BASE )['view'] ?? array();
 		self::assertSame( 'Part 301', array_column( $swapped['review']['items'], 'name', 'key' )[ SlotKey::WHEELS ] );
 		self::assertTrue( $swapped['swapped']['shown'] );
 		self::assertSame( 'Swapped: wheels.', $swapped['swapped']['text'] );
@@ -144,7 +132,7 @@ final class BuilderChangesTest extends BuilderTestCase {
 		self::assertFalse( $swapped['board']['shown'], 'nothing left for less on the board' );
 
 		// The next move leaves the Undo behind.
-		$moved = $this->swapping()->show( self::KIT, self::followed( $swapped['url'] )->at( SlotKey::TRUCKS ), self::BASE )['view'] ?? array();
+		$moved = $this->swapping()->show( self::KIT, FollowedLink::of( $swapped['url'] )->at( SlotKey::TRUCKS ), self::BASE )['view'] ?? array();
 		self::assertFalse( $moved['swapped']['shown'] );
 
 		// On a step: the picked card alone has the pick's swaps, the plain cards none.

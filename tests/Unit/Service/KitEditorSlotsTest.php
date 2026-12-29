@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\TypedDigits;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\Codes;
 use CreativeBranding\SkateboardBuilder\Service\KitEditor\SlotsDocument;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitEditorFixture;
@@ -168,6 +169,21 @@ final class KitEditorSlotsTest extends TestCase {
 		self::assertSame( array( self::RULES, self::ASSEMBLY, self::PRESETS ), array_keys( $draft->documents ), 'the rest saves' );
 		self::assertSame( array( self::SLOTS ), array_keys( $draft->refused ) );
 		self::assertSame( 'two', $draft->refused[ self::SLOTS ]['slots'][3]['units'], 'what was typed is kept to show again' );
+	}
+
+	// The 1.14.0 whole read's SRV-33 (`TypedDigits`): units typed in nine digits are a number, out of range; in ten,
+	// what was typed, of the wrong type.
+	public function test_units_of_nine_digits_are_a_number_and_of_ten_are_what_was_typed(): void {
+		$sent                      = self::sent();
+		$sent['slots'][1]['units'] = '999999999';
+		$sent['slots'][2]['units'] = '1234567890';
+		self::assertSame(
+			array(
+				'slots ' . Codes::UNITS_RANGE . ' slots[1].units',
+				'slots document_wrong_type slots[2].units',
+			),
+			self::problems( $this->editor->draft( $sent, self::stored() ) )
+		);
 	}
 
 	public function test_what_is_wrong_with_the_slots_together_is_named_once_the_rows_read(): void {

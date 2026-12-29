@@ -9,6 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Pricing;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
+
+use function abs;
 use function is_numeric;
 use function max;
 use function number_format;
@@ -24,15 +28,36 @@ use function round;
 final class MinorUnits {
 
 	/**
-	 * An amount in whole minor units, rounded half away from zero; anything not numeric is none.
+	 * The least whole number of minor units an integer does not hold: 2 to the 63rd, as a float holds it exactly.
+	 */
+	private const float PAST_MOST = 9223372036854775808.0;
+
+	/**
+	 * An amount in whole minor units, rounded half away from zero; anything not numeric is none. The amount is
+	 * rounded at the currency's decimals first, as `round()` and the `number_format()` the shop shows it with do,
+	 * so the float product cannot take half a minor unit down (1.005 is 101 cents, not 100; TDOM-A1). From 1.14.0 an
+	 * amount of more minor units than an integer holds is refused, where it gave a wrong amount with only PHP's
+	 * warning (the 1.14.0 rotation's ROT-D-6, D-4211, D-4228).
 	 *
 	 * @since 1.7.0
 	 *
 	 * @param string|float $amount   The amount, such as "59.95".
 	 * @param int          $decimals The currency's decimals.
+	 *
+	 * @throws InvalidMoney When the amount is more minor units than the plugin can add up.
 	 */
 	public static function from( string|float $amount, int $decimals ): int {
-		return is_numeric( $amount ) ? (int) round( $amount * 10 ** max( 0, $decimals ) ) : 0;
+		if ( ! is_numeric( $amount ) ) {
+			return 0;
+		}
+		$decimals = max( 0, $decimals );
+		$minor    = round( round( (float) $amount, $decimals ) * 10 ** $decimals );
+		// A number PHP reads past a float's range, such as 1e400, is infinite, and so past it too.
+		if ( abs( $minor ) >= self::PAST_MOST ) {
+			$refused = InvalidMoney::because( MoneyError::TooManyDecimals );
+			throw $refused;
+		}
+		return (int) $minor;
 	}
 
 	/**

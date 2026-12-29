@@ -32,6 +32,6 @@ final class PlacementCeiling {
 	 * @param ShopSettings $settings The shop's settings, for the rate limit.
 	 */
 	public static function of( ShopSettings $settings ): int {
-		return max( PlacementRate::LEAST, PlacementRate::TIMES * RouteTerms::read( $settings->terms()->toArray() )->rateLimit );
+		return max( PlacementRate::LEAST, PlacementRate::TIMES * MinuteWindow::rate( $settings ) );
 	}
 }

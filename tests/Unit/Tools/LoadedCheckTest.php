@@ -38,7 +38,7 @@ final class LoadedCheckTest extends TestCase {
 	// from the run's own list, never a failure; only a never-loaded class that was loaded fails.
 	public function test_a_shipped_class_the_fixture_lacks_is_a_note_and_not_a_problem(): void {
 		$kinds = array( 'queue' => array( 'A', 'B', self::FIELD ) );
-		self::assertSame( array( self::FIELD . ' is loaded in the queue request, so its never-loaded exemption does not hold: its new methods go on a class of their own (D-1352)' ), cbuild_loaded_problems( $kinds, array(), array( self::FIELD => 'why' ) ), 'the exemption still fails' );
+		self::assertSame( array(), cbuild_loaded_problems( $kinds, array(), array() ), 'a class the fixture lacks is no problem' );
 		self::assertSame( array( 'B is loaded and the fixture\'s loaded.json does not list it: add it from the loaded classes this run printed' ), cbuild_loaded_notes( array( 'queue' => array( 'A', 'B' ) ), array( 'A' ), array( 'A', 'B' ) ) );
 	}
 

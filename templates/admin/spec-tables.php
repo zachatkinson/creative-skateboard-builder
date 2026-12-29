@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	echo $cbuild_table->open(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG.
 	?>
 			<?php if ( array() === $charts ) : ?>
-				<p><?php esc_html_e( 'There are no charts yet.', 'creative-skateboard-builder' ); ?></p>
+				<p><?php echo esc_html( \CreativeBranding\SkateboardBuilder\Support\Cast::str( $cbuild_table->toArray()['empty'] ?? '' ) ); ?></p>
 			<?php else : ?>
 				<table class="widefat striped">
 					<thead>
@@ -102,6 +102,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				id="cbuild-name"
 				name="cbuild_name"
 				value="<?php echo esc_attr( $name ); ?>"
+				maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\SpecTableEditor::MAX_NAME ); ?>"
 				autocomplete="off"
 				<?php
 				$cbuild_invalid   = '' !== $problem;

@@ -31,8 +31,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * pressed in it stays on it and no other step takes them (D-150); `_replace`, the build in the cart an add takes the
  * place of. From 1.0.0 the step's shelf too (D-264): `_width`, the deck width asked, which every step keeps for the
  * visit (D-242); `_chips`, group to the values chosen; `_q`, the search; and `_sort`. From 1.3.0 `_undo`, the picks
- * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397). From 1.13.0 `_cart`, set by the
- * cart's Edit build alone, so that the graphic of the build replaced goes back on the deck as it opens (#384, D-3842).
+ * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397); `_guide`, Help me choose's answers
+ * (D-402). From 1.9.0 `_saved`, the saved build opened (`LinkKeys`). From 1.13.0 `_cart`, set by the cart's Edit build
+ * alone, so that the graphic of the build replaced goes back on the deck as it opens (#384, D-3842, `FromCart`);
+ * `_choose`, the deck whose cards the graphic step shows again (`BuilderView\ArtworkState`); `_alone`, deck-alone mode
+ * (#374, `AloneMode`); and `_fit`, the width help's answer, for the request that sent it alone (#381, `WidthHelp`). Who
+ * the board is for, `_for`, is read no more from 1.14.0 (#420, D-4124).
  *
  * Nothing sent is trusted. A link is read into IDs, keys and flags, and what is not one of those is left out. Which
  * parts a slot may hold, and whether an ID is a part at all, is the state's to say.
@@ -95,8 +99,10 @@ final readonly class BuildLink {
 	 *                                          own address keeps them; a link made from this one does not.
 	 * @param array<string, int>      $undo     The picks before a smart swap, which its Undo puts back, or none (from
 	 *                                          1.3.0, D-397). Only a swap's own link carries it: no link made from this one does.
-	 * @param string                  $boardFor Who the board is for, a `BoardFor` value, or empty where the link does
-	 *                                          not say (from 1.13.0, #380, D-3803). Each link made from this one but a shared one (D-4010).
+	 * @param string                  $boardFor From 1.13.0 to 1.14.0, who the board is for (#380, D-3803). Read by
+	 *                                          nothing and written into no link from 1.14.0 (#420, D-4124); taken still,
+	 *                                          as 1.13.0's code passes it by name in the request that replaces the files
+	 *                                          (D-208). It goes in 1.15.0 if 1.14.0's code no longer passes it.
 	 * @param int                     $choose   The picked deck that takes a graphic the deck step shows its cards in
 	 *                                          place of, or 0: Choose a different deck (from 1.13.0, #375, D-3804). No link made
 	 *                                          from this one carries it; the cards' form does.
@@ -145,9 +151,9 @@ final readonly class BuildLink {
 	 * Whether the link says nothing: the page with no build in its address.
 	 *
 	 * @since 0.6.0
-	 * @api Nothing of this release calls it, but 1.9.0's container lists it (`tests/Fixtures/previous-release/services.json`),
-	 *      and a request that began on 1.9.0 still runs its classes (D-208, D-1445). It goes in 1.14.0 if 1.13.0's list
-	 *      no longer names it (C-85, D-2110, D-3686).
+	 * @api Nothing of this release calls it, but 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`),
+	 *      as 1.9.0's did, and a request that began on 1.13.0 still runs its classes (D-208, D-1445). It goes in 1.15.0 if
+	 *      1.14.0's list no longer names it (C-85, D-2110, D-3686).
 	 */
 	public function isClean(): bool {
 		return array() === $this->picks && null === $this->was && null === $this->step && null === $this->assembly && null === $this->preset
@@ -256,7 +262,6 @@ final readonly class BuildLink {
 			LinkKeys::SORT    => ShelfSort::Recommended->value === $this->shelf->sort ? '' : $this->shelf->sort,
 			LinkKeys::CHIPS   => $this->shelf->chips,
 			LinkKeys::GUIDE   => $this->guide->isEmpty() ? array() : $this->guide->query(),
-			BoardFor::KEY     => $this->boardFor,
 			ArtworkState::KEY => 0 === $this->choose ? '' : (string) $this->choose,
 			FromCart::KEY     => $this->cart ? '1' : '',
 			AloneMode::KEY    => $this->alone ? '1' : '',
@@ -418,7 +423,6 @@ final readonly class BuildLink {
 			$changes['shelf'] ?? $this->shelf,
 			guide: $changes['guide'] ?? new GuideAnswers(),
 			undo: $changes['undo'] ?? array(),
-			boardFor: $this->boardFor,
 			alone: $this->alone
 		);
 	}

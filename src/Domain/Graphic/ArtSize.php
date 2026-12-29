@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\Inch;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 
@@ -29,11 +30,11 @@ use function sin;
 final readonly class ArtSize {
 
 	/**
-	 * Micrometres in an inch.
+	 * Micrometres in an inch: a hundred of `Inch::STEPS`, the inch's one home (TDOM-A2).
 	 *
 	 * @since 1.9.0
 	 */
-	public const int INCH = 25400;
+	public const int INCH = 100 * Inch::STEPS;
 
 	/**
 	 * A length in micrometres in inches, to the nearest ten-thousandth, through the one inch above (COH-B4-14, D-2300).

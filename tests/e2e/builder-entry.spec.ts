@@ -210,14 +210,14 @@ test.describe( 'The review with JavaScript', () => {
 	} );
 } );
 
-// Spec (configurator): The deck's width first, "Not sure? Help me pick a width".
+// Spec (configurator): The deck's width first, from 1.14.0 "I don't know", which opens the sizing chart (#420).
 test( 'the width question opens a guide by shoe size', async ( {
 	page,
 }, info ) => {
 	await page.goto( linkTo( {} ) );
 	const guide = page.locator( '.cbuild-width__guide' );
 	await expect( guide.getByRole( 'table' ) ).toBeHidden();
-	// Closed, the summary is a link to the guide open (D-4000).
+	// Closed, "I don't know" is a link to the guide open (D-4000).
 	await page.locator( '.cbuild-width__ask a' ).click();
 	await expect( guide ).toHaveAttribute( 'open', '' );
 	const table = page.getByRole( 'table', {
@@ -287,7 +287,9 @@ test.describe( "A kit's own width guide", () => {
 		await expect( page.locator( '.cbuild-width' ) ).toBeVisible();
 		await expect( guide ).toBeHidden();
 		await expect( guide.locator( 'tbody tr' ) ).toHaveCount( 0 );
-		await expect( guide.locator( 'summary' ) ).toHaveText( '' );
+		await expect( guide.locator( '.cbuild-width__heading' ) ).toHaveText(
+			''
+		);
 		await expect( page.locator( '.cbuild-width__ask' ) ).toBeHidden();
 		expect( await page.content() ).not.toContain( 'EU 38 to 40' );
 	} );

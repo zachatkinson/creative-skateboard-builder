@@ -63,15 +63,29 @@ describe( "the kit's radio groups", () => {
 		);
 	} );
 
+	// TJS-8: the outside group is drawn while the box is watched, so a watch of the whole document would name it.
 	it( 'names none drawn outside the box, nor any once it is given back', async () => {
 		const box = app( '' );
 		const stop = grouped( box );
-		document.body.insertAdjacentHTML( 'beforeend', OLDEST );
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			`<div class="outside">${ OLDEST }</div>`
+		);
+		box.innerHTML = OLDEST;
+		await settled();
+		expect(
+			document
+				.querySelector( '.outside fieldset' )
+				?.hasAttribute( 'role' )
+		).toBe( false );
+		expect( box.querySelector( 'fieldset' )?.getAttribute( 'role' ) ).toBe(
+			'radiogroup'
+		);
 		stop();
 		box.innerHTML = OLDEST;
 		await settled();
-		for ( const group of document.querySelectorAll( 'fieldset' ) ) {
-			expect( group.hasAttribute( 'role' ) ).toBe( false );
-		}
+		expect( box.querySelector( 'fieldset' )?.hasAttribute( 'role' ) ).toBe(
+			false
+		);
 	} );
 } );

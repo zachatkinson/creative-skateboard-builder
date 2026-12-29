@@ -14,13 +14,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
-use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
-use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
-use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 
 use function in_array;
-
-use const PHP_INT_MAX;
 
 /**
  * Of a look's parts, the one the build takes, among those the engine offers, a size in stock before one sold out
@@ -43,11 +38,11 @@ final readonly class SizePicker {
 	private const array DECIDES = array( SlotKey::DECK, SlotKey::TRUCKS, SlotKey::RISERS, SlotKey::HARDWARE, SlotKey::GRIP );
 
 	/**
-	 * What the build asks of a slot.
+	 * Ranks a look's sizes once the engine has judged them (D-4128).
 	 *
-	 * @var Asking
+	 * @var JudgedSize
 	 */
-	private Asking $asking;
+	private JudgedSize $judged;
 
 	/**
 	 * Constructor.
@@ -57,7 +52,7 @@ final readonly class SizePicker {
 	 * @param FitEngine $engine The engine.
 	 */
 	public function __construct( private FitEngine $engine ) {
-		$this->asking = new Asking( $engine );
+		$this->judged = new JudgedSize( $engine );
 	}
 
 	/**
@@ -84,56 +79,6 @@ final readonly class SizePicker {
 	 *                             recommendation wants.
 	 */
 	public function pick( Kit $kit, string $slot, array $parts, Picks $build, ?Measure $wanted = null ): ?Option {
-		$spec   = SlotSize::spec( $slot );
-		$target = $this->target( $kit, $slot, $build, $wanted );
-		$picked = null;
-		$best   = array();
-		foreach ( $this->engine->options( $kit, $slot, $build, $parts )->offered as $option ) {
-			$has = null === $spec ? null : $option->part->specs->measure( $spec );
-			if ( SlotKey::DECK === $slot && ( null === $has || null === $wanted || ! $has->equals( $wanted ) ) ) {
-				continue;
-			}
-			$rank = array(
-				! $option->available(),
-				SlotKey::RISERS === $slot && null !== $has && null !== $target && $has->lessThan( $target ),
-				SizeGap::of( $has, $target ),
-				SlotKey::HARDWARE === $slot && null !== $has && null !== $target && $has->lessThan( $target ),
-				self::length( $has ),
-				self::length( $option->part->specs->measure( SpecKey::GripLength ) ),
-			);
-			if ( null === $picked || ( $rank <=> $best ) < 0 ) {
-				$picked = $option;
-				$best   = $rank;
-			}
-		}
-		return $picked;
-	}
-
-	/**
-	 * The size a slot's parts are measured to, or null where the smallest is wanted.
-	 *
-	 * @param Kit          $kit    The kit.
-	 * @param string       $slot   The slot's key.
-	 * @param Picks        $build  The build so far.
-	 * @param Measure|null $wanted The size wanted, if any.
-	 */
-	private function target( Kit $kit, string $slot, Picks $build, ?Measure $wanted ): ?Measure {
-		$riser = $build->part( SlotKey::RISERS )?->specs->measure( SpecKey::RiserThickness );
-		return match ( $slot ) {
-			SlotKey::TRUCKS   => SizeTarget::of( SlotKey::TRUCKS, $build ),
-			SlotKey::RISERS   => Asking::size( $this->asking->findings( $kit, $slot, $build ) )[0] ?? null,
-			SlotKey::HARDWARE => BoltLengths::usual( $riser ),
-			SlotKey::GRIP     => null,
-			default           => $wanted,
-		};
-	}
-
-	/**
-	 * A length in ten-thousandths of an inch, to rank the smaller first; the longest when it is unknown.
-	 *
-	 * @param Measure|null $length The length.
-	 */
-	private static function length( ?Measure $length ): int {
-		return null === $length ? PHP_INT_MAX : $length->to( Unit::Inch )->tenThousandths;
+		return $this->judged->among( $slot, $this->engine->options( $kit, $slot, $build, $parts )->offered, $wanted, $this->judged->target( $kit, $slot, $build, $wanted ) );
 	}
 }

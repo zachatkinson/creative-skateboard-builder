@@ -7,6 +7,7 @@ import { navigator } from './support/nav-mock';
 import {
 	answer,
 	art,
+	frame,
 	resetEditor,
 	sent,
 	state,
@@ -112,10 +113,30 @@ describe( 'deck-alone mode in the editor', () => {
 		expect( asked.history ).toBe( 'replace' );
 	} );
 
-	it( 'asks nothing again out of the mode, or with no mode in the view', async () => {
-		await sentAndPlaced( shop( false ), page() );
-		expect( navigator.go ).not.toHaveBeenCalled();
+	// #405: out of the mode, in a complete's flow, an upload placed asks for the view once, so the bar's arrival and
+	// the status are the server's with the graphic; a move asks nothing, so it is not undone (D-2162).
+	it( 'out of the mode, or with no mode in the view, asks again once an upload is placed, and not for a move', async () => {
+		const out = shop( false );
+		await sentAndPlaced( out, page() );
+		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+		expect(
+			( navigator.go.mock.calls[ 0 ]?.[ 0 ] as { history: string } )
+				.history
+		).toBe( 'replace' );
 		await sentAndPlaced( state( false ), page() );
+		expect( navigator.go ).toHaveBeenCalledTimes( 2 );
+		sent.mockResolvedValueOnce( answer( 200, art( '0,-3175,215900,0' ) ) );
+		await frame( out, 'fit' );
+		expect( navigator.go ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it( 'asks nothing again where the upload is not placed', async () => {
+		sent.mockResolvedValueOnce(
+			answer( 201, { token: 'b'.repeat( 32 ) } )
+		).mockResolvedValueOnce(
+			answer( 404, { code: 'cbuild_no_graphic', message: 'Gone.' } )
+		);
+		await upload( shop( false ), page() );
 		expect( navigator.go ).not.toHaveBeenCalled();
 	} );
 

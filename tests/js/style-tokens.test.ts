@@ -97,4 +97,81 @@ describe( "the builder's stylesheets and its custom properties", () => {
 			)
 		).toHaveLength( 1 );
 	} );
+
+	// The 1.14.0 whole read's FRT-814 to FRT-818: a value, a pair or a block said once.
+	it( 'says the wait for a script that never comes once, in the tokens', () => {
+		expect( found( /\b4s\b/ ) ).toEqual( [
+			expect.stringMatching( /^_tokens\.scss:\d+: \$settle: 4s;$/ ),
+		] );
+	} );
+
+	it( "uses the board's row's floor where it is said, declared before its first use", () => {
+		expect( found( /max\(10rem/ ) ).toEqual( [] );
+		const three = found( /\$three-floor/ ).filter( ( line ) =>
+			line.startsWith( '_three.scss:' )
+		);
+		expect( three[ 0 ] ).toMatch( /\$three-floor: 10rem;$/ );
+		expect( three.length ).toBeGreaterThan( 2 );
+	} );
+
+	it( 'paints the words on a fill in the accent in one mixin', () => {
+		expect(
+			found( /-webkit-text-fill-color:\s*var\(--cbuild-on-accent\)/ )
+		).toEqual( [ expect.stringMatching( /^_tokens\.scss:/ ) ] );
+	} );
+
+	it( "gives the bar's quiet words their look in one rule", () => {
+		expect(
+			found( /font-weight:\s*400/ ).filter( ( line ) =>
+				line.startsWith( '_bar.scss:' )
+			)
+		).toHaveLength( 1 );
+	} );
+
+	it( "holds the filters' waits for the script in one scripting block", () => {
+		expect(
+			found( /@media \(scripting: enabled\)/ ).filter( ( line ) =>
+				line.startsWith( '_filters.scss:' )
+			)
+		).toHaveLength( 1 );
+	} );
+
+	// ROT-F-705: the graphic editor's held room is held for the wait alone, as Upload is hidden, should the script
+	// never come; then it takes none.
+	// By a delay, not a duration, which a theme's reduced-motion reset shortens (RR-J-4, D-4224).
+	it( "holds the graphic editor's room for the wait alone", () => {
+		const graphic = readFileSync( join( STYLES, '_graphic.scss' ), 'utf8' );
+		expect( graphic ).toMatch(
+			/:is\(\.cbuild-graphic__controls, \.cbuild-graphic__drop\)\[hidden\] \{[^}]*max-block-size: 0;[^}]*animation: cbuild-unclip 0s \$settle reverse both;/
+		);
+	} );
+
+	// ROT-F-706: the maple under the shopper's own graphic is a picture's colour in forced colours, as the top's is.
+	it( 'keeps the maple under the graphic in forced colours', () => {
+		for ( const [ file, rule ] of [
+			[ '_board.scss', ':where(.cbuild-board__layer--graphic) {' ],
+			[ '_picture.scss', ':where(.cbuild-picture__art:not([hidden])) {' ],
+		] as const ) {
+			const css = readFileSync( join( STYLES, file ), 'utf8' );
+			const body = css.slice(
+				css.indexOf( rule ),
+				css.indexOf( '}', css.indexOf( rule ) )
+			);
+			expect( `${ file }: ${ body }` ).toContain( 'background: $maple;' );
+			expect( `${ file }: ${ body }` ).toContain(
+				'forced-color-adjust: none;'
+			);
+		}
+	} );
+
+	// FRT-506: the bare deck the editor and the proofs draw is the board picture's maple, not a second one.
+	it( "draws the editor's bare deck in the board's maple", () => {
+		const deck = readFileSync(
+			join( __dirname, '../../assets/src/inline/graphic-deck.css' ),
+			'utf8'
+		);
+		expect( deck ).toMatch(
+			/\.cbuild-graphic__bleed\) \{[^}]*background: #dcbf8f;/
+		);
+	} );
 } );

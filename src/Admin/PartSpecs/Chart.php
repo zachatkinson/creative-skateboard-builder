@@ -85,7 +85,8 @@ final class Chart {
 				$listed = $listed || ChartSize::of( $table, $row->size ) === $value;
 			}
 		}
-		$options = array( '' => __( 'None', 'creative-skateboard-builder' ) );
+		// The empty choice named as every other spec's is, on the panel and in the kit (the rotation read's ROT-A-302).
+		$options = array( '' => __( 'Not set', 'creative-skateboard-builder' ) );
 		if ( ! $listed ) {
 			// A table alone, a size alone, or a name that leads nowhere: an import can store each, and the list cannot show it.
 			$options[ self::KEEP ] = __( 'Leave as it is', 'creative-skateboard-builder' );

@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\MeasureParser;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\PlainDecimal;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -130,7 +131,6 @@ final class SentFields {
 		if ( null === $read ) {
 			return $text;
 		}
-		$decimal = rtrim( $read->decimal(), '0' );
-		return rtrim( $decimal, '.' );
+		return PlainDecimal::of( $read->decimal() );
 	}
 }

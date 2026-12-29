@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Order\WorkshopHooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DiedWith;
 use CreativeBranding\SkateboardBuilder\Tests\Support\OrderScreenSubject;
 use WC_Order;
 
@@ -251,7 +252,10 @@ final class WorkshopTest extends CartTestCase {
 		self::assertStringNotContainsString( 'loading="lazy"', $page, 'a page to print loads every image before it prints' );
 
 		self::assertStringContainsString( '<title>Assembly tickets</title>', $page );
-		self::assertStringContainsString( 'Order ' . $order->get_order_number(), $page );
+		// The rotation read's ROT-A-401: the heading and the tools are in the page's one landmark with the tickets.
+		self::assertMatchesRegularExpression( '#<body class="cbuild-tickets">\s*<main>\s*<div class="cbuild-tickets__tools">\s*<h1>#', $page );
+		self::assertMatchesRegularExpression( '#</article>\s*</main>\s*<script#', $page );
+		self::assertStringContainsString( 'Order #' . $order->get_order_number(), $page, 'as the Overview says it (FRT-513)' );
 		self::assertStringContainsString( 'Sam Shopper', $page );
 		self::assertStringContainsString( 'TRK-149', $page );
 		self::assertStringContainsString( 'Tight trucks, please.', $page );
@@ -316,6 +320,8 @@ final class WorkshopTest extends CartTestCase {
 		} catch ( \WPDieException $stopped ) {
 			self::assertStringContainsString( 'expired', $stopped->getMessage() );
 		}
+		// It says to go back to the order, and gives the link (the rotation read's ROT-A-503).
+		self::assertTrue( DiedWith::args( static fn(): string => self::tickets( array( $order->get_id() ), false ) )['back_link'] ?? null );
 	}
 
 	/**
@@ -415,5 +421,32 @@ final class WorkshopTest extends CartTestCase {
 		$this->signedInAs( 'customer' );
 		self::assertArrayNotHasKey( OrdersList::COLUMN, apply_filters( 'manage_edit-shop_order_columns', $columns ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own.
 		self::assertSame( '', $cell( 'manage_shop_order_posts_custom_column', $assembled->get_id() ) );
+	}
+
+	// The 1.14.0 rotation read's ROT-S-2: a line with no build's keys is asked whether its product is a kit, and the
+	// column asked each line's product by loading it, so a page of orders loaded a product a line. The kits' IDs are
+	// read once a request instead, so five orders of five products cost what one order of one did.
+	public function test_the_assembly_column_reads_no_product_a_line(): void {
+		$this->signedInAs( 'shop_manager' );
+		$orders = array();
+		foreach ( range( 1, 6 ) as $n ) {
+			$order = wc_create_order();
+			$order->add_product( wc_get_product( self::looseProduct( 'Wax ' . $n, '5' ) ) );
+			$order->save();
+			$orders[] = $order;
+		}
+		$cells = static function ( array $orders ): int {
+			wp_cache_flush();
+			$before = get_num_queries();
+			ob_start();
+			foreach ( $orders as $order ) {
+				do_action( 'manage_woocommerce_page_wc-orders_custom_column', OrdersList::COLUMN, $order ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
+			}
+			ob_end_clean();
+			return get_num_queries() - $before;
+		};
+		$one  = $cells( array_slice( $orders, 0, 1 ) );
+		$five = $cells( array_slice( $orders, 1 ) );
+		self::assertLessThanOrEqual( $one, $five, 'five orders of five products against one of one' );
 	}
 }

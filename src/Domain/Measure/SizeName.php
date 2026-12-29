@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Measure;
 
 use function explode;
 use function preg_match;
-use function rtrim;
 
 /**
  * A size as the chips, the build link and the state route name it, `8.25in` or `54mm`, and back. The name is written
@@ -23,11 +22,12 @@ final class SizeName {
 
 	/**
 	 * A size's name as of() writes it and read() reads it, anchored, with no trailing newline: the state route's
-	 * `width` pattern is this (S3-3).
+	 * `width` pattern is this (S3-3). Six whole digits, as the specs index and `MeasureParser` keep, so every size
+	 * of() names reads back (the 1.14.0 audit's TDOM-B1).
 	 *
 	 * @since 1.7.0
 	 */
-	public const string PATTERN = '^([0-9]{1,3}(?:\\.[0-9]{1,4})?)(in|mm)(?!\n)$';
+	public const string PATTERN = '^([0-9]{1,6}(?:\\.[0-9]{1,4})?)(in|mm)(?!\n)$';
 
 	/**
 	 * A size's name: `8.25in`, `54mm`.
@@ -37,7 +37,7 @@ final class SizeName {
 	 * @param Measure $size The size.
 	 */
 	public static function of( Measure $size ): string {
-		return rtrim( rtrim( $size->decimal(), '0' ), '.' ) . $size->unit->value;
+		return PlainDecimal::of( $size->decimal() ) . $size->unit->value;
 	}
 
 	/**

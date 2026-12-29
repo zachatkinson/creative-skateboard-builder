@@ -53,7 +53,7 @@ function page(): ReturnType< typeof form > {
 	const made = form();
 	document.body.insertAdjacentHTML(
 		'afterbegin',
-		'<section id="cbuild-graphic" tabindex="-1"><h3 role="none">Your own graphic</h3></section>'
+		'<section class="cbuild-graphic" id="cbuild-graphic" tabindex="-1"><h3 role="none">Your own graphic</h3></section>'
 	);
 	// jsdom lays nothing out, and has no scrollIntoView: the editor's own, as a browser's, which the store calls (D-4058).
 	document.querySelector< HTMLElement >( '#cbuild-graphic' )!.scrollIntoView =

@@ -2,7 +2,7 @@ import { axe } from './support/axe';
 import { wp } from './support/cli';
 import { still } from './support/probe';
 import { build, fixture, open, scene, viewTests } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import {
 	recordShifts,
 	recordWidths,
@@ -30,10 +30,7 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.page ) );
 		const button = page.getByRole( 'button', { name: 'View in 3D' } );
 		await expect( button ).toBeVisible();
@@ -54,10 +51,7 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.page ) );
 		const caption = page.locator( '.cbuild-picture__description' );
 		// The side sentence the caption shows, whichever side the step shows.
@@ -170,10 +164,7 @@ test.describe( '3D view (milestone 14)', () => {
 			await page.setViewportSize( { width: 390, height: 844 } );
 			// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 			// skips without loading it (D-3775).
-			test.skip(
-				! ( await drawsWebGL( page ) ),
-				'This browser has no WebGL 2 here; the fallback tests cover it.'
-			);
+			await needsWebGL( page );
 			await page.goto( build( fixture().three.page ) );
 			await page.evaluate( ( down ) => window.scrollTo( 0, down ), from );
 			await expect
@@ -214,10 +205,7 @@ test.describe( '3D view (milestone 14)', () => {
 		} );
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.first ) );
 		const boxes = ( shown: string ) =>
 			page.evaluate( ( selector ) => {
@@ -289,10 +277,7 @@ test.describe( '3D view (milestone 14)', () => {
 			}
 			// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 			// skips without loading it (D-3775).
-			test.skip(
-				! ( await drawsWebGL( page ) ),
-				'This browser has no WebGL 2 here; the fallback tests cover it.'
-			);
+			await needsWebGL( page );
 			await page.goto( build( fixture().three.page ) );
 			const toggle = page.locator( '.cbuild-3d__open' );
 			await toggle.click();

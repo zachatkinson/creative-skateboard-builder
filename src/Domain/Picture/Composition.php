@@ -75,7 +75,7 @@ final readonly class Composition {
 			$box      = array(
 				$left + Rounding::halfUp( $corner[0] * $board[0], $layout->width ),
 				$top + Rounding::halfUp( $corner[1] * $board[1], $layout->height ),
-				// A box under half a pixel is fitted to one: fitted() never answers less.
+				// A box under half a pixel is fitted to one: BoxFit::into() never answers less.
 				Rounding::halfUp( $layer->width * $board[0], $layout->width ),
 				Rounding::halfUp( $layer->height * $board[1], $layout->height ),
 			);

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Guide\SentSpan;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Span;
 use CreativeBranding\SkateboardBuilder\Domain\Guide\Tier;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
@@ -98,7 +99,7 @@ final readonly class GuidedStart {
 		$width  = self::size( $said['width'] ?? null );
 		$sizes  = Cast::map( $said['wheels'] ?? null );
 		$from   = self::size( $sizes['from'] ?? null );
-		$wheels = null === $from ? null : new Span( $from, self::size( $sizes['to'] ?? null ) );
+		$wheels = null === $from ? null : SentSpan::of( $from, self::size( $sizes['to'] ?? null ) );
 
 		$made = ( new GuidedBuilds( null, $this->cards, $this->money, $this->fit ) )->of( $state, $width, $wheels, $answers->budget );
 		return array(

@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKeyName;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
@@ -67,7 +68,8 @@ final class BuildLinkReader {
 			self::matching( $sent[ LinkKeys::SAVED ] ?? null, UuidPattern::PATTERN ),
 			GuideAnswers::read( $sent[ LinkKeys::GUIDE ] ?? null ),
 			self::ids( $sent[ LinkKeys::UNDO ] ?? null ),
-			BoardFor::read( $sent[ BoardFor::KEY ] ?? null )->value ?? '',
+			// Who the board is for, `_for`, is read no more (#420, D-4124).
+			'',
 			PostId::of( $sent[ ArtworkState::KEY ] ?? null ),
 			true === self::onOff( $sent[ FromCart::KEY ] ?? null ),
 			true === self::onOff( $sent[ AloneMode::KEY ] ?? null ),
@@ -146,7 +148,7 @@ final class BuildLinkReader {
 		$ids = array();
 		foreach ( is_array( $sent ) ? $sent : array() as $key => $value ) {
 			$id = PostId::of( $value );
-			if ( $id > 0 && is_string( $key ) && Fields::isKey( $key ) && ! isset( Slots::KEPT[ $key ] ) && count( $ids ) < Slots::MAX ) {
+			if ( $id > 0 && SlotKeyName::is( $key ) && count( $ids ) < Slots::MAX ) {
 				$ids[ $key ] = $id;
 			}
 		}
@@ -162,7 +164,7 @@ final class BuildLinkReader {
 	private static function left( array $sent ): array {
 		$left = array();
 		foreach ( $sent as $key => $value ) {
-			if ( 0 === self::number( $value ) && is_string( $key ) && Fields::isKey( $key ) && ! isset( Slots::KEPT[ $key ] ) && count( $left ) < Slots::MAX ) {
+			if ( 0 === self::number( $value ) && SlotKeyName::is( $key ) && count( $left ) < Slots::MAX ) {
 				$left[] = $key;
 			}
 		}

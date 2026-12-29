@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
+use CreativeBranding\SkateboardBuilder\Tests\Support\UnhookedSave;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
@@ -25,12 +26,6 @@ use WC_Product_Variation;
  * and kept with each part.
  */
 final class WooPartLooksTest extends IntegrationTestCase {
-
-	/**
-	 * When something that fires none of WooCommerce's hooks saves the part: a fixed time later than any run's own
-	 * save, where `time() + 60` read the wall clock (the 1.11.0 audit's ALL-L4-5).
-	 */
-	private const string SAVED_SINCE = '2036-01-01 00:00:00';
 
 	private function looks(): PartLooks {
 		return $this->service( PartLooks::class );
@@ -147,7 +142,7 @@ final class WooPartLooksTest extends IntegrationTestCase {
 			$wpdb->posts,
 			array(
 				'post_title'        => 'After',
-				'post_modified_gmt' => self::SAVED_SINCE,
+				'post_modified_gmt' => UnhookedSave::AT,
 			),
 			array( 'ID' => $id )
 		);

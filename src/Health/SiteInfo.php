@@ -67,6 +67,8 @@ final class SiteInfo {
 		if ( ! is_array( $info ) ) {
 			return $info;
 		}
+		// The Settings tab's terms, built once for the three lists that label by them (the 1.14.0 audit's ADM-409).
+		$words                       = Terms::described();
 		$info[ SiteHealth::SECTION ] = array(
 			'label'  => __( 'Creative Skateboard Builder', 'creative-skateboard-builder' ),
 			'fields' => array(
@@ -78,7 +80,7 @@ final class SiteInfo {
 					'label' => __( 'Database version', 'creative-skateboard-builder' ),
 					'value' => ( $this->migrations )()->schemaVersion(),
 				),
-			) + $this->settingsInfo() + self::graphicsInfo() + self::printInfo() + $this->stateInfo(),
+			) + $this->settingsInfo( $words ) + self::graphicsInfo( $words ) + self::printInfo( $words ) + $this->stateInfo(),
 		);
 		return $info;
 	}
@@ -87,14 +89,14 @@ final class SiteInfo {
 	 * The graphics' eight settings as they are saved, and My builds' address (audit UPD-10, D-2279). Read from the
 	 * option, as the class shipped in 1.7.0 takes no new collaborator (D-1351).
 	 *
+	 * @param array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}> $words The Settings tab's terms.
 	 * @return array<string, array{label: string, value: int|string}>
 	 */
-	private static function graphicsInfo(): array {
+	private static function graphicsInfo( array $words ): array {
 		$saved     = get_option( Options::SETTINGS, array() );
 		$limits    = UploadLimits::read( $saved );
 		$retention = GraphicRetention::read( $saved );
 		// Each by the settings card's own label, where the card's has no unit to add (the 1.11.0 audit's ALL-F-6, D-3418).
-		$words  = Terms::described();
 		$values = array(
 			UploadLimits::BYTES_KEY         => array( __( 'Largest upload (MB)', 'creative-skateboard-builder' ), intdiv( $limits->bytes, UploadLimits::MEGABYTE ) ),
 			UploadLimits::PIXELS_KEY        => array( __( 'Most pixels (megapixels)', 'creative-skateboard-builder' ), intdiv( $limits->pixels, UploadLimits::MEGAPIXEL ) ),
@@ -119,13 +121,13 @@ final class SiteInfo {
 	 * The printing's six settings and the shop's defaults for the kits' features, as they are saved (ALL-G-5, D-2929,
 	 * after D-2279): a choice in the settings card's own words, with what is stored as the value that is copied.
 	 *
+	 * @param array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}> $words The Settings tab's terms.
 	 * @return array<string, array{label: string, value: int|string, debug?: string}>
 	 */
-	private static function printInfo(): array {
+	private static function printInfo( array $words ): array {
 		$saved    = get_option( Options::SETTINGS, array() );
 		$print    = PrintSettings::read( $saved );
 		$switches = ShopSwitches::read( $saved );
-		$words    = Terms::described();
 		$chosen   = static function ( string $key ) use ( $print, $words ): array {
 			$stored = (string) $print->values[ $key ];
 			return array(
@@ -170,9 +172,10 @@ final class SiteInfo {
 	/**
 	 * The shop's settings, as the Info tab lists them.
 	 *
+	 * @param array<string, array{label: string, type: string, note: string, help: string, options?: array<array-key, string>, max?: int, min?: int, most?: int, mode?: string, unit?: string, placeholder?: string}> $words The Settings tab's terms.
 	 * @return array<string, array{label: string, value: mixed, debug?: mixed}>
 	 */
-	private function settingsInfo(): array {
+	private function settingsInfo( array $words ): array {
 		$settings = ( $this->settings )();
 		$order    = array();
 		foreach ( $settings->sourceOrder()->origins as $origin ) {
@@ -181,8 +184,7 @@ final class SiteInfo {
 		$terms   = $settings->terms();
 		$written = $terms->toArray();
 		$route   = RouteTerms::read( $written );
-		// Each term's label is the Settings tab's own (the 1.11.0 release audit's D-2, D-3562).
-		$words = Terms::described();
+		// Each term's label is the Settings tab's own (the 1.11.0 release audit's D-2, D-3562), as `$words` gives it.
 		return array(
 			'order'                     => array(
 				'label' => SourceOrderWords::label(),

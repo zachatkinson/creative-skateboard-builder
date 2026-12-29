@@ -16,8 +16,10 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\TypedDigits;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
+use CreativeBranding\SkateboardBuilder\Domain\Spec\NameLength;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
@@ -368,7 +370,7 @@ final class SettingsEditor {
 		return array(
 			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, SettingsFields::DISCOUNT ), $separator ),
 			BuildTerms::COUPONS      => SentFields::text( $sent, SettingsFields::COUPONS ),
-			RouteTerms::RATE         => 1 === preg_match( '/\A\d{1,' . strlen( (string) RouteTerms::RATE_MAX ) . '}\z/', $rate ) ? (int) $rate : null,
+			RouteTerms::RATE         => TypedDigits::are( $rate, strlen( (string) RouteTerms::RATE_MAX ) ) ? (int) $rate : null,
 			RouteTerms::PROXY        => SentFields::text( $sent, SettingsFields::HEADER ),
 			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
@@ -425,7 +427,7 @@ final class SettingsEditor {
 		if ( '' === $spec ) {
 			return self::SPEC_MISSING;
 		}
-		if ( strlen( $attribute ) > AttributeMap::MAX_NAME ) {
+		if ( NameLength::over( $attribute ) ) {
 			return self::ATTRIBUTE_LONG;
 		}
 		$key = SpecKey::tryFrom( $spec );

@@ -13,18 +13,19 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PluginFrench;
-use WC_Product_Simple;
+use CreativeBranding\SkateboardBuilder\Tests\Support\StocksDecksAndTrucks;
 
 /**
  * The 3D view's switch, its view and its template.
  */
 final class ThreeViewTest extends IntegrationTestCase {
+
+	use StocksDecksAndTrucks;
 
 	/**
 	 * The kit's slots, the deck's from a category of its own.
@@ -47,22 +48,16 @@ final class ThreeViewTest extends IntegrationTestCase {
 				$this->slots['slots'][ $at ]['sources'] = array( 'categories' => array( $category ) );
 			}
 		}
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'deck 8.25' );
-		$deck->set_status( 'publish' );
-		$deck->set_regular_price( '65' );
-		$deck->update_meta_data(
-			Options::META_SPECS,
+		$this->deck = $this->part(
+			'deck 8.25',
+			'65',
 			array(
 				'deck_width'   => '8.2500',
 				'deck_length'  => '32.0000',
 				'hole_pattern' => 'new_school',
-			)
+			),
+			$category
 		);
-		$deck->save();
-		wp_set_object_terms( $deck->get_id(), array( $category ), 'product_cat' );
-		$this->service( SpecIndexer::class )->index( $deck->get_id() );
-		$this->deck = $deck->get_id();
 	}
 
 	public function tear_down(): void {
@@ -237,10 +232,12 @@ final class ThreeViewTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<template class="cbuild-3d__qr-styles"><link rel="stylesheet" href="' . esc_url( CBUILD_URL . 'build/builder/qr-dialog.css?ver=' . CBUILD_VERSION ) . '" data-cbuild-qr></template>', $html );
 		self::assertSame( 1, substr_count( $html, 'qr-dialog.css' ), 'the one link, inert in its template' );
 		$built = CBUILD_PATH . 'build/builder/';
-		if ( is_readable( $built . 'style-index.css' ) ) {
-			self::assertStringNotContainsString( '.cbuild-3d__qr)', (string) file_get_contents( $built . 'style-index.css' ) );
-			self::assertStringContainsString( ':where(.cbuild-3d__qr)', (string) file_get_contents( $built . 'qr-dialog.css' ) );
+		// CI builds first; a checkout not built yet says why the stylesheets went unread, where it said nothing (TINT-29).
+		if ( ! is_readable( $built . 'style-index.css' ) ) {
+			self::markTestSkipped( 'The builder\'s styles are not built: run npm run build to read them.' );
 		}
+		self::assertStringNotContainsString( '.cbuild-3d__qr)', (string) file_get_contents( $built . 'style-index.css' ) );
+		self::assertStringContainsString( ':where(.cbuild-3d__qr)', (string) file_get_contents( $built . 'qr-dialog.css' ) );
 	}
 
 	// PERF-2 (D-2038): Lighthouse counts an anchor with no address as one a search engine cannot follow, unless it has an

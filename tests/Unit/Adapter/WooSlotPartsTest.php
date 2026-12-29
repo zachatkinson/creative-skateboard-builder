@@ -12,10 +12,9 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 use CreativeBranding\SkateboardBuilder\Adapter\WooKits;
 use CreativeBranding\SkateboardBuilder\Adapter\WooSlotParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotSources;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
-use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\SlotSources as SlotSourcesFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -41,11 +40,7 @@ final class WooSlotPartsTest extends TestCase {
 	 * @param array<string, mixed> $sources The slot's `sources` object.
 	 */
 	private static function sources( array $sources ): SlotSources {
-		$document                        = KitDocuments::slots();
-		$document['slots'][0]['sources'] = $sources;
-		$slot                            = Slots::fromDocument( $document )->get( 'deck' );
-		self::assertNotNull( $slot );
-		return $slot->sources;
+		return SlotSourcesFixture::slot( 'deck', $sources )->sources;
 	}
 
 	/**
@@ -60,15 +55,6 @@ final class WooSlotPartsTest extends TestCase {
 		return new PartFact( $id, $of, $sellable, 'brand-' . $id, 100 + $id, 0 === $id % 2, $id * 3, $attributes, array(), 1_800_000_000, $id + 7 );
 	}
 
-	/**
-	 * Each part's id, in order.
-	 *
-	 * @param list<Part> $parts The parts.
-	 * @return list<int>
-	 */
-	private static function ids( array $parts ): array {
-		return array_map( static fn( Part $part ): int => $part->id, $parts );
-	}
 
 	public function test_a_found_products_variations_are_held_to_the_slots_attributes_and_a_listed_products_are_not(): void {
 		$GLOBALS['cbuild_test_terms'] = array( 5 => 'small' );
@@ -97,7 +83,7 @@ final class WooSlotPartsTest extends TestCase {
 
 		$parts = WooSlotParts::of( $sources, array( 10 ), $facts );
 
-		self::assertSame( array( 10, 11, 13, 20, 21 ), self::ids( $parts ), 'the large variation of a found product is not the slot\'s; any variation of a listed one is, but one not for sale; a row nothing found is no part' );
+		self::assertSame( array( 10, 11, 13, 20, 21 ), SlotSourcesFixture::ids( $parts ), 'the large variation of a found product is not the slot\'s; any variation of a listed one is, but one not for sale; a row nothing found is no part' );
 		self::assertEquals( new Part( 11, 'brand-11', $parts[1]->specs, 111, false, 33, 18 ), $parts[1] );
 		self::assertSame( array( 13, 20 ), array( $parts[2]->id, $parts[3]->id ) );
 		self::assertSame( array( true, 60, 27 ), array( $parts[3]->inStock, $parts[3]->stock, $parts[3]->rank ) );
@@ -122,7 +108,7 @@ final class WooSlotPartsTest extends TestCase {
 			11 => self::fact( 11, 10, array( 'pa_size' => 'small' ) ),
 			12 => self::fact( 12, 10, array( 'pa_size' => 'large' ) ),
 		);
-		self::assertSame( array( 10, 11, 12 ), self::ids( WooSlotParts::of( $sources, array( 10 ), $facts ) ) );
+		self::assertSame( array( 10, 11, 12 ), SlotSourcesFixture::ids( WooSlotParts::of( $sources, array( 10 ), $facts ) ) );
 	}
 
 	public function test_no_more_parts_than_a_slot_holds_are_given_the_lowest_ids_first(): void {

@@ -30,8 +30,10 @@ final class Refusals {
 	 * Keep what a save refused, or let go of what an earlier one did where this one refused nothing.
 	 *
 	 * @since 1.7.0
-	 * @api 1.12.0's part screen calls it (tests/Fixtures/previous-release/services.json). 1.13.0's asks `PartRefusals`
-	 *      by the product's ID, so 1.14.0 can remove this forwarder (the 1.13.0 release audit's ADM-13, D-3899).
+	 * @api 1.12.0's part screen called it. 1.13.0's asks `PartRefusals` by the product's ID, but 1.13.0's container
+	 *      still lists it (`tests/Fixtures/previous-release/services.json`), since its code calls a `keep()` on another
+	 *      object (`tools/upgrade/calls.php`, D-1271), and `PreviousContainerTest` holds that list (D-208). It goes in
+	 *      1.15.0 if 1.14.0's list no longer names it (the 1.13.0 release audit's ADM-13, D-3899).
 	 *
 	 * @param WC_Product            $product The product or variation saved.
 	 * @param array<string, string> $refused Each refusal, by the field it is on.
@@ -44,8 +46,10 @@ final class Refusals {
 	 * What the part's last save refused, by field, once.
 	 *
 	 * @since 1.7.0
-	 * @api 1.12.0's part screen calls it (tests/Fixtures/previous-release/services.json). 1.13.0's asks `PartRefusals`
-	 *      by the product's ID, so 1.14.0 can remove this forwarder (the 1.13.0 release audit's ADM-13, D-3899).
+	 * @api 1.12.0's part screen called it. 1.13.0's asks `PartRefusals` by the product's ID, but 1.13.0's container
+	 *      still lists it (`tests/Fixtures/previous-release/services.json`), since its code calls a `taken()` on another
+	 *      object (`tools/upgrade/calls.php`, D-1271), and `PreviousContainerTest` holds that list (D-208). It goes in
+	 *      1.15.0 if 1.14.0's list no longer names it (the 1.13.0 release audit's ADM-13, D-3899).
 	 *
 	 * @param WC_Product $product The product or variation.
 	 */

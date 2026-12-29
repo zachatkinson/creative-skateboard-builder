@@ -17,6 +17,7 @@ export const words: KitWords = {
 	moveDown: 'Move down',
 	moveUpNamed: 'Move up %s',
 	moveDownNamed: 'Move down %s',
+	moves: 'Actions',
 	removed: 'Row removed.',
 	undo: 'Undo',
 	cancel: 'Cancel',
@@ -69,7 +70,6 @@ export type Action = {
 	isEligible?: ( item: Row ) => boolean;
 	callback: ( items: Row[] ) => void;
 	isPrimary?: boolean;
-	icon?: { props: { 'data-icon'?: string } };
 };
 
 /**
@@ -137,6 +137,13 @@ export function control(
 			empty: Element;
 		};
 	const items = () => views().data;
+	// A fixed set's arrows on the row at a place, as its column draws them (list-moves.ts, #400).
+	const arrowsOf = ( at: number ) => {
+		const column = views().fields.find(
+			( field ) => '#moves' === field.id
+		) as { render: ( props: { item: Row } ) => Element };
+		return column.render( { item: items()[ at ]! } ).children as Element[];
+	};
 	const action = ( id: string ) =>
 		views().actions.find( ( each ) => each.id === id );
 	const button = ( label: string ) =>
@@ -191,6 +198,16 @@ export function control(
 		form,
 		clash,
 		submit,
+		arrowsOf,
+		press: ( id: string, at: number ) => {
+			const arrow = arrowsOf( at ).find(
+				( drawn ) =>
+					drawn.props.className ===
+					`cbuild-form__move cbuild-form__${ id }`
+			)!;
+			( arrow.props.onClick as () => void )();
+			tree = run.render();
+		},
 		act: ( id: string, at: number ) => {
 			action( id )!.callback( [ items()[ at ]! ] );
 			tree = run.render();

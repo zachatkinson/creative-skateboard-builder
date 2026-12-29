@@ -60,15 +60,11 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$this->address = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Kept to be put back as it was.
+		$this->address = self::address();
 	}
 
 	public function tear_down(): void {
-		if ( null === $this->address ) {
-			unset( $_SERVER['REMOTE_ADDR'] );
-		} else {
-			$_SERVER['REMOTE_ADDR'] = $this->address;
-		}
+		self::readdress( $this->address );
 		// The graphic tests' visitor, as the cart's and the placement's benchmarks forget it.
 		if ( null !== WC()->session ) {
 			WC()->session->set( GraphicKeys::SESSION, null );
@@ -103,25 +99,24 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 	private const REVIEW_QUERIES = 1;
 
 	/**
-	 * The most object-cache misses a request makes when a persistent object cache has been emptied, by shape (D-3745):
-	 * from 278 for the review to about 900 for a step of 500 candidates, and 1,990 with the shopper's graphic, each a round
-	 * trip to the server and a write. Measured on lane 2 under Redis 8.10 with Redis Object Cache 3.0.1: the same in three
-	 * runs, so held with no margin.
+	 * The round trips to the object cache each shape's request makes after the cache was emptied, each its measure on
+	 * lane 3, the same in three runs (D-4197). Round trips and not misses: Redis Object Cache 3.0.1 counts a key a batched
+	 * read misses twice, so batching a read raised the misses as it cut the trips (D-3745's measure, amended).
 	 */
-	private const EMPTIED_MISSES = array(
-		'plain' => 875,
-		'move' => 875,
-		'narrowed' => 895,
-		'review' => 278,
-		'truck' => 902,
-		'three' => 875,
-		'face' => 910,
-		'colours' => 307,
-		'packs' => 1017,
-		'split' => 911,
-		'graphic' => 1987,
-		'placed' => 1992,
-		'placed_later' => 908,
+	private const EMPTIED_TRIPS = array(
+		'plain' => 106,
+		'move' => 106,
+		'narrowed' => 106,
+		'review' => 166,
+		'truck' => 144,
+		'three' => 108,
+		'face' => 154,
+		'colours' => 198,
+		'packs' => 209,
+		'split' => 158,
+		'graphic' => 506,
+		'placed' => 518,
+		'placed_later' => 159,
 	);
 
 	/**
@@ -432,12 +427,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					) ) + ( $narrow ? $narrowed : array() )
 				);
 			}
-			$queries  = get_num_queries();
-			$start    = hrtime( true );
-			$response = rest_get_server()->dispatch( $request );
-			$took     = ( hrtime( true ) - $start ) / 1e6;
-			self::assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
-			return array( $took, get_num_queries() - $queries, $response->get_data() );
+			$queries          = get_num_queries();
+			[ $took, $data ] = self::timedAnswer( $request );
+			return array( $took, get_num_queries() - $queries, $data );
 		};
 
 		// The answer is the one the budget is about: 500 trucks judged, some offered and the rest hidden with why.
@@ -543,12 +535,13 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				$ask( $deck, $move, $narrow, $swap, $on );
 			}
 			// A site with a persistent object cache has a third request: the first after its cache was emptied (a flush, a
-			// deploy), held by the count of its misses and not by its time (D-3745).
+			// deploy), held by its round trips to the object cache and not by its time (D-3745, D-4197).
 			$runs = array( 'cold' => true, 'warm' => false ) + ( wp_using_ext_object_cache() ? array( 'emptied' => true ) : array() );
 			foreach ( $runs as $run => $flush ) {
 				$times   = array();
 				$queries = array();
 				$missed  = array();
+				$trips   = array();
 				for ( $request = 0; $request < self::REQUESTS; $request++ ) {
 					if ( $flush ) {
 						// A request on a site with no persistent object cache starts with nothing kept. On a site with one, the
@@ -559,8 +552,10 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 						'emptied' === $run || ! wp_using_ext_object_cache() ? wp_cache_flush() : wp_cache_flush_runtime();
 					}
 					$misses           = (int) ( $GLOBALS['wp_object_cache']->cache_misses ?? 0 );
+					$calls            = (int) ( $GLOBALS['wp_object_cache']->cache_calls ?? 0 );
 					[ $took, $asked ] = $ask( $ids['deck'][ $request % 7 ], $move, $narrow, $swap, $on );
 					$missed[]         = (int) ( $GLOBALS['wp_object_cache']->cache_misses ?? 0 ) - $misses;
+					$trips[]          = (int) ( $GLOBALS['wp_object_cache']->cache_calls ?? 0 ) - $calls;
 					$times[]          = $took;
 					$queries[]        = $asked;
 					// The runner timed beside each request, so the limit reads it as it was while the series ran (D-3527).
@@ -583,7 +578,7 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					'placed'       => 'the deck step with the shopper\'s graphic placed, ',
 					'placed_later' => 'the trucks step after the deck with the shopper\'s graphic placed, ',
 				)[ $shape ] . $run;
-				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most, %d cache misses at most', $name, $p95, self::median( $times ), max( $times ), max( $queries ), max( $missed ) ) );
+				self::say( sprintf( 'state route, %s, 500 candidates in the step, 2,000 parts in the kit: p95 %.1f ms, median %.1f ms, slowest %.1f ms, %d queries at most, %d cache misses and %d round trips at most', $name, $p95, self::median( $times ), max( $times ), max( $queries ), max( $missed ), max( $trips ) ) );
 				if ( 'base_deck' === $shape ) {
 					// Logged alone, to read the graphic's deck step against: the base kit's shapes above hold the limits.
 					continue;
@@ -591,8 +586,11 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 				$kind = 'emptied' === $run ? 'cold' : $run;
 				self::assertLessThanOrEqual( self::PLACED_QUERIES[ $shape ][ $kind ] ?? ( 'cold' === $kind && isset( self::SCENE_QUERIES[ $shape ] ) ? self::SCENE_QUERIES[ $shape ] : self::QUERIES[ $kind ] + ( in_array( $shape, array( 'review', 'colours' ), true ) ? self::REVIEW_QUERIES : 0 ) ), max( $queries ), "The state route's queries, {$name}." );
 				if ( 'emptied' === $run ) {
-					// Its time is printed: the misses are what make it slow, each a round trip to the server, and are counted.
-					self::assertLessThanOrEqual( self::EMPTIED_MISSES[ $shape ], max( $missed ), "The state route's cache misses, {$name}." );
+					// Its time is printed: its round trips to the server are what make it slow, and are counted (D-4197).
+					// A cache that counts no calls would pass the cap at 0 and measure nothing (RR-S-4).
+					self::assertTrue( isset( $GLOBALS['wp_object_cache']->cache_calls ), "The object cache counts its calls, {$name}." );
+					self::assertGreaterThan( 0, max( $trips ), "The state route's round trips to the object cache are counted, {$name}." );
+					self::assertLessThanOrEqual( self::EMPTIED_TRIPS[ $shape ], max( $trips ), "The state route's round trips to the object cache, {$name}." );
 					continue;
 				}
 				self::assertLessThan( self::limit( self::BUDGET ), $p95, "The state route, {$name}." );

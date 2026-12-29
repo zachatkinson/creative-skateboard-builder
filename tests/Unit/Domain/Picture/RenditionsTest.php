@@ -70,8 +70,9 @@ final class RenditionsTest extends TestCase {
 	}
 
 	public function test_a_box_of_the_smallest_length_still_has_sizes_and_a_length_just_over_two_millimetres_rounds_up(): void {
-		self::assertNotSame( array(), Renditions::of( array( 1, 10000 ), 10, 10 ), 'a box one unit across' );
-		self::assertNotSame( array(), Renditions::of( array( 10000, 1 ), 10, 10 ), 'a box one unit along' );
+		// One size, a pixel each way, made once (the 1.14.0 audit's TDOM-F4: "not none" passed a wrong size or a twin).
+		self::assertSame( array( array( 1, 1 ) ), Renditions::of( array( 1, 10000 ), 10, 10 ), 'a box one unit across' );
+		self::assertSame( array( array( 1, 1 ) ), Renditions::of( array( 10000, 1 ), 10, 10 ), 'a box one unit along' );
 		// 2.0001 mm at half a pixel to the millimetre is 1.00005 px: two, rounded up.
 		self::assertSame( array( 2, 2 ), Renditions::of( array( 20001, 20001 ), 100, 100 )[0] );
 	}

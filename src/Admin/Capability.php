@@ -29,8 +29,10 @@ final class Capability {
 	 * Whether the current user may use the builder's admin.
 	 *
 	 * @since 1.9.0
-	 * @api 1.12.0's screens call it (tests/Fixtures/previous-release/reaches.json). 1.13.0's ask `StaffCapability`
-	 *      itself, so 1.14.0 can remove this forwarder (the 1.13.0 release audit's ADM-13, D-3899).
+	 * @api 1.12.0's screens called it. 1.13.0's ask `StaffCapability` itself, but 1.13.0's container still lists it
+	 *      (`tests/Fixtures/previous-release/services.json`), since its code calls a `held()` on another object
+	 *      (`tools/upgrade/calls.php`, D-1271), and `PreviousContainerTest` holds that list (D-208). It goes in 1.15.0
+	 *      if 1.14.0's list no longer names it (the 1.13.0 release audit's ADM-13, D-3899).
 	 */
 	public static function held(): bool {
 		return StaffCapability::held();

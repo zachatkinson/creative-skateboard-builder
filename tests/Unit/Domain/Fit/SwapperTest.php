@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Severity;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\CountingRule;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use PHPUnit\Framework\TestCase;
@@ -345,5 +346,32 @@ final class SwapperTest extends TestCase {
 		$candidates[ SlotKey::HARDWARE ][] = new Part( 601, '', Builds::bolts()->specs, 1, true );
 		$swap                   = ( new Swapper( FitEngine::standard(), 0 ) )->board( KitDocuments::kit(), $build, $candidates );
 		self::assertSame( array( SlotKey::HARDWARE ), array_keys( $swap->to ?? array() ), 'the loose wheels have no price; the grip has no pick' );
+	}
+
+	// The 1.14.0 rotation's ROT-D-1: each part tried was a whole-build check, the rules run once a picked slot, so a
+	// slot with many cheaper parts that do not fit took about 59 µs a part, 120 ms at 2,000. A part sold out is passed
+	// over before any rule runs, and one that does not fit costs one run of the rules, the slot's own judgement; only
+	// a part the slot judges fits is checked with the whole build.
+	public function test_a_part_that_cannot_be_the_swap_costs_no_whole_build_check(): void {
+		$runs = static function ( int $count, string $diameter, bool $inStock ): array {
+			[ $engine, $counter ] = CountingRule::engine();
+			$others               = array();
+			for ( $n = 0; $n < $count; ++$n ) {
+				$others[] = self::wheel( 1000 + $n, 100 + $n, $diameter, $inStock );
+			}
+			[ $build, $candidates ] = self::build( self::wheel( 300, 1000 ), $others );
+			$swapper                = new Swapper( $engine, 0 );
+			$counter->runs          = 0;
+			$swapper->slot( KitDocuments::kit(), $build, SlotKey::WHEELS, $candidates, array() );
+			$slot          = $counter->runs;
+			$counter->runs = 0;
+			$swapper->board( KitDocuments::kit(), $build, $candidates );
+			return array( $slot, $counter->runs );
+		};
+		self::assertSame( $runs( 20, '54', false ), $runs( 200, '54', false ), 'sold out: no rule run a part, in slot() and board()' );
+		[ $slot20, $board20 ]   = $runs( 20, '60', true );
+		[ $slot200, $board200 ] = $runs( 200, '60', true );
+		self::assertSame( 180, $slot200 - $slot20, 'too big: one run of the rules a part in slot()' );
+		self::assertSame( 180, $board200 - $board20, 'and in board()' );
 	}
 }

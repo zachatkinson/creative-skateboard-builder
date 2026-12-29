@@ -138,6 +138,85 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 		).toEqual( [ 'attribute', 'table', 'field' ] );
 	} );
 
+	// #400: DataViews 22 draws a row action's label as its text and never its icon, so each move read "Move down The
+	// maker's chart" in the row. Each is an arrow alone, named by its row for a screen reader and in its tooltip, at
+	// every width, in English and in the plugin's French (D-4080).
+	test( "the sources' moves are arrows alone, named by their row and shown in a tooltip", async ( {
+		page,
+	}, info ) => {
+		const french = 'fr-ca' === info.project.name;
+		if ( french ) {
+			await page.setExtraHTTPHeaders( {
+				'x-cbuild-e2e-locale': 'fr_CA',
+				'x-cbuild-e2e-translated': '1',
+			} );
+		}
+		const said = french
+			? {
+					list: 'Quelle source l’emporte',
+					first: 'Le tableau du fabricant',
+					down: 'Descendre Le tableau du fabricant',
+					up: 'Monter Un attribut associé',
+				}
+			: {
+					list: 'Which source wins',
+					first: "The maker's chart",
+					down: "Move down The maker's chart",
+					up: 'Move up A mapped attribute',
+				};
+		await login( page );
+		await page.goto( TAB );
+		const group = page.getByRole( 'group', { name: said.list } );
+		const row = group.getByRole( 'row' ).filter( {
+			has: page.getByRole( 'cell', { name: said.first, exact: true } ),
+		} );
+		const arrow = row.getByRole( 'button', {
+			name: said.down,
+			exact: true,
+		} );
+		await expect( arrow ).toHaveAccessibleName( said.down );
+		await expect(
+			arrow.locator( 'svg[data-icon="arrow-down"]' )
+		).toBeVisible();
+		// Nothing but the arrow shows: no button of the list's rows has words of its own.
+		const buttons = group.locator( 'tbody' ).getByRole( 'button' );
+		await expect( buttons ).toHaveCount( 4 );
+		for ( const button of await buttons.all() ) {
+			expect( ( await button.innerText() ).trim() ).toBe( '' );
+		}
+		await expect(
+			group
+				.locator( 'tbody' )
+				.getByRole( 'button', { name: said.up, exact: true } )
+		).toHaveCount( 1 );
+		// The name shown on hover where the screen has a pointer that hovers, and on focus from a keyboard on every
+		// screen, a phone's too, and Escape puts it away (WCAG 1.4.13). WordPress's tooltip opens on neither a touch
+		// nor a phone's hover, which a phone has not: a tap moves the row, and a screen reader reads the name. A mouse
+		// comes to the arrow by moving: WordPress's tooltip (Ariakit) opens only for a move it sees, and Linux WebKit's
+		// first move after a page loads carries none (movementX and screenX 0), so the pointer moves once before it
+		// comes to the arrow.
+		const tip = page.getByRole( 'tooltip' );
+		if (
+			await page.evaluate( () => matchMedia( '(hover: hover)' ).matches )
+		) {
+			await page.mouse.move( 1, 1 );
+			await arrow.hover();
+			await expect( tip ).toHaveText( said.down );
+			await page.keyboard.press( 'Escape' );
+			await expect( tip ).toBeHidden();
+			await page.mouse.move( 0, 0 );
+		}
+		await arrow.focus();
+		await page.keyboard.press( 'Shift+Tab' );
+		await page.keyboard.press( 'Tab' );
+		await expect( arrow ).toBeFocused();
+		await expect( tip ).toHaveText( said.down );
+		await page.keyboard.press( 'Escape' );
+		await expect( tip ).toBeHidden();
+		await expect( arrow ).toBeFocused();
+		await axe( page, 'the sources and their arrows', '#mainform' );
+	} );
+
 	test( "the rare settings wait in shut cards, and the server's refusal opens its card and is named on its field", async ( {
 		page,
 	} ) => {
@@ -183,6 +262,71 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			.getByRole( 'button', { name: 'Advanced: visitor requests' } )
 			.click();
 		await expect( rate ).toHaveValue( '60' );
+	} );
+
+	test( "the kits' own features card is drawn as the shut cards above it: full width, its title where theirs is and its chevron on the right", async ( {
+		page,
+	} ) => {
+		// The suite's shop has kits that set features of their own (fixtures/shop.php), so the card is drawn (D-4075).
+		await login( page );
+		await page.goto( TAB );
+		const above = page
+			.locator( '.cbuild-form__app' )
+			.getByRole( 'button', { name: 'Advanced: visitor requests' } );
+		const own = page.locator( 'details.cbuild-kits-own' );
+		const summary = own.locator( 'summary' );
+		await expect( summary ).toBeVisible();
+		const box = async ( one: ReturnType< Page[ 'locator' ] > ) =>
+			( await one.boundingBox() )!;
+		// Where a line starts, in the page's direction: the right edge in right-to-left.
+		const rtl = await page.evaluate(
+			() => 'rtl' === getComputedStyle( document.body ).direction
+		);
+		const start = ( one: { x: number; width: number } ) =>
+			rtl ? one.x + one.width : one.x;
+		const theirs = await box( above );
+		const mine = await box( summary );
+		expect( Math.abs( mine.x - theirs.x ) ).toBeLessThanOrEqual( 1 );
+		expect( Math.abs( mine.width - theirs.width ) ).toBeLessThanOrEqual(
+			2
+		);
+		const theirTitle = await box(
+			above.getByText( 'Advanced: visitor requests', { exact: true } )
+		);
+		const myTitle = await box(
+			summary.getByText( 'Kits that set their own features', {
+				exact: true,
+			} )
+		);
+		// Its heading stands before the card, for a screen reader's list of headings, not inside the summary (A-13).
+		await expect(
+			page.getByRole( 'heading', {
+				name: 'Kits that set their own features',
+			} )
+		).toHaveCount( 1 );
+		await expect( summary.getByRole( 'heading' ) ).toHaveCount( 0 );
+		expect(
+			Math.abs( start( myTitle ) - start( theirTitle ) )
+		).toBeLessThanOrEqual( 1 );
+		// The title is not squeezed by the count beside it, at a phone's width too: at least as wide as the count.
+		const count = await box(
+			summary.locator( '.cbuild-kits-own__summary' )
+		);
+		expect( myTitle.width ).toBeGreaterThanOrEqual( count.width * 0.8 );
+		const theirChevron = await box( above.locator( 'svg' ).last() );
+		const myChevron = await box( summary.locator( 'svg' ) );
+		expect(
+			Math.abs( start( myChevron ) - start( theirChevron ) )
+		).toBeLessThanOrEqual( 1 );
+
+		await summary.click();
+		await expect( own ).toHaveAttribute( 'open', '' );
+		await expect( own.getByRole( 'table' ) ).toBeVisible();
+		await axe(
+			page,
+			"the kits' own features, open",
+			'details.cbuild-kits-own'
+		);
 	} );
 
 	// The pre-audit walkthrough's defect 11 (D-3296): DataForm's number control brought 250 down to 200 as it was left,

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
+use CreativeBranding\SkateboardBuilder\Adapter\UploadsFolder;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicStem;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
@@ -21,10 +22,10 @@ use CreativeBranding\SkateboardBuilder\Support\Options;
 trait StoredGraphics {
 
 	/**
-	 * The graphics' folder.
+	 * The graphics' folder, as the plugin finds it (`UploadsFolder`, TINT-40).
 	 */
 	protected static function folder(): string {
-		return wp_get_upload_dir()['basedir'] . '/' . Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER;
+		return (string) ( UploadsFolder::of( Options::UPLOADS_FOLDER . '/' . GraphicKeys::FOLDER )['dir'] ?? '' );
 	}
 
 	/**

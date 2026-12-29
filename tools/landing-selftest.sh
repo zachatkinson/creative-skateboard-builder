@@ -440,6 +440,8 @@ case " $* " in
 		exit 0 ;;
 esac
 [ -z "${CBUILD_STUB_UNMAPPED:-}" ] || echo "Not run: a change above can'"'"'t be mapped to some of the tests. Run the full /verify."
+# Reads what it was given on its standard input, as a Playwright or wp-env run under /verify may.
+[ -z "${CBUILD_STUB_READS:-}" ] || cat > /dev/null
 [ focused != "${CBUILD_STUB_FAIL:-}" ]'
 hb_stub verify 'echo "verify $* ${CBUILD_DIFF_BASE:+base=$CBUILD_DIFF_BASE} ${CBUILD_VERIFY_BROWSER:+browser=$CBUILD_VERIFY_BROWSER}" | sed "s/  */ /g; s/ *$//" >> "$CBUILD_STUB_LOG"
 [ verify != "${CBUILD_STUB_FAIL:-}" ]'
@@ -449,14 +451,28 @@ mkdir -p "$work/hb-bin"
 printf '#!/usr/bin/env bash\n[ -z "${CBUILD_STUB_SITES_DOWN:-}" ]\n' > "$work/hb-bin/curl"
 chmod +x "$work/hb-bin/curl"
 # gh, for the CI run a handback is given (D-3777): the run's JSON from CBUILD_STUB_RUN, its artifacts' names from
-# CBUILD_STUB_ARTIFACTS.
-hb_stub gh 'case "$1" in run) cat "$CBUILD_STUB_RUN" ;; api) printf "%s\n" "${CBUILD_STUB_ARTIFACTS:-}" ;; esac'
+# CBUILD_STUB_ARTIFACTS. With CBUILD_STUB_GH_502=<n>, its first n reads of each answer fail as GitHub's API did in turn
+# on a run of 74 jobs (29 Dec), the count kept in CBUILD_STUB_GH_TRIES.
+hb_stub gh 'if [ -n "${CBUILD_STUB_GH_502:-}" ]; then
+	tries=$(( $(cat "$CBUILD_STUB_GH_TRIES.$1" 2> /dev/null || echo 0) + 1 ))
+	echo "$tries" > "$CBUILD_STUB_GH_TRIES.$1"
+	if [ "$tries" -le "$CBUILD_STUB_GH_502" ]; then echo "HTTP 502: Server Error (https://api.github.com/repos/o/r/actions/runs/7/jobs?per_page=100)" >&2; exit 1; fi
+fi
+# With CBUILD_STUB_GH_JOBS_502 set, a read that asks for the jobs of the run at 100 a page fails every time, as GitHub
+# did for run 52485779743 (29 Dec); the jobs at 25 a page are read.
+if [ -n "${CBUILD_STUB_GH_JOBS_502:-}" ] && [ "$1" = run ] && grep -q jobs <<< "$*"; then
+	echo "HTTP 502: Server Error (https://api.github.com/repos/o/r/actions/runs/7/jobs?per_page=100)" >&2; exit 1
+fi
+case "$1" in
+	run) cat "$CBUILD_STUB_RUN" ;;
+	api) if grep -q "/jobs?" <<< "$*"; then jq -c ".jobs[]" "$CBUILD_STUB_RUN"; else printf "%s\n" "${CBUILD_STUB_ARTIFACTS:-}"; fi ;;
+esac'
 export CBUILD_STUB_LOG="$hb_log"
 handback() {
 	( cd "$hb" && PATH="$work/hb-bin:$PATH" CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
 		CBUILD_NPM="bash $work/npm-stub.sh" CBUILD_FOCUSED="bash $work/focused-stub.sh" \
 		CBUILD_VERIFY="${hb_verify:-bash $work/verify-stub.sh}" CBUILD_WORKFLOW_LINT="bash $work/workflow-lint-stub.sh" \
-		CBUILD_GH="bash $work/gh-stub.sh" CBUILD_GATES="env CBUILD_GATES_ROOT=$hb bash $root/tools/gates.sh" \
+		CBUILD_GH="bash $work/gh-stub.sh" CBUILD_GH_WAIT=0 CBUILD_GATES="env CBUILD_GATES_ROOT=$hb bash $root/tools/gates.sh" \
 		bash tools/handback.sh "$@" )
 }
 git init -q -b main "$hb"
@@ -510,7 +526,7 @@ check "a docs change skips the domain's coverage, Infection, StrykerJS, the budg
 )
 : > "$hb_log"
 handback main > "$work/hb-code.out" 2>&1 && hb_code=0 || hb_code=$?
-check "a change to src/Domain runs the domain's coverage" "[ '$hb_code' = 0 ] && grep -qx 'composer test:coverage' '$hb_log'"
+check "a change to src/Domain runs the domain's coverage, its path step picked by the change since the lane's merge base, not since its upstream, which a pushed lane has already reached (#410's CI)" "[ '$hb_code' = 0 ] && grep -qx 'composer test:coverage base=$hb_base' '$hb_log'"
 check "Infection runs CI's diff run (composer infection:diff) on the lines changed since the lane's merge base, not the base's tip" "grep -qx 'composer infection:diff base=$hb_base' '$hb_log'"
 check "StrykerJS runs CI's diff run on the same lines" "grep -qx 'npm run mutate:js -- --diff $hb_base' '$hb_log'"
 check "a change to a workflow runs the workflows' lint, as CI's scope job does (CI-3)" "grep -qx 'workflow-lint' '$hb_log'"
@@ -582,6 +598,20 @@ hb_run "$hb_head" completed success
 : > "$hb_log"
 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-green.out" 2>&1 && hb_code=0 || hb_code=$?
 check "given a green full run at HEAD, the handback is green, its CI step naming the run" "[ '$hb_code' = 0 ] && grep -qE \"^  ok +CI's full set \" '$work/hb-ci-green.out' && grep -q 'CI run 7 passed' '$work/hb-ci-green.out' && [ \"\$(tail -n 2 '$work/hb-ci-green.out' | sed -n 1p)\" = 'Handback: green.' ]"
+# GitHub's API answered a run's read with 502 in turn (29 Dec): both lanes' handbacks failed their CI step on green runs
+# and ran focused.sh's 18 minutes for nothing. A read is tried again, three times at most (D-4167).
+rm -f "$work/gh-tries".*
+CBUILD_STUB_GH_502=2 CBUILD_STUB_GH_TRIES="$work/gh-tries" CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-502.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a run's read that GitHub answers with 502 twice is tried again, and the green run counts" "[ '$hb_code' = 0 ] && grep -q 'CI run 7 passed' '$work/hb-ci-502.out'"
+CBUILD_STUB_GH_JOBS_502=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-jobs.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a run whose jobs GitHub won't give 100 a page is read 25 a page, and the green run counts" "[ '$hb_code' = 0 ] && grep -q 'CI run 7 passed' '$work/hb-ci-jobs.out'"
+hb_run "$hb_head" completed failure 'Browser shard (newest, chromium-desktop, 1 of 3):The shard'"'"'s spec files'
+CBUILD_STUB_GH_JOBS_502=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-jobs-red.out" 2>&1 && hb_code=0 || hb_code=$?
+check "read 25 a page, a red run still fails it, naming the failed job" "[ '$hb_code' = 1 ] && grep -qF 'run 7 ended failure: Browser shard (newest, chromium-desktop, 1 of 3)' '$work/hb-ci-jobs-red.out'"
+hb_run "$hb_head" completed success
+rm -f "$work/gh-tries".*
+CBUILD_STUB_GH_502=9 CBUILD_STUB_GH_TRIES="$work/gh-tries" CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-502s.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a read GitHub keeps refusing fails it, saying so" "[ '$hb_code' = 1 ] && grep -q 'gh could not read run 7: HTTP 502' '$work/hb-ci-502s.out'"
 hb_run 0123456789abcdef0123456789abcdef01234567 completed success
 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-sha.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a run on another commit than HEAD fails it, saying so" "[ '$hb_code' = 1 ] && grep -q 'run 7 ran on 012345678, not HEAD' '$work/hb-ci-sha.out'"
@@ -594,6 +624,10 @@ check "a green run that is not the full set (no marker of HEAD's code) fails it"
 hb_run "$hb_head" completed failure 'Browser shard (newest, chromium-desktop, 1 of 3):The shard'"'"'s spec files'
 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-red.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a red run fails it, naming the failed job" "[ '$hb_code' = 1 ] && grep -qF 'run 7 ended failure: Browser shard (newest, chromium-desktop, 1 of 3)' '$work/hb-ci-red.out'"
+# A step that reads its standard input took the steps listed after it, CI's among them, and a red run handed back
+# "Handback: green." (m24-a, 22 Dec): no step reads the list.
+CBUILD_STUB_READS=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-stdin.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a step that reads its standard input leaves the steps after it to run: the red run still fails it" "[ '$hb_code' = 1 ] && grep -qE \"^  FAILED +CI's full set \" '$work/hb-ci-stdin.out'"
 # A lane commits its .po alone (D-922), so CI's strict i18n check is red on a lane's branch that changed a string, and
 # the steps after it in its job do not run. The browser shards are the step handed over: green, they pass it, and the
 # handback's own i18n check, on the POT made as the landing makes it, still runs.
