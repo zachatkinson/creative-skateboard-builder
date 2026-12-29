@@ -118,7 +118,8 @@ final class Shelf {
 		foreach ( $offered as $option ) {
 			$judged[ $option->part->id ] = $option;
 		}
-		$step                  = new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted, null === $width && $ask->every );
+		// All widths is the deck's alone: the build link carries `width=all` to every step (RR-D-1, D-4213).
+		$step                  = new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted, SlotKey::DECK === $slot && null === $width && $ask->every );
 		$target                = $this->judging?->target( $kit, $slot, $build, $wanted );
 		[ $inStock, $soldOut ] = $this->cards( $step, $shown, $picked, Looks::names( $looks ), $judged, $target );
 		$rank                  = $this->rank( $ask, $ranked, array_flip( array_keys( $index->facets ) ), $index->first, $recommended );
