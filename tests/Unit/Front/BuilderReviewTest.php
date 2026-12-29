@@ -225,6 +225,16 @@ final class BuilderReviewTest extends BuilderTestCase {
 		self::assertStringStartsWith( 'Error: ', $view['title'] );
 	}
 
+	// The 1.14.0 rotation's ROT-F-301: a refused part's line links to its own step, as the summary's heading promises,
+	// not to the page shown, which a required slot after the step asked lands before.
+	public function test_a_refused_part_after_the_step_asked_links_to_its_own_step(): void {
+		$shown = $this->show( new BuildLink( array( SlotKey::TRUCKS => 301 ) + self::STREET, null, SlotKey::DECK ) );
+		$view  = $shown['view'];
+		self::assertSame( array( $shown['answer']['refused'][0]['message'] ), array_column( $view['errors']['items'], 'text' ) );
+		self::assertStringContainsString( 'step%5D=trucks', $view['errors']['items'][0]['url'], 'to the trucks step' );
+		self::assertNotSame( $view['url'], $view['errors']['items'][0]['url'], 'not the page shown' );
+	}
+
 	// Spec, Review and add to cart: "It also shows assembly on or off with its fee and lead time, the arrival date,
 	// the total, and the returns notice the owner writes, all before Add to cart."
 	public function test_the_review_says_assembly_the_arrival_and_the_total_before_add_to_cart(): void {
