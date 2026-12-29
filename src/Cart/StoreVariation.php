@@ -10,9 +10,9 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Cart;
 
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use WC_Data_Store;
 use WC_Product;
 use WC_Product_Attribute;
-use WC_Product_Data_Store_CPT;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -58,8 +58,9 @@ final class StoreVariation {
 				}
 			}
 		}
-		// The product data store `WC_Data_Store::load( 'product' )` gives, whose method its magic call reaches.
-		$found = Cast::int( ( new WC_Product_Data_Store_CPT() )->find_matching_product_variation( $product, $match ) );
+		// The shop's product data store, as WooCommerce's own lookup loads it, so a store another plugin puts in its place
+		// through `woocommerce_product_data_store` is the one asked (the 1.14.0 rotation read's ROT-S-15).
+		$found = Cast::int( WC_Data_Store::load( 'product' )->find_matching_product_variation( $product, $match ) );
 		return $found > 0 ? $found : $id;
 	}
 }
