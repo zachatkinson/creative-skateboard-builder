@@ -80,13 +80,13 @@ defined( 'ABSPATH' ) || exit;
 					// Deck-alone mode's choice, once a graphic is placed: the step's own end, in the panel (#374, D-3813; #375,
 					// D-3880), on a page opened in the mode alone: the mode is entered and left by a page load, so no other page
 					// holds a second proof or second confirmations beside the review's.
-					if ( true === ( $shown['view']['alone']['on'] ?? null ) ) {
+					if ( true === $shown['view']['alone']['on'] ) {
 						require __DIR__ . '/alone.php';
 					}
 					?>
 				<?php endif; ?>
 				<?php // The ready builds after the step's question, as another way in (spec: Ways in), at the start alone, as the guided start is (D-4002). ?>
-				<?php if ( true === ( $shown['view']['presets']['shown'] ?? true ) ) : ?>
+				<?php if ( true === $shown['view']['presets']['shown'] ) : ?>
 					<?php require __DIR__ . '/presets.php'; ?>
 				<?php else : ?>
 					<template data-cbuild-left="presets"></template>
