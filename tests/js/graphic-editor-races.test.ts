@@ -403,18 +403,60 @@ describe( 'a choice made while another is on its way', () => {
 		await uploading;
 	} );
 
-	it( 'sends nothing for a pointer lifted while Remove graphic is on its way', async () => {
+	it( 'sends nothing for a drag lifted while Remove graphic is on its way', async () => {
 		const shop = state();
 		const removal = held();
 		sent.mockReturnValueOnce( removal.answer );
 		const removing = remove( shop );
 		await vi.advanceTimersByTimeAsync( 0 );
 		grab( shop, pointer );
-		drop( shop, pointer );
+		drag( shop, { ...pointer, x: pointer.x + 10 } );
+		drop( shop, { ...pointer, x: pointer.x + 10 } );
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		expect( asked() ).toEqual( [ ROUTES.remove ] );
 		removal.release( new Response( null, { status: 204 } ) );
 		await removing;
+	} );
+
+	// The 1.14.0 review: an earlier placement's answer, landing while a drag held the graphic, drew over the drag, so the
+	// graphic snapped back under the pointer and a lift with no move after sent the answer's place (D-4202).
+	it( 'keeps a drag drawn when the placement before it is answered mid-drag, and sends where it was dragged', async () => {
+		const shop = state();
+		const placing = held();
+		sent.mockReturnValueOnce( placing.answer );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		grab( shop, pointer );
+		drag( shop, { ...pointer, x: pointer.x + 10 } );
+		const dragged = editor( shop ).art.at;
+		placing.release( answer( 200, art( '1,1,215900,0' ) ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( editor( shop ).art.at, 'no snap back' ).toBe( dragged );
+		drop( shop, { ...pointer, x: pointer.x + 10 } );
+		sent.mockResolvedValueOnce( answer( 200, art( dragged ) ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( asked() ).toHaveLength( 2 );
+		const [ , init ] = sent.mock.calls[ 1 ] as [ string, RequestInit ];
+		expect( JSON.parse( String( init.body ) ).at ).toBe( dragged );
+	} );
+
+	// Answered while a pointer is down but before it moves, the answer is drawn: the graphic was not being moved yet.
+	it( 'draws the answer that lands while a pointer is held still, and sends where it put it once lifted', async () => {
+		const shop = state();
+		const placing = held();
+		sent.mockReturnValueOnce( placing.answer );
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		grab( shop, pointer );
+		placing.release( answer( 200, art( '1,1,215900,0' ) ) );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( editor( shop ).art.at ).toBe( '1,1,215900,0' );
+		drop( shop, pointer );
+		sent.mockResolvedValueOnce( answer( 200, art( '1,1,215900,0' ) ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( asked() ).toHaveLength( 2 );
+		const [ , init ] = sent.mock.calls[ 1 ] as [ string, RequestInit ];
+		expect( JSON.parse( String( init.body ) ).at ).toBe( '1,1,215900,0' );
 	} );
 
 	// The 1.14.0 rotation's ROT-F-708: a pointer lifted with no move sent the placement the server already had.

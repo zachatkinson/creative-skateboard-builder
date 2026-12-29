@@ -6,7 +6,7 @@
 import type { State } from '../shape';
 import { sized, framed, written, type Place } from './place';
 import type { Art } from './client';
-import { current, drawn, editing, later } from './moves';
+import { current, drawn, editing, later, touched } from './moves';
 import { least, scaled, snapped, turnedBy, twist, type Point } from './handles';
 
 /**
@@ -111,7 +111,8 @@ function pinched( art: Art ): void {
 }
 
 /**
- * A pointer moves: the graphic follows one, or its corner does, and two pinch and twist it.
+ * A pointer moves: the graphic follows one, or its corner does, and two pinch and twist it. An answer landing since is
+ * not drawn over it (D-4202).
  *
  * @param state The store's state.
  * @param event The pointer.
@@ -123,6 +124,7 @@ export function drag( state: State, event: Pointer ): void {
 		return;
 	}
 	pointer.at = { x: event.x, y: event.y };
+	touched();
 	if ( held.size > 1 ) {
 		pinched( art );
 		return;
