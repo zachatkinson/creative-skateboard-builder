@@ -106,9 +106,7 @@ final class ShareHooks implements Hookable {
 		if ( 'other' === $this->seoPlugin() || true !== ( $this->card()['waiting'] ?? null ) ) {
 			return false;
 		}
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The page caches' own constant, which they read by this name.
-		}
+		PageUncached::now();
 		if ( ! headers_sent() ) {
 			nocache_headers();
 		}
