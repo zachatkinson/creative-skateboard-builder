@@ -87,3 +87,9 @@ describe( 'the usual maple', () => {
 		expect( new Set( fallbacks ) ).toEqual( new Set( [ COLOURS.maple ] ) );
 	} );
 } );
+
+it( "draws a truck with no colour of its own in raw metal's, the server's (DOM-23)", () => {
+	const php = readFileSync( 'src/Domain/Scene/PartColour.php', 'utf8' );
+	const raw = /const string RAW = '(#[0-9a-f]{6})';/.exec( php );
+	expect( raw?.[ 1 ] ).toBe( COLOURS.truck );
+} );

@@ -15,7 +15,7 @@ import { inTime } from './navigate';
 /**
  * What the add works with, given by the store or a test.
  */
-export interface CartDeps {
+interface CartDeps {
 	/** The Store API's cart, as WordPress writes its address, or empty where the page names none. */
 	cart: string;
 	fetch: ( input: string, init?: RequestInit ) => Promise< Response >;
@@ -24,7 +24,7 @@ export interface CartDeps {
 /**
  * The add-item request's body, as the plugin's cart takes it (docs/HOOKS.md, The cart).
  */
-export interface AddItem {
+interface AddItem {
 	id: number;
 	quantity: number;
 	cbuild: {

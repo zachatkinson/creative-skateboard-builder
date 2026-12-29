@@ -51,7 +51,7 @@ function failed(
  * What failed, as `fail()` says it: the block focus may be in, what failing changes, the server's words and the
  * console's, how the page is told, and where focus goes back to (C-31).
  */
-export type Failure = {
+type Failure = {
 	inside: string;
 	fall: () => void;
 	said: string;

@@ -47,7 +47,7 @@ export function flatten( state: State ): void {
  * Why the 3D view could not be shown, or stopped, as `cbuild:3d-failed` says it (F8, D-481): its script did not load,
  * the browser draws no WebGL 2, its context was lost, or anything else was thrown while it drew.
  */
-export type Fall = 'load' | 'webgl' | 'lost' | 'error';
+type Fall = 'load' | 'webgl' | 'lost' | 'error';
 
 /**
  * Why the view last fell back to the board, or null while it hasn't since it last opened; `restored` once the browser

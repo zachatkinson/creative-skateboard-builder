@@ -2,6 +2,7 @@
  * Plays the board's moments as a pick changes its parts: each part new to it from the deck up, each swapped, and the
  * outline over each (D-305, D-413).
  */
+import type { Drawn } from '../types/state';
 import { FADE, TIMES, play, type Moment } from './motion';
 
 /**
@@ -9,15 +10,19 @@ import { FADE, TIMES, play, type Moment } from './motion';
  */
 export const STAGGER = { trucks: 60, wheels: 40 } as const;
 
+/** A layer of the board, as the view draws it. */
+type Drawing = Drawn[ 'layers' ][ number ];
+
 /**
- * A layer of the board, as the view gives it.
+ * A layer of the board, as the view gives it: what the moments read of it, its style where it has one (FRT-813).
  */
-export type Layer = { key: string; src?: string; style?: string };
+export type Layer = Pick< Drawing, 'key' | 'src' > &
+	Partial< Pick< Drawing, 'style' > >;
 
 /**
  * A moment for one layer: which, on which layer and by its place in the list, and after how long.
  */
-export type Cue = {
+type Cue = {
 	moment: Moment;
 	index: number;
 	delay: number;

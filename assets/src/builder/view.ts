@@ -15,7 +15,8 @@
  * - **Each answer** is shown, said and told to the page (`cbuild:rendered`, #143, D-376): `show` and `say`.
  * - **Add to cart** posts the build to the Store API, tells the carts and says so, and `cbuild:added` tells the page
  *   (D-155): `cart-actions`.
- * - **The phone bar** never covers the control in focus (D-160): `phone-actions`.
+ * - **The phone bar** never covers the control in focus (D-160): clearance.ts's `reveal`, which the builder's root
+ *   listens with (D-2357); `phone-actions` folds the filters and fits the bar to the theme.
  * - **Copy link**, the review's and the QR dialog's: `copy-actions`.
  * - **The board turns over** (#46, F27, F28): `turn-actions`.
  * - **The brand chips** (#98): `chip-actions`.

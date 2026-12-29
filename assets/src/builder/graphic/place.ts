@@ -5,15 +5,10 @@
  * placement on the deck and works out its resolution and safe area; this only draws the move until it answers.
  */
 import type { Move, Turn } from '../graphic-keys';
+import type { Art } from './client';
 
-/** A placement, with the height its width gives. */
-export interface Place {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-	turn: number;
-}
+/** A placement, with the height its width gives: the server's, as the view sends it (FRT-812). */
+export type Place = Art[ 'place' ];
 
 /** A width and a length, or a height. */
 export interface Size {

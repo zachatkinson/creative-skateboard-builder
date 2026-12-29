@@ -89,10 +89,10 @@ export const builderCallbacks = {
 			measure( root, covered );
 			root.addEventListener( 'focusin', reveal, listening );
 			root.addEventListener( 'pointerdown', press, listening );
-			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):
-			// at its click, not as the pointer goes down, or the page would move under the pointer and the click land elsewhere.
 			// The estimate's height, for the first press to keep without a layout of its own (D-2782).
 			measureEstimate();
+			// The room a pick kept for its answer goes at the next press, inside the 500 ms CLS leaves out (#228, D-2213):
+			// at its click, not as the pointer goes down, or the page would move under the pointer and the click land elsewhere.
 			const gone = (): void => roomGone( state.view );
 			root.addEventListener( 'click', gone, listening );
 			root.addEventListener( 'keydown', gone, listening );
