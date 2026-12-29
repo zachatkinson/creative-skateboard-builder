@@ -25,6 +25,8 @@ final class StateAnswerForwardersTest extends TestCase {
 	 */
 	public function test_no_code_asks_the_state_answer_for_words(): void {
 		self::assertSame( array(), SourceCode::matching( '/\bStateAnswer::(sizeName|size|label|text)\(/' ), 'C-72: StateAnswer\\OwnerWords and StateAnswer\\SizeWords' );
+		// Nor the class itself, through its own forwarder (the 1.14.0 whole read's FRT-205).
+		self::assertDoesNotMatchRegularExpression( '/\bself::(sizeName|size|label|text)\(/', SourceCode::code( 'src/Front/StateAnswer.php' ) );
 	}
 
 	public function test_a_caller_from_1_6_0_still_reads_a_slots_label_as_a_translation_plugin_says_it(): void {
