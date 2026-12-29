@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Order;
 
+use CreativeBranding\SkateboardBuilder\Domain\Measure\TypedDigits;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -36,6 +38,6 @@ final class PromisedDays {
 		// WooCommerce reads a number back as a numeric string (D-3250), and a line not yet saved holds what was set;
 		// anything else is no promise.
 		$text = is_int( $kept ) ? (string) $kept : $kept;
-		return is_string( $text ) && 1 === preg_match( '/\A[0-9]{1,3}\z/', $text ) ? (int) $text : $setting;
+		return is_string( $text ) && TypedDigits::are( $text, 3 ) ? (int) $text : $setting;
 	}
 }
