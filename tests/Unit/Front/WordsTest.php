@@ -379,9 +379,9 @@ final class WordsTest extends TestCase {
 	 */
 	public static function refusals(): iterable {
 		yield 'cbuild_no_build' => array( CartRefusal::NoBuild, 'Choose the parts for this build first, then add it to the cart.' );
-		yield 'cbuild_kit_not_found' => array( CartRefusal::KitNotFound, 'This build is no longer sold. Nothing was added to the cart.' );
+		yield 'cbuild_kit_not_found' => array( CartRefusal::KitNotFound, 'This build is no longer sold. Nothing was added to the cart. Start another build from the shop.' );
 		yield 'cbuild_build_refused' => array( CartRefusal::BuildRefused, 'This build cannot be sold as it is. Nothing was added to the cart.' );
-		yield 'cbuild_no_price' => array( CartRefusal::NoPrice, 'This build cannot be priced at the moment. Nothing was added to the cart.' );
+		yield 'cbuild_no_price' => array( CartRefusal::NoPrice, 'This build cannot be priced at the moment. Nothing was added to the cart. Try again in a moment.' );
 		yield 'cbuild_not_added' => array( CartRefusal::NotAdded, 'One of the parts could not be added, so nothing of the build was. Check the parts and add the build again.' );
 		yield 'cbuild_part_locked' => array( CartRefusal::PartLocked, 'A part of a build comes in the quantity the build needs. Change the quantity of the build instead.' );
 		yield 'cbuild_build_incomplete' => array( CartRefusal::BuildIncomplete, 'A build in your cart had lost one of its parts and was removed. Add the build again.' );

@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Words;
 
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\TypeName;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
@@ -283,7 +282,7 @@ final class GraphicWords {
 		return sprintf(
 			/* translators: %s: a length, such as ⅛″. */
 			__( 'Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank.', 'creative-skateboard-builder' ),
-			self::inches( $reach )
+			ArtInches::of( $reach )
 		);
 	}
 
@@ -296,7 +295,7 @@ final class GraphicWords {
 		return sprintf(
 			/* translators: %s: a length, such as ¼″. */
 			__( 'Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it.', 'creative-skateboard-builder' ),
-			self::inches( DeckSize::SAFE )
+			ArtInches::of( DeckSize::SAFE )
 		);
 	}
 
@@ -308,15 +307,6 @@ final class GraphicWords {
 	 */
 	private static function units( int $count, int $unit ): string {
 		return 0 === $count % $unit ? PlainNumber::of( intdiv( $count, $unit ) ) : PlainNumber::of( intdiv( $count * 10, $unit ) / 10, 1 );
-	}
-
-	/**
-	 * A deck's length in micrometres, in inches as a skater reads them: ⅛″.
-	 *
-	 * @param int $micrometres The length.
-	 */
-	private static function inches( int $micrometres ): string {
-		return MeasureWords::measure( ArtSize::inches( $micrometres ), true );
 	}
 
 	/**

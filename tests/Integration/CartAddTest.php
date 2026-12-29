@@ -314,7 +314,7 @@ final class CartAddTest extends CartTestCase {
 		);
 		self::assertSame( 404, $response->get_status() );
 		self::assertSame( 'cbuild_kit_not_found', $response->get_data()['code'] );
-		self::assertSame( 'This build is no longer sold. Nothing was added to the cart.', $response->get_data()['message'] );
+		self::assertSame( 'This build is no longer sold. Nothing was added to the cart. Start another build from the shop.', $response->get_data()['message'] );
 		self::assertSame( array(), WC()->cart->get_cart() );
 
 		$this->form( array( 'picks' => $this->picks() ) );
@@ -421,10 +421,10 @@ final class CartAddTest extends CartTestCase {
 		);
 		self::assertSame( 400, $response->get_status() );
 		self::assertSame( 'cbuild_no_price', $response->get_data()['code'] );
-		self::assertSame( 'This build cannot be priced at the moment. Nothing was added to the cart.', $response->get_data()['message'] );
+		self::assertSame( 'This build cannot be priced at the moment. Nothing was added to the cart. Try again in a moment.', $response->get_data()['message'] );
 
 		$this->form( $build );
-		self::assertSame( array( 'This build cannot be priced at the moment. Nothing was added to the cart.' ), self::errors() );
+		self::assertSame( array( 'This build cannot be priced at the moment. Nothing was added to the cart. Try again in a moment.' ), self::errors() );
 		self::assertSame( array(), WC()->cart->get_cart() );
 	}
 

@@ -46,7 +46,7 @@ final class TakeOverSaid {
 		if ( State::REVIEW !== $state->step || '' === $token || true === ( $review['replacing'] ?? null ) || ! $held( $token ) ) {
 			return $view;
 		}
-		$review['added'] = TakeOverWords::added();
+		$review['added'] = TakeOverWords::added( Cast::str( $review['added'] ?? null ) );
 		$view['review']  = $review;
 		return $view;
 	}

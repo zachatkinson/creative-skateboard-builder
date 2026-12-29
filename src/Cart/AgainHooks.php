@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Service\OrderAgain;
 use CreativeBranding\SkateboardBuilder\Service\Verdict;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\AgainWords;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use WC_Order_Item_Product;
 use WC_Product;
@@ -224,10 +225,7 @@ final class AgainHooks implements Hookable {
 	 * @param list<string> $why What stopped it, a sentence each.
 	 */
 	private function tell( string $kit, array $why ): void {
-		$lead   = '' === $kit
-			? __( 'A build from that order cannot be bought as it was, so none of it was added. Build it again to order it.', 'creative-skateboard-builder' )
-			: sprintf( /* translators: %s: a kit's name, such as Build a complete. */ __( '%s from that order cannot be bought as it was, so none of it was added. Build it again to order it.', 'creative-skateboard-builder' ), $kit );
-		$notice = esc_html( ListWords::sentencesOf( array( $lead, ...$why ) ) );
+		$notice = esc_html( ListWords::sentencesOf( array( AgainWords::lead( $kit ), ...$why ) ) );
 		if ( ! wc_has_notice( $notice, 'error' ) ) {
 			wc_add_notice( $notice, 'error' );
 		}

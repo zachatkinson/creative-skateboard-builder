@@ -54,12 +54,7 @@ final class PaidBackWords {
 	 * @param string $said What WooCommerce said, or empty.
 	 */
 	public static function failed( string $said ): string {
-		$failed = __( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back.', 'creative-skateboard-builder' );
-		if ( '' === $said ) {
-			return $failed;
-		}
-		/* translators: %s: what WooCommerce said. */
-		return ListWords::sentences( $failed, sprintf( __( 'It said: %s', 'creative-skateboard-builder' ), $said ) );
+		return SaidAfter::of( __( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back.', 'creative-skateboard-builder' ), $said );
 	}
 
 	/**
@@ -97,7 +92,7 @@ final class PaidBackWords {
 			PayBackRefusal::Missing     => __( 'This deck isn\'t one the shop pays back by hand. Reload the order to see where it stands.', 'creative-skateboard-builder' ),
 			PayBackRefusal::Paid        => __( 'This deck was marked as paid back already. Reload the order to see when.', 'creative-skateboard-builder' ),
 			PayBackRefusal::Busy        => __( 'This deck is being marked or decided in another window. Reload the order in a moment to see how it went.', 'creative-skateboard-builder' ),
-			PayBackRefusal::NotRecorded => __( 'WooCommerce couldn\'t record the deck\'s refund, so it isn\'t marked as paid back. Check the order\'s notes, then try again.', 'creative-skateboard-builder' ),
+			PayBackRefusal::NotRecorded => ListWords::sentences( self::failed( '' ), __( 'Check the order\'s notes, then try again.', 'creative-skateboard-builder' ) ),
 			/* translators: "Mark as paid back" is the button beside this box; word it as the button is. */
 			PayBackRefusal::Unconfirmed => __( 'Tick the box to say you have paid the shopper back, then press Mark as paid back.', 'creative-skateboard-builder' ),
 		};
