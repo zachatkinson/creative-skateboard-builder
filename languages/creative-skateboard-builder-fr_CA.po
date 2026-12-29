@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-29T04:32:55+00:00\n"
+"PO-Revision-Date: 2026-12-29T05:49:33+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.14.0\n"
@@ -4450,7 +4450,7 @@ msgstr "Aucun grip ne correspond à « %s »."
 msgid "No parts match %s."
 msgstr "Aucune pièce ne correspond à « %s »."
 
-#: src/Front/BuilderView/ErrorsView.php:91
+#: src/Front/BuilderView/ErrorsView.php:96
 msgid "Fix these before going on"
 msgstr "Corrigez ces points avant de continuer"
 
@@ -5285,7 +5285,7 @@ msgstr[1] "Vous avez %s montages enregistrés, le plus que vous pouvez garder. S
 msgid "The build is back in My builds."
 msgstr "Le montage est de retour dans Mes montages."
 
-#: src/Front/SavedBuildForms.php:58
+#: src/Front/SavedBuildForms.php:62
 msgid "That form has expired. Try again."
 msgstr "Ce formulaire a expiré. Réessayez."
 
@@ -6306,12 +6306,18 @@ msgstr "Ajouter votre image à cette planche"
 msgid "Add your artwork"
 msgstr "Ajoutez votre image"
 
-#: src/Words/ArtRequiredWords.php:61
+#. translators: 1: the button's words, "Add artwork to this board", 2: a deck's name.
+#: src/Words/ArtRequiredWords.php:53
+#, php-format
+msgid "%1$s: “%2$s”"
+msgstr "%1$s : « %2$s »"
+
+#: src/Words/ArtRequiredWords.php:62
 msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
 msgstr "Cette planche est imprimée avec votre image. Ajoutez votre image à l’étape de la planche, puis ajoutez la planche complète au panier."
 
 #. translators: %s: the deck page's button, "Add artwork to this board", as its own string is translated.
-#: src/Words/ArtRequiredWords.php:71
+#: src/Words/ArtRequiredWords.php:72
 #, php-format
 msgid "This deck is sold only with your artwork. Use %s on its page."
 msgstr "Cette planche est vendue seulement avec votre image. Utilisez « %s » sur sa page."
@@ -9394,9 +9400,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#. translators: 1: the button's words, "Add artwork to this board", 2: a deck's name.
-#: src/Words/ArtRequiredWords.php:53
-#, php-format
-msgid "%1$s: “%2$s”"
-msgstr "%1$s : « %2$s »"

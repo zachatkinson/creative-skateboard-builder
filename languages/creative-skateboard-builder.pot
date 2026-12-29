@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T04:32:50+00:00\n"
+"POT-Creation-Date: 2026-12-29T05:49:28+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -4451,7 +4451,7 @@ msgstr ""
 msgid "No parts match %s."
 msgstr ""
 
-#: src/Front/BuilderView/ErrorsView.php:91
+#: src/Front/BuilderView/ErrorsView.php:96
 msgid "Fix these before going on"
 msgstr ""
 
@@ -5286,7 +5286,7 @@ msgstr[1] ""
 msgid "The build is back in My builds."
 msgstr ""
 
-#: src/Front/SavedBuildForms.php:58
+#: src/Front/SavedBuildForms.php:62
 msgid "That form has expired. Try again."
 msgstr ""
 
@@ -6307,18 +6307,18 @@ msgstr ""
 msgid "Add your artwork"
 msgstr ""
 
-#. translators: %s: a deck's name.
-#: src/Words/ArtRequiredWords.php:52
+#. translators: 1: the button's words, "Add artwork to this board", 2: a deck's name.
+#: src/Words/ArtRequiredWords.php:53
 #, php-format
-msgid "Add your artwork to “%s”"
+msgid "%1$s: “%2$s”"
 msgstr ""
 
-#: src/Words/ArtRequiredWords.php:61
+#: src/Words/ArtRequiredWords.php:62
 msgid "This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart."
 msgstr ""
 
 #. translators: %s: the deck page's button, "Add artwork to this board", as its own string is translated.
-#: src/Words/ArtRequiredWords.php:71
+#: src/Words/ArtRequiredWords.php:72
 #, php-format
 msgid "This deck is sold only with your artwork. Use %s on its page."
 msgstr ""
