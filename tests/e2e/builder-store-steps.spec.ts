@@ -229,10 +229,20 @@ test.describe( 'The builder with JavaScript', () => {
 			button,
 			'aria-disabled, never disabled'
 		).not.toHaveAttribute( 'disabled' );
+		// One status region: the builder's. The sizing chart's own, there for while the chart is a modal, is the only
+		// other, and says nothing while the chart is closed (RR-J-1, D-4227).
 		await expect(
-			page.locator( '.cbuild [role="status"]' ),
+			page.locator( '.cbuild .cbuild__status[role="status"]' ),
 			'one status region'
 		).toHaveCount( 1 );
+		await expect(
+			page.locator( '.cbuild [role="status"]' ),
+			"the builder's and the sizing chart's, no more"
+		).toHaveCount( 2 );
+		await expect(
+			page.locator( '.cbuild-width__guide [role="status"]' ),
+			'the closed chart says nothing'
+		).toHaveText( '' );
 		await expect( said ).toHaveText( '' );
 
 		await button.focus();

@@ -267,15 +267,16 @@ final class StateAnswer {
 		}
 		$page     = OptionPage::size( $link );
 		$all      = $current->options->offered ?? array();
-		$matching = OptionPage::matching( $state->step, $all, $link );
+		$counted  = $state->counted();
+		$slugs    = NamedParts::brands( $all, $counted );
+		$brands   = array() === $slugs ? array() : $this->cards->brands( $slugs );
+		$filter   = BrandLabel::kept( $brands, $link );
+		$matching = OptionPage::matching( $state->step, $all, $filter );
 		// The part the step counts is one of those offered, or a pick that is hidden: it is listed with its own kind.
 		$counts  = $current?->counted();
 		$kept    = null === $current || null === $counts ? null : $current->options->offer( $counts->part->id );
 		$offered = OptionPage::shown( $matching, $kept, $page );
 		$hidden  = null === $current ? array() : OptionPage::shown( $current->options->hidden, null === $kept ? $counts : null, $page );
-		$counted = $state->counted();
-		$slugs   = NamedParts::brands( $all, $counted );
-		$brands  = array() === $slugs ? array() : $this->cards->brands( $slugs );
 		$amounts = Amounts::shops( $this->money );
 		$swaps   = $this->swaps( $state, $amounts->decimals );
 		$cards   = $this->timed( 'cards', fn(): array => $this->cards->cards( NamedParts::parts( $state, array_merge( $offered, $hidden ), $view, $swaps ) ) );
@@ -294,7 +295,7 @@ final class StateAnswer {
 			'steps'      => StepsAnswer::of( $state, $labels ),
 			'options'    => array_map( $listed, $offered ),
 			'hidden'     => array_map( $listed, $hidden ),
-			'filters'    => StepFilters::of( $state->step, $all, $brands, $link ),
+			'filters'    => StepFilters::of( $state->step, $all, $brands, $filter ),
 			'matching'   => count( $matching ),
 			'more'       => OptionPage::more( count( $matching ), $page ),
 			// The step's dearest part, listed or not, which bounds the room its cards keep for a pick's answer, and how many

@@ -39,6 +39,8 @@ defined( 'ABSPATH' ) || exit;
 			?>
 			<div class="cbuild-width__sizing" data-wp-bind--hidden="!state.view.step.shelf.width.guide.open">
 			<dialog class="cbuild-width__guide" open aria-labelledby="cbuild-width-sizing" data-wp-watch="callbacks.sizing" data-wp-on--close="actions.sizingClosed">
+				<?php // The chart's own status: as a modal it makes the builder's, outside it, inert. It says the builder's words only while the chart is a modal, so no second copy sits in the page (RR-J-1, D-4214, D-4227, as D-1073). ?>
+				<p class="cbuild-width__status screen-reader-text" role="status" data-wp-text="state.sizingStatus"></p>
 				<a class="cbuild-width__close" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.step.shelf.width.guide.close.url" data-wp-text="state.view.step.shelf.width.guide.close.text"></a>
 				<h3 class="cbuild-width__heading" id="cbuild-width-sizing" data-wp-text="state.view.step.shelf.width.guide.heading"></h3>
 				<table class="cbuild-width__table">

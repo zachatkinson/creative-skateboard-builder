@@ -8,11 +8,12 @@ import { navigator } from './support/nav-mock';
 import { setElement } from './support/interactivity';
 import { browser } from '../../assets/src/builder/forms';
 import { rooted } from '../../assets/src/builder/root';
-import { hold } from '../../assets/src/builder/store-state';
+import { hold, state } from '../../assets/src/builder/store-state';
 import type { State } from '../../assets/src/builder/shape';
 import {
 	sizingActions,
 	sizingCallbacks,
+	sizingState,
 } from '../../assets/src/builder/sizing';
 
 const CLOSE = '/deck/?cbuild%5Bstep%5D=deck&cbuild%5B_on%5D=deck';
@@ -64,7 +65,7 @@ let page: HTMLElement;
 beforeEach( () => {
 	page = document.createElement( 'div' );
 	page.innerHTML =
-		'<span class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></span><a class="elsewhere" href="/">Elsewhere</a>';
+		'<details><summary class="cbuild-width__chosen">8″ Change</summary></details><span class="cbuild-width__ask"><a href="/?cbuild%5B_fit%5D=open">I don’t know</a></span><a class="elsewhere" href="/">Elsewhere</a>';
 	document.body.append( page );
 	rooted( page );
 	navigator.go.mockClear();
@@ -135,6 +136,24 @@ describe( 'the sizing chart', () => {
 		setElement( element );
 		sizingCallbacks.sizing();
 		expect( element.calls ).toEqual( [ 'close' ] );
+	} );
+
+	it.each( [
+		[ 'open with the width asked', true, true, 'Said.' ],
+		[ 'the guide shut', true, false, '' ],
+		[ 'the width not asked', false, true, '' ],
+	] )(
+		'says the builder’s status in its own region only while it is a modal: %s',
+		( _case, asking, open, said ) => {
+			view( asking, open );
+			state.status = 'Said.';
+			expect( sizingState.sizingStatus ).toBe( said );
+		}
+	);
+
+	it( 'says nothing in its own region where the view has no shelf', () => {
+		hold( { view: { step: {} }, status: 'Said.' } as unknown as State );
+		expect( sizingState.sizingStatus ).toBe( '' );
 	} );
 
 	it( 'closed by Escape, gives focus back to I don’t know and asks for the step with it closed', () => {
@@ -270,5 +289,20 @@ describe( 'the sizing chart', () => {
 			page.querySelector( '.elsewhere' )
 		);
 		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	// RR-J-3 (D-4223): a width chosen from the chart's answer folds "I don't know" away, and the dialog's close handed
+	// focus back to it there, so the page's.
+	it( 'closed by a width chosen, gives focus to the width chosen, not I don’t know', () => {
+		const { guide } = view( true, true );
+		const element = opened();
+		view( false, false );
+		guide.open = false;
+		element.close();
+		sizingActions.sizingClosed();
+		expect( page.ownerDocument.activeElement ).toBe(
+			page.querySelector( '.cbuild-width__chosen' )
+		);
+		expect( navigator.go ).not.toHaveBeenCalled();
 	} );
 } );

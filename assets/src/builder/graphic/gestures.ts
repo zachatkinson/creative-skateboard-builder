@@ -36,6 +36,13 @@ const held = new Map< number, Held >();
 // Stryker disable next-line ObjectLiteral: equivalent, as grab() sets it before drag() or drop() reads it.
 let start: Place = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
 
+/**
+ * Where the graphic was when the gesture's first pointer went down: the last lift sends only where it moved from there,
+ * however many pointers came and went (RR-J-2, D-4215).
+ */
+// Stryker disable next-line ObjectLiteral: equivalent, as grab() sets it before drop() reads it.
+let began: Place = { x: 0, y: 0, width: 1, height: 1, turn: 0 };
+
 /** The corner handle a one-pointer gesture began on, or empty for a drag of the graphic. */
 // Stryker disable next-line StringLiteral: equivalent, as grab() sets it before drag() reads it.
 let handle = '';
@@ -66,6 +73,9 @@ export function grab( state: State, event: Pointer ): void {
 	const art = editing( state )?.art;
 	if ( art?.shown ) {
 		const at = { x: event.x, y: event.y };
+		if ( 0 === held.size ) {
+			began = current( art );
+		}
 		held.set( event.id, { from: at, at } );
 		// A second pointer pinches, which reads no corner, and a lift forgets the corner (drop()).
 		handle = event.handle ?? '';
@@ -145,8 +155,8 @@ export function drag( state: State, event: Pointer ): void {
 }
 
 /**
- * A pointer lifts: the placement is sent once the shopper pauses, where the gesture moved the graphic. A tap moves
- * nothing, and sends nothing (ROT-F-708).
+ * A pointer lifts: once the last has, the placement is sent when the shopper pauses, where the gesture moved the
+ * graphic from where its first pointer found it. A tap moves nothing, and sends nothing (ROT-F-708, D-4215).
  *
  * @param state The store's state.
  * @param event The pointer.
@@ -155,9 +165,8 @@ export function drop( state: State, event: Pointer ): void {
 	const art = editing( state )?.art;
 	if ( undefined !== art && held.delete( event.id ) ) {
 		handle = '';
-		const moved = written( current( art ) ) !== written( start );
 		rebased( art );
-		if ( moved ) {
+		if ( 0 === held.size && written( start ) !== written( began ) ) {
 			later( state );
 		}
 	}

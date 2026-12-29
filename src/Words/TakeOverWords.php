@@ -31,6 +31,20 @@ final class TakeOverWords {
 	}
 
 	/**
+	 * The cart's notice for an add that took lines over, or null where it says nothing: a complete's deck line says so,
+	 * once; a deck bought alone again is the same deck (#415, D-4077). Decided in `AloneInCart`, which reads the cart,
+	 * until the 1.14.0 re-read's RR-F-4.
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param list<string> $over  The lines the add took over.
+	 * @param bool         $again Whether the line added is a deck bought alone.
+	 */
+	public static function said( array $over, bool $again ): ?string {
+		return array() === $over || $again ? null : self::notice();
+	}
+
+	/**
 	 * What the builder says, and focuses, once the add is done (D-155): the review's own words for the add, then the
 	 * notice, each sentence its own string (the 1.14.0 whole read's SRV-74, D-4077).
 	 *

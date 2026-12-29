@@ -347,8 +347,61 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 			':is(.cbuild-graphic__controls, .cbuild-graphic__drop)[hidden]'
 		);
 		await expect( held.first() ).toBeAttached();
-		// The editor's run of cbuild-unclip has no fill, so once over it leaves document.getAnimations() and lifted()
-		// cannot see it finish; the heights are read until the wait ($settle, 4 s) is up.
+		// What is read is the room itself: the heights, until the wait ($settle, 4 s) is up.
+		await expect
+			.poll(
+				async () => [
+					...new Set(
+						await held.evaluateAll( ( all ) =>
+							all.map(
+								( one ) => one.getBoundingClientRect().height
+							)
+						)
+					),
+				],
+				{ message: 'no room once the wait is up', timeout: 15_000 }
+			)
+			.toEqual( [ 0 ] );
+	} );
+
+	// RR-J-4: a theme's reduced-motion reset (`animation-duration: .01ms !important`) ended the held room's run at
+	// once, so the controls' room went at the first paint and #403's shift came back. The room is held by the wait's
+	// delay now, as the other no-script rules are, which such a reset leaves alone.
+	test( 'holds the room under a theme’s reduced-motion reset, then gives it back', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await page.goto( deckStep() );
+		await builderReady( page );
+		await upload( page );
+		await page.route( /\/build\/builder\/view\.js/, ( route ) =>
+			route.abort()
+		);
+		// A theme's reset, in the head from its first paint: the document has no element yet as an init script runs.
+		await page.addInitScript( () => {
+			const reset = document.createElement( 'style' );
+			reset.textContent =
+				'*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important}';
+			new MutationObserver( ( _, watching ) => {
+				if ( document.head ) {
+					document.head.prepend( reset );
+					watching.disconnect();
+				}
+			} ).observe( document, { childList: true, subtree: true } );
+		} );
+		await gotoAsServed( page, deckStep(), { waitUntil: 'load' } );
+		const held = page.locator(
+			':is(.cbuild-graphic__controls, .cbuild-graphic__drop)[hidden]'
+		);
+		await expect( held.first() ).toBeAttached();
+		expect(
+			Math.min(
+				...( await held.evaluateAll( ( all ) =>
+					all.map( ( one ) => one.getBoundingClientRect().height )
+				) )
+			),
+			'the room held while the wait lasts'
+		).toBeGreaterThan( 0 );
 		await expect
 			.poll(
 				async () => [

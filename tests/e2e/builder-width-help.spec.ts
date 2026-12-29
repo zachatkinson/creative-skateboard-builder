@@ -56,6 +56,46 @@ async function enter( control: Locator ) {
 	await control.press( 'Enter' );
 }
 
+/**
+ * What the page's live regions hold, as the browser's own accessibility tree exposes them: Chromium's, through the
+ * DevTools protocol, where a modal dialog leaves the page outside it out of the tree (RR-J-1). Playwright's own role
+ * queries read only the `inert` attribute, not the inertness `showModal()` gives (D-4214).
+ *
+ * @param page The page, in Chromium.
+ */
+async function spoken( page: Page ): Promise< string[] > {
+	const cdp = await page.context().newCDPSession( page );
+	try {
+		await cdp.send( 'Accessibility.enable' );
+		const { nodes } = await cdp.send( 'Accessibility.getFullAXTree' );
+		const said: string[] = [];
+		for ( const node of nodes ) {
+			if (
+				node.ignored ||
+				'status' !== node.role?.value ||
+				undefined === node.backendDOMNodeId
+			) {
+				continue;
+			}
+			const { object } = await cdp.send( 'DOM.resolveNode', {
+				backendNodeId: node.backendDOMNodeId,
+			} );
+			if ( undefined === object.objectId ) {
+				continue;
+			}
+			const { result } = await cdp.send( 'Runtime.callFunctionOn', {
+				objectId: object.objectId,
+				functionDeclaration: 'function () { return this.textContent; }',
+				returnByValue: true,
+			} );
+			said.push( String( result.value ?? '' ).trim() );
+		}
+		return said;
+	} finally {
+		await cdp.detach();
+	}
+}
+
 test.describe( 'Help me pick a width (#381)', () => {
 	test( 'a shoe size is answered with the width and why, said and focused', async ( {
 		page,
@@ -114,6 +154,58 @@ test.describe( 'Help me pick a width (#381)', () => {
 		await expect( page.locator( '.cbuild-width__chosen' ) ).toContainText(
 			inLocale( info.project.name, '8″' )
 		);
+	} );
+
+	// RR-J-1 (D-4214): the chart is a modal, which makes the builder's status, outside it, inert, so a screen reader would
+	// hear nothing of the answer. The chart has its own status, bound to the same words while it is open.
+	test( 'the answer is said inside the chart, where the modal leaves a screen reader', async ( {
+		page,
+		javaScriptEnabled,
+		browserName,
+	} ) => {
+		test.skip(
+			! javaScriptEnabled,
+			'without the script the chart is no modal, and the answer is a new page'
+		);
+		await deck( page );
+		const guide = page.locator( '.cbuild-width__guide' );
+		await expect( guide ).toHaveJSProperty( 'open', true );
+		expect(
+			await guide.evaluate( ( dialog ) => dialog.matches( ':modal' ) ),
+			'the chart is a modal'
+		).toBe( true );
+		await enter( guide.locator( 'button[value="shoe-2"]' ) );
+		const why = guide.locator( '.cbuild-width__why' );
+		await expect( why ).toBeVisible();
+		const answer = ( ( await why.textContent() ) ?? '' ).trim();
+		expect( answer ).not.toBe( '' );
+		await expect(
+			guide.locator( '[role="status"]' ),
+			'a status inside the modal says the answer'
+		).toHaveText( answer );
+		if ( 'chromium' === browserName ) {
+			// Once: the chart's, as the page's own is out of the tree while the chart is a modal.
+			await expect
+				.poll(
+					async () =>
+						( await spoken( page ) ).filter(
+							( said ) => said === answer
+						).length,
+					{
+						message:
+							'the accessibility tree holds one status saying the answer',
+					}
+				)
+				.toBe( 1 );
+		}
+		// Closed, the chart's status is gone with it, so the page's alone says what comes next.
+		await page.keyboard.press( 'Escape' );
+		await expect( guide ).toBeHidden();
+		await expect( guide.locator( '[role="status"]' ) ).toBeHidden();
+		await expect(
+			guide.locator( '[role="status"]' ),
+			'and says nothing, so no second copy sits in the page'
+		).toHaveText( '' );
 	} );
 
 	test( 'a height with no deck in stock names the nearest width that has, with its count', async ( {

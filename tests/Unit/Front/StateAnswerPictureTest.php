@@ -127,11 +127,12 @@ final class StateAnswerPictureTest extends TestCase {
 			array(
 				'step'   => 'deck',
 				'_width' => '8.5in',
-				'_brand' => 'nobody',
+				'_size'  => '9.75in',
 			)
 		);
 		$shown  = $answer->of( $state, $link );
-		self::assertSame( array(), $shown['options'], 'no deck is of that brand: the step\'s list is empty' );
+		// A size, not a brand: a brand the shop has no name for is no filter (RR-F-3, D-4217).
+		self::assertSame( array(), $shown['options'], 'no deck is of that size: the step\'s list is empty' );
 		$cards = array_column( array_column( array( ...$shown['shelf']['looks'], ...$shown['shelf']['sold_out'] ), 'part' ), null, 'id' );
 		self::assertSame( array( 103, 104 ), array_keys( $cards ) );
 		foreach ( $cards as $id => $card ) {

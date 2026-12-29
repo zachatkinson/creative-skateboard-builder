@@ -40,7 +40,7 @@ final class CartBuildAddress {
 	 * @param string              $step    The step it opens at: a slot's key, or `BuildLink::REVIEW`.
 	 */
 	public static function at( Build $build, Kit $kit, ?BuilderAddress $address, string $step ): string {
-		$query = ( new BuildLink( $build->picks, null, $step, $build->assembly, replace: $build->id, cart: true ) )->query( $kit->slots );
-		return add_query_arg( array( BuildLink::PARAM => urlencode_deep( $query ) ), KitAddress::of( $address, $build->kit, $kit ) );
+		// `BuildLink::address()` is the one writer of a build link's address (FRT-201, RR-F-2).
+		return ( new BuildLink( $build->picks, null, $step, $build->assembly, replace: $build->id, cart: true ) )->address( KitAddress::of( $address, $build->kit, $kit ), $kit->slots );
 	}
 }

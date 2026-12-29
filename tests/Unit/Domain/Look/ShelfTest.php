@@ -525,6 +525,22 @@ final class ShelfTest extends TestCase {
 		self::assertSame( array( '8.5in' ), array_map( SizeName::of( ... ), $listing->looks[0]->sizes ), 'the 139 does not fit the deck, so it is hidden and no size of the card' );
 	}
 
+	// The 1.14.0 re-read's RR-D-1: the build link carries `width=all` to every step, but All widths is the deck's. On the
+	// risers step a look's card shows the size the build asks, not its thinnest (D-4128, amended).
+	public function test_all_widths_is_the_decks_alone_so_a_later_step_shows_the_size_the_build_asks(): void {
+		$build   = Parts::picks( array( SlotKey::DECK => Builds::deck( '8.25' ), SlotKey::TRUCKS => Builds::truck( '144' ), SlotKey::WHEELS => Builds::wheel( '58' ) ) );
+		$risers  = array();
+		$shelved = array();
+		foreach ( array( 1001 => '0.125', 1002 => '0.25', 1003 => '0.5' ) as $id => $thickness ) {
+			$risers[]       = Parts::of( array( 'riser_thickness' => $thickness, 'set_size' => 2 ), $id, 1000 );
+			$shelved[ $id ] = self::shelved( 1000, 1000 );
+		}
+		$one   = self::list( SlotKey::RISERS, $risers, $shelved, new ShelfAsk(), $build );
+		$every = self::list( SlotKey::RISERS, $risers, $shelved, new ShelfAsk( every: true ), $build );
+		self::assertSame( self::cards( $one->looks ), self::cards( $every->looks ), 'the same card either way' );
+		self::assertSame( array( '1000:1000:0' => 1002 ), self::cards( $every->looks ), 'the 0.25″ the build asks, not the thinnest' );
+	}
+
 	public function test_a_slot_with_no_size_has_brand_chips_alone_and_cards_with_no_sizes(): void {
 		$tools   = array( new Option( Parts::of( array(), 801, 900, 'shorty' ), array(), 1 ), new Option( Parts::of( array(), 802, 900, 'mob' ), array(), 1 ) );
 		$shelved = array(

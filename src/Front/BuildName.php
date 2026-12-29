@@ -57,7 +57,7 @@ final class BuildName {
 		$nameless = array();
 		foreach ( self::NAMED as $slot ) {
 			$part = $counted[ $slot ] ?? null;
-			if ( null !== $part && '' === ( $brands[ $part->brand ] ?? '' ) ) {
+			if ( null !== $part && null === BrandLabel::of( $brands, $part->brand ) ) {
 				$nameless[] = $part->id;
 			}
 		}
@@ -68,7 +68,7 @@ final class BuildName {
 			if ( null === $part ) {
 				continue;
 			}
-			$said = self::said( $slot, $part, $brands[ $part->brand ] ?? '', $cards[ $part->id ]['name'] ?? '' );
+			$said = self::said( $slot, $part, BrandLabel::of( $brands, $part->brand ) ?? '', $cards[ $part->id ]['name'] ?? '' );
 			// A part with no name is left out as it is met, so the names stay a list (D-2140).
 			if ( '' !== $said ) {
 				$named[] = $said;
