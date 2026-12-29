@@ -21,7 +21,7 @@
    not the theme's, which was near black on a dark theme beside "The rest of the deck stays bare maple" (#408, D-4100). */
 :where(.cbuild-graphic__bleed) {
 	overflow: hidden;
-	background: #e3c79a;
+	background: #dcbf8f;
 }
 
 /* Each guide is two lines in one style, a dark one and a light one outside it, as the focus ring is (D-229): over the

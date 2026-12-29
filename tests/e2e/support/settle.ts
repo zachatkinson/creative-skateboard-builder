@@ -1,0 +1,27 @@
+import type { Page } from '@playwright/test';
+import { WAIT_POLLING } from './expect';
+
+/**
+ * Wait until the stylesheet's own timer for a page whose script never came has run out: its animation named `name`,
+ * which ends as the 4 s wait (`$settle`) is up, finished. A fixed 4.5 s stood here (TEST-3, D-3201), which a loaded
+ * machine's late first paint could outrun. The shelf's filters and the graphic editor read it alike (ROT-F-705).
+ *
+ * @param page The page.
+ * @param name The animation's name.
+ */
+export const lifted = ( page: Page, name: string ) =>
+	page.waitForFunction(
+		( named ) => {
+			const runs = document
+				.getAnimations()
+				.filter(
+					( one ) => ( one as CSSAnimation ).animationName === named
+				);
+			return (
+				runs.length > 0 &&
+				runs.every( ( one ) => 'finished' === one.playState )
+			);
+		},
+		name,
+		{ timeout: 15_000, polling: WAIT_POLLING }
+	);

@@ -832,6 +832,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
 - [D-4134 · An image that arrives for a part already replaced in the 3D view is put on nothing · 2026-12-28](decisions/D-4134.md)
 - [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](decisions/D-4187.md)
+- [D-4225 · One maple: the editor and the proofs draw the bare deck in the board's #dcbf8f · 2026-12-29](decisions/D-4225.md)
 
 ### Cart, checkout and orders
 
@@ -2752,4 +2753,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4167 to D-4169
-- D-4198 to D-4229
+- D-4198 to D-4224
+- D-4226 to D-4229

@@ -56,6 +56,8 @@
 	overflow: hidden;
 	background: $maple;
 	mask: var(--cbuild-mask) center / contain no-repeat;
+	// Its maple is a picture's, as the top's is, not the system's ground in forced colours (ROT-F-706).
+	forced-color-adjust: none;
 }
 
 :where(.cbuild-board__layer--graphic:has(> .cbuild-board__image[src=""])) {

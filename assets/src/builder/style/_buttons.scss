@@ -88,7 +88,21 @@
 	font-weight: 400;
 }
 
+/* A chip, a filter's pill with its type, and the graphic editor's file field's button drawn as one, as Upload is (the
+   1.9.0 walkthrough's D-13, D-2266), in one list here, where neither piece's partial owns the other's block (D-3746).
+   After the plain button's reset, which it outweighs at the same weight by coming later. */
+.cbuild .cbuild-chip,
+.cbuild .cbuild-chip:hover,
+.cbuild .cbuild-chip:focus,
+.cbuild .cbuild-chip:visited,
+.cbuild .cbuild-graphic__file::file-selector-button {
+	@include cbuild-chip-look;
+}
+
 .cbuild .cbuild-filters__option:hover,
-.cbuild .cbuild-review__toggle button:hover {
+.cbuild .cbuild-review__toggle button:hover,
+.cbuild .cbuild-chip:hover,
+.cbuild .cbuild-chips__control:hover + .cbuild-chip,
+.cbuild .cbuild-graphic__file:hover::file-selector-button {
 	border-color: var(--cbuild-text);
 }
