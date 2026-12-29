@@ -1,5 +1,6 @@
 import { test, expect, Page } from './support/test';
 import { id, linkTo, isRoute } from './support/builder';
+import { fullBuild } from './support/builds';
 import { fetchHeld } from './support/held';
 
 /**
@@ -41,80 +42,99 @@ async function deckPressedHeld( page: Page ): Promise< () => void > {
 
 test.describe( 'The largest paint', () => {
 	// Roadmap, milestone 7, Tests that must pass: "Speed: the deck layer as the largest paint, within 2.5 s in the
-	// lab". Lighthouse holds the time (lighthouserc.cjs); this names the element, from the browser's own entry.
-	test( "is the deck's layer on a build link's review", async ( {
-		page,
-		browserName,
-	} ) => {
-		test.skip(
-			browserName === 'webkit',
-			'WebKit reports no largest-contentful-paint entries.'
-		);
-		test.skip(
-			test.info().project.name === 'no-js',
-			'The browser runs no script, so it reports nothing to read.'
-		);
-		await page.goto(
-			linkTo( {
+	// lab". Lighthouse holds the time (lighthouserc.cjs); this names the element, from the browser's own entry. Two
+	// links: a whole build's, which opens at its review, and the first one this test had, with no bearings, which
+	// stops at the Bearings step with its error summary. Since 1.14.0 that summary takes focus as the page is drawn
+	// (ROT-F-402, D-4132), and its autofocus scrolls the page at the first paint. Firefox ends its largest-paint
+	// entries at that scroll before the deck's layer is painted, so it reports none to read there (D-4132).
+	for ( const [ shown, picks ] of [
+		[ 'review', () => fullBuild() ],
+		[
+			'stop short of its review',
+			() => ( {
 				deck: id( 'builder-test-deck-8-0' ),
 				trucks: id( 'builder-test-trucks-139' ),
 				wheels: id( 'builder-test-wheels-54' ),
-				step: 'review',
-			} )
-		);
-		// The last entry once the deck's layer has loaded and been painted: the largest paint so far.
-		const deck = page.locator( '.cbuild-board__layer--deck img' ).first();
-		await expect
-			.poll( () =>
-				deck.evaluate(
-					( img: HTMLImageElement ) =>
-						img.complete && img.naturalWidth > 0
+			} ),
+		],
+	] as const ) {
+		test( `is the deck's layer on a build link's ${ shown }`, async ( {
+			page,
+			browserName,
+		} ) => {
+			test.skip(
+				browserName === 'webkit',
+				'WebKit reports no largest-contentful-paint entries.'
+			);
+			test.skip(
+				test.info().project.name === 'no-js',
+				'The browser runs no script, so it reports nothing to read.'
+			);
+			test.skip(
+				browserName === 'firefox' && 'review' !== shown,
+				"Firefox ends its largest-paint entries at the error summary's autofocus scroll (D-4132)."
+			);
+			await page.goto( linkTo( { ...picks(), step: 'review' } ) );
+			await expect(
+				page,
+				'the link lands where it is named for'
+			).toHaveTitle( 'review' === shown ? /^(?!Error)/ : /^Error/ );
+			// The last entry once the deck's layer has loaded and been painted: the largest paint so far.
+			const deck = page
+				.locator( '.cbuild-board__layer--deck img' )
+				.first();
+			await expect
+				.poll( () =>
+					deck.evaluate(
+						( img: HTMLImageElement ) =>
+							img.complete && img.naturalWidth > 0
+					)
 				)
-			)
-			.toBe( true );
-		// After the layer has painted, a buffered observer's first batch holds every entry so far; the last is the
-		// largest paint.
-		const largest = await page.evaluate(
-			() =>
-				new Promise< string >( ( resolve ) => {
-					requestAnimationFrame( () =>
+				.toBe( true );
+			// After the layer has painted, a buffered observer's first batch holds every entry so far; the last is the
+			// largest paint.
+			const largest = await page.evaluate(
+				() =>
+					new Promise< string >( ( resolve ) => {
 						requestAnimationFrame( () =>
-							new PerformanceObserver( ( list, observer ) => {
-								observer.disconnect();
-								const entries = list.getEntries() as Array<
-									PerformanceEntry & {
-										element?: Element | null;
-									}
-								>;
-								const last = entries[ entries.length - 1 ];
-								resolve(
-									last?.element?.closest(
-										'.cbuild-board__layer'
-									)?.className ??
-										String( last?.element?.tagName )
-								);
-							} ).observe( {
-								type: 'largest-contentful-paint',
-								buffered: true,
-							} )
-						)
-					);
-				} )
-		);
-		// D-204: on a phone, as in Lighthouse's lab, the deck's layer is the largest paint. On a desktop the theme's
-		// heading can be larger than the strip of board above the fold, but no other image may take the paint.
-		if ( ( page.viewportSize()?.width ?? 0 ) < 782 ) {
-			expect( largest ).toContain( 'cbuild-board__layer--deck' );
-		} else if ( ! largest.includes( 'cbuild-board__layer--deck' ) ) {
-			expect( [
-				'IMG',
-				'PICTURE',
-				'VIDEO',
-				'svg',
-				'image',
-			] ).not.toContain( largest );
-		}
-	} );
+							requestAnimationFrame( () =>
+								new PerformanceObserver( ( list, observer ) => {
+									observer.disconnect();
+									const entries = list.getEntries() as Array<
+										PerformanceEntry & {
+											element?: Element | null;
+										}
+									>;
+									const last = entries[ entries.length - 1 ];
+									resolve(
+										last?.element?.closest(
+											'.cbuild-board__layer'
+										)?.className ??
+											String( last?.element?.tagName )
+									);
+								} ).observe( {
+									type: 'largest-contentful-paint',
+									buffered: true,
+								} )
+							)
+						);
+					} )
+			);
+			// D-204: on a phone, as in Lighthouse's lab, the deck's layer is the largest paint. On a desktop the theme's
+			// heading can be larger than the strip of board above the fold, but no other image may take the paint.
+			if ( ( page.viewportSize()?.width ?? 0 ) < 782 ) {
+				expect( largest ).toContain( 'cbuild-board__layer--deck' );
+			} else if ( ! largest.includes( 'cbuild-board__layer--deck' ) ) {
+				expect( [
+					'IMG',
+					'PICTURE',
+					'VIDEO',
+					'svg',
+					'image',
+				] ).not.toContain( largest );
+			}
+		} );
+	}
 } );
 
 // Issue #46, settled on 17 November 2026: the board has a top, drawn from the deck's own layer image, with the grip
