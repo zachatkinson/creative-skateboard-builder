@@ -255,7 +255,7 @@ final class WorkshopTest extends CartTestCase {
 		// The rotation read's ROT-A-401: the heading and the tools are in the page's one landmark with the tickets.
 		self::assertMatchesRegularExpression( '#<body class="cbuild-tickets">\s*<main>\s*<div class="cbuild-tickets__tools">\s*<h1>#', $page );
 		self::assertMatchesRegularExpression( '#</article>\s*</main>\s*<script#', $page );
-		self::assertStringContainsString( 'Order ' . $order->get_order_number(), $page );
+		self::assertStringContainsString( 'Order #' . $order->get_order_number(), $page, 'as the Overview says it (FRT-513)' );
 		self::assertStringContainsString( 'Sam Shopper', $page );
 		self::assertStringContainsString( 'TRK-149', $page );
 		self::assertStringContainsString( 'Tight trucks, please.', $page );

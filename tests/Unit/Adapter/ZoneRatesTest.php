@@ -113,6 +113,6 @@ final class ZoneRatesTest extends TestCase {
 			false
 		);
 		self::assertSame( array( null, 1200 ), array( $rates->freeFrom, $rates->flat ) );
-		self::assertSame( array( null, null ), array( ZoneRates::of( 'X', array( array( 'free', 'min_amount', '150' ), array( 'flat', '12', 'none' ) ), 9, false )->freeFrom, ZoneRates::of( 'X', array( array( 'flat', '12', 'none' ) ), 9, false )->flat ), 'more than eight decimals' );
+		self::assertSame( array( null, null ), array( ZoneRates::of( 'X', array( array( 'free', 'min_amount', '150' ), array( 'flat', '12', 'none' ) ), 20, false )->freeFrom, ZoneRates::of( 'X', array( array( 'flat', '12', 'none' ) ), 20, false )->flat ), 'more minor units than an integer holds at twenty decimals' );
 	}
 }

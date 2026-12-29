@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
@@ -45,7 +46,7 @@ final class GraphicEditorTest extends CartTestCase {
 		// on every step (D-2160).
 		$off    = $this->editor( $this->parts['deck'], 'trucks' );
 		self::assertSame( 0, $off['deck'] );
-		self::assertSame( array( 'upload' => '', 'place' => '', 'remove' => '' ), $off['routes'] );
+		self::assertSame( array( 'upload' => '', 'place' => '', 'remove' => '', 'token' => GraphicView::TOKEN ), $off['routes'], 'the token is a word, not an address (FRT-311)' );
 		self::assertSame( $this->editor( $this->parts['deck'] )['routes']['upload'], rest_url( 'cbuild/v1/graphics' ), 'on the deck step, its addresses' );
 		$this->offer( false );
 		self::assertFalse( $this->editor( $this->parts['deck'] )['shown'], 'not where the kit\'s switch is off' );

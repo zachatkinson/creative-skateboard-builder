@@ -114,7 +114,7 @@ final class CartPricingTest extends TestCase {
 	// totals once MinorUnits refused them. The line keeps the shop's price, as WooCommerce has it.
 	public function test_a_price_past_what_the_plugin_can_add_up_keeps_the_shops_price(): void {
 		$this->settings->terms = BuildTerms::read( array( BuildTerms::DISCOUNT => '10' ) );
-		self::assertSame( array( '70', null ), $this->pricing->repriced( '70', null, 9 ) );
+		self::assertSame( array( '70', null ), $this->pricing->repriced( '70', null, 20 ) );
 		self::assertSame( array( '1e300', null ), $this->pricing->repriced( '1e300', null, 2 ) );
 		self::assertSame( array( '70', '63.00' ), $this->pricing->repriced( '70', null, 2 ), 'one it can add up is discounted' );
 	}

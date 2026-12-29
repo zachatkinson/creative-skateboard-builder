@@ -86,9 +86,8 @@ final class MinorUnitsTest extends TestCase {
 
 	// The 1.14.0 rotation's ROT-D-6: 20 decimals gave -191823955604013056, 1e300 gave 0 and 92233720368547758 at
 	// two decimals PHP_INT_MIN, each with PHP's warning alone.
-	public function test_more_than_eight_decimals_or_more_minor_units_than_an_integer_holds_are_refused(): void {
+	public function test_more_minor_units_than_an_integer_holds_are_refused(): void {
 		$refused = array(
-			array( '59.95', 9 ),
 			array( '59.95', 20 ),
 			array( '1e300', 2 ),
 			array( '-1e300', 2 ),
@@ -108,8 +107,10 @@ final class MinorUnitsTest extends TestCase {
 		}
 	}
 
-	public function test_eight_decimals_and_the_most_an_integer_holds_near_its_end_are_kept(): void {
+	// D-4228: nine decimals are a price the shop can still say; the build's fee is refused at them, not its parts.
+	public function test_any_decimals_and_the_most_an_integer_holds_near_its_end_are_kept(): void {
 		self::assertSame( 5995000000, MinorUnits::from( '59.95', 8 ) );
+		self::assertSame( 59950000000, MinorUnits::from( '59.95', 9 ) );
 		self::assertSame( 100000000000000, MinorUnits::from( '1000000000000', 2 ) );
 		self::assertSame( -100000000000000, MinorUnits::from( '-1000000000000', 2 ) );
 		self::assertGreaterThan( 9223372036000000000, MinorUnits::from( '92233720368', 8 ), 'just under the most an integer holds' );

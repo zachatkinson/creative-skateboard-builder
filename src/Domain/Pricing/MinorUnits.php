@@ -28,11 +28,6 @@ use function round;
 final class MinorUnits {
 
 	/**
-	 * The most decimals a currency may have, as the assembly fee's (`Kit\Assembly::fee()`).
-	 */
-	private const int MOST_DECIMALS = 8;
-
-	/**
 	 * The least whole number of minor units an integer does not hold: 2 to the 63rd, as a float holds it exactly.
 	 */
 	private const float PAST_MOST = 9223372036854775808.0;
@@ -40,26 +35,20 @@ final class MinorUnits {
 	/**
 	 * An amount in whole minor units, rounded half away from zero; anything not numeric is none. The amount is
 	 * rounded at the currency's decimals first, as `round()` and the `number_format()` the shop shows it with do,
-	 * so the float product cannot take half a minor unit down (1.005 is 101 cents, not 100; TDOM-A1). From 1.14.0 a
-	 * currency of more than eight decimals, as the assembly fee refuses one, and an amount of more minor units than an
-	 * integer holds are refused, where they gave a wrong amount with only PHP's warning (the 1.14.0 rotation's
-	 * ROT-D-6, D-4211).
+	 * so the float product cannot take half a minor unit down (1.005 is 101 cents, not 100; TDOM-A1). From 1.14.0 an
+	 * amount of more minor units than an integer holds is refused, where it gave a wrong amount with only PHP's
+	 * warning (the 1.14.0 rotation's ROT-D-6, D-4211, D-4228).
 	 *
 	 * @since 1.7.0
 	 *
 	 * @param string|float $amount   The amount, such as "59.95".
 	 * @param int          $decimals The currency's decimals.
 	 *
-	 * @throws InvalidMoney When the decimals are more than eight, or the amount is more minor units than the plugin can
-	 *                      add up.
+	 * @throws InvalidMoney When the amount is more minor units than the plugin can add up.
 	 */
 	public static function from( string|float $amount, int $decimals ): int {
 		if ( ! is_numeric( $amount ) ) {
 			return 0;
-		}
-		if ( $decimals > self::MOST_DECIMALS ) {
-			$refused = InvalidMoney::because( MoneyError::TooManyDecimals );
-			throw $refused;
 		}
 		$decimals = max( 0, $decimals );
 		$minor    = round( round( (float) $amount, $decimals ) * 10 ** $decimals );
