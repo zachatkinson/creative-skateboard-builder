@@ -56,6 +56,7 @@ final class Page {
 			is_int( $chosen ) || is_string( $chosen ) ? (string) $chosen : '',
 			array(
 				'options' => $this->options( $document, $kit ),
+				/* translators: "Edit build" is the cart line's link of that name; word it as the link is. */
 				'note'    => __( 'The page shoppers build on. The kit\'s own page, "Build a complete with this deck" and the cart\'s Edit build send them there. The list holds the published pages that hold this kit\'s Skateboard builder block. A page that is taken down or loses the block is not used, and shoppers go to the kit\'s own page.', 'creative-skateboard-builder' ),
 			)
 		);

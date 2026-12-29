@@ -85,7 +85,7 @@ final class Refusals {
 					: sprintf( /* translators: %s: a kit's name, such as Build a complete. */ __( '%s cannot be bought as it is now. Remove it from your cart to check out.', 'creative-skateboard-builder' ), $name ),
 			);
 		}
-		/* translators: %s: a kit's name, such as Build a complete. */
+		/* translators: %s: a kit's name, such as Build a complete. "Edit build" is the cart line's link of that name; word it as the link is. */
 		$lead = sprintf( __( '%s cannot be bought as it is now. Use Edit build to change it, or remove it to check out.', 'creative-skateboard-builder' ), $name );
 		return array( $lead, ...$this->sentences( $kit, $verdict ) );
 	}
