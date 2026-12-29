@@ -60,15 +60,11 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$this->address = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Kept to be put back as it was.
+		$this->address = self::address();
 	}
 
 	public function tear_down(): void {
-		if ( null === $this->address ) {
-			unset( $_SERVER['REMOTE_ADDR'] );
-		} else {
-			$_SERVER['REMOTE_ADDR'] = $this->address;
-		}
+		self::readdress( $this->address );
 		// The graphic tests' visitor, as the cart's and the placement's benchmarks forget it.
 		if ( null !== WC()->session ) {
 			WC()->session->set( GraphicKeys::SESSION, null );
@@ -431,12 +427,9 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 					) ) + ( $narrow ? $narrowed : array() )
 				);
 			}
-			$queries  = get_num_queries();
-			$start    = hrtime( true );
-			$response = rest_get_server()->dispatch( $request );
-			$took     = ( hrtime( true ) - $start ) / 1e6;
-			self::assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
-			return array( $took, get_num_queries() - $queries, $response->get_data() );
+			$queries          = get_num_queries();
+			[ $took, $data ] = self::timedAnswer( $request );
+			return array( $took, get_num_queries() - $queries, $data );
 		};
 
 		// The answer is the one the budget is about: 500 trucks judged, some offered and the rest hidden with why.

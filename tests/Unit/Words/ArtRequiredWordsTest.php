@@ -25,7 +25,23 @@ final class ArtRequiredWordsTest extends TestCase {
 		self::assertSame( 'Add your artwork', ArtRequiredWords::missing() );
 		self::assertSame( 'This deck is printed with your artwork. Add your artwork on the deck step, then add the complete to the cart.', ArtRequiredWords::complete() );
 		self::assertSame( 'This deck is sold only with your artwork. Use Add artwork to this board on its page.', ArtRequiredWords::bare() );
-		self::assertSame( 'Add your artwork to “Blank deck 8.25”', ArtRequiredWords::describe( 'Blank deck 8.25' ), 'the lists\' button, for a screen reader (F9, D-4017)' );
+		self::assertSame( 'Add artwork to this board: “Blank deck 8.25”', ArtRequiredWords::describe( 'Blank deck 8.25' ), 'the lists\' button, for a screen reader (F9, D-4017)' );
+	}
+
+	// The 1.14.0 rotation's ROT-F-101: WooCommerce makes the description the lists' button's accessible name, so it must
+	// hold the words the button shows (WCAG 2.5.3, Label in Name): a speech user says what they see. It is built from
+	// the button's own translation, so the two can't drift in any language.
+	public function test_the_lists_buttons_name_holds_the_words_it_shows(): void {
+		self::assertStringContainsString( ArtRequiredWords::button(), ArtRequiredWords::describe( 'Street' ) );
+		$GLOBALS['cbuild_test_translations'] = array(
+			'Add artwork to this board' => 'Ajouter votre image à cette planche',
+			'%1$s: “%2$s”'              => '%1$s : « %2$s »',
+		);
+		try {
+			self::assertSame( 'Ajouter votre image à cette planche : « Street »', ArtRequiredWords::describe( 'Street' ) );
+		} finally {
+			unset( $GLOBALS['cbuild_test_translations'] );
+		}
 	}
 
 	// The 1.13.0 whole read's W5-15: the refusal names the button by the button's own translation, so the two can't drift.

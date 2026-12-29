@@ -4,6 +4,7 @@
  */
 import { getConfig } from '@wordpress/interactivity';
 import { NAME } from '../name';
+import { inTime } from '../navigate';
 import { signed } from '../route-client';
 import type { Config, State } from '../shape';
 
@@ -88,7 +89,9 @@ export function ours( read: unknown, words: string ): string {
 }
 
 /**
- * Ask a graphics route, with the editor's nonce; null where the network failed.
+ * Ask a graphics route, with the editor's nonce; null where the network failed, or where the route has not answered
+ * within LIMIT ms, as the state route's (D-364): the request is then aborted and given up as a lost one, so the editor
+ * says so and its Back, Preview in 3D and Remove, which wait for a placement, are free again (ROT-F-702, D-4130).
  *
  * @param graphic The editor's view.
  * @param url     The route.
@@ -104,15 +107,21 @@ export async function asked(
 	headers: Record< string, string > = {}
 ): Promise< Response | null > {
 	try {
-		return await fetch( url, {
-			method,
-			body,
-			credentials: 'same-origin',
-			headers: signed( ( getConfig( NAME ) as Partial< Config > ).rest, {
-				...headers,
-				[ NONCE_HEADER ]: graphic.nonce,
-			} ),
-		} );
+		return await inTime( ( signal ) =>
+			fetch( url, {
+				method,
+				body,
+				credentials: 'same-origin',
+				signal,
+				headers: signed(
+					( getConfig( NAME ) as Partial< Config > ).rest,
+					{
+						...headers,
+						[ NONCE_HEADER ]: graphic.nonce,
+					}
+				),
+			} )
+		);
 	} catch {
 		return null;
 	}

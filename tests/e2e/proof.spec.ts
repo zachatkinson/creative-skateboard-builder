@@ -258,6 +258,14 @@ test.describe( 'the proof at the review', () => {
 		await expect( proof.locator( '.cbuild-proof__deck' ) ).toHaveClass(
 			/cbuild-proof--wood/
 		);
+		// The 1.14.0 rotation's ROT-F-401: the editor's deck takes every touch, for the drag; the proof's moves nothing,
+		// so a swipe on it scrolls the review, which on a phone it covered much of.
+		expect(
+			await proof
+				.locator( '.cbuild-proof__deck' )
+				.evaluate( ( deck ) => getComputedStyle( deck ).touchAction ),
+			'a swipe on the proof scrolls the page'
+		).not.toBe( 'none' );
 		await expect( proof.locator( '.cbuild-proof__returns' ) ).toHaveText(
 			/can't be returned|ne peut pas être retournée/
 		);

@@ -3,6 +3,7 @@
  * meantime (COH-T-5, D-3104).
  */
 import type { State } from '../shape';
+import { sayAgain } from '../say-again';
 
 /** The least time between two things the editor says. */
 export const SAYING = 1000;
@@ -25,7 +26,7 @@ export function say( state: State, words: string ): void {
 	saying = setTimeout(
 		() => {
 			waiting = null;
-			state.graphicSaid = words;
+			sayAgain( state, 'graphicSaid', words );
 			said = Date.now();
 		},
 		Math.max( 0, said + SAYING - Date.now() )

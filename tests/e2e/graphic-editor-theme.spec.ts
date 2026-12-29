@@ -193,6 +193,56 @@ test.describe( 'the graphic editor', () => {
 
 	// The walkthrough's D-15 (the 1.9.0 audit, D-2266): on Kadence at a phone's width the file field's own width,
 	// wider than the screen's column, pushed the editor past the sticky stage's edge, so its words showed beside it.
+	// The 1.14.0 rotation's ROT-F-701: the deck sat beside its side, whose least width was 10rem or the whole editor:
+	// at 320 px with the text at 200 %, 10rem is 320 px, so the side took the whole width and the deck's column none.
+	// Where the two don't fit side by side, the side goes under the deck, which keeps its width (WCAG 1.4.4, 1.4.10).
+	test( 'keeps the deck drawn, with the side under it, at 320 px with the text at 200 %', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			! javaScriptEnabled,
+			'The text is doubled by a script; the styles are the same without one.'
+		);
+		await page.setViewportSize( { width: 320, height: 640 } );
+		await page.goto( deckStep() );
+		if (
+			! ( await page
+				.locator( '.cbuild-graphic .cbuild-graphic__deck' )
+				.isVisible() )
+		) {
+			await upload( page );
+		}
+		const laid = await page.evaluate( async () => {
+			const root = document.documentElement;
+			const style = document.createElement( 'style' );
+			style.textContent = `html { font-size: ${
+				2 * parseFloat( getComputedStyle( root ).fontSize )
+			}px !important; }`;
+			document.head.append( style );
+			await new Promise( ( done ) =>
+				requestAnimationFrame( () => requestAnimationFrame( done ) )
+			);
+			const editor = document.querySelector< HTMLElement >(
+				'.cbuild-graphic__editor'
+			)!;
+			const deck = editor
+				.querySelector( '.cbuild-graphic__deck' )!
+				.getBoundingClientRect();
+			const side = editor
+				.querySelector( '.cbuild-graphic__side' )!
+				.getBoundingClientRect();
+			return {
+				deck: deck.width,
+				under: side.top >= deck.bottom - 1,
+				wide: editor.scrollWidth - editor.clientWidth,
+			};
+		} );
+		expect( laid.deck, 'the deck drawn' ).toBeGreaterThan( 40 );
+		expect( laid.under, 'the side under the deck' ).toBe( true );
+		expect( laid.wide, 'nothing past the editor' ).toBeLessThanOrEqual( 0 );
+	} );
+
 	test( "keeps the editor inside the stage's edges on a narrow phone under Kadence", async ( {
 		page,
 		context,

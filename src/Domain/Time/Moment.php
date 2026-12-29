@@ -40,7 +40,7 @@ final class Moment {
 	}
 
 	/**
-	 * A kept time, in UTC, or null where what was kept does not read as one.
+	 * A kept time, in UTC, or null where what was kept does not read as one, or names no real time.
 	 *
 	 * @since 1.7.0
 	 *
@@ -48,7 +48,9 @@ final class Moment {
 	 */
 	public static function read( mixed $kept ): ?DateTimeImmutable {
 		$at = is_string( $kept ) ? DateTimeImmutable::createFromFormat( self::FORMAT, $kept, self::utc() ) : false;
-		return false === $at ? null : $at;
+		// A time that names no real day or hour, as 2026-02-30 or 0000-00-00, PHP rolls over into another: only one that
+		// writes back as it was kept reads (the 1.14.0 rotation's ROT-D-5, D-4129).
+		return false === $at || $at->format( self::FORMAT ) !== $kept ? null : $at;
 	}
 
 	/**

@@ -155,6 +155,9 @@ describe( 'a move', () => {
 			new Response( '<html>502</html>', { status: 502 } )
 		);
 		await frame( shop, 'fit' );
+		// The same words again, said again: emptied, then back on the next frame (ROT-F-703).
+		expect( editor( shop ).said ).toBe( '' );
+		vi.advanceTimersToNextFrame();
 		expect( editor( shop ).said, 'no answer it can read' ).toBe( UNSAVED );
 		// Kept, the words go.
 		sent.mockResolvedValueOnce( answer( 200, art( '0,-3175,215900,0' ) ) );

@@ -125,6 +125,14 @@ test.describe( 'The keyboard alone', () => {
 		).toHaveText( 'Skip to the step' );
 		await skip.focus();
 		await expect( skip, 'seen once focused' ).toBeInViewport();
+		// The 1.14.0 rotation's ROT-F-501: the link's entry fires popstate, which asked the state route for the build
+		// shown. Nothing is asked from the press to the deck card.
+		const asked: string[] = [];
+		page.on( 'request', ( request ) => {
+			if ( /\/cbuild\/v1\/kits\/\d+\/state/.test( request.url() ) ) {
+				asked.push( request.url() );
+			}
+		} );
 		await page.keyboard.press( 'Enter' );
 		await expect( page.locator( '#cbuild-heading' ) ).toBeFocused();
 		let presses = 0;
@@ -143,6 +151,9 @@ test.describe( 'The keyboard alone', () => {
 			page.locator( 'input[type="radio"][name="cbuild[deck]"]:focus' ),
 			`a deck card within eight presses (took ${ presses })`
 		).toHaveCount( 1 );
+		expect( asked, 'the skip link asks the state route nothing' ).toEqual(
+			[]
+		);
 	} );
 
 	test( 'builds a board from a blank page and places its order (Accessibility: a keyboard-only build)', async ( {

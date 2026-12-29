@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\BuildProblem;
+use CreativeBranding\SkateboardBuilder\Domain\Fit\Problem;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
@@ -401,5 +403,29 @@ final class BuilderViewReviewTest extends TestCase {
 	// at every depth, so the template binds the same paths.
 	public function test_the_reviews_empty_step_has_every_field_a_step_has(): void {
 		self::assertSame( self::shape( $this->view( array(), SlotKey::DECK )['step'] ), self::shape( $this->view( array(), 'review' )['step'] ) );
+	}
+
+	// The 1.14.0 rotation's ROT-F-402 (D-4132): the error summary takes the page's focus where it stopped the shopper's
+	// move, and only there: errors on a page the shopper reached, as a part a link brought that the kit refused, are
+	// listed without taking it.
+	public function test_the_error_summary_takes_focus_only_where_it_stopped_the_shoppers_move(): void {
+		$link    = new BuildLink( array(), null, SlotKey::DECK );
+		$state   = ( Answers::buildState( $this->kits ) )->of( self::KIT, $link->picks, null, SlotKey::DECK );
+		$refused = array(
+			'refused' => array(
+				array(
+					'slot'    => SlotKey::TRUCKS,
+					'message' => 'This truck is no longer offered.',
+				),
+			),
+		);
+		self::assertNotNull( $state );
+		foreach ( array( 'stopped' => true, 'reached' => false ) as $how => $focus ) {
+			$stopped = $focus ? new BuildProblem( Problem::SlotEmpty, SlotKey::DECK ) : null;
+			$view    = ( new BuilderView() )->of( $state, $refused + array( 'steps' => self::steps() ), $link, self::BASE, $state->kit->slots->keys(), $stopped );
+			$errors  = Cast::map( $view['errors'] ?? null );
+			self::assertTrue( $errors['shown'] ?? null, $how );
+			self::assertSame( $focus, $errors['focus'] ?? null, $how );
+		}
 	}
 }

@@ -41,15 +41,16 @@ final class ArtRequiredWords {
 
 	/**
 	 * What the shop's lists' button does on a deck sold only with artwork, for a screen reader (the M23 audit's F9,
-	 * D-4017).
+	 * D-4017). WooCommerce makes it the button's accessible name, so it starts with the words the button shows, in their
+	 * own translation (WCAG 2.5.3; the 1.14.0 rotation's ROT-F-101, D-4135).
 	 *
 	 * @since 1.13.0
 	 *
 	 * @param string $name The deck's name.
 	 */
 	public static function describe( string $name ): string {
-		/* translators: %s: a deck's name. */
-		return sprintf( __( 'Add your artwork to “%s”', 'creative-skateboard-builder' ), $name );
+		/* translators: 1: the button's words, "Add artwork to this board", 2: a deck's name. */
+		return sprintf( __( '%1$s: “%2$s”', 'creative-skateboard-builder' ), self::button(), $name );
 	}
 
 	/**

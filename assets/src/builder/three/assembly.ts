@@ -79,9 +79,12 @@ export class Assembly {
 			}
 			let texture: Texture | null = null;
 			let early = false;
+			// Given back with its part, as when a second pick replaced it within one load (ROT-F-602, D-4134).
+			let given = false;
 			const put = ( arrived: Texture ): void => {
-				// An image that arrives after the view has closed is put on nothing.
-				if ( this.stage.closed() ) {
+				// An image that arrives after the view has closed, or after its part was given back, is put on nothing,
+				// and tells of no change: AR exports once a pick (D-1852).
+				if ( this.stage.closed() || given ) {
 					return;
 				}
 				onto( arrived );
@@ -100,12 +103,15 @@ export class Assembly {
 				under,
 				() => {
 					// A refused image changes nothing drawn, but AR's export stops waiting for it (F2, D-1852).
-					if ( ! this.stage.closed() ) {
+					if ( ! this.stage.closed() && ! given ) {
 						this.needs.changed?.();
 					}
 				},
 				...( laid ? [ laid ] : [] )
 			);
+			texture?.addEventListener( 'dispose', () => {
+				given = true;
+			} );
 			if ( early && texture ) {
 				put( texture );
 			}

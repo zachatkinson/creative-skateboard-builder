@@ -624,6 +624,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4122 · Add artwork to this board, standing in for Add to cart, is drawn as Add to cart · 2026-12-28](decisions/D-4122.md)
 - [D-4123 · Fill to edges is a quick button beside the turns, out of Adjust · 2026-12-28](decisions/D-4123.md)
 - [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](decisions/D-4124.md)
+- [D-4130 · The editor's requests and the cart's add have LIMIT ms, as the state route's · 2026-12-28](decisions/D-4130.md)
+- [D-4133 · A Back or Forward that changes the fragment alone asks the state route nothing · 2026-12-28](decisions/D-4133.md)
 
 ### Accessibility
 
@@ -694,6 +696,12 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](decisions/D-4101.md)
 - [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
 - [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
+- [D-4131 · The graphic editor's refusals are said again when they repeat · 2026-12-28](decisions/D-4131.md)
+- [D-4132 · The error summary takes focus on a page drawn with it · 2026-12-28](decisions/D-4132.md)
+- [D-4135 · The lists' Add artwork button is named with the words it shows · 2026-12-28](decisions/D-4135.md)
+- [D-4136 · The review's fields are bounded in the words' own colour · 2026-12-28](decisions/D-4136.md)
+- [D-4137 · A swipe on the proof's deck scrolls the review · 2026-12-28](decisions/D-4137.md)
+- [D-4138 · The editor's side wraps under the deck where it does not fit beside it · 2026-12-28](decisions/D-4138.md)
 - [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](decisions/D-4184.md)
 - [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](decisions/D-4186.md)
 
@@ -822,6 +830,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
 - [D-4030 · An upload made after Remove cancels the view Remove asked for · 2026-12-21](decisions/D-4030.md)
 - [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
+- [D-4134 · An image that arrives for a part already replaced in the 3D view is put on nothing · 2026-12-28](decisions/D-4134.md)
 - [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](decisions/D-4187.md)
 
 ### Cart, checkout and orders
@@ -959,6 +968,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3958 · Who a board is for is personal data once an order holds it, and the export lists it · 2026-12-21](decisions/D-3958.md)
 - [D-4010 · A shared link drops who the board is for; the visit's own links keep it · 2026-12-21](decisions/D-4010.md)
 - [D-4096 · An upload frees no graphic an order let go of, and a refused line says when its graphic goes · 2026-12-23](decisions/D-4096.md)
+- [D-4129 · A kept time that names no real time reads as none, and an order still holds a graphic whose time does not read · 2026-12-28](decisions/D-4129.md)
+- [D-4139 · A save refused goes back to the kit's review with the build · 2026-12-28](decisions/D-4139.md)
 - [D-4145 · The setup list's hidden flag is listed in PRIVACY.md · 2026-12-23](decisions/D-4145.md)
 - [D-4151 · The saved build's export applies the currency's decimals through MinorUnits · 2026-12-23](decisions/D-4151.md)
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
@@ -1136,6 +1147,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4050 · The stage shows once its own markup is read, before the panel's, and the board's layer is not preloaded · 2026-12-21](decisions/D-4050.md)
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](decisions/D-4081.md)
 - [D-4121 · The builder's styles back at 10,512 B: the release audit's dead rules paid for W3 · 2026-12-23](decisions/D-4121.md)
+- [D-4127 · A swap is checked with the whole build only once its slot judges it fits · 2026-12-28](decisions/D-4127.md)
+- [D-4128 · A shelf's cards take the step's own judgement, and its size target once a step · 2026-12-28](decisions/D-4128.md)
 - [D-4146 · The Overview has a benchmark at 2,000 parts, with HPOS on and off and 1 and 25 orders waiting · 2026-12-23](decisions/D-4146.md)
 - [D-4180 · The orders list's Assembly column asks the kits' IDs once a request · 2026-12-28](decisions/D-4180.md)
 
@@ -2738,6 +2751,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4127 to D-4139
 - D-4167 to D-4169
-- D-4198 to D-4209
+- D-4198 to D-4229

@@ -21,7 +21,7 @@ import { browser } from '../../assets/src/builder/forms';
 import { NAME } from '../../assets/src/builder/name';
 import { SETTLE } from '../../assets/src/builder/say';
 import { reset } from '../../assets/src/builder/reset';
-import { WAIT } from '../../assets/src/builder/navigate';
+import { LIMIT, WAIT } from '../../assets/src/builder/navigate';
 
 describe( 'adding to the cart', () => {
 	function review(): { root: HTMLElement; sheet: HTMLFormElement } {
@@ -211,6 +211,61 @@ describe( 'adding to the cart', () => {
 		expect(
 			asked.filter( ( line ) => line.endsWith( '/add-item' ) )
 		).toHaveLength( 1 );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-502: an add whose request never answered left Add to cart pending, and every press
+	// after it ignored, until the page was loaded again. Past LIMIT ms it is given up: the add is no longer pending, the
+	// late words are said, and the form is not sent, since the add may yet have reached the cart. A press after it adds.
+	it( 'gives up an add that has not answered within LIMIT ms, says so and sends nothing, and adds on the next press', async () => {
+		review();
+		setConfig( NAME, {
+			cart: CART,
+			endpoint: ENDPOINT,
+			late: 'The shop did not answer in time.',
+		} );
+		const aborted: boolean[] = [];
+		vi.stubGlobal( 'fetch', ( _input: string, init?: RequestInit ) => {
+			init?.signal?.addEventListener( 'abort', () =>
+				aborted.push( true )
+			);
+			return new Promise< Response >( () => {} );
+		} );
+		const submitted = vi
+			.spyOn( browser, 'submit' )
+			.mockImplementation( () => undefined );
+		const adding = actions.add(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.advanceTimersByTimeAsync( LIMIT );
+		await adding;
+		expect( state.pending ).toBe( false );
+		expect( aborted ).toEqual( [ true ] );
+		expect( submitted ).not.toHaveBeenCalled();
+		expect( state.added ).toBe( false );
+		vi.advanceTimersToNextFrame();
+		expect( state.status ).toBe( 'The shop did not answer in time.' );
+		const asked = cart( 201 );
+		await actions.add( new SubmitEvent( 'submit', { cancelable: true } ) );
+		expect(
+			asked.filter( ( line ) => line.endsWith( '/add-item' ) )
+		).toHaveLength( 1 );
+		expect( state.added ).toBe( true );
+	} );
+
+	// A page cached before its words were in the config gives up as quietly as it can: nothing said.
+	it( 'says nothing on giving up an add where the page has no late words', async () => {
+		review();
+		setConfig( NAME, { cart: CART, endpoint: ENDPOINT } );
+		vi.stubGlobal( 'fetch', () => new Promise< Response >( () => {} ) );
+		state.status = '';
+		const adding = actions.add(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.advanceTimersByTimeAsync( LIMIT );
+		await adding;
+		vi.advanceTimersToNextFrame();
+		expect( state.pending ).toBe( false );
+		expect( state.status ).toBe( '' );
 	} );
 
 	it( "sends the form to WooCommerce's own handler when the add fails, and says nothing was added", async () => {

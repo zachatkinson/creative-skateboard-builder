@@ -200,6 +200,23 @@ function withGraphic( view: ReturnType< typeof open > ): void {
 	view.show( textured, false );
 }
 
+/**
+ * The first frames drawn, then the room's lighting and the frame it asks for: the stage at rest, and its frames so far.
+ */
+function atRest(): {
+	renderer: { info: { render: { frame: number } } };
+	frames: number;
+} {
+	const [ renderer ] = made.renderers as unknown as {
+		info: { render: { frame: number } };
+	}[];
+	for ( let one = 0; one < 5; one++ ) {
+		vi.advanceTimersToNextFrame();
+		vi.advanceTimersByTime( 50 );
+	}
+	return { renderer: renderer!, frames: renderer!.info.render.frame };
+}
+
 describe( 'open', () => {
 	// The 1.9.0 audit's TEST-2 (D-2260): no WebGL 2 context, no renderer, so three logs no error of its own.
 	it( 'asks the canvas for WebGL 2 first, and makes no renderer where it gives none', () => {
@@ -297,6 +314,35 @@ describe( 'open', () => {
 		made.refusals[ 0 ]!();
 		expect( texture!.userData.refused ).toBe( true );
 		expect( changed ).toHaveBeenCalledOnce();
+		view.close();
+	} );
+
+	// The 1.14.0 rotation's ROT-F-602: an image that arrives after its part was replaced, by a second pick within one
+	// load, was put on the group already given back, and told the view of a change, so AR's Quick Look made its model
+	// again (D-1852's "one export a pick"). It is put on nothing, and nothing is drawn or told.
+	it( 'puts an image that arrives after its part was replaced on nothing, and tells no change', () => {
+		const changed = vi.fn();
+		const view = watched( changed );
+		withGraphic( view );
+		view.show( scene(), false );
+		const { renderer, frames } = atRest();
+		changed.mockClear();
+		made.loads[ 0 ]![ 1 ]();
+		vi.advanceTimersToNextFrame();
+		expect( changed ).not.toHaveBeenCalled();
+		expect( renderer.info.render.frame ).toBe( frames );
+		view.close();
+	} );
+
+	// And one refused after its part was replaced is waited for by no export: it tells no change either.
+	it( 'tells no change when an image fails after its part was replaced', () => {
+		const changed = vi.fn();
+		const view = watched( changed );
+		withGraphic( view );
+		view.show( scene(), false );
+		changed.mockClear();
+		made.refusals[ 0 ]!();
+		expect( changed ).not.toHaveBeenCalled();
 		view.close();
 	} );
 
@@ -580,20 +626,12 @@ describe( 'open, to the letter', () => {
 	it( 'draws again once an image arrives', () => {
 		const { view } = opened();
 		withGraphic( view );
-		const [ renderer ] = made.renderers as unknown as {
-			info: { render: { frame: number } };
-		}[];
-		// The first frame, then the room's lighting and the frame it asks for: then the stage is at rest.
-		for ( let one = 0; one < 5; one++ ) {
-			vi.advanceTimersToNextFrame();
-			vi.advanceTimersByTime( 50 );
-		}
-		const frames = renderer!.info.render.frame;
+		const { renderer, frames } = atRest();
 		vi.advanceTimersToNextFrame();
-		expect( renderer!.info.render.frame ).toBe( frames );
+		expect( renderer.info.render.frame ).toBe( frames );
 		made.loads[ 0 ]![ 1 ]();
 		vi.advanceTimersToNextFrame();
-		expect( renderer!.info.render.frame ).toBe( frames + 1 );
+		expect( renderer.info.render.frame ).toBe( frames + 1 );
 	} );
 
 	it( 'loads nothing for an address that is not http or https', () => {

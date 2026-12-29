@@ -10,6 +10,7 @@ import { asked, ours, refusal, sent, type Graphic } from './client';
 import { editing, placed, superseded, taken, taking } from './moves';
 import { again } from './shown';
 import { hush, say } from './said';
+import { sayAgain } from '../say-again';
 
 /** How long an upload is on its way before the editor says so: a quick one says nothing (D-2254). */
 export const BUSY = 300;
@@ -60,7 +61,11 @@ export async function upload(
 	// D-3271), and a file over the shop's limit before it is sent, in the server's words (#354, D-3272). The server
 	// checks the size again.
 	if ( state.graphicSending || file.size > graphic.most ) {
-		graphic.said = state.graphicSending ? graphic.busy : graphic.over;
+		sayAgain(
+			graphic,
+			'said',
+			state.graphicSending ? graphic.busy : graphic.over
+		);
 		clear( form );
 		return;
 	}
@@ -184,7 +189,7 @@ async function uploaded(
 		// Words alone: a message of another type is no refusal the editor can say (D-2644). A quarter still waiting to be
 		// said politely is not said after the alert (F2-17).
 		hush();
-		graphic.said = ours( read, graphic.failed );
+		sayAgain( graphic, 'said', ours( read, graphic.failed ) );
 		clear( form );
 		return false;
 	}
@@ -350,7 +355,7 @@ export async function remove(
 	}
 	if ( ! answer?.ok ) {
 		// Refused or lost, the graphic stays, and the editor says why (D-2253).
-		graphic.said = await refusal( graphic, answer );
+		sayAgain( graphic, 'said', await refusal( graphic, answer ) );
 		return;
 	}
 	graphic.said = '';

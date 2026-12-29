@@ -9,6 +9,7 @@ import { framed, moved, styles, written, type Place } from './place';
 import { artOf, asked, refusal, type Art, type Graphic } from './client';
 import { say } from './said';
 import { again, pictured } from './shown';
+import { sayAgain } from '../say-again';
 
 /** How long the editor waits after a move before it sends the placement. */
 export const PAUSE = 150;
@@ -209,16 +210,7 @@ export async function placed(
 	// The editor the page shows now: a view asked since, as the one after an upload (#405), replaced the one asked with.
 	const now = editing( state ) ?? graphic;
 	if ( null === art ) {
-		// Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server
-		// last kept it, which the picture, the 3D view and the cart still hold (D-2253).
-		now.said = answer?.ok ? now.unsaved : await refusal( now, answer );
-		if ( null !== kept ) {
-			const back = kept;
-			drawn( now.art, back );
-		}
-		kept = null;
-		last = null;
-		return false;
+		return unkept( now, answer );
 	}
 	kept = null;
 	last = null;
@@ -232,6 +224,33 @@ export async function placed(
 	// The server's sentences as it put them together, in the shopper's language, never joined here (U-1, D-3545).
 	say( state, art.spoken );
 	return true;
+}
+
+/**
+ * Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server last
+ * kept it, which the picture, the 3D view and the cart still hold (D-2253). Said again where the alert holds the same
+ * words, as a second placement refused (ROT-F-703, D-4131).
+ *
+ * @param now    The editor the page shows now.
+ * @param answer The server's answer, or none.
+ * @return That the placement was not kept.
+ */
+async function unkept(
+	now: Graphic,
+	answer: Response | null
+): Promise< false > {
+	sayAgain(
+		now,
+		'said',
+		answer?.ok ? now.unsaved : await refusal( now, answer )
+	);
+	if ( null !== kept ) {
+		const back = kept;
+		drawn( now.art, back );
+	}
+	kept = null;
+	last = null;
+	return false;
 }
 
 /**

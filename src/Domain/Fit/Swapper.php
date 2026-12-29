@@ -214,9 +214,15 @@ final readonly class Swapper {
 		foreach ( $parts as $part ) {
 			$found[ $part->id ] = $part;
 		}
+		$others = $build->only( $kit->slots->keys() );
 		foreach ( array_keys( $order ) as $id ) {
+			if ( ! $this->may( $kit, $others, $slot, $found[ $id ] ) ) {
+				continue;
+			}
 			$after = $this->validator->validate( $kit, $build->with( $slot, $found[ $id ] ), $ids );
-			if ( Severity::Fits === $after->build[ $slot ]->severity && self::clear( $after, $slot ) && self::within( $after, $before ) ) {
+			// A part that passed `may()` leaves its own slot clear, sold out, short and blocked parts never reaching here
+			// (ALL-A3-1, D-2370; ROT-D-1, D-4127): what is left to ask is the rest of the build.
+			if ( Severity::Fits === $after->build[ $slot ]->severity && self::within( $after, $before ) ) {
 				return $after;
 			}
 		}
@@ -224,19 +230,20 @@ final readonly class Swapper {
 	}
 
 	/**
-	 * Whether the slot swapped has no problem at all: a part sold out or short is no swap, though the pick was sold out
-	 * too (the 1.9.0 audit's ALL-A3-1).
+	 * Whether a part could be the swap, as the validator would find its slot: in stock, held in the build's quantity
+	 * and judged fits against the whole build. A part sold out costs no rule run, and one that does not fit one run,
+	 * not the whole build's check, which is only for a part that passes (the 1.14.0 rotation's ROT-D-1, D-4127). The
+	 * whole build's check still decides: this passes over only parts it would refuse.
 	 *
-	 * @param Validation $after The build after a swap.
-	 * @param string     $slot  The slot swapped.
+	 * @param Kit    $kit    The kit.
+	 * @param Picks  $others The build the part goes into, its slots the kit's.
+	 * @param string $slot   The slot's key.
+	 * @param Part   $part   The part.
 	 */
-	private static function clear( Validation $after, string $slot ): bool {
-		foreach ( $after->problems as $problem ) {
-			if ( $problem->slot === $slot ) {
-				return false;
-			}
-		}
-		return true;
+	private function may( Kit $kit, Picks $others, string $slot, Part $part ): bool {
+		$quantity = $this->engine->quantity( $kit, $slot, $part );
+		// Available first: a part sold out or short is no swap, and is judged by no rule.
+		return ( new Option( $part, array(), $quantity ) )->available() && Severity::Fits === ( new Option( $part, $this->engine->judge( $kit, $slot, $part, $others ), $quantity ) )->severity;
 	}
 
 	/**

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Look;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\JudgedSize;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
@@ -69,11 +70,14 @@ final class Shelf {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param SizePicker $sizes Picks a look's size where the build decides it.
-	 * @param string     $order The shop's Recommended order, one of `RecommendedOrder`'s values (1.5.0, D-661); anything else
-	 *                          is best-selling first.
+	 * @param SizePicker      $sizes Picks a look's size where the build decides it.
+	 * @param string          $order The shop's Recommended order, one of `RecommendedOrder`'s values (1.5.0, D-661); anything else
+	 *                               is best-selling first.
+	 * @param JudgedSize|null $judging From 1.14.0, ranks each card's size from the step's own judgement, the target asked
+	 *                                 once a step (ROT-D-2, D-4128). None, as the previous release builds a shelf: each card
+	 *                                 is picked by `SizePicker`, which judges its parts again.
 	 */
-	public function __construct( private SizePicker $sizes, private string $order ) {}
+	public function __construct( private SizePicker $sizes, private string $order, private ?JudgedSize $judging = null ) {}
 
 	/**
 	 * The step's listing.
@@ -107,8 +111,16 @@ final class Shelf {
 		$left   = array_flip( array_map( static fn( Facets $look ): string => $look->key, Chips::filter( $found, $ask->chosen ) ) );
 		$shown  = array_values( array_filter( $looks, static fn( Look $look ): bool => isset( $left[ $look->key ] ) ) );
 
-		$wanted                = $this->wanted( $slot, $looks, $chip, $recommended, $ask );
-		[ $inStock, $soldOut ] = $this->cards( new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted, null === $width && $ask->every ), $shown, $picked, Looks::names( $looks ) );
+		$wanted = $this->wanted( $slot, $looks, $chip, $recommended, $ask );
+		// The step's own judgement of each part, and the size the build asks, once a step: a card judges no part again
+		// (the 1.14.0 rotation's ROT-D-2, D-4128).
+		$judged = array();
+		foreach ( $offered as $option ) {
+			$judged[ $option->part->id ] = $option;
+		}
+		$step                  = new ShelfStep( $kit, $slot, $build, $spec, $width, $wanted, null === $width && $ask->every );
+		$target                = $this->judging?->target( $kit, $slot, $build, $wanted );
+		[ $inStock, $soldOut ] = $this->cards( $step, $shown, $picked, Looks::names( $looks ), $judged, $target );
 		$order                 = $this->order( $ask, $ranked, array_flip( array_keys( $index->facets ) ), $index->first, $recommended );
 		usort( $inStock, $order );
 		usort( $soldOut, $order );
@@ -201,9 +213,11 @@ final class Shelf {
 	 * @param Option|null                          $picked The step's pick, if it is offered.
 	 * @param array<string, array<string, string>> $names  Each look's name, against every look the step offers, so a
 	 *                                                     look's name is the same whatever width is asked (D-273).
+	 * @param array<int, Option>                   $judged The step's options, by part ID, as the engine judged them.
+	 * @param Measure|null                         $target The size the build asks of the step's parts.
 	 * @return array{0: list<ShelfLook>, 1: list<ShelfLook>}
 	 */
-	private function cards( ShelfStep $step, array $looks, ?Option $picked, array $names ): array {
+	private function cards( ShelfStep $step, array $looks, ?Option $picked, array $names, array $judged, ?Measure $target ): array {
 		$inStock = array();
 		$soldOut = array();
 		foreach ( $looks as $look ) {
@@ -212,7 +226,7 @@ final class Shelf {
 			// pick to; a look not made in it keeps the pick, so its card shows what the build holds (#81).
 			$option = null !== $held && ( null === $step->width || true === $held->part->specs->measure( SpecKey::DeckWidth )?->equals( $step->width ) )
 				? $held
-				: $this->option( $step, $look ) ?? $held;
+				: $this->option( $step, $look, $judged, $target ) ?? $held;
 			if ( null === $option ) {
 				continue;
 			}
@@ -230,16 +244,29 @@ final class Shelf {
 	 * The option a look's card shows: the size the step wants; on All widths, its narrowest width in stock, else its
 	 * narrowest (#381, D-3800).
 	 *
-	 * @param ShelfStep $step The step the cards are for.
-	 * @param Look      $look The look.
+	 * @param ShelfStep          $step   The step the cards are for.
+	 * @param Look               $look   The look.
+	 * @param array<int, Option> $judged The step's options, by part ID.
+	 * @param Measure|null       $target The size the build asks of the step's parts, off All widths.
 	 */
-	private function option( ShelfStep $step, Look $look ): ?Option {
+	private function option( ShelfStep $step, Look $look, array $judged, ?Measure $target ): ?Option {
+		$options = array();
+		foreach ( $look->parts() as $part ) {
+			if ( isset( $judged[ $part->id ] ) ) {
+				$options[] = $judged[ $part->id ];
+			}
+		}
+		$judging = $this->judging;
+		$choose  = null === $judging
+			? fn( ?Measure $size ): ?Option => $this->sizes->pick( $step->kit, $step->slot, $look->parts(), $step->build, $size )
+			: static fn( ?Measure $size, ?Measure $aim ): ?Option => $judging->among( $step->slot, $options, $size, $aim );
 		if ( ! $step->every || null === $step->spec ) {
-			return $this->sizes->pick( $step->kit, $step->slot, $look->parts(), $step->build, $step->wanted );
+			return $choose( $step->wanted, $target );
 		}
 		$first = null;
 		foreach ( $look->sizes( $step->spec ) as $size ) {
-			$option = $this->sizes->pick( $step->kit, $step->slot, $look->parts(), $step->build, $size );
+			// All widths is the deck's, whose size is the one asked.
+			$option = $choose( $size, $size );
 			if ( null !== $option && $option->available() ) {
 				return $option;
 			}
