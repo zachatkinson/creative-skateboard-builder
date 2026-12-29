@@ -60,7 +60,8 @@ final class StoreVariation {
 		}
 		// The shop's product data store, as WooCommerce's own lookup loads it, so a store another plugin puts in its place
 		// through `woocommerce_product_data_store` is the one asked (the 1.14.0 rotation read's ROT-S-15).
-		$found = Cast::int( WC_Data_Store::load( 'product' )->find_matching_product_variation( $product, $match ) );
+		// WC_Data_Store passes the call to the store it loaded by its magic __call(), named here so it is read as a call.
+		$found = Cast::int( WC_Data_Store::load( 'product' )->__call( 'find_matching_product_variation', array( $product, $match ) ) );
 		return $found > 0 ? $found : $id;
 	}
 }

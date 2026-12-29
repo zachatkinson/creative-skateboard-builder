@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Cart\KitLineEntries;
+use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -296,6 +298,10 @@ final class CartLinesTest extends CartTestCase {
 			self::assertStringContainsString( 'aria-label="Edit build: ' . $named . '"', implode( ' ', array_column( $data, 'display' ) ) );
 			self::assertSame( $named, ( (array) $said[ $key ]['extensions']->{'creative-skateboard-builder'} )['name'] ?? null );
 		}
+		// The previous release's KitLineData asks KitLineEntries, which reads the build and kit itself and gives the same
+		// Edit build (the 1.14.0 whole read's SRV-63).
+		$entries = KitLineEntries::of( array(), WC()->cart->get_cart()[ $keys[0] ], $this->service( Kits::class ), null, 'Complete (1 of 2)', true, '' );
+		self::assertStringContainsString( 'aria-label="Edit build: Complete (1 of 2)"', implode( ' ', array_column( $entries, 'display' ) ) );
 		WC()->cart->remove_cart_item( $keys[1] );
 		$item = WC()->cart->get_cart()[ $keys[0] ];
 		self::assertSame( 'Complete', apply_filters( 'woocommerce_cart_item_name', 'Complete', $item, $keys[0] ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own.
