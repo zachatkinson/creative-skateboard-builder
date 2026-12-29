@@ -1,6 +1,7 @@
 import { beforeEach } from 'vitest';
 import { type Query } from '../../../assets/src/admin/part-link';
 import type { PackQuery } from '../../../assets/src/admin/pack-order';
+import { putBack } from './put-back';
 
 /**
  * The product screen's script (D-083, D-086): the Catalogue check's links open the tab or the variation they name.
@@ -106,6 +107,7 @@ export const scrolled: Array< [ Element, unknown ] > = [];
 export function recordScrolling(): void {
 	beforeEach( () => {
 		scrolled.length = 0;
+		putBack( Element.prototype, 'scrollIntoView' );
 		Element.prototype.scrollIntoView = function ( how?: unknown ) {
 			scrolled.push( [ this, how ] );
 		};

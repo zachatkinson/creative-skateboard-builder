@@ -26,6 +26,13 @@ import { rooted } from '../../assets/src/builder/root';
 import { state } from '../../assets/src/builder/store-state';
 import '../../assets/src/builder/early-press';
 import type { Shown } from '../../assets/src/builder/shape';
+import { putBack } from './support/put-back';
+
+// What a test gives the document to find under the pointer is put back after it, passed or not (TJS-29).
+beforeEach( () => {
+	putBack( document, 'elementFromPoint' );
+	putBack( document, 'elementsFromPoint' );
+} );
 
 const CURRENCY = {
 	code: 'USD',

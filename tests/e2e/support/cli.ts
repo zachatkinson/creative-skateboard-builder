@@ -178,6 +178,14 @@ export function cliContainer( port: string, here: string ): string {
 const found = new Map< string, string >();
 
 /**
+ * Forget the containers found, so the next command looks again: the unit tests' fake docker is another for each
+ * test, and a container one found must not answer for the next (TJS-29).
+ */
+export function forgetContainers(): void {
+	found.clear();
+}
+
+/**
  * Runs a command in the browser site's cli container, under the lock (D-422), tried again where the channel lost its
  * connection (retried()). It goes straight to the container with `docker exec`, as `wp-env run` does through
  * `docker compose exec` (@wordpress/env 12, lib/runtime/docker/index.js, _spawnCommandDirectly()): in /var/www/html,

@@ -9,8 +9,14 @@ import {
 } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cli, cliContainer, lockOf, retried } from '../e2e/support/cli';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+	cli,
+	cliContainer,
+	forgetContainers,
+	lockOf,
+	retried,
+} from '../e2e/support/cli';
 
 /**
  * The browser tests' commands (D-575): every `wp-env run` loads wp-env's config, which asks api.wordpress.org for the
@@ -29,6 +35,7 @@ beforeEach( () => {
 
 afterEach( () => {
 	rmSync( dir, { recursive: true, force: true } );
+	forgetContainers();
 } );
 
 /**
@@ -138,41 +145,33 @@ esac
 }
 
 describe( 'cliContainer', () => {
-	afterEach( () => {
-		delete process.env.CBUILD_DOCKER;
-	} );
-
 	it( 'finds the cli container of the site that serves the port and mounts this checkout', () => {
-		process.env.CBUILD_DOCKER = fakeDocker( '/the/checkout' );
+		vi.stubEnv( 'CBUILD_DOCKER', fakeDocker( '/the/checkout' ) );
 		expect( cliContainer( '8900', '/the/checkout' ) ).toBe( 'cli9' );
 	} );
 
 	it( 'finds none where no site on the port mounts this checkout, or none serves it', () => {
-		process.env.CBUILD_DOCKER = fakeDocker( '/the/checkout' );
+		vi.stubEnv( 'CBUILD_DOCKER', fakeDocker( '/the/checkout' ) );
 		expect( cliContainer( '8900', '/another/checkout' ) ).toBe( '' );
 		expect( cliContainer( '8902', '/the/checkout' ) ).toBe( '' );
 	} );
 
 	it( 'finds none where docker can\u2019t be asked', () => {
-		process.env.CBUILD_DOCKER = path.join( dir, 'no-docker' );
+		vi.stubEnv( 'CBUILD_DOCKER', path.join( dir, 'no-docker' ) );
 		expect( cliContainer( '8900', '/the/checkout' ) ).toBe( '' );
 	} );
 } );
 
 describe( 'cli', () => {
-	afterEach( () => {
-		delete process.env.CBUILD_DOCKER;
-		delete process.env.CBUILD_PORT;
-		delete process.env.CBUILD_E2E_SITES;
-		delete process.env.TEST_PARALLEL_INDEX;
-	} );
-
 	it( 'runs a worker\u2019s command in its own site\u2019s container, under a lock in that site\u2019s checkout (D-3766)', () => {
 		const second = path.join( dir, 'second' );
 		mkdirSync( path.join( second, 'tmp' ), { recursive: true } );
-		process.env.CBUILD_DOCKER = fakeDocker( process.cwd() );
-		process.env.CBUILD_E2E_SITES = `8900:${ process.cwd() } 8904:${ second }`;
-		process.env.TEST_PARALLEL_INDEX = '1';
+		vi.stubEnv( 'CBUILD_DOCKER', fakeDocker( process.cwd() ) );
+		vi.stubEnv(
+			'CBUILD_E2E_SITES',
+			`8900:${ process.cwd() } 8904:${ second }`
+		);
+		vi.stubEnv( 'TEST_PARALLEL_INDEX', '1' );
 		expect( cli( 'wp option get blogname' ) ).toBe(
 			'ran in the container'
 		);
@@ -186,8 +185,8 @@ describe( 'cli', () => {
 	} );
 
 	it( 'runs the command in the container with docker exec, in /var/www/html as the host\u2019s user, and looks the container up once', () => {
-		process.env.CBUILD_DOCKER = fakeDocker( process.cwd() );
-		process.env.CBUILD_PORT = '8900';
+		vi.stubEnv( 'CBUILD_DOCKER', fakeDocker( process.cwd() ) );
+		vi.stubEnv( 'CBUILD_PORT', '8900' );
 		expect( cli( 'wp option get blogname' ) ).toBe(
 			'ran in the container'
 		);

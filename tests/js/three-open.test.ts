@@ -120,8 +120,22 @@ vi.mock( 'three/addons/environments/RoomEnvironment.js', async () => {
 	};
 } );
 
-const { open, tricks: TRICKS } =
-	await import( '../../assets/src/builder/three/index' );
+const three = await import( '../../assets/src/builder/three/index' );
+const { tricks: TRICKS } = three;
+
+/** Each view a test opens, closed after it, passed or not (TJS-29); closing one twice does nothing. */
+const views: ReturnType< typeof three.open >[] = [];
+
+/**
+ * The view opened, as the module opens it, and kept to be closed after the test.
+ *
+ * @param opening What it opens on.
+ */
+const open: typeof three.open = ( opening ) => {
+	const view = three.open( opening );
+	views.push( view );
+	return view;
+};
 const { images } = await import( '../../assets/src/builder/three/images' );
 
 beforeEach( () => {
@@ -151,6 +165,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	views.splice( 0 ).forEach( ( view ) => view?.close() );
 	vi.useRealTimers();
 	document.documentElement.removeAttribute( 'data-cbuild-probe' );
 	delete ( window as Window & { cbuildProbe?: unknown } ).cbuildProbe;

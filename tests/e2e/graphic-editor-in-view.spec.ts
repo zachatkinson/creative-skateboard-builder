@@ -39,41 +39,47 @@ test.describe( 'the graphic editor once a graphic is placed', () => {
 			const deck = page.locator(
 				'#cbuild-graphic .cbuild-graphic__deck'
 			);
-			// Brought into view the frame after the store draws it.
-			await expect
-				.poll( () =>
-					deck.evaluate( ( frame ) =>
-						Math.round( frame.getBoundingClientRect().top )
-					)
-				)
-				.toBeGreaterThanOrEqual( 0 );
 			// Where the shopper sees it: the screen, less the bar where it lies over the deck, and less the stage's foot
 			// where the stage scrolls on its own. Before the fix the deck began under the screen's foot from the page's
 			// top at both widths (941 px down a 900 px screen, 847 px down an 844 px one), and from the file field it was
 			// above the screen.
-			const seen = await deck.evaluate( ( frame ) => {
-				const box = frame.getBoundingClientRect();
-				const over = document
-					.querySelector( '.cbuild-bar' )!
-					.getBoundingClientRect();
-				const across =
-					over.left < box.right &&
-					over.right > box.left &&
-					over.top > box.top;
-				const stage = frame.closest( '.cbuild__stage' )!;
-				return {
-					top: Math.round( box.top ),
-					bottom: Math.round( box.bottom ),
-					floor: Math.round(
-						Math.min(
-							innerHeight,
-							across ? over.top : innerHeight,
-							stage.getBoundingClientRect().bottom
-						)
-					),
-					scrolled: stage.scrollTop,
-				};
-			} );
+			const measure = () =>
+				deck.evaluate( ( frame ) => {
+					const box = frame.getBoundingClientRect();
+					const over = document
+						.querySelector( '.cbuild-bar' )!
+						.getBoundingClientRect();
+					const across =
+						over.left < box.right &&
+						over.right > box.left &&
+						over.top > box.top;
+					const stage = frame.closest( '.cbuild__stage' )!;
+					return {
+						top: Math.round( box.top ),
+						bottom: Math.round( box.bottom ),
+						floor: Math.round(
+							Math.min(
+								innerHeight,
+								across ? over.top : innerHeight,
+								stage.getBoundingClientRect().bottom
+							)
+						),
+						scrolled: stage.scrollTop,
+					};
+				} );
+			// Brought into view the frame after the store draws it: one poll over the whole of it, as the deck's top
+			// on the screen alone could pass before the scroll had ended (TJS-28).
+			await expect
+				.poll( async () => {
+					const now = await measure();
+					return (
+						0 === now.scrolled &&
+						now.top >= 0 &&
+						now.bottom <= now.floor + 1
+					);
+				} )
+				.toBe( true );
+			const seen = await measure();
 			const said = JSON.stringify( { size, seen } );
 			expect(
 				seen.scrolled,
