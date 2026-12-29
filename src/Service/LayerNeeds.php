@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Port\EveryKit;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 if ( ! defined( 'ABSPATH' ) ) {

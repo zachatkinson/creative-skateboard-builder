@@ -188,6 +188,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4172 · RowsField keeps turning a stored list's numbers into text · 2026-12-28](decisions/D-4172.md)
 - [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](decisions/D-4177.md)
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
+- [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](decisions/D-4195.md)
 
 ### Fit rules and pricing in the domain
 
@@ -1667,6 +1668,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4153 · The board-for export is read past a full page of orders · 2026-12-23](decisions/D-4153.md)
 - [D-4154 · The Overview's tiles are read with something in each · 2026-12-23](decisions/D-4154.md)
 - [D-4164 · One helper writes the build's inline files in the unit suite, BuildsInline · 2026-12-23](decisions/D-4164.md)
+- [D-4194 · Wave B2b's Infection reds: seven calls into WordPress left out, the rest killed or taken away · 2026-12-28](decisions/D-4194.md)
+- [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](decisions/D-4196.md)
 
 ### Releases and the repository
 
@@ -2731,4 +2734,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4122 to D-4139
 - D-4167 to D-4169
-- D-4194 to D-4209
+- D-4197 to D-4209

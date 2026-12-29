@@ -95,5 +95,7 @@ final class ZoneRatesTest extends TestCase {
 		self::assertSame( "Côte d'Ivoire", ZoneRates::place( 'CI', '', array(), $countries ) );
 		self::assertSame( '', ZoneRates::place( 'ZZ', '', array(), $countries ) );
 		self::assertSame( '7', ZoneRates::place( 'NO', '', array(), $countries ) );
+		// The 1.14.0 whole read's SRV-13: a name is plain text as `PlainText` makes it, HTML5's entities and tags too.
+		self::assertSame( "Côte d'Ivoire", ZoneRates::place( 'XX', '', array(), array( 'XX' => '<span>C&ocirc;te d&apos;Ivoire</span>' ) ) );
 	}
 }

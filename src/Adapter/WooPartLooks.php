@@ -199,7 +199,7 @@ final class WooPartLooks implements PartLooks {
 			if ( is_string( $label ) ) {
 				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as wc_attribute_label() applies it.
 				$named              = apply_filters( 'woocommerce_attribute_label', $label, $taxonomy, '' );
-				$names[ $taxonomy ] = html_entity_decode( is_string( $named ) ? $named : $label, ENT_QUOTES, 'UTF-8' );
+				$names[ $taxonomy ] = PlainText::of( is_string( $named ) ? $named : $label );
 			}
 		}
 		return $names;
@@ -224,7 +224,7 @@ final class WooPartLooks implements PartLooks {
 			);
 			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 				if ( $term instanceof WP_Term ) {
-					$labels[ $taxonomy ][ $term->slug ] = html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' );
+					$labels[ $taxonomy ][ $term->slug ] = PlainText::of( $term->name );
 				}
 			}
 		}

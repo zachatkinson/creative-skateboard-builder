@@ -78,7 +78,7 @@ final class SetupState {
 	 * @since 1.14.0
 	 */
 	public function done(): bool {
-		return count( SetupStep::cases() ) === SetupStep::count( $this->facts() );
+		return SetupStep::all( $this->facts() );
 	}
 
 	/**

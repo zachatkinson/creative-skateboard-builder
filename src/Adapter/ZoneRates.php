@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Port\ShippingRates;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\PlainText;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -91,7 +92,7 @@ final class ZoneRates {
 		if ( '' === $name ) {
 			$name = $countries[ $country ] ?? '';
 		}
-		return html_entity_decode( Cast::str( $name ), ENT_QUOTES, 'UTF-8' );
+		return PlainText::of( Cast::str( $name ) );
 	}
 
 	/**

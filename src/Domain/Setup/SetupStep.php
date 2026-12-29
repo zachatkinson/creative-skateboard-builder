@@ -88,6 +88,18 @@ enum SetupStep: string {
 	 * @param bool       $hidden Whether the shop hid it.
 	 */
 	public static function shows( SetupFacts $facts, bool $hidden ): bool {
-		return ! $hidden && self::count( $facts ) < count( self::cases() );
+		return ! $hidden && ! self::all( $facts );
+	}
+
+	/**
+	 * Whether every step is done: the one reading the Overview's list and WooCommerce Home's task share (D-4066, the
+	 * 1.14.0 whole read's SRV-10).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param SetupFacts $facts What the shop's state says.
+	 */
+	public static function all( SetupFacts $facts ): bool {
+		return count( self::cases() ) === self::count( $facts );
 	}
 }

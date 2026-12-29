@@ -7,16 +7,17 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Support;
+namespace CreativeBranding\SkateboardBuilder\Domain\Kit;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+use function array_filter;
+use function array_unique;
+use function array_values;
 
 /**
- * A list of IDs read once each, in their first order, with anything below 1 left out: the one-line rule six readers
+ * A list of IDs read once each, in their first order, with anything below 1 left out: the one-line rule seven readers
  * wrote out (the 1.14.0 whole read's SRV-47). `PositiveIds` reads IDs from what was sent; this one tidies IDs already
- * typed.
+ * typed. In the domain, which every layer may reach, so `Service\GraphicPurge` asks it as the adapters and the admin
+ * do (D-4195).
  *
  * @since 1.14.0
  */

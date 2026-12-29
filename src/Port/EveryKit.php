@@ -7,10 +7,9 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Service;
+namespace CreativeBranding\SkateboardBuilder\Port;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Every kit, without its name: what a part's slots are asked across (`PartSlotsOf::each()`). `LayerNeeds`,
- * `PartPhotos`, `PartRenditions` and `Admin\PartSpecs\PanelLookups` each wrote it (the 1.14.0 whole read's SRV-28);
- * `Adapter\WheelParts` keeps its own, as deptrac lets no adapter reach a service. A class of its own, as those are
- * earlier releases' (D-1351).
+ * `PartPhotos`, `PartRenditions`, `Admin\PartSpecs\PanelLookups` and `Adapter\WheelParts` each wrote it (the 1.14.0
+ * whole read's SRV-28). Beside the port it reads, which the services and the adapters may both reach (D-4195). A class
+ * of its own, as those are earlier releases' (D-1351).
  *
  * @since 1.14.0
  */
@@ -35,6 +34,6 @@ final class EveryKit {
 	 * @return list<Kit>
 	 */
 	public static function of( Kits $kits ): array {
-		return array_values( array_column( $kits->all(), 'kit' ) );
+		return array_column( $kits->all(), 'kit' );
 	}
 }

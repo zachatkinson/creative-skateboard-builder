@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
-use CreativeBranding\SkateboardBuilder\Support\DistinctIds;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Support\PartTypes;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WP_Post;

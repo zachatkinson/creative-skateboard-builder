@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicKept;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UnorderedDays;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\GraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\GraphicJobs;
@@ -205,7 +206,7 @@ final class GraphicPurge {
 		foreach ( $page->unreadable as $record ) {
 			$orders[] = $record->order;
 		}
-		$orders = array_values( array_unique( array_filter( $orders, static fn( int $order ): bool => $order > 0 ) ) );
+		$orders = DistinctIds::of( $orders );
 		return array() === $orders ? array() : $this->orders->held( $orders );
 	}
 }

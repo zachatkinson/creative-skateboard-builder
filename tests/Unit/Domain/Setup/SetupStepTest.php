@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Setup;
 
 use CreativeBranding\SkateboardBuilder\Domain\Setup\SetupFacts;
 use CreativeBranding\SkateboardBuilder\Domain\Setup\SetupStep;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -54,6 +55,16 @@ final class SetupStepTest extends TestCase {
 	public function test_a_set_up_shop_has_done_every_step_and_the_list_hides_itself(): void {
 		self::assertSame( 6, SetupStep::count( self::facts() ) );
 		self::assertFalse( SetupStep::shows( self::facts(), false ) );
+		self::assertTrue( SetupStep::all( self::facts() ) );
+	}
+
+	// The 1.14.0 whole read's SRV-10: the Overview's list and WooCommerce Home's task read "every step is done" from
+	// one place, as D-4066 says.
+	public function test_one_step_short_is_not_every_step_and_only_the_steps_say_so(): void {
+		self::assertSame( 5, SetupStep::count( self::facts( array( 'emptySlot' => true ) ) ) );
+		self::assertFalse( SetupStep::all( self::facts( array( 'emptySlot' => true ) ) ) );
+		self::assertTrue( SetupStep::shows( self::facts( array( 'emptySlot' => true ) ), false ) );
+		self::assertSame( array( 'Domain/Setup/SetupStep.php' ), SourceCode::matching( '/count\(\s*(SetupStep|self)::cases\(\)\s*\)\s*(===|<)|(===|<)\s*count\(\s*(SetupStep|self)::cases\(\)/' ), 'the steps counted and compared; SetupRows\' "of 6" compares nothing' );
 	}
 
 	public function test_with_no_kit_no_step_is_done(): void {

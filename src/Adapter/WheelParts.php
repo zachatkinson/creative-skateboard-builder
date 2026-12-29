@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Port\EveryKit;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\PartSlots;
 
@@ -37,7 +38,7 @@ final class WheelParts {
 	 * @return list<int>
 	 */
 	public static function of( array $parts, Kits $kits ): array {
-		return array() === $parts ? array() : self::taken( $parts, $kits, ...array_column( $kits->all(), 'kit' ) );
+		return array() === $parts ? array() : self::taken( $parts, $kits, ...EveryKit::of( $kits ) );
 	}
 
 	/**

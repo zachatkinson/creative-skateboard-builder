@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeTaxonomy;
-use CreativeBranding\SkateboardBuilder\Support\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 use CreativeBranding\SkateboardBuilder\Support\VariationTitleTerms;
 use WC_Product;

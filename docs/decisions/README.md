@@ -96,6 +96,9 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4191 · The failed jobs are counted to 100 in all · 2026-12-28](D-4191.md)
 - [D-4192 · The engine's warnings by slot live in BuildWarnings and CartWarnings, amending D-4095 · 2026-12-28](D-4192.md)
 - [D-4193 · The real trigger for Mismatch's item and OrderedPick's slot and item: 2.0.0 · 2026-12-28](D-4193.md)
+- [D-4194 · Wave B2b's Infection reds: seven calls into WordPress left out, the rest killed or taken away · 2026-12-28](D-4194.md)
+- [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](D-4195.md)
+- [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](D-4196.md)
 
 ## 1.13.0
 

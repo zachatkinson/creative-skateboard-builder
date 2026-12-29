@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
-use CreativeBranding\SkateboardBuilder\Support\DistinctIds;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
