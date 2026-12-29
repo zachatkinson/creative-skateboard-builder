@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Frame;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\PlacesGraphics;
@@ -115,8 +114,7 @@ final class CartBenchmarkTest extends CartTestCase {
 		// The session is the process's, shared by every test, and the add writes it when it is stored: one query more than
 		// when it is not, which an earlier test decided. This add is a shopper's with a session stored and no graphic, as
 		// any shopper's second add is (D-3745).
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		add_filter( 'woocommerce_set_cookie_enabled', '__return_false' );
 		WC()->session->set_customer_session_cookie( true );
 		WC()->session->set( 'cbuild_stored_before_the_add', uniqid( '', true ) );
@@ -173,8 +171,7 @@ final class CartBenchmarkTest extends CartTestCase {
 			self::assertLessThanOrEqual( self::QUERIES['graphic'], max( $queries ), 'The queries of an add with a graphic.' );
 			self::assertLessThan( self::limit( self::BUDGET ), $p95, 'Adding a 7-part build with a graphic.' );
 		} finally {
-			WC()->session->set( GraphicKeys::SESSION, null );
-			WC()->session->set( GraphicKeys::PLACED, null );
+			self::forgetVisitor();
 		}
 	}
 

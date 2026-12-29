@@ -59,7 +59,7 @@ final class Additions {
 			self::saved(),
 			self::health(),
 			self::graphics(),
-			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
+			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) )->withLogger( $c->lazy( Port\Logger::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}
 
@@ -110,7 +110,8 @@ final class Additions {
 	}
 
 	/**
-	 * What later releases add to the services of the cart and the order.
+	 * What later releases add to the services of the cart and the order, and to the install step that marks the orders
+	 * waiting for staff, as it writes through the orders' port (D-4070).
 	 *
 	 * @return array<class-string, callable(object, Container): object>
 	 */
@@ -129,9 +130,11 @@ final class Additions {
 			// 1.11.0: the deck's order line keeps the days its graphic adds (#344, D-3250), and a refund that settles a
 			// refused deck owed by hand marks it paid back (#330, D-3252).
 			// 1.14.0: an order placed with a graphic is marked as waiting for staff (#391, D-4070).
-			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) )->withPayBack( $c->lazy( Service\GraphicPayBack::class ) )->withApprove( $c->lazy( Port\GraphicsToApprove::class ) ) ),
+			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) )->withPayBack( $c->lazy( Service\GraphicPayBack::class ) )->withApprove( $c->lazy( Port\ApprovalMarks::class ) ) ),
+			// 1.14.0: a decision writes the order's flag through the port, not a writer the reviews built (A-10, D-4070).
+			self::adds( Adapter\WooGraphicReviews::class, static fn( Adapter\WooGraphicReviews $reviews, Container $c ): object => $reviews->withApprove( $c->lazy( Port\ApprovalMarks::class ) ) ),
 			// 1.14.0: the step that marks the orders placed before it, built from MigrationRegistry::CLASSES (#391, D-4070).
-			self::adds( ToApproveMigration::class, static fn( ToApproveMigration $step, Container $c ): object => $step->withApprove( $c->get( Port\GraphicsToApprove::class ) ) ),
+			self::adds( ToApproveMigration::class, static fn( ToApproveMigration $step, Container $c ): object => $step->withApprove( $c->get( Port\ApprovalMarks::class ) ) ),
 		);
 	}
 
@@ -189,6 +192,8 @@ final class Additions {
 			self::adds( Service\BilledGraphics::class, static fn( Service\BilledGraphics $billed, Container $c ): object => $billed->withLogger( $c->get( Port\Logger::class ) ) ),
 			self::adds( Privacy\GraphicPrivacyHooks::class, static fn( Privacy\GraphicPrivacyHooks $hooks, Container $c ): object => $hooks->withBilled( $c->lazy( Service\BilledGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
+			// 1.14.0: a graphic the site would not move keeps the session's token, and is logged (ROT-S-7).
+			self::adds( Service\SignInGraphics::class, static fn( Service\SignInGraphics $sign_in, Container $c ): object => $sign_in->withLeft( $c->get( Port\GraphicsLeft::class ), $c->get( Port\Logger::class ) ) ),
 			// 1.10.0: a build with the shopper's own graphic shows the graphic, never the stock deck, on the order's page, in
 			// its emails, in the Build box and on the assembly ticket (#288, D-2815, D-2816), and the order's deck line and its
 			// emails' notes say the graphic, its returns notice and the days it adds (D-2817).

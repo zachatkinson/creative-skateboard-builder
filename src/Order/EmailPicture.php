@@ -35,6 +35,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class EmailPicture {
 
 	/**
+	 * The side the picture or the graphic is shown at, in pixels: half what it is made at, so it is sharp on a dense
+	 * screen and fits a phone's mail app.
+	 */
+	private const int SIDE = 300;
+
+	/**
+	 * The class a shopper's own graphic is drawn with.
+	 */
+	private const string GRAPHIC = 'cbuild-email-graphic';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.7.0
@@ -86,11 +97,13 @@ final class EmailPicture {
 		// Made at 600 pixels square, shown at half that, so it is sharp on a dense screen and fits a phone's mail app.
 		// The parts are listed under the kit's line, so the alt says what the picture is and does not read them all
 		// again; not empty, so a mail app that blocks images still shows something (Cowork's 0.8.0 review, F4).
-		printf(
-			'<div class="cbuild-email-picture" style="margin-top:8px"><img src="%1$s" alt="%2$s" width="300" height="300" style="display:block;max-width:100%%;height:auto;border:0" /></div>',
+		$img = sprintf(
+			'<img src="%1$s" alt="%2$s" width="%3$d" height="%3$d" style="display:block;max-width:100%%;height:auto;border:0" />',
 			esc_url( $url ),
-			esc_attr__( 'The build, as drawn', 'creative-skateboard-builder' )
+			esc_attr__( 'The build, as drawn', 'creative-skateboard-builder' ),
+			self::SIDE
 		);
+		echo self::boxed( $img ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each value escaped in the sprintf above.
 	}
 
 	/**
@@ -103,12 +116,12 @@ final class EmailPicture {
 	 */
 	private function graphic( string $token, ?string $email ): void {
 		$img = null === $email
-			? GraphicShown::img( GraphicShown::address( $token ), ProofWords::own(), 'cbuild-email-graphic', 300, 300 )
-			: ( null === $this->mail ? null : ( $this->mail )()->img( $token, ProofWords::own(), 'cbuild-email-graphic', 300 ) );
+			? GraphicShown::img( GraphicShown::address( $token ), ProofWords::own(), self::GRAPHIC, self::SIDE, self::SIDE )
+			: ( null === $this->mail ? null : ( $this->mail )()->img( $token, ProofWords::own(), self::GRAPHIC, self::SIDE ) );
 		if ( null === $img ) {
 			return;
 		}
-		echo '<div class="cbuild-email-picture" style="margin-top:8px">' . $img . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by GraphicShown::img().
+		echo self::boxed( $img ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by GraphicShown::img().
 	}
 
 	/**
@@ -143,5 +156,14 @@ final class EmailPicture {
 	 */
 	private function url( OrderedBuild $build ): ?string {
 		return ( $this->pictures )()->wanted( $build->kit, OrderBuilds::parts( $build ), ComposedPictures::EMAIL );
+	}
+
+	/**
+	 * The picture's or the graphic's markup in the box that sets it under the kit's line.
+	 *
+	 * @param string $inner The image, already escaped.
+	 */
+	private static function boxed( string $inner ): string {
+		return '<div class="cbuild-email-picture" style="margin-top:8px">' . $inner . '</div>';
 	}
 }

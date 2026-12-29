@@ -112,7 +112,8 @@ final class LayerColumnTest extends IntegrationTestCase {
 
 	public function test_a_file_name_sets_the_image_through_the_product_which_queues_its_index_job_and_leaves_the_product_image(): void {
 		$deck  = self::deck();
-		$photo = self::factory()->attachment->create_upload_object( LayerFiles::draw( 600, 600, false, 'jpeg' ) );
+		// Through the helper that deletes the files after the test (TINT-19).
+		$photo = LayerFiles::uploaded( LayerFiles::draw( 600, 600, false, 'jpeg' ) );
 		$deck->set_image_id( (int) $photo );
 		$deck->save();
 		$image = LayerFiles::attachment( 420, 1626, true, 'webp' );

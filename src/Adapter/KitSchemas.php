@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\DocumentSchemas;
+use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\SchemaFile;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,19 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 0.4.0
  */
 final class KitSchemas implements DocumentSchemas {
-
-	/**
-	 * The schema files, by the document's name.
-	 */
-	private const array FILES = array(
-		'slots'    => 'kit-slots.json',
-		'rules'    => 'kit-rules.json',
-		'presets'  => 'kit-presets.json',
-		'assembly' => 'kit-assembly.json',
-		'picture'  => 'kit-picture.json',
-		'layout'   => 'kit-layout.json',
-		'settings' => 'kit-settings.json',
-	);
 
 	/**
 	 * The schemas read so far, by name.
@@ -69,11 +57,12 @@ final class KitSchemas implements DocumentSchemas {
 	 * @return array<mixed>|null
 	 */
 	private function schema( string $key ): ?array {
-		if ( ! isset( self::FILES[ $key ] ) ) {
+		// A kit's documents are `Options::kitDocumentNames()`' keys, each in its file `kit-<name>.json` (SRV-39).
+		if ( ! isset( Options::kitDocumentNames()[ $key ] ) ) {
 			return null;
 		}
 		if ( ! isset( $this->read[ $key ] ) ) {
-			$schema = SchemaFile::read( self::FILES[ $key ] );
+			$schema = SchemaFile::read( 'kit-' . $key . '.json' );
 			if ( null === $schema ) {
 				return null;
 			}

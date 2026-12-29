@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
-use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use WC_Order;
 use WC_Order_Item_Product;
@@ -30,10 +30,8 @@ final class DeckOrder {
 	 * @return array{WC_Order, WC_Order_Item_Product, int} The order, its deck's line and the deck's product ID.
 	 */
 	public static function placed( string $email ): array {
-		$deck = new WC_Product_Simple();
-		$deck->set_name( 'Deck to print' );
-		$deck->set_regular_price( '80' );
-		$deck->save();
+		// The same deck: a product saved with no status of its own is published (class-wc-product-data-store-cpt.php:231).
+		$deck  = self::deck();
 		$order = wc_create_order();
 		$item  = (int) $order->add_product( $deck, 1 );
 		$order->set_billing_email( $email );
@@ -44,7 +42,7 @@ final class DeckOrder {
 	}
 
 	/**
-	 * A published deck to print, at 80.
+	 * A published deck to print, at 80: `placed()`'s too (TINT-27).
 	 */
 	public static function deck(): WC_Product_Simple {
 		$deck = new WC_Product_Simple();
@@ -92,9 +90,9 @@ final class DeckOrder {
 	 * @param WC_Product_Simple $deck  The deck.
 	 * @param string            $email The billing address.
 	 * @param string            $token The graphic's token.
-	 * @param GraphicsToApprove $marks What marks the order as waiting.
+	 * @param ApprovalMarks     $marks What marks the order as waiting.
 	 */
-	public static function waiting( WC_Product_Simple $deck, string $email, string $token, GraphicsToApprove $marks ): WC_Order {
+	public static function waiting( WC_Product_Simple $deck, string $email, string $token, ApprovalMarks $marks ): WC_Order {
 		$order = wc_create_order();
 		$item  = (int) $order->add_product( $deck, 1 );
 		$order->set_billing_email( $email );

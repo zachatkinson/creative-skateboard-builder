@@ -297,10 +297,17 @@ test.describe( 'WooCommerce > Settings > Builder', () => {
 			above.getByText( 'Advanced: visitor requests', { exact: true } )
 		);
 		const myTitle = await box(
-			summary.getByRole( 'heading', {
-				name: 'Kits that set their own features',
+			summary.getByText( 'Kits that set their own features', {
+				exact: true,
 			} )
 		);
+		// Its heading stands before the card, for a screen reader's list of headings, not inside the summary (A-13).
+		await expect(
+			page.getByRole( 'heading', {
+				name: 'Kits that set their own features',
+			} )
+		).toHaveCount( 1 );
+		await expect( summary.getByRole( 'heading' ) ).toHaveCount( 0 );
 		expect(
 			Math.abs( start( myTitle ) - start( theirTitle ) )
 		).toBeLessThanOrEqual( 1 );

@@ -47,6 +47,14 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 	private const REQUEST = 10.0;
 
 	/**
+	 * The layer files `layers()` copied, deleted after each test (TINT-3): `LayerFiles::removeMade()` knows only what
+	 * it uploaded itself.
+	 *
+	 * @var list<string>
+	 */
+	private static array $copied = array();
+
+	/**
 	 * A request's budget here, in seconds: scaled on a shared runner as every other budget is, where most of this
 	 * file's were held raw (the 1.11.0 release audit's ALL-K2-16). Asked after the series it holds (D-187).
 	 */
@@ -57,6 +65,10 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 	public function tear_down(): void {
 		delete_option( Options::REINDEX );
 		delete_option( Options::IMPORT );
+		foreach ( self::$copied as $file ) {
+			wp_delete_file( $file );
+		}
+		self::$copied = array();
 		parent::tear_down();
 	}
 
@@ -265,6 +277,7 @@ final class SpecsBenchmarkTest extends IntegrationTestCase {
 		for ( $at = 0; $at < $count; $at++ ) {
 			$file = $folder['path'] . '/bench-layer-' . $at . '.png';
 			copy( $drawn, $file );
+			self::$copied[] = $file;
 			$id = (int) wp_insert_attachment(
 				array(
 					'post_mime_type' => 'image/png',

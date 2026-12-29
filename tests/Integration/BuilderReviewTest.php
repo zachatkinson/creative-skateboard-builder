@@ -59,7 +59,8 @@ final class BuilderReviewTest extends IntegrationTestCase {
 	}
 
 	public function test_a_builder_brings_the_carts_line_styles_for_a_first_add_without_a_page_load(): void {
-		self::assertSame( array(), WC()->cart->get_cart(), 'a shopper with nothing in the cart yet' );
+		// A shopper with nothing in the cart yet: the process has one cart, and this class's base never empties it (TINT-6).
+		WC()->cart->empty_cart();
 		self::assertFalse( wp_style_is( CartAssets::HANDLE ) );
 		$this->kitPage( array() );
 		self::assertTrue( wp_style_is( CartAssets::HANDLE ), 'the Mini-Cart on this page will show a build added here (D-132, D-158)' );

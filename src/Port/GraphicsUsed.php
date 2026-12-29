@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 interface GraphicsUsed {
 
 	/**
-	 * Whether a deck, in any status but the trash, has its Takes your own graphic box ticked, or a graphic is stored.
+	 * Whether a deck, in any status but the trash and an auto-draft (D-2770), has its Takes your own graphic box ticked, or a graphic is stored.
 	 *
 	 * @since 1.10.0
 	 */

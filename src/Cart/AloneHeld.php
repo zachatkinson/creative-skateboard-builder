@@ -32,11 +32,26 @@ final class AloneHeld {
 	 * @param string $token The graphic's token.
 	 */
 	public static function of( string $token ): bool {
-		foreach ( ShopCart::items() as $line ) {
-			if ( AloneLine::graphic( $line )?->token === $token ) {
-				return true;
+		return array() !== self::lines( $token, '' );
+	}
+
+	/**
+	 * The cart's lines of decks bought alone with the graphic, but the one named: what `of()` announces and what
+	 * `DeckAloneTakeOver` takes over, read in one place (the 1.14.0 whole read's SRV-6).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param string $token  The graphic's token.
+	 * @param string $except The line to leave, or ''.
+	 * @return list<string>
+	 */
+	public static function lines( string $token, string $except ): array {
+		$alone = array();
+		foreach ( ShopCart::items() as $at => $line ) {
+			if ( (string) $at !== $except && AloneLine::graphic( $line )?->token === $token ) {
+				$alone[] = (string) $at;
 			}
 		}
-		return false;
+		return $alone;
 	}
 }

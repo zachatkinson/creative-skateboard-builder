@@ -36,11 +36,7 @@ final class FoundResult {
 	 * @return RunResult::FIXES|RunResult::NOTES|RunResult::NOTHING
 	 */
 	public static function of( int $fixes, int $others, array $lists ): string {
-		$out = $lists[ Findings::OUT ] ?? array(
-			'rows' => array(),
-			'more' => 0,
-		);
-		// A part kept out on purpose is no note.
-		return RunResult::of( $fixes, $others - count( $out['rows'] ) - $out['more'] );
+		// A part kept out on purpose is no note, as the notice counts them (ROT-A-202).
+		return RunResult::of( $fixes, NoteCount::of( $others, $lists ) );
 	}
 }

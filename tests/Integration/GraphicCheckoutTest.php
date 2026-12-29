@@ -61,8 +61,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 	}
 
 	public function tear_down(): void {
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		$this->stopCheques();
 		$_POST = array();
 		unset( $_SERVER['HTTP_SEC_FETCH_SITE'] );

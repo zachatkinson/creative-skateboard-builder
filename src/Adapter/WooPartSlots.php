@@ -94,7 +94,7 @@ final class WooPartSlots {
 	 * @return list<int>
 	 */
 	public function found( SlotSources $sources ): array {
-		$found = array_values( array_unique( array( ...WooSourceFinds::found( $sources ), ...$sources->products ) ) );
+		$found = SlotTakes::ids( $sources );
 		if ( array() === $found ) {
 			return array();
 		}

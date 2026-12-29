@@ -127,10 +127,7 @@ final class WooKits implements Kits, KitCache, PartSlots {
 		$this->offers   = $this->offering();
 		$this->slots    = new WooPartSlots( $products );
 		$this->readKits = new HeldKits(
-			function ( int $id ): ?Kit {
-				$product = $this->products->load( $id )[ $id ] ?? null;
-				return null === $product ? null : WooKitReading::of( $product, $this->schemas );
-			},
+			fn( int $id ): ?Kit => LoadedKit::of( $this->products, $this->schemas, $id ),
 			fn( int $id ): bool => array() !== $this->publicOf( $id )
 		);
 	}

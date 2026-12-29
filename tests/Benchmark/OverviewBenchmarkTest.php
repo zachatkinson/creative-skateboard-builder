@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
 use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\TakesGraphic;
@@ -125,7 +126,7 @@ final class OverviewBenchmarkTest extends IntegrationTestCase {
 	private function placeWaiting( int $orders ): void {
 		$deck = DeckOrder::deck();
 		for ( $n = 0; $n < $orders; $n++ ) {
-			$order = DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( 'a', 32 ), $this->service( GraphicsToApprove::class ) );
+			$order = DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( 'a', 32 ), $this->service( ApprovalMarks::class ) );
 			self::assertSame( OrderUtil::custom_orders_table_usage_is_enabled() ? 'shop_order_placehold' : 'shop_order', get_post_type( $order->get_id() ), 'placed in the store read' );
 		}
 	}
@@ -146,8 +147,8 @@ final class OverviewBenchmarkTest extends IntegrationTestCase {
 		ob_end_clean();
 		[ 'times' => $times, 'queries' => $queries, 'pages' => $pages ] = $this->cold( self::VIEWS, static fn() => $screen->render() );
 		foreach ( $pages as $html ) {
-			self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . $waiting . '</span>#', $html, $store );
-			self::assertMatchesRegularExpression( '#data-tile="decks">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . self::DECKS . '</span>#', $html, $store );
+			self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>[^<]+</h2>\s*<p class="cbuild-overview__line"><span class="cbuild-overview__figure">' . $waiting . '</span>#', $html, $store );
+			self::assertMatchesRegularExpression( '#data-tile="decks">\s*<h2>[^<]+</h2>\s*<p class="cbuild-overview__line"><span class="cbuild-overview__figure">' . self::DECKS . '</span>#', $html, $store );
 			self::assertSame( min( $waiting, OverviewScreen::SHOWN ), substr_count( $html, '<td>Deck to print</td>' ), $store . ': the table' );
 		}
 		$p95   = self::p95( $times );

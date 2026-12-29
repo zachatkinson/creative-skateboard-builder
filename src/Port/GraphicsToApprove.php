@@ -16,21 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * #391 (D-4065, D-4070): the flag a graphic's review sets and clears on its order, and the orders it lists, through
- * WooCommerce's orders with HPOS on or off.
+ * #391 (D-4065, D-4070): the orders the flag a graphic's review sets marks, as the Overview lists them, through
+ * WooCommerce's orders with HPOS on or off. The flag is written through `ApprovalMarks` (SRV-48).
  *
  * @since 1.14.0
  */
 interface GraphicsToApprove {
-
-	/**
-	 * Write the order's flag from its lines as they stand: set while a line waits for staff, cleared once none does.
-	 *
-	 * @since 1.14.0
-	 *
-	 * @param int $order The order's ID.
-	 */
-	public function mark( int $order ): void;
 
 	/**
 	 * How many placed orders wait for staff.

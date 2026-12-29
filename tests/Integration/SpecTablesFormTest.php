@@ -180,7 +180,7 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		self::assertSame( array( 'maker', 'sizes', 'parts', 'read' ), array_keys( $columns ) );
 		self::assertSame( 'Parts', $columns['parts']['short'], 'Parts using it, headed short (D-1000)' );
 		self::assertSame( 'Actions for %s', $list['menu'], "each row's menu, named by its chart (D-801)" );
-		self::assertSame( 'A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['empty'] );
+		self::assertSame( 'There are no charts yet. A chart gives trucks their axle width and deck range by size, so they are checked against each deck.', $list['empty'] );
 		self::assertSame( 'cbuild-chart-delete', $list['asks']['form'], "each Delete posts the page's own form (D-1826)" );
 
 		// With no script the server's table is the list, with the same columns and a way to delete each chart.

@@ -188,6 +188,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4172 · RowsField keeps turning a stored list's numbers into text · 2026-12-28](decisions/D-4172.md)
 - [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](decisions/D-4177.md)
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
+- [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](decisions/D-4195.md)
 
 ### Fit rules and pricing in the domain
 
@@ -209,6 +210,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](decisions/D-3967.md)
 - [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](decisions/D-4095.md)
 - [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](decisions/D-4117.md)
+- [D-4192 · The engine's warnings by slot live in BuildWarnings and CartWarnings, amending D-4095 · 2026-12-28](decisions/D-4192.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -325,6 +327,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3982 · The settings document's readers name its keys through `SettingsDocumentKeys` · 2026-12-21](decisions/D-3982.md)
 - [D-4148 · An origin folds the scheme's own port, in Support\Origin · 2026-12-23](decisions/D-4148.md)
 - [D-4170 · The Catalogue check's notice and Site Health keep their own words for a run that keeps no part out · 2026-12-28](decisions/D-4170.md)
+- [D-4181 · A refused write to the spec index throws · 2026-12-28](decisions/D-4181.md)
+- [D-4191 · The failed jobs are counted to 100 in all · 2026-12-28](decisions/D-4191.md)
 
 ### Kits and their settings
 
@@ -420,6 +424,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4014 · HOOKS.md lists every key of the builder's own forms, and a test holds it · 2026-12-21](decisions/D-4014.md)
 - [D-4057 · A deck page's shipping line is the shop's, and reads the graphic's lead from the public setting · 2026-12-22](decisions/D-4057.md)
 - [D-4174 · The build ability and the state route keep their own refusal order · 2026-12-28](decisions/D-4174.md)
+- [D-4183 · The abilities answer a failure they did not expect as the state route does · 2026-12-28](decisions/D-4183.md)
 
 ### The builder page
 
@@ -689,6 +694,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4101 · Each placed move, scale, turn or fit says where the graphic is, once · 2026-12-23](decisions/D-4101.md)
 - [D-4106 · A turned graphic's width is said as what it covers across the deck · 2026-12-23](decisions/D-4106.md)
 - [D-4108 · A stage too short for the page's text scrolls with the page and grows; the styles to 10,520 B · 2026-12-23](decisions/D-4108.md)
+- [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](decisions/D-4184.md)
+- [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](decisions/D-4186.md)
 
 ### Motion
 
@@ -815,6 +822,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4012 · The least size for a sharp print is the domain's, in `Domain\Graphic\PrintPixels` · 2026-12-21](decisions/D-4012.md)
 - [D-4030 · An upload made after Remove cancels the view Remove asked for · 2026-12-21](decisions/D-4030.md)
 - [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
+- [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](decisions/D-4187.md)
 
 ### Cart, checkout and orders
 
@@ -905,6 +913,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4040 · A refusal email says the rest of the order goes ahead only where a line not refused goes ahead · 2026-12-21](decisions/D-4040.md)
 - [D-4070 · An order with a graphic waiting for staff carries `_cbuild_graphic_to_approve`, set from its lines' reviews · 2026-12-22](decisions/D-4070.md)
 - [D-4077 · A complete that takes over the deck bought alone says so, in the cart's notices and the builder's status · 2026-12-22](decisions/D-4077.md)
+- [D-4188 · A build in the cart is priced again when it is checked again · 2026-12-28](decisions/D-4188.md)
+- [D-4189 · An email another mailer may send carries no picture of the shopper's graphic · 2026-12-28](decisions/D-4189.md)
 
 ### Saved builds and privacy
 
@@ -952,6 +962,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4145 · The setup list's hidden flag is listed in PRIVACY.md · 2026-12-23](decisions/D-4145.md)
 - [D-4151 · The saved build's export applies the currency's decimals through MinorUnits · 2026-12-23](decisions/D-4151.md)
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
+- [D-4179 · The eraser reads the session through the shop's own session handler · 2026-12-28](decisions/D-4179.md)
+- [D-4190 · A sign-in keeps the session's token while a graphic is left with it · 2026-12-28](decisions/D-4190.md)
 
 ### SEO and sharing
 
@@ -1125,6 +1137,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4081 · The graphic editor's controls keep their room from the first paint, held unseen until the builder is ready · 2026-12-22](decisions/D-4081.md)
 - [D-4121 · The builder's styles back at 10,512 B: the release audit's dead rules paid for W3 · 2026-12-23](decisions/D-4121.md)
 - [D-4146 · The Overview has a benchmark at 2,000 parts, with HPOS on and off and 1 and 25 orders waiting · 2026-12-23](decisions/D-4146.md)
+- [D-4180 · The orders list's Assembly column asks the kits' IDs once a request · 2026-12-28](decisions/D-4180.md)
 
 ### Compatibility, upgrades and uninstall
 
@@ -1211,6 +1224,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4173 · PartSpecs\Refusals, Capability::held() and Health::since() go in 1.15.0, not 1.14.0 · 2026-12-28](decisions/D-4173.md)
 - [D-4175 · A migration's seed keeps its values written out · 2026-12-28](decisions/D-4175.md)
 - [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](decisions/D-4176.md)
+- [D-4182 · Site Health says a stuck data update's last failure, which the log never held · 2026-12-28](decisions/D-4182.md)
+- [D-4185 · The step that marks the orders waiting for staff keeps paging by offset · 2026-12-28](decisions/D-4185.md)
 
 ### Tooling, CI and tests
 
@@ -1658,6 +1673,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4153 · The board-for export is read past a full page of orders · 2026-12-23](decisions/D-4153.md)
 - [D-4154 · The Overview's tiles are read with something in each · 2026-12-23](decisions/D-4154.md)
 - [D-4164 · One helper writes the build's inline files in the unit suite, BuildsInline · 2026-12-23](decisions/D-4164.md)
+- [D-4194 · Wave B2b's Infection reds: seven calls into WordPress left out, the rest killed or taken away · 2026-12-28](decisions/D-4194.md)
+- [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](decisions/D-4196.md)
+- [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](decisions/D-4197.md)
 
 ### Releases and the repository
 
@@ -2512,6 +2530,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18](decisions/D-3732.md)
 - [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](decisions/D-3901.md)
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](decisions/D-4064.md)
+- [D-4193 · The real trigger for Mismatch's item and OrderedPick's slot and item: 2.0.0 · 2026-12-28](decisions/D-4193.md)
 
 ## Numbers not given
 
@@ -2721,4 +2740,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4127 to D-4139
 - D-4167 to D-4169
-- D-4179 to D-4189
+- D-4198 to D-4209

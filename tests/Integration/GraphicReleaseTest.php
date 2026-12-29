@@ -122,7 +122,8 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		// One moment for the whole test (the 1.13.0 audit's TST-10): the completion and the purge read the same now, so
 		// the margin is a second, not a minute a slow runner had to finish inside.
 		self::assertSame( 0, $this->purge( $now + 90 * self::DAY - 1 ), 'kept ninety days after the second is completed, to the second' );
-		self::assertSame( 1, $this->purge( $now + 91 * self::DAY ) );
+		// To the second on both sides (TINT-14): a 91 day keep would pass a purge a day later.
+		self::assertSame( 1, $this->purge( $now + 90 * self::DAY ), 'gone at ninety days' );
 	}
 
 	// The whole pass's ALL-E13 (D-2838): a hold read the list of orders, changed it and wrote it with nothing between,
@@ -165,6 +166,33 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		self::assertSame( array( $first->get_id() ), $this->meta()['orders'] ?? null );
 		self::assertCount( 1, $logger->lines );
 		self::assertSame( 9003, $logger->lines[0]['context']['order'] ?? null );
+	}
+
+	// ROT-S-8: a release whose meta was written and whose post's parent was refused was tried again; the order was gone
+	// from the list, so the try changed nothing and counted as done, and the parent still named the order, which kept the
+	// graphic out of the count of those no order holds.
+	public function test_a_release_whose_parent_was_refused_once_brings_the_parent_into_line_on_the_next_try(): void {
+		$order  = $this->ordered();
+		$post   = $this->post();
+		$refused = 0;
+		$refuse  = static function ( bool $empty, array $data ) use ( $post, &$refused ): bool {
+			if ( 0 === $refused && $post === (int) ( $data['ID'] ?? 0 ) ) {
+				++$refused;
+				return true;
+			}
+			return $empty;
+		};
+		self::assertSame( $order->get_id(), (int) get_post_field( 'post_parent', $post ) );
+		add_filter( 'wp_insert_post_empty_content', $refuse, 10, 2 );
+		try {
+			$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->release( self::TOKEN, $order->get_id(), new \DateTimeImmutable( '@' . $this->now() ) );
+		} finally {
+			remove_filter( 'wp_insert_post_empty_content', $refuse );
+		}
+		self::assertSame( 1, $refused, 'the first write of the parent was refused' );
+		self::assertSame( array(), $this->meta()['orders'] ?? null );
+		clean_post_cache( $post );
+		self::assertSame( 0, (int) get_post_field( 'post_parent', $post ), 'no order is its parent' );
 	}
 
 	public function test_an_order_let_go_after_another_was_completed_keeps_it_the_unordered_days_from_then(): void {

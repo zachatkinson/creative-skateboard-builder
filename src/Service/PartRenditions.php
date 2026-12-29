@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Renditions;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
+use CreativeBranding\SkateboardBuilder\Port\EveryKit;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\LayerImages;
 use CreativeBranding\SkateboardBuilder\Port\LayerRenditions;
@@ -124,7 +125,7 @@ final class PartRenditions {
 	 * @return list<Kit>
 	 */
 	private function kitsAll(): array {
-		return array_column( $this->kits->all(), 'kit' );
+		return EveryKit::of( $this->kits );
 	}
 
 	/**

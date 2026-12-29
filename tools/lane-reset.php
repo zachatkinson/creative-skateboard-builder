@@ -46,11 +46,13 @@ if ( ! function_exists( 'cbuild_lane_reset' ) ) {
 			'graphic_no_folder',
 			'graphic_no_space',
 			'graphic_not_deleted',
+			'graphic_not_given',
 			'graphic_not_recorded',
 			'graphic_not_saved',
 			'graphic_site_full',
 			'graphic_view_not_saved',
 			'graphic_view_resize',
+			'picture_not_touched',
 		);
 	}
 

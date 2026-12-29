@@ -143,7 +143,7 @@ final class RunnerSpeed {
 
 	/**
 	 * A line for the run's log: the work's slowest time here so far and on the Mac, and the limit it gives. It times
-	 * nothing new.
+	 * the work only where nothing has timed it yet (`took()`), as a run's first line does (TINT-40).
 	 *
 	 * @param float $budget The budget, in milliseconds.
 	 */

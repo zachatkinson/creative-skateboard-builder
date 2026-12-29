@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Abilities;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Admin\Check\FindingRecord;
 use CreativeBranding\SkateboardBuilder\Hookable;
+use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -40,9 +41,11 @@ final class CatalogueCheckAbility implements Hookable {
 	 *
 	 * @since 0.3.0
 	 *
-	 * @param Closure(): CatalogueCheck $check Builds the check, when the ability is run.
+	 * @param Closure(): CatalogueCheck $check  Builds the check, when the ability is run.
+	 * @param (Closure(): Logger)|null  $logger Builds the plugin's log, for a failure the check did not expect (1.14.0,
+	 *                                          ROT-A-301); none in a copy an earlier release's container built.
 	 */
-	public function __construct( private Closure $check ) {}
+	public function __construct( private Closure $check, private ?Closure $logger = null ) {}
 
 	/**
 	 * Attach hooks.
@@ -67,7 +70,7 @@ final class CatalogueCheckAbility implements Hookable {
 				'description'         => __( 'Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing.', 'creative-skateboard-builder' ),
 				'category'            => AbilityCategory::NAME,
 				'permission_callback' => array( self::class, 'allowed' ),
-				'execute_callback'    => array( $this, 'run' ),
+				'execute_callback'    => AbilityGuard::around( array( $this, 'run' ), $this->logger ),
 				'output_schema'       => self::outputSchema(),
 				'meta'                => array(
 					'annotations'  => array(

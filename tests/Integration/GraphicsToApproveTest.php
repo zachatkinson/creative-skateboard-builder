@@ -9,15 +9,20 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
+use CreativeBranding\SkateboardBuilder\Adapter\WooGraphicReviews;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\Links;
 use CreativeBranding\SkateboardBuilder\Admin\Overview\ListViews;
 use CreativeBranding\SkateboardBuilder\Admin\OverviewScreen;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ToApprove;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ToApproveMigration;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
+use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
 use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\MarkedOrders;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
@@ -41,6 +46,17 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 		return (string) $found->get_meta( ToApproveKeys::META );
 	}
 
+	/**
+	 * The order's line loses its review, so the flag is one no line bears out, and the flag alone is counted.
+	 */
+	private function unborne(): void {
+		$item = $this->order->get_item( $this->item );
+		self::assertNotFalse( $item );
+		$item->delete_meta_data( GraphicLineKeys::REVIEW );
+		$item->save();
+		self::assertSame( 1, $this->port()->count(), 'the flag alone is counted' );
+	}
+
 	private function port(): GraphicsToApprove {
 		return $this->service( GraphicsToApprove::class );
 	}
@@ -61,6 +77,18 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 		self::assertSame( '', self::flag( $this->order->get_id() ) );
 		self::assertSame( 0, $this->port()->count() );
 		self::assertSame( array(), $this->port()->orders( 20 ) );
+	}
+
+	// The 1.14.0 diff audit's A-10: the reviews wrote the flag through a writer they built; they write it through the
+	// port the container gives them, and test_approval_clears_the_flag shows the container gives it.
+	public function test_a_decision_writes_the_flag_through_the_port_it_is_given(): void {
+		$item = $this->order->get_item( $this->item );
+		self::assertNotFalse( $item );
+		$review = Review::read( ReviewMeta::of( $item ) );
+		self::assertNotNull( $review );
+		$spy = new MarkedOrders();
+		( new WooGraphicReviews() )->withApprove( static fn(): ApprovalMarks => $spy )->decide( $this->order->get_id(), $this->item, $review );
+		self::assertSame( array( $this->order->get_id() ), $spy->marked );
 	}
 
 	public function test_refusal_clears_the_flag(): void {
@@ -88,15 +116,22 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 	}
 
 	public function test_a_flag_no_line_bears_out_is_cleared_as_the_list_is_read(): void {
-		$id   = $this->order->get_id();
-		$item = $this->order->get_item( $this->item );
-		self::assertNotFalse( $item );
-		$item->delete_meta_data( GraphicLineKeys::REVIEW );
-		$item->save();
-		self::assertSame( 1, $this->port()->count(), 'the flag alone is counted' );
+		$id = $this->order->get_id();
+		$this->unborne();
 		self::assertSame( array(), $this->port()->orders( 20 ) );
 		self::assertSame( '', self::flag( $id ), 'and cleared' );
 		self::assertSame( 0, $this->port()->count() );
+	}
+
+	// The 1.14.0 diff audit's A-9: the Overview read the count before the list cleared a flag no line bears out, so its
+	// tile said 1 above a table that said none, on the load that cleared it.
+	public function test_the_overview_counts_after_the_list_clears_a_flag_no_line_bears_out(): void {
+		$this->unborne();
+		ob_start();
+		$this->service( OverviewScreen::class )->render();
+		$html = (string) ob_get_clean();
+		self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>Graphics to approve</h2>\s*<p class="cbuild-overview__line"><span class="cbuild-overview__figure">0</span> orders wait#', $html );
+		self::assertStringContainsString( 'No graphic is waiting.', $html );
 	}
 
 	public function test_the_update_marks_an_order_placed_before_it_and_run_again_writes_nothing(): void {
@@ -148,7 +183,7 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 		ob_start();
 		$page->render();
 		$html = (string) ob_get_clean();
-		self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>Graphics to approve</h2>\s*<span class="cbuild-overview__figure">1</span>\s*<p class="cbuild-overview__line">order waits for your review</p>#', $html );
+		self::assertMatchesRegularExpression( '#data-tile="graphics">\s*<h2>Graphics to approve</h2>\s*<p class="cbuild-overview__line"><span class="cbuild-overview__figure">1</span> order waits for your review</p>#', $html );
 		self::assertStringContainsString( '<a href="' . esc_url( $this->order->get_edit_order_url() ) . '">', $html );
 		self::assertStringContainsString( 'Order #' . $this->order->get_order_number(), $html );
 		self::assertStringContainsString( '<td>Deck to print</td>', $html );

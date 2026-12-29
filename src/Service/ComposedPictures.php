@@ -242,7 +242,7 @@ final class ComposedPictures {
 	 * @param State $state The state answered.
 	 */
 	public function offered( State $state ): void {
-		if ( State::REVIEW !== $state->step || ! $state->ready() || array() !== $state->refused ) {
+		if ( State::REVIEW !== $state->step || ! DrawnState::is( $state ) ) {
 			return;
 		}
 		$counted = $state->counted();
@@ -312,8 +312,8 @@ final class ComposedPictures {
 	 *
 	 * @since 0.7.0
 	 * @since 1.7.0 This release's pages ask `wanted()` (C-104).
-	 * @api 1.6.0's classes call it (`tests/Fixtures/previous-release/members.json`), and a request that began on 1.6.0
-	 *      still runs them (D-208, D-1445).
+	 * @api 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), and a
+	 *      request that began on 1.13.0 may still run its callers (D-208, D-1445).
 	 *
 	 * @param int                $kit     The kit product's ID.
 	 * @param array<string, int> $picks   The part's ID for each slot filled.
@@ -357,8 +357,8 @@ final class ComposedPictures {
 	 */
 	private function found( Composition $composition ): ?string {
 		$url = $this->files->url( $composition->name() );
-		if ( null !== $url ) {
-			$this->files->used( $composition->name(), $this->clock->now()->getTimestamp() );
+		if ( null !== $url && ! $this->files->used( $composition->name(), $this->clock->now()->getTimestamp() ) ) {
+			$this->logger->hourly( 'picture_not_touched', Logger::WARNING, 'A build\'s picture could not be marked as shown, so the daily pruning may delete it while it is in use, and it is drawn again when next asked. Its file may belong to another user of the server.' );
 		}
 		return $url;
 	}

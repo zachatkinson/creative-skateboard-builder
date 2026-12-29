@@ -63,7 +63,11 @@ final class PicturesVerdict {
 			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot compose pictures on this server', 'creative-skateboard-builder' ), __( 'PHP has neither GD nor Imagick able to read PNG and WebP and write WebP and JPEG, so carts and share cards show the deck\'s photo instead of the built board. The page\'s own picture is not affected. Your host can turn on GD or Imagick with WebP.', 'creative-skateboard-builder' ), '' );
 		}
 		if ( ComposedPictures::HEALTH_UNWRITABLE === $verdict['code'] ) {
-			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make wp-content/uploads writable by the web server.', 'creative-skateboard-builder' ), '' );
+			// The site's own uploads folder, which a host may have moved from wp-content/uploads (the rotation read's ROT-A-502).
+			$folder = wp_upload_dir( null, false )['basedir'];
+			/* translators: %s: the uploads folder's path on the server, such as /var/www/wp-content/uploads. */
+			$says = sprintf( __( 'The uploads folder cannot be written, so carts and share cards show the deck\'s photo instead of the built board. Your host can make %s writable by the web server.', 'creative-skateboard-builder' ), $folder );
+			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder cannot save composed pictures', 'creative-skateboard-builder' ), $says, '' );
 		}
 		if ( PictureHealth::FAILED === $verdict['code'] ) {
 			return HealthResult::of( SiteHealth::TEST_PICTURES, $verdict['status'], __( 'The skateboard builder could not draw a picture', 'creative-skateboard-builder' ), sprintf( /* translators: %s: the log's source, creative-skateboard-builder. */ __( 'The last composed picture could not be drawn, so its cart and share card show the deck\'s photo instead of the built board. WooCommerce > Status > Logs has the reason, under %s. This clears once a picture is drawn.', 'creative-skateboard-builder' ), Options::LOG_SOURCE ), '' );

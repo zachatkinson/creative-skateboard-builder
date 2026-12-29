@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use CreativeBranding\SkateboardBuilder\Rest\PlacementRoute;
 use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
-use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use WP_REST_Response;
 
 /**
@@ -38,8 +37,7 @@ trait SendsPlacements {
 	}
 
 	public function tear_down(): void {
-		WC()->session->set( GraphicKeys::SESSION, null );
-		WC()->session->set( GraphicKeys::PLACED, null );
+		self::forgetVisitor();
 		parent::tear_down();
 	}
 

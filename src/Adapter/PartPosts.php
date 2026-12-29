@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Support\PartTypes;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WP_Post;
@@ -34,7 +35,7 @@ final class PartPosts {
 	 * @return array<int, WP_Post>
 	 */
 	public static function of( array $ids ): array {
-		$ids = array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
+		$ids = DistinctIds::of( $ids );
 		if ( array() === $ids ) {
 			return array();
 		}

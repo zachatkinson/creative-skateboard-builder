@@ -33,6 +33,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php wp_print_styles( $handle ); ?>
 </head>
 <body class="cbuild-tickets">
+<?php // Its heading, its tools and its tickets in one landmark, so nothing on the page is outside one (ROT-A-401). ?>
+<main>
 	<div class="cbuild-tickets__tools">
 		<h1><?php esc_html_e( 'Assembly tickets', 'creative-skateboard-builder' ); ?></h1>
 		<p>
@@ -68,7 +70,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</p>
 		<?php endif; ?>
 	</div>
-	<main>
 		<?php foreach ( $pages as $cbuild_page ) : ?>
 			<?php $cbuild_build = $cbuild_page['build']; ?>
 			<article class="cbuild-ticket" aria-labelledby="<?php echo esc_attr( $cbuild_page['id'] ); ?>">

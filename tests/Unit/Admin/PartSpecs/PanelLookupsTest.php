@@ -75,6 +75,33 @@ final class PanelLookupsTest extends TestCase {
 		self::assertSame( 1, $this->kits->read );
 	}
 
+	// SRV-28: kits that answer one part at a time are asked of the part alone, and its product is not read for siblings
+	// none of them would be asked about.
+	public function test_kits_that_answer_a_part_at_a_time_read_no_product_for_its_siblings(): void {
+		$kit = KitDocuments::kit( presets: array( 'schema_version' => 1, 'presets' => array() ) );
+		$this->kits->add( 9, $kit, array() );
+		$this->kits->slotsOf[7] = array( 'deck' );
+		$read                   = new \ArrayObject();
+		$GLOBALS['cbuild_test_wc_products'] = new class( $read ) implements \ArrayAccess {
+			public function __construct( private \ArrayObject $read ) {}
+			public function offsetExists( mixed $offset ): bool {
+				$this->read->append( $offset );
+				return false;
+			}
+			public function offsetGet( mixed $offset ): mixed {
+				return null;
+			}
+			public function offsetSet( mixed $offset, mixed $value ): void {}
+			public function offsetUnset( mixed $offset ): void {}
+		};
+		try {
+			self::assertSame( array( 'deck' ), $this->lookups()->slots( 7 ) );
+			self::assertSame( array(), $read->getArrayCopy() );
+		} finally {
+			unset( $GLOBALS['cbuild_test_wc_products'] );
+		}
+	}
+
 	// The 1.11.0 audit's ALL-A-7 (D-3315): one draw asks for a part's slots about five times; the kits are asked once
 	// a part until a save.
 	public function test_a_parts_slots_are_asked_once_until_a_save(): void {

@@ -9,8 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -29,6 +31,29 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.10.0
  */
 final class WooGraphicReviews implements GraphicReviews {
+
+	/**
+	 * Writes the order's flag, from 1.14.0, given by the container's additions (D-208) in place of built here (the
+	 * 1.14.0 diff audit's A-10); null where 1.13.0's container, which binds no such port, built this during the update's
+	 * own request. Then a decision leaves the flag as it was, and the Overview's read of the list clears one no line
+	 * bears out.
+	 *
+	 * @var (Closure(): ApprovalMarks)|null
+	 */
+	private ?Closure $approve = null;
+
+	/**
+	 * These reviews, with what writes an order's flag. Called by the container's additions (D-208).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param Closure(): ApprovalMarks $approve Writes the order's flag, asked only as a decision is written.
+	 */
+	public function withApprove( Closure $approve ): self {
+		$reviews          = clone $this;
+		$reviews->approve = $approve;
+		return $reviews;
+	}
 
 	/**
 	 * {@inheritDoc}
@@ -74,7 +99,9 @@ final class WooGraphicReviews implements GraphicReviews {
 			$line->save();
 			// From 1.14.0 the order's flag follows its lines, so the Overview and the Orders list read the decision (#391,
 			// D-4070): every decision, staff's approval and refusal alike, is written here.
-			( new WooGraphicsToApprove() )->mark( $order );
+			if ( null !== $this->approve ) {
+				( $this->approve )()->mark( $order );
+			}
 		}
 	}
 

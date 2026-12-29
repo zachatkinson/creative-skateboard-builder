@@ -14,14 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * #391 (D-4065, D-4071): the reads the Overview's checklist and tiles need that no other port answers.
+ * #391 (D-4065, D-4071): the reads the Overview's checklist and tiles need that no other port answers; the Products
+ * list's view and the settings' card of kits that differ read them too.
  *
  * @since 1.14.0
  */
 interface ShopStanding {
 
 	/**
-	 * How many decks, in any status but the bin, have Takes your own graphic ticked.
+	 * How many decks, in any status but the bin, have Takes your own graphic ticked. Asked by the Overview's tile, and
+	 * by the Products list on each load for its view's count, as WordPress counts its own views on each load (the
+	 * 1.14.0 diff audit's A-11).
 	 *
 	 * @since 1.14.0
 	 */

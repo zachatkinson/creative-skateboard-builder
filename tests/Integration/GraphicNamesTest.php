@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Support\GraphicNameKey;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\DeckOrder;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DiedWith;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicKit;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicRetention;
@@ -506,6 +507,13 @@ final class GraphicNamesTest extends IntegrationTestCase {
 			self::assertSame( '403 Sorry, you are not allowed to change the key shoppers\' graphics are named by.', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ), 'a customer' );
 			wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
 			self::assertSame( '403 This form has expired. Go back to Site Health and try again.', $this->adopted( 'stale' ), 'a stale nonce' );
+			// It says to go back to Site Health, and gives the link (the rotation read's ROT-A-503).
+			$_POST = array(
+				'action'   => NameKeyAction::ADOPT,
+				'_wpnonce' => 'stale',
+			);
+			self::assertTrue( DiedWith::args( fn() => $this->service( NameKeyAction::class )->adopt() )['back_link'] ?? null );
+			$_POST = array();
 			self::assertSame( GraphicStem::mark( $was ), (string) file_get_contents( $mark ), 'neither changes the mark' );
 			self::assertStringEndsWith( 'site-health.php', $this->adopted( wp_create_nonce( NameKeyAction::ADOPT ) ) );
 			self::assertSame( GraphicStem::mark( $new ), (string) file_get_contents( $mark ) );

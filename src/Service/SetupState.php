@@ -57,7 +57,7 @@ final class SetupState {
 		if ( null === $this->facts ) {
 			$kits        = $this->kits->ids();
 			$last        = $this->runs->last();
-			$codes       = array_map( static fn( array $finding ): mixed => $finding['code'] ?? null, $last['findings'] ?? array() );
+			$codes       = array_map( KeptFindingCode::of( ... ), $last['findings'] ?? array() );
 			$this->facts = new SetupFacts(
 				array() !== $kits,
 				null !== $last,
@@ -78,7 +78,7 @@ final class SetupState {
 	 * @since 1.14.0
 	 */
 	public function done(): bool {
-		return count( SetupStep::cases() ) === SetupStep::count( $this->facts() );
+		return SetupStep::all( $this->facts() );
 	}
 
 	/**

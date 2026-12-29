@@ -69,15 +69,18 @@
 	list-style: none;
 }
 
+/* A tile's number, drawn large on its own line inside the sentence that says it (A-12). */
 .cbuild-overview__figure {
 	display: block;
 	margin-block: 4px;
+	color: var(--wpds-color-foreground-content-neutral, #1e1e1e);
 	font-size: 2rem;
 	font-weight: 600;
 	line-height: 1.2;
 }
 
-.cbuild-overview__line {
+.cbuild-overview__line,
+.cbuild-overview__note {
 	margin: 0 0 8px;
 	color: var(--wpds-color-foreground-content-neutral-weak, #707070);
 }

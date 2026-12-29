@@ -70,6 +70,6 @@ final class KitLineData {
 			return $entries;
 		}
 		// What the engine warns of, as the step and the review say it (#410, D-4095).
-		return array_merge( $entries, KitLineFits::of( $build, $kit, $this->address, ( $this->builds )()->of( $build ) ) );
+		return array_merge( $entries, KitLineFits::of( $build, $kit, $this->address, $name, ( $this->builds )()->of( $build ) ) );
 	}
 }

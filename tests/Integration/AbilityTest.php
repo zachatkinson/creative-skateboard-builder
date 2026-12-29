@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\CatalogueCheck;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\AbilityAssertions;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\LogCollector;
 use WP_Error;
 use WP_REST_Request;
 
@@ -125,6 +126,28 @@ final class AbilityTest extends IntegrationTestCase {
 		self::assertSame( CatalogueCheckAbility::MOST + 1, $answer['count'] );
 		self::assertCount( CatalogueCheckAbility::MOST, $answer['findings'] );
 		self::assertSame( CheckScreen::SHOWN, CatalogueCheckAbility::MOST, 'as many as the screen lists' );
+	}
+
+	// The 1.14.0 rotation read's ROT-A-301: a throw inside the check reached WordPress's own catch, which answers with
+	// its message, and the plugin logged nothing. It answers `cbuild_unavailable` and logs the class once.
+	public function test_a_failure_the_check_did_not_expect_is_answered_unavailable_and_logged(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'shop_manager' ) ) );
+		$broken = static function (): never {
+			throw new \RuntimeException( 'internal detail' );
+		};
+		add_action( 'pre_get_posts', $broken );
+		LogCollector::$lines = array();
+		try {
+			$answer = wp_get_ability( CatalogueCheckAbility::NAME )?->execute();
+		} finally {
+			remove_action( 'pre_get_posts', $broken );
+		}
+		self::assertInstanceOf( WP_Error::class, $answer );
+		self::assertSame( 'cbuild_unavailable', $answer->get_error_code() );
+		self::assertStringNotContainsString( 'internal detail', $answer->get_error_message() );
+		$logged = array_values( array_filter( LogCollector::$lines, static fn( string $line ): bool => str_starts_with( $line, 'An ability could not answer.' ) ) );
+		self::assertCount( 1, $logged );
+		self::assertStringNotContainsString( 'internal detail', $logged[0] );
 	}
 
 	public function test_over_rest_the_ability_runs_for_a_manager_and_is_refused_to_anyone_else(): void {

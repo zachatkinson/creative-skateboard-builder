@@ -36,6 +36,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsCarted;
 use CreativeBranding\SkateboardBuilder\Port\GraphicSessions;
 use CreativeBranding\SkateboardBuilder\Port\GraphicHandover;
+use CreativeBranding\SkateboardBuilder\Port\GraphicsLeft;
 use CreativeBranding\SkateboardBuilder\Port\OldGraphicFiles;
 use CreativeBranding\SkateboardBuilder\Port\UnreadGraphic;
 use DateTimeImmutable;
@@ -44,7 +45,7 @@ use DateTimeImmutable;
  * Every graphic port in one object, so a test reads one state: the records by token, the files by name, the header
  * and the saved size the image editor answers, who is asking, the orders' completion and the settings.
  */
-final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted, GraphicSessions, GraphicHandover, OldGraphicFiles {
+final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, GraphicFiles, GraphicPrints, GraphicStems, GraphicImages, GraphicOwners, GraphicOrders, GraphicOrderEnds, GraphicTerms, GraphicDecks, GraphicsUsed, GraphicsCarted, GraphicSessions, GraphicHandover, GraphicsLeft, OldGraphicFiles {
 
 	/**
 	 * Whether a deck takes a graphic or one is stored (D-2770).
@@ -103,15 +104,26 @@ final class InMemoryGraphics implements GraphicStore, GraphicRecordNames, Graphi
 	 * @param string $from The owner's key they have now.
 	 * @param string $to   The owner's key they go to.
 	 */
+	/**
+	 * The tokens of the graphics the site will not give another owner, as a refused wp_update_post() leaves them.
+	 *
+	 * @var list<string>
+	 */
+	public array $ungivable = array();
+
 	public function give( string $from, string $to ): int {
 		$given = 0;
 		foreach ( $this->records as $token => $graphic ) {
-			if ( $from === $graphic->owner && $from !== $to ) {
+			if ( $from === $graphic->owner && $from !== $to && ! in_array( (string) $token, $this->ungivable, true ) ) {
 				$this->records[ $token ] = new Graphic( $graphic->token, $to, $graphic->type, $graphic->width, $graphic->height, $graphic->bytes, $graphic->uploaded, $graphic->order, $graphic->orders, $graphic->released );
 				++$given;
 			}
 		}
 		return $given;
+	}
+
+	public function left( string $owner ): int {
+		return count( array_filter( $this->records, static fn( Graphic $graphic ): bool => $owner === $graphic->owner ) );
 	}
 
 	/**

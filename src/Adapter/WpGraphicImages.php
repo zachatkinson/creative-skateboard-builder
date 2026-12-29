@@ -55,6 +55,11 @@ final class WpGraphicImages implements GraphicImages {
 	);
 
 	/**
+	 * What the shop's log says when a graphic is kept without its display copy, its `why` the resize or the save.
+	 */
+	private const string NO_VIEW = 'A shopper\'s graphic was kept without its display copy.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.9.0
@@ -169,7 +174,7 @@ final class WpGraphicImages implements GraphicImages {
 	 */
 	private function view( WP_Image_Editor $editor, array $views ): void {
 		if ( ! DisplayCopy::fitted( $editor, GraphicFile::VIEW_SIDE ) ) {
-			$this->logger->hourly( 'graphic_view_resize', Logger::WARNING, 'A shopper\'s graphic was kept without its display copy.', array( 'why' => 'resize' ) );
+			$this->logger->hourly( 'graphic_view_resize', Logger::WARNING, self::NO_VIEW, array( 'why' => 'resize' ) );
 			return;
 		}
 		foreach ( $views as $mime => $path ) {
@@ -182,6 +187,6 @@ final class WpGraphicImages implements GraphicImages {
 			}
 			wp_delete_file( $path );
 		}
-		$this->logger->hourly( 'graphic_view_not_saved', Logger::WARNING, 'A shopper\'s graphic was kept without its display copy.', array( 'why' => 'save' ) );
+		$this->logger->hourly( 'graphic_view_not_saved', Logger::WARNING, self::NO_VIEW, array( 'why' => 'save' ) );
 	}
 }

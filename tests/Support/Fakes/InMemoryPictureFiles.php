@@ -29,6 +29,12 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	}
 
 	/**
+	 * What each picture drawn weighs, added to `$bytes` once they are counted, as the adapter adds each file's size
+	 * (TINT-33).
+	 */
+	public int $each = 40000;
+
+	/**
 	 * What was drawn, by name.
 	 *
 	 * @var array<string, Composition>
@@ -51,6 +57,11 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	public ?string $refuse = null;
 
 	/**
+	 * Whether the host refuses to touch a picture's file, as for one another user of the server owns.
+	 */
+	public bool $untouchable = false;
+
+	/**
 	 * The calls to draw() and prune(), in order.
 	 *
 	 * @var list<string>
@@ -60,16 +71,20 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	public function draw( Composition $composition ): ?string {
 		++$this->asked;
 		$this->order[] = 'draw';
-		if ( null === $this->library ) {
-			return self::NO_LIBRARY;
-		}
+		// Nothing to draw is said first, as `WpPictureFiles::draw()` says it (TINT-33).
 		if ( $composition->isEmpty() ) {
 			return self::EMPTY;
+		}
+		if ( null === $this->library ) {
+			return self::NO_LIBRARY;
 		}
 		if ( null !== $this->refuse ) {
 			return $this->refuse;
 		}
 		$this->drawn[ $composition->name() ] = $composition;
+		if ( null !== $this->bytes ) {
+			$this->bytes += $this->each;
+		}
 		return null;
 	}
 
@@ -100,8 +115,9 @@ final class InMemoryPictureFiles implements PictureFiles, PictureFailure, Pictur
 	 */
 	public bool $writable = true;
 
-	public function used( string $name, int $now ): void {
+	public function used( string $name, int $now ): bool {
 		$this->used[ $name ] = $now;
+		return ! $this->untouchable;
 	}
 
 	public function prune( int $before, int $mostBytes ): int {

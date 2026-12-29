@@ -136,6 +136,21 @@ final class GraphicMailPartTest extends IntegrationTestCase {
 		self::assertSame( GraphicType::Png->value, $second[0][4] );
 	}
 
+	// ROT-S-14: the part is added on phpmailer_init alone. A mailer that answers pre_wp_mail, or a wp_mail() of its own,
+	// never fires it, so the email carried a bare part name as a broken image. Such an email carries no picture of it.
+	public function test_an_email_another_mailer_may_send_carries_no_picture_of_the_graphic(): void {
+		$token = $this->webp( GraphicType::Png, 425, 1600 );
+		$mail  = $this->service( GraphicMail::class );
+		$other = static fn( mixed $sent ): mixed => $sent;
+		add_filter( 'pre_wp_mail', $other );
+		try {
+			self::assertNull( $mail->img( $token, 'Your graphic', 'cbuild-email-graphic', 300 ) );
+		} finally {
+			remove_filter( 'pre_wp_mail', $other );
+		}
+		self::assertIsString( $mail->img( $token, 'Your graphic', 'cbuild-email-graphic', 300 ), 'core\'s mailer sends it: carried' );
+	}
+
 	public function test_a_display_copy_already_in_the_graphics_own_type_is_carried_as_it_is(): void {
 		$token = self::TOKENS[ GraphicType::Png->value ];
 		$this->service( GraphicStore::class )->add( new Graphic( $token, GraphicOwner::session( str_repeat( '0', 32 ) )->key, GraphicType::Png, 60, 220, 1000, new DateTimeImmutable( '2026-12-14 12:00:00', new DateTimeZone( 'UTC' ) ), 0 ) );

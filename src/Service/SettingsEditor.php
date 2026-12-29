@@ -368,7 +368,7 @@ final class SettingsEditor {
 		return array(
 			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, SettingsFields::DISCOUNT ), $separator ),
 			BuildTerms::COUPONS      => SentFields::text( $sent, SettingsFields::COUPONS ),
-			RouteTerms::RATE         => 1 === preg_match( '/\A\d{1,' . strlen( (string) RouteTerms::RATE_MAX ) . '}\z/', $rate ) ? (int) $rate : null,
+			RouteTerms::RATE         => TypedDigits::are( $rate, strlen( (string) RouteTerms::RATE_MAX ) ) ? (int) $rate : null,
 			RouteTerms::PROXY        => SentFields::text( $sent, SettingsFields::HEADER ),
 			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,

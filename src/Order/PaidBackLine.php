@@ -51,9 +51,9 @@ final class PaidBackLine {
 	 */
 	public static function dayOf( WC_Order $order, OrderedBuild $build ): string {
 		foreach ( $order->get_items() as $item ) {
-			$paid = self::of( $item );
-			if ( null !== $paid && Cast::str( $item->get_meta( Options::ORDER_BUILD ) ) === $build->id ) {
-				return ShopDate::of( $paid->at );
+			$day = Cast::str( $item->get_meta( Options::ORDER_BUILD ) ) === $build->id ? self::day( $item ) : '';
+			if ( '' !== $day ) {
+				return $day;
 			}
 		}
 		return '';

@@ -9,7 +9,7 @@
  * @var string                                                                                   $done    How many steps are done, in words.
  * @var bool                                                                                     $shows   Whether the list is shown.
  * @var bool                                                                                     $left    Whether the shop hid the list with a step left.
- * @var list<array{id: string, title: string, figure: string, line: string, link: string, action: string}> $tiles The four tiles.
+ * @var list<array{id: string, title: string, figure: string, line: string, note: string, link: string, action: string}> $tiles The four tiles.
  * @var list<array{number: string, edit: string, decks: string, placed: string}>                 $waiting The graphics to approve, the oldest first.
  * @var string                                                                                   $more    The link's words to every order with one, or ''.
  * @var string                                                                                   $orders  The Orders list's view of them.
@@ -73,8 +73,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php foreach ( $tiles as $cbuild_tile ) : ?>
 				<li class="cbuild-overview__box" data-tile="<?php echo esc_attr( $cbuild_tile['id'] ); ?>">
 					<h2><?php echo esc_html( $cbuild_tile['title'] ); ?></h2>
-					<span class="cbuild-overview__figure"><?php echo esc_html( $cbuild_tile['figure'] ); ?></span>
-					<p class="cbuild-overview__line"><?php echo esc_html( $cbuild_tile['line'] ); ?></p>
+					<p class="cbuild-overview__line"><?php echo \CreativeBranding\SkateboardBuilder\Admin\Overview\Tiles::line( $cbuild_tile ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Tiles::line() escapes its words and its number. ?></p>
+					<?php if ( '' !== $cbuild_tile['note'] ) : ?>
+						<p class="cbuild-overview__note"><?php echo esc_html( $cbuild_tile['note'] ); ?></p>
+					<?php endif; ?>
 					<a class="cbuild-overview__link" href="<?php echo esc_url( $cbuild_tile['link'] ); ?>"><?php echo esc_html( $cbuild_tile['action'] ); ?></a>
 				</li>
 			<?php endforeach; ?>

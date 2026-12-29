@@ -26,6 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WooGraphicsUsed implements GraphicsUsed {
 
 	/**
+	 * The answer, once read: Site Health's checks and the settings' cards each ask in one request (the lane audit's
+	 * minor 8, D-2746). The container builds one adapter a request.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $used = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @since 1.10.0
@@ -33,14 +41,6 @@ final class WooGraphicsUsed implements GraphicsUsed {
 	 * @param GraphicStore $store The graphics, read through their one query (`GraphicPosts`).
 	 */
 	public function __construct( private GraphicStore $store ) {}
-
-	/**
-	 * The answer, once read: Site Health's checks and the settings' cards each ask in one request (the lane audit's
-	 * minor 8, D-2746). The container builds one adapter a request.
-	 *
-	 * @var bool|null
-	 */
-	private ?bool $used = null;
 
 	/**
 	 * {@inheritDoc}

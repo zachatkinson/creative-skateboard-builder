@@ -132,12 +132,12 @@ final class FakeQueue implements Queue {
 	}
 
 	/**
-	 * Whether pending.
+	 * Whether pending or running, as the port says and `as_has_scheduled_action()` counts (TINT-26).
 	 *
 	 * @param string $hook Hook.
 	 */
 	public function isPending( string $hook ): bool {
-		return isset( $this->pending[ $hook ] );
+		return isset( $this->pending[ $hook ] ) || isset( $this->running[ $hook ] );
 	}
 
 	/**

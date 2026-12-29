@@ -142,7 +142,15 @@ final class TicketPage {
 		}
 		$nonce = Queried::text( '_wpnonce' );
 		if ( false === wp_verify_nonce( $nonce, self::ACTION ) ) {
-			wp_die( esc_html__( 'This link to the assembly tickets has expired. Go back to the order and print it again.', 'creative-skateboard-builder' ), '', array( 'response' => 403 ) );
+			// With the link back it asks for (the rotation read's ROT-A-503).
+			wp_die(
+				esc_html__( 'This link to the assembly tickets has expired. Go back to the order and print it again.', 'creative-skateboard-builder' ),
+				'',
+				array(
+					'response'  => 403,
+					'back_link' => true,
+				)
+			);
 		}
 		[ $ids, $more ]       = self::ids(
 			Queried::text( 'orders' ),

@@ -258,6 +258,17 @@ final class ComposedPicturesTest extends TestCase {
 		self::assertSame( array( array( self::NOW - 30 * 86400, 200 * 1024 * 1024 ) ), $this->files->pruned );
 	}
 
+	// ROT-S-12: a picture whose file the host would not touch went unmarked and unlogged, so the pruning could take it.
+	public function test_a_picture_the_host_will_not_mark_as_shown_is_logged_once_an_hour(): void {
+		$this->pictures->compose( self::KIT, self::STREET );
+		$this->files->untouchable = true;
+		self::assertNotNull( $this->pictures->url( self::KIT, self::STREET, ComposedPictures::CART ) );
+		self::assertNotNull( $this->pictures->url( self::KIT, self::STREET, ComposedPictures::CART ) );
+		self::assertSame( array( 'picture_not_touched' ), array_keys( $this->logger->keys ) );
+		self::assertCount( 1, $this->logger->lines, 'two refused, one line in the hour' );
+		self::assertSame( Logger::WARNING, $this->logger->lines[0]['level'] ?? null );
+	}
+
 	public function test_site_health_hears_of_a_host_with_no_library_or_a_folder_it_cannot_write(): void {
 		self::assertSame( array( 'status' => Health::GOOD, 'code' => ComposedPictures::HEALTH_FINE ), $this->pictures->health() );
 		$this->files->writable = false;

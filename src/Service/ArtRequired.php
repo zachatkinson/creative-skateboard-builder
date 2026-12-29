@@ -39,6 +39,14 @@ final class ArtRequired {
 	public function __construct( private Kits $kits, private GraphicDecks $decks ) {}
 
 	/**
+	 * The kits that list each part as a deck, as this request found them: a shop's list asks up to four times a product,
+	 * and each read every kit (ROT-S-5). Whether a kit offers a graphic is asked each time, as its switch is.
+	 *
+	 * @var array<int, list<int>>
+	 */
+	private array $listing = array();
+
+	/**
 	 * Whether a complete of the kit on the deck asks for the shopper's artwork.
 	 *
 	 * @since 1.13.0
@@ -75,12 +83,14 @@ final class ArtRequired {
 		if ( ! $this->decks->takes( $part ) ) {
 			return array();
 		}
-		$kits = array();
-		foreach ( $this->kits->all() as $kit => $listed ) {
-			if ( $this->decks->offered( $kit ) && in_array( SlotKey::DECK, $this->kits->slotsOf( $part, $listed['kit'] ), true ) ) {
-				$kits[] = $kit;
+		if ( ! isset( $this->listing[ $part ] ) ) {
+			$this->listing[ $part ] = array();
+			foreach ( $this->kits->all() as $kit => $listed ) {
+				if ( in_array( SlotKey::DECK, $this->kits->slotsOf( $part, $listed['kit'] ), true ) ) {
+					$this->listing[ $part ][] = $kit;
+				}
 			}
 		}
-		return $kits;
+		return array_values( array_filter( $this->listing[ $part ], $this->decks->offered( ... ) ) );
 	}
 }

@@ -136,7 +136,7 @@ final class PresetCheck {
 			$picks = Picks::none();
 			foreach ( $preset->picks as $slot => $id ) {
 				$place = array_search( $id, $ids[ $slot ], true );
-				$path  = 'presets[' . $at . '].picks.' . $slot;
+				$path  = self::path( $at, $slot );
 				if ( false === $place ) {
 					$found[] = DocumentProblems::problem( $key, Codes::NOT_IN_SLOT, $path, self::named( $preset->name, $slot, $id ) );
 					continue;
@@ -153,7 +153,7 @@ final class PresetCheck {
 					$misfits[ $finding->code->value ] = DocumentProblems::problem(
 						$key,
 						Codes::BLOCKED,
-						'presets[' . $at . '].picks.' . $problem->slot,
+						self::path( $at, $problem->slot ),
 						self::named( $preset->name, $problem->slot, $problem->part ) + array(
 							'rule'    => $finding->rule->value,
 							'message' => $finding->code->value,
@@ -164,6 +164,16 @@ final class PresetCheck {
 			$found = array( ...$found, ...array_values( $misfits ) );
 		}
 		return $found;
+	}
+
+	/**
+	 * Where in the document a preset's pick is: `presets[<at>].picks.<slot>`.
+	 *
+	 * @param int    $at   The preset's place in the list.
+	 * @param string $slot The slot's key.
+	 */
+	private static function path( int $at, string $slot ): string {
+		return 'presets[' . $at . '].picks.' . $slot;
 	}
 
 	/**

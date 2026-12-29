@@ -33,7 +33,7 @@ final class StoredKit {
 	 * object.
 	 *
 	 * @since 0.4.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product $product The kit.
 	 * @param string     $key     The document's meta key.
@@ -56,7 +56,7 @@ final class StoredKit {
 	 * The documents by the name the kit's services know each by.
 	 *
 	 * @since 0.4.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product $product The kit.
 	 * @return array<string, array<string, mixed>|null>
@@ -73,7 +73,7 @@ final class StoredKit {
 	 * Put a document on the product, to be stored when the product is saved. A key that is not a kit's is left.
 	 *
 	 * @since 0.4.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product           $product  The kit.
 	 * @param string               $key      The document's meta key.

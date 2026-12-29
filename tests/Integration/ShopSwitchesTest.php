@@ -270,7 +270,9 @@ final class ShopSwitchesTest extends IntegrationTestCase {
 		ob_start();
 		$page->output();
 		$html = (string) ob_get_clean();
-		self::assertStringContainsString( '<h2 id="cbuild-kits-own-title">Kits that set their own features</h2>', $html );
+		// The heading before the card, not inside its summary, where VoiceOver leaves it out of the headings (A-13).
+		self::assertMatchesRegularExpression( '#<h2 class="screen-reader-text" id="cbuild-kits-own-title">Kits that set their own features</h2>\s*<details class="cbuild-kits-own card">\s*<summary>\s*<span class="cbuild-kits-own__title">Kits that set their own features</span>#', $html );
+		self::assertDoesNotMatchRegularExpression( '#<summary>(?:(?!</summary>).)*<h2#s', $html, 'no heading in a summary' );
 		// From 1.14.0 a card shut until opened, which a page built without the kits' differences, as 1.13.0's container
 		// builds it during an update, fills with the features each kit sets (#391, D-4075).
 		self::assertStringContainsString( '<details class="cbuild-kits-own card">', $html );

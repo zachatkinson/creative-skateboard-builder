@@ -40,4 +40,12 @@ final class AssemblyKeysTest extends TestCase {
 			}
 		}
 	}
+
+	// The 1.14.0 whole read's SRV-14: the Service half W1-7 left, the document the settings write.
+	public function test_the_services_assembly_document_names_its_keys(): void {
+		$code = SourceCode::code( 'src/Service/AssemblyFields.php' );
+		foreach ( AssemblyKeys::all() as $key ) {
+			self::assertStringNotContainsString( "'" . $key . "'", $code, $key );
+		}
+	}
 }

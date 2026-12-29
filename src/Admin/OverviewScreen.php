@@ -128,7 +128,6 @@ final class OverviewScreen {
 		$done    = SetupRows::count( $facts );
 		$shows   = SetupStep::shows( $facts, $hidden );
 		$left    = $hidden && SetupStep::shows( $facts, false );
-		$count   = $this->approve->count();
 		$waiting = array_map(
 			static fn( array $order ): array => array(
 				'number' => $order['number'],
@@ -138,7 +137,10 @@ final class OverviewScreen {
 			),
 			$this->approve->orders( self::SHOWN )
 		);
-		$more    = $count > count( $waiting ) ? sprintf(
+		// Counted once the list is read, as reading it clears a flag no line bears out: the tile and the table agree on
+		// the load that cleared it (the 1.14.0 diff audit's A-9).
+		$count = $this->approve->count();
+		$more  = $count > count( $waiting ) ? sprintf(
 			/* translators: %s: how many orders have a graphic to approve, such as 24. */
 			_n( 'See the %s order in the Orders list', 'See all %s orders in the Orders list', $count, 'creative-skateboard-builder' ),
 			PlainNumber::of( $count )

@@ -65,7 +65,7 @@ final readonly class BuildDrawings {
 		}
 		// Every slot it does not pick was left: a pick is read whatever the slots left say.
 		$state = $this->states->of( $kit, $picks, null, State::REVIEW, null, $found->slots->keys() );
-		if ( null === $state || ! $state->ready() || array() !== $state->refused ) {
+		if ( null === $state || ! DrawnState::is( $state ) ) {
 			return array();
 		}
 		$counted = $state->counted();

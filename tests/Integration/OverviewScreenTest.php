@@ -27,8 +27,8 @@ use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
-use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Scope;
@@ -128,10 +128,17 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '0 of 6 steps done', $page );
 		self::assertSame( 6, substr_count( $page, '<span class="screen-reader-text">Not done yet</span>' ) );
 		self::assertStringContainsString( '<a href="' . esc_url( admin_url( 'post-new.php?post_type=product' ) ) . '">Add a product</a>', $page );
-		foreach ( array( 'graphics', 'check', 'kits', 'decks' ) as $tile ) {
-			self::assertMatchesRegularExpression( '#data-tile="' . $tile . '">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">0</span>#', $page, $tile );
+		// The 1.14.0 diff audit's A-12: a count with nothing to say has no number, and no kit is its own line.
+		$tiles = array(
+			'graphics' => '<span class="cbuild-overview__figure">0</span> orders wait for your review',
+			'check'    => 'Not run yet',
+			'kits'     => 'No kit yet',
+			'decks'    => '<span class="cbuild-overview__figure">0</span> decks take a shopper&#039;s own graphic',
+		);
+		foreach ( $tiles as $tile => $line ) {
+			self::assertMatchesRegularExpression( '#data-tile="' . $tile . '">\s*<h2>[^<]+</h2>\s*<p class="cbuild-overview__line">' . preg_quote( $line, '#' ) . '</p>\s*<a #', $page, $tile );
 		}
-		self::assertStringContainsString( 'Not run yet', $page );
+		self::assertStringNotContainsString( 'Each follows the shop', $page, 'no kit follows anything' );
 		self::assertStringContainsString( 'No graphic is waiting.', $page );
 		self::assertStringContainsString( 'href="' . esc_url( Links::ordersUrl() ) . '"', $page );
 		self::assertStringContainsString( 'href="' . esc_url( Links::decksUrl() ) . '"', $page );
@@ -146,7 +153,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 	public function test_each_tile_counts_the_shops_state_with_its_line(): void {
 		$deck = DeckOrder::deck();
 		foreach ( array( 1, 2 ) as $n ) {
-			DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( (string) $n, 32 ), $this->service( GraphicsToApprove::class ) );
+			DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( (string) $n, 32 ), $this->service( ApprovalMarks::class ) );
 		}
 		foreach ( array( $deck->get_id(), self::factory()->post->create( array( 'post_type' => 'product' ) ), self::factory()->post->create( array( 'post_type' => 'product' ) ) ) as $taking ) {
 			wp_set_object_terms( $taking, 'simple', 'product_type' );
@@ -168,20 +175,21 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		);
 
 		$page  = self::drawn( $this->screen() );
+		// The number inside its sentence (the 1.14.0 diff audit's A-12), and each link named for its list (ROT-A-203).
 		$tiles = array(
-			'graphics' => array( '2', 'orders wait for your review' ),
-			'check'    => array( '3', 'Things to fix, run on ' . SiteTime::said( $ran )[0] ),
-			'kits'     => array( '2', '1 sets its own features' ),
-			'decks'    => array( '3', 'decks take a shopper&#039;s own graphic' ),
+			'graphics' => array( '2', ' orders wait for your review', '', 'Review them' ),
+			'check'    => array( '3', ' things to fix', '<p class="cbuild-overview__note">Run on ' . SiteTime::said( $ran )[0] . '</p>', 'Open it' ),
+			'kits'     => array( '2', ' kits', '<p class="cbuild-overview__note">1 sets its own features</p>', 'List the kits' ),
+			'decks'    => array( '3', ' decks take a shopper&#039;s own graphic', '', 'List the decks' ),
 		);
-		foreach ( $tiles as $tile => [ $figure, $line ] ) {
-			self::assertMatchesRegularExpression( '#data-tile="' . $tile . '">\s*<h2>[^<]+</h2>\s*<span class="cbuild-overview__figure">' . $figure . '</span>\s*<p[^>]*>' . preg_quote( $line, '#' ) . '</p>#', $page, $tile );
+		foreach ( $tiles as $tile => [ $figure, $line, $note, $link ] ) {
+			self::assertMatchesRegularExpression( '#data-tile="' . $tile . '">\s*<h2>[^<]+</h2>\s*<p class="cbuild-overview__line"><span class="cbuild-overview__figure">' . $figure . '</span>' . preg_quote( $line, '#' ) . '</p>\s*' . preg_quote( $note, '#' ) . '\s*<a class="cbuild-overview__link" href="[^"]+">' . $link . '</a>#', $page, $tile );
 		}
 		self::assertStringContainsString( '>Open it<', $page, 'a check that has run is opened, not run' );
 		self::assertStringNotContainsString( 'Not run yet', $page );
 
 		$this->service( CheckRuns::class )->changed();
-		self::assertStringContainsString( 'Things to fix, from a run the shop has changed since', self::drawn( $this->screen() ) );
+		self::assertStringContainsString( '<p class="cbuild-overview__note">From a run the shop has changed since</p>', self::drawn( $this->screen() ) );
 	}
 
 	public function test_each_step_is_ticked_from_the_shops_state(): void {
@@ -380,10 +388,10 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		}
 	}
 
+	// The list is told by its query's post type, which `edit.php` passes to `wp()`, and not by WordPress's `$typenow`
+	// global, which this test leaves unset (the rotation read's ROT-A-102).
 	public function test_the_products_list_keeps_to_the_decks_that_take_a_graphic_where_asked(): void {
-		global $typenow;
 		set_current_screen( 'edit-product' );
-		$typenow = 'product'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The list's own global, as WordPress sets it.
 		$links   = $this->service( ListViews::class );
 		$vars    = array( 'post_type' => 'product' );
 		self::assertSame( $vars, $links->request( $vars ), 'not asked' );
@@ -401,17 +409,25 @@ final class OverviewScreenTest extends IntegrationTestCase {
 			$held['meta_query'] ?? null,
 			'another plugin\'s kept beside it'
 		);
-		$typenow = 'page'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As above.
-		self::assertSame( $vars, $links->request( $vars ), 'another list is left alone' );
+		$page = array( 'post_type' => 'page' ) + $vars;
+		self::assertSame( $page, $links->request( $page ), 'another list is left alone' );
 		// The Orders list with HPOS off: held to the flag, and to the statuses the tile counts unless one was asked.
-		$typenow = 'shop_order'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As above.
 		self::assertSame( array( 'post_type' => 'shop_order' ), $links->request( array( 'post_type' => 'shop_order' ) ), 'not asked' );
 		$_GET[ ToApproveKeys::PARAM ] = '1';
-		$held                         = $links->request( array( 'post_status' => 'all' ) );
+		$held                         = $links->request(
+			array(
+				'post_type'   => 'shop_order',
+				'post_status' => 'all',
+			)
+		);
 		self::assertSame( array( array( 'key' => ToApproveKeys::META, 'value' => '1' ) ), $held['meta_query'] ?? null ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- One pair.
 		self::assertNotContains( 'wc-pending', $held['post_status'] ?? array() );
 		self::assertContains( 'wc-processing', $held['post_status'] ?? array() );
-		self::assertSame( 'wc-on-hold', $links->request( array( 'post_status' => 'wc-on-hold' ) )['post_status'] ?? null, 'a status asked for is kept' );
+		$asked = array(
+			'post_type'   => 'shop_order',
+			'post_status' => 'wc-on-hold',
+		);
+		self::assertSame( 'wc-on-hold', $links->request( $asked )['post_status'] ?? null, 'a status asked for is kept' );
 	}
 
 	public function test_the_products_list_names_its_view_of_the_decks_that_take_a_graphic_current_where_asked(): void {

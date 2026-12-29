@@ -31,7 +31,7 @@ final class NotOffered {
 	 * Whether a product's or a variation's own box is ticked.
 	 *
 	 * @since 1.2.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product $product The product or the variation.
 	 */
@@ -43,7 +43,7 @@ final class NotOffered {
 	 * Whether the shop keeps the part out: its own box, or its product's.
 	 *
 	 * @since 1.2.0
-	 * @api 1.6.0's classes reach it (members.json, D-1631).
+	 * @api 1.13.0's container lists it (`services.json`, PreviousContainerTest, D-1271); 1.6.0's classes reached it (D-1631).
 	 *
 	 * @param WC_Product      $part  The part.
 	 * @param WC_Product|null $owner A variation's product, or null for a product or a parent not read.

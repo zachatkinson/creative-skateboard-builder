@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Install\Migrations;
 
-use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 
@@ -39,9 +39,9 @@ final class ToApproveMigration implements Migration {
 	 * Writes an order's flag, given by the container's additions (D-208); null where 1.13.0's container, which binds no
 	 * such port, built the step during the update's own request.
 	 *
-	 * @var GraphicsToApprove|null
+	 * @var ApprovalMarks|null
 	 */
-	private ?GraphicsToApprove $approve = null;
+	private ?ApprovalMarks $approve = null;
 
 	/**
 	 * Constructor.
@@ -57,9 +57,9 @@ final class ToApproveMigration implements Migration {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param GraphicsToApprove $approve Writes an order's flag.
+	 * @param ApprovalMarks $approve Writes an order's flag.
 	 */
-	public function withApprove( GraphicsToApprove $approve ): self {
+	public function withApprove( ApprovalMarks $approve ): self {
 		$this->approve = $approve;
 		return $this;
 	}

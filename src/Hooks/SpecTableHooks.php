@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Hooks;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
+use CreativeBranding\SkateboardBuilder\Support\HookGuards;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PrivatePostType;
 use WP_Post;
@@ -72,8 +73,7 @@ final class SpecTableHooks implements Hookable {
 	 */
 	public function saved( int $id, WP_Post $post ): void {
 		unset( $id );
-		// An auto-draft is the editor opening, not a table.
-		if ( Options::POST_TYPE_SPEC_TABLE === $post->post_type && 'auto-draft' !== $post->post_status ) {
+		if ( HookGuards::tableSaved( $post->post_type, $post->post_status ) ) {
 			( $this->jobs )()->requestReindex();
 		}
 	}
@@ -88,7 +88,7 @@ final class SpecTableHooks implements Hookable {
 	 */
 	public function deleted( int $id, WP_Post $post ): void {
 		unset( $id );
-		if ( Options::POST_TYPE_SPEC_TABLE === $post->post_type ) {
+		if ( HookGuards::table( $post->post_type ) ) {
 			( $this->jobs )()->requestReindex();
 		}
 	}

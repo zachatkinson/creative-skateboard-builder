@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Service\KitEditor\ViewControlKeys;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -56,7 +57,7 @@ final class ThreeCard {
 	 * @return list<string>
 	 */
 	public static function ids(): array {
-		return array( SettingsKeys::TRICKS, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ), ChoiceKeys::VIEW_OPENS, SettingsKeys::AR );
+		return array( SettingsKeys::TRICKS, ...ViewControlKeys::all(), ChoiceKeys::VIEW_OPENS, SettingsKeys::AR );
 	}
 
 	/**

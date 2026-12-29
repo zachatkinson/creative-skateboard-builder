@@ -74,6 +74,7 @@ use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HeldImageMemory;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use WP_REST_Request;
@@ -83,6 +84,8 @@ use WP_REST_Request;
  * and settings; a failure shows in Site Health.
  */
 final class SiteHealthTest extends IntegrationTestCase {
+
+	use HeldImageMemory;
 
 	public function tear_down(): void {
 		delete_option( Options::REINDEX );
@@ -143,12 +146,15 @@ final class SiteHealthTest extends IntegrationTestCase {
 	// D-2238: where GD's memory holds shoppers' graphics below the setting, a direct test says so; under Imagick none.
 	public function test_site_health_says_when_gds_memory_holds_the_graphics_below_the_setting(): void {
 		self::offersGraphics();
-		$before = (string) ini_get( 'memory_limit' );
-		$given  = static fn(): string => '64M';
+		self::withImageMemory( '64M', self::memoryOver( 64 ), null, fn() => $this->gdMemorySaid() );
+	}
+
+	/**
+	 * Site Health's direct test for GD's memory, under Imagick and under GD.
+	 */
+	private function gdMemorySaid(): void {
 		$gd     = static fn(): array => array( 'WP_Image_Editor_GD' );
 		$magick = static fn(): array => array( 'WP_Image_Editor_Imagick' );
-		add_filter( 'image_memory_limit', $given );
-		ini_set( 'memory_limit', (string) ( memory_get_usage( true ) + 64 * 1048576 ) ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- The request's memory, held for the test.
 		try {
 			$this->service( GraphicMemoryHealth::class )->register();
 			add_filter( 'wp_image_editors', $magick );
@@ -163,10 +169,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 			self::assertSame( 'recommended', $result['status'] );
 			self::assertMatchesRegularExpression( '/^Shoppers\' graphics are held to [0-3]\.\d megapixels by PHP\'s memory$/', $result['label'] );
 		} finally {
-			ini_set( 'memory_limit', $before ); // phpcs:ignore WordPress.PHP.IniSet.memory_limit_Disallowed -- Restored.
 			remove_filter( 'wp_image_editors', $gd );
 			remove_filter( 'wp_image_editors', $magick );
-			remove_filter( 'image_memory_limit', $given );
 		}
 	}
 
@@ -269,7 +273,16 @@ final class SiteHealthTest extends IntegrationTestCase {
 			self::assertSame( 'The skateboard builder\'s data update cbuild_future_update has failed 2 times', $result['label'] );
 			self::assertStringContainsString( 'under creative-skateboard-builder', $result['description'] );
 			self::assertStringContainsString( 'page=wc-status&#038;tab=logs">Open the logs</a>', $result['actions'] );
-			self::assertStringNotContainsString( 'gone', $result['description'] . $result['actions'], 'the error stays in the log' );
+			self::assertStringNotContainsString( 'gone', $result['actions'] );
+			// The 1.14.0 rotation read's ROT-A-501: the note said the log held each failure's reason, which the log never
+			// does (D-1111: the class and the code). The reason is in the step's stored state alone, so the note says it,
+			// as text, and says what the log does hold.
+			self::assertStringContainsString( 'The last failure said: gone', $result['description'] );
+			self::assertStringNotContainsString( 'reason, under', $result['description'] );
+			self::assertStringContainsString( 'Logs names each failure by its step and its kind of error, under creative-skateboard-builder.', $result['description'] );
+			$quoted = new MigrationState( 'cbuild_future_update', MigrationStatus::Failed, Cursor::start(), 1_700_000_000, null, 2, 'dbDelta() did not create <b>wp_cbuild_x</b>.', 1_700_007_200 );
+			$store->save( $quoted->key, $quoted->toArray() );
+			self::assertStringContainsString( 'The last failure said: dbDelta() did not create &lt;b&gt;wp_cbuild_x&lt;/b&gt;.', $jobs()['description'], 'as text' );
 			$done = new MigrationState( 'cbuild_future_update', MigrationStatus::Done, Cursor::start(), 1_700_000_000, 1_700_010_000, 3 );
 			$store->save( $done->key, $done->toArray() );
 			self::assertSame( 'good', $jobs()['status'], 'finished, it is quiet again' );
@@ -298,6 +311,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 			remove_filter( 'upload_dir', $uploads );
 		}
 		self::assertSame( array( 'recommended', 'The skateboard builder cannot save composed pictures' ), array( $locked['status'], $locked['label'] ) );
+		// The folder named is the site's own, not wp-content/uploads written out (the rotation read's ROT-A-502).
+		self::assertStringContainsString( 'Your host can make /proc/cbuild-not-writable writable by the web server.', $locked['description'] );
 		// Cowork's M7 review, M4: Site Health speaks of the pictures alone, never of the emails, which it does not check.
 		foreach ( array( $result, $none, $locked ) as $said ) {
 			self::assertStringNotContainsStringIgnoringCase( 'email', $said['description'] );
@@ -324,8 +339,8 @@ final class SiteHealthTest extends IntegrationTestCase {
 			public function library( string $type ): ?string {
 				return $this->real->library( $type );
 			}
-			public function used( string $name, int $now ): void {
-				$this->real->used( $name, $now );
+			public function used( string $name, int $now ): bool {
+				return $this->real->used( $name, $now );
 			}
 			public function prune( int $before, int $mostBytes ): int {
 				return 0;

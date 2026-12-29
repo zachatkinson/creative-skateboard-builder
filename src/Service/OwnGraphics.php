@@ -98,8 +98,9 @@ final class OwnGraphics {
 	 * @param string $token Its token.
 	 */
 	public function delete( string $token ): bool {
-		$graphic = GraphicToken::is( $token ) ? $this->store->find( $token ) : null;
-		if ( null === $graphic || $graphic->ordered() || ! $this->owns( $graphic ) ) {
+		// The shopper's own, found as the editor finds what it may place (SRV-30).
+		$graphic = ( new PlaceableGraphic( $this->store, $this->owners ) )->of( $token );
+		if ( null === $graphic || $graphic->ordered() ) {
 			return false;
 		}
 		return $this->removal->remove( $graphic );

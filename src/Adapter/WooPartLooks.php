@@ -199,7 +199,7 @@ final class WooPartLooks implements PartLooks {
 			if ( is_string( $label ) ) {
 				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as wc_attribute_label() applies it.
 				$named              = apply_filters( 'woocommerce_attribute_label', $label, $taxonomy, '' );
-				$names[ $taxonomy ] = html_entity_decode( is_string( $named ) ? $named : $label, ENT_QUOTES, 'UTF-8' );
+				$names[ $taxonomy ] = PlainText::of( is_string( $named ) ? $named : $label );
 			}
 		}
 		return $names;
@@ -224,7 +224,7 @@ final class WooPartLooks implements PartLooks {
 			);
 			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 				if ( $term instanceof WP_Term ) {
-					$labels[ $taxonomy ][ $term->slug ] = html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' );
+					$labels[ $taxonomy ][ $term->slug ] = PlainText::of( $term->name );
 				}
 			}
 		}
@@ -308,9 +308,9 @@ final class WooPartLooks implements PartLooks {
 	 * The entry's key for a part (`KeptByStamp::key()`).
 	 *
 	 * @since 1.0.0
-	 * @api Nothing of this release calls it. 1.9.0's container lists it among the methods its code calls on this
+	 * @api Nothing of this release calls it. 1.13.0's container lists it among the methods its code calls on this
 	 *      service (`tests/Fixtures/previous-release/services.json`, `PreviousContainerTest`), and a request that
-	 *      began on 1.9.0 still runs that code (D-208). It goes in 1.15.0 if 1.14.0's list no longer names it (D-3686;
+	 *      began on 1.13.0 may still run that code (D-208). It goes in 1.15.0 if 1.14.0's list no longer names it (D-3686;
 	 *      the 1.10.0 audit's ALL-E12, D-2979).
 	 *
 	 * @param int $id The part's ID.

@@ -86,7 +86,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 		// What the run found is the screen's to say; null, as the previous release's template declares it (D-2584), is
 		// worked out from the lists by the screen's own rule, every part kept out on purpose left out of the notes, listed
 		// or not (D-2311, the 1.11.0 release audit's ALL-K2-4). The notice's kind and words are RunNotice's (F7-5).
-		$cbuild_notice = \CreativeBranding\SkateboardBuilder\Admin\Check\RunNotice::of( $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult::of( $count, $others, $lists ), $count, $others, $when, $stale );
+		// Its count of notes leaves the parts kept out on purpose out too, as the result does (ROT-A-202).
+		$cbuild_notice = \CreativeBranding\SkateboardBuilder\Admin\Check\RunNotice::of( $result ?? \CreativeBranding\SkateboardBuilder\Admin\Check\FoundResult::of( $count, $others, $lists ), $count, \CreativeBranding\SkateboardBuilder\Admin\Check\NoteCount::of( $others, $lists ), $when, $stale );
 		echo '<div class="notice notice-' . esc_attr( $cbuild_notice['kind'] ) . ' inline" role="status">';
 		foreach ( $cbuild_notice['lines'] as $cbuild_line ) {
 			echo '<p>' . esc_html( $cbuild_line ) . '</p>';

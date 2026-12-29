@@ -12,7 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
-use CreativeBranding\SkateboardBuilder\Service\OrderBuilds;
+use CreativeBranding\SkateboardBuilder\Service\OrderBuilds as KeptBuilds;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -47,8 +47,8 @@ final class OrderHooks implements Hookable {
 	 *
 	 * @since 0.5.0
 	 *
-	 * @param Closure(): OrderBuilds $orders Builds the service, when an order has a build in it.
-	 * @param Closure(): Kits        $kits   The shop's kits, for a slot's label.
+	 * @param Closure(): KeptBuilds $orders Builds the service, when an order has a build in it.
+	 * @param Closure(): Kits       $kits   The shop's kits, for a slot's label.
 	 */
 	public function __construct( Closure $orders, Closure $kits ) {
 		$this->writer = new BuildWriter( $orders, $kits );

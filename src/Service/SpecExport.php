@@ -119,12 +119,17 @@ final class SpecExport {
 				continue;
 			}
 			$layer = null !== $this->layers && isset( $owned[ $id ] ) && $owned[ $id ]['own'] > 0 ? $this->layers->fileName( $owned[ $id ]['own'] ) : '';
-			$cells = array( (string) $id, $part['sku'], $part['name'], $charts[ $part['table'] ]['name'] ?? '', $part['size'], $layer );
-			foreach ( SpecSheet::specs() as $key ) {
-				$cells[] = $part['fields'][ $key ] ?? '';
-			}
-			$cells[] = $packs[ $id ] ?? '';
-			$text   .= Csv::line( $cells );
+			// Each cell by its column, then written in `columns()`' order, so the two can't fall out of step (SRV-35).
+			$cells = array(
+				SpecSheet::ID    => (string) $id,
+				SpecSheet::SKU   => $part['sku'],
+				SpecSheet::NAME  => $part['name'],
+				SpecSheet::TABLE => $charts[ $part['table'] ]['name'] ?? '',
+				SpecSheet::SIZE  => $part['size'],
+				SpecSheet::LAYER => $layer,
+				PackColumn::NAME => $packs[ $id ] ?? '',
+			) + $part['fields'];
+			$text .= Csv::line( array_map( static fn( string $column ): string => $cells[ $column ] ?? '', SpecSheet::columns() ) );
 		}
 		return $text;
 	}

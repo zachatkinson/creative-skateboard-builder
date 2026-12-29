@@ -96,7 +96,8 @@ final class SpecTablesScreenTest extends IntegrationTestCase {
 	public function test_the_list_names_each_chart_with_its_sizes_and_offers_to_add_one(): void {
 		$this->signedInAs( 'shop_manager' );
 		$empty = self::drawn( $this->screen() );
-		self::assertStringContainsString( 'There are no charts yet.', $empty );
+		// The page with no script says what the admin kit's empty table says (the rotation read's ROT-A-402).
+		self::assertStringContainsString( '<p>There are no charts yet. A chart gives trucks their axle width and deck range by size, so they are checked against each deck.</p>', $empty );
 		self::assertStringNotContainsString( '<table', $empty );
 
 		$id   = $this->chart( 'Thunder & "Co"' );

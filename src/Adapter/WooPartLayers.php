@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
 use CreativeBranding\SkateboardBuilder\Support\LayerWrite;
@@ -53,7 +54,7 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 		}
 		// The images' posts and meta, read together, so each image's file name that follows (`fileName()`, for the
 		// export's column and the import's own-image check) asks no query of its own (the 1.9.0 audit's ALL-A2-2).
-		$images = array_values( array_unique( array_filter( array_column( $owned, 'own' ), static fn( int $image ): bool => $image > 0 ) ) );
+		$images = DistinctIds::of( array_column( $owned, 'own' ) );
 		if ( array() !== $images ) {
 			Primed::posts( $images, false, true );
 		}
@@ -77,8 +78,8 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 	 *
 	 * @since 1.7.0
 	 * @api Nothing of this release asks it here: the container answers `Port\NamedLayers` with `WooNamedLayers` (the
-	 *      1.10.0 audit's ALL-E5, D-2983). 1.9.0's container answers that port with this class
-	 *      (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.9.0 still does (D-208). It
+	 *      1.10.0 audit's ALL-E5, D-2983). 1.13.0's container still lists this method
+	 *      (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.13.0 may run it (D-208). It
 	 *      goes in 1.15.0 if 1.14.0's list no longer names it (D-2584, D-3686).
 	 *
 	 * @param string ...$files Files' names.

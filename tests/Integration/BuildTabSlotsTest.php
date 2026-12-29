@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\BuildTabCase;
+use CreativeBranding\SkateboardBuilder\Tests\Support\GlobalAttributes;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
@@ -21,6 +22,8 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab;
  * Through the tab, {@see BuildTab}; from BuildTabTest, split by job (D-3466).
  */
 final class BuildTabSlotsTest extends BuildTabCase {
+
+	use GlobalAttributes;
 
 	// The M17 second pass's ADMIN-5 (D-1635): each arrow's hidden name was 'Move up' and the row's legend joined with a
 	// space, so a translation could not put the row's name first.
@@ -44,12 +47,8 @@ final class BuildTabSlotsTest extends BuildTabCase {
 
 	public function test_each_slot_is_a_card_headed_by_its_label_and_units_and_moved_by_icon_buttons_named_with_it(): void {
 		$this->signedInAs( 'shop_manager' );
-		// A slot has its attribute fold once the shop has an attribute. The row is rolled back after the test; the
-		// taxonomy registered in this process is not, and WooCommerce refuses a slug whose taxonomy is registered.
-		if ( 0 === wc_attribute_taxonomy_id_by_name( 'pa_cbuildfold' ) ) {
-			unregister_taxonomy( 'pa_cbuildfold' );
-			self::assertIsInt( wc_create_attribute( array( 'name' => 'Fold', 'slug' => 'cbuildfold' ) ) );
-		}
+		// A slot has its attribute fold once the shop has an attribute (the helper's, TINT-4).
+		$this->globalAttribute( 'cbuildfold' );
 		$panel = $this->panel( KitFactory::kit() );
 		// The buttons carry the row's name as hidden text, not by aria-labelledby: Firefox's page crashed under axe when a
 		// button named from the legend had been moved (D-120). From 1.6.0 each is a 24 pixel icon button, WordPress's

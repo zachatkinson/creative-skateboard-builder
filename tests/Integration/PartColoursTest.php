@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Adapter\WpPartColours;
 use CreativeBranding\SkateboardBuilder\Domain\Scene\PartColour;
 use CreativeBranding\SkateboardBuilder\Port\PartColours;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReaders;
+use CreativeBranding\SkateboardBuilder\Support\PhotoReadingNames;
 use CreativeBranding\SkateboardBuilder\Support\PhotoReadings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\LayerFiles;
@@ -104,7 +105,7 @@ final class PartColoursTest extends IntegrationTestCase {
 		self::assertSame( 'raw', $colours->of( $part )['finish'] ?? null );
 		self::assertSame( 'raw', ( new WpPartColours( array() ) )->of( $part )['finish'] ?? null, 'kept: no library is needed to answer again' );
 		$attachment = (int) get_post_thumbnail_id( $part );
-		$kept       = get_transient( 'cbuild_part_colour_' . $attachment );
+		$kept       = get_transient( PhotoReadingNames::kept( PhotoReadings::PART_COLOUR, $attachment ) );
 		self::assertIsArray( $kept );
 		self::assertIsString( $kept['file'] );
 		LayerFiles::blacken( $kept['file'] );
@@ -112,10 +113,10 @@ final class PartColoursTest extends IntegrationTestCase {
 		clearstatcache();
 		self::assertSame( 'black', $colours->of( $part )['finish'] ?? null, 'the file written over is read again at once' );
 		// Kept for the hour too, with the photo's address (PhotoReading, D-2012): each kept answer, made no colour.
-		$seen = get_transient( 'cbuild_part_colour_seen_' . $attachment );
+		$seen = get_transient( PhotoReadingNames::seen( PhotoReadings::PART_COLOUR, $attachment ) );
 		self::assertIsArray( $seen );
-		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'reader' => PhotoReaders::version( PhotoReadings::PART_COLOUR ), 'answer' => array( 'finish' => 'not one' ) ) );
-		set_transient( 'cbuild_part_colour_seen_' . $attachment, array( 'answer' => array( 'color' => 'not one' ) ) + $seen );
+		set_transient( PhotoReadingNames::kept( PhotoReadings::PART_COLOUR, $attachment ), array( 'file' => $kept['file'], 'at' => filemtime( $kept['file'] ), 'reader' => PhotoReaders::version( PhotoReadings::PART_COLOUR ), 'answer' => array( 'finish' => 'not one' ) ) );
+		set_transient( PhotoReadingNames::seen( PhotoReadings::PART_COLOUR, $attachment ), array( 'answer' => array( 'color' => 'not one' ) ) + $seen );
 		self::assertNull( $colours->of( $part ), 'what was kept that is no colour is none' );
 	}
 
@@ -145,8 +146,8 @@ final class PartColoursTest extends IntegrationTestCase {
 			'finish' => 'black',
 			'color'  => PartColour::BLACK,
 		);
-		set_transient( 'cbuild_part_colour_' . $attachment, array( 'file' => $file, 'at' => filemtime( $file ), 'answer' => $black ), 30 * DAY_IN_SECONDS );
-		set_transient( 'cbuild_part_colour_seen_' . $attachment, array( 'file' => $file, 'at' => filemtime( $file ), 'url' => null, 'answer' => $black ), HOUR_IN_SECONDS );
+		set_transient( PhotoReadingNames::kept( PhotoReadings::PART_COLOUR, $attachment ), array( 'file' => $file, 'at' => filemtime( $file ), 'answer' => $black ), 30 * DAY_IN_SECONDS );
+		set_transient( PhotoReadingNames::seen( PhotoReadings::PART_COLOUR, $attachment ), array( 'file' => $file, 'at' => filemtime( $file ), 'url' => null, 'answer' => $black ), HOUR_IN_SECONDS );
 		self::assertSame(
 			array(
 				'finish' => 'gold',
@@ -154,8 +155,8 @@ final class PartColoursTest extends IntegrationTestCase {
 			),
 			( new WpPartColours() )->of( $part )
 		);
-		self::assertSame( PhotoReaders::version( PhotoReadings::PART_COLOUR ), get_transient( 'cbuild_part_colour_' . $attachment )['reader'] ?? null, 'kept again, by this reader' );
-		self::assertSame( PhotoReaders::version( PhotoReadings::PART_COLOUR ), get_transient( 'cbuild_part_colour_seen_' . $attachment )['reader'] ?? null );
+		self::assertSame( PhotoReaders::version( PhotoReadings::PART_COLOUR ), get_transient( PhotoReadingNames::kept( PhotoReadings::PART_COLOUR, $attachment ) )['reader'] ?? null, 'kept again, by this reader' );
+		self::assertSame( PhotoReaders::version( PhotoReadings::PART_COLOUR ), get_transient( PhotoReadingNames::seen( PhotoReadings::PART_COLOUR, $attachment ) )['reader'] ?? null );
 	}
 
 	public function test_a_size_with_no_photo_of_its_own_is_read_from_its_products_photo_and_one_with_its_own_from_that(): void {
@@ -180,7 +181,7 @@ final class PartColoursTest extends IntegrationTestCase {
 		}
 		$names = array();
 		foreach ( $parts as $part ) {
-			$seen    = 'cbuild_part_colour_seen_' . ( get_post_thumbnail_id( $part ) ? get_post_thumbnail_id( $part ) : get_post_thumbnail_id( wp_get_post_parent_id( $part ) ) );
+			$seen    = PhotoReadingNames::seen( PhotoReadings::PART_COLOUR, (int) ( get_post_thumbnail_id( $part ) ? get_post_thumbnail_id( $part ) : get_post_thumbnail_id( wp_get_post_parent_id( $part ) ) ) );
 			$names[] = '_transient_' . $seen;
 			$names[] = '_transient_timeout_' . $seen;
 		}

@@ -25,6 +25,7 @@ import { KIT } from './form/classes';
  */
 interface Collection {
 	one: ( event: string, heard: () => void ) => unknown;
+	off: ( event: string ) => unknown;
 	promise: () => { done: ( finished: () => void ) => unknown };
 }
 
@@ -211,9 +212,20 @@ function reachStock( doc: Document ): void {
 	}
 }
 
+// WooCommerce's event once it has loaded a page of variations, in the script's own namespace, so a link followed again
+// drops the wait the last one left and no other script's.
+const LOADED = 'woocommerce_variations_loaded.cbuildPartLink';
+
+// The rows WooCommerce has loaded: it loads them, and says so, only where there are none (WooCommerce 11.4.0,
+// meta-boxes-product-variation.js:753-761, `initial_load`). Not words: a selector.
+const LOADED_ROWS =
+	'#variable_product_options .woocommerce_variations .woocommerce_variation';
+
 /**
  * Open the Variations tab, then the variation once WooCommerce has loaded it, and scroll to its fields. A variation
- * on a later page is left to WooCommerce's own paging.
+ * on a later page is left to WooCommerce's own paging. Where the rows are loaded already, as for a second link, the
+ * variation is reached at once, since WooCommerce loads nothing and says nothing; and a wait an earlier link left is
+ * dropped, so it never moves focus later (the 1.14.0 rotation read's ROT-A-603).
  *
  * @param at   What opening needs.
  * @param part The variation's ID.
@@ -224,29 +236,44 @@ function reachVariation( at: Opening, part: string ): void {
 	if ( ! box ) {
 		return;
 	}
-	$( box ).one( 'woocommerce_variations_loaded', () => {
-		const row = Array.from(
-			doc.querySelectorAll< HTMLInputElement >( 'input.variable_post_id' )
-		)
-			.find( ( input ) => input.value === part )
-			?.closest( '.woocommerce_variation' );
-		if ( ! row ) {
-			return;
-		}
-		if ( row.classList.contains( 'closed' ) ) {
-			row.querySelector< HTMLElement >( 'h3' )?.click();
-		}
-		const fields = () =>
-			show( at, row.querySelector( '.cbuild-part-specs' ) ?? row );
-		const content = row.querySelector( '.wc-metabox-content' );
-		if ( content ) {
-			// The row opens with an animation; its fields have no place on the page until it ends.
-			$( content ).promise().done( fields );
-		} else {
-			fields();
-		}
-	} );
+	$( box ).off( LOADED );
+	if ( doc.querySelector( LOADED_ROWS ) ) {
+		openTab( doc, VARIATIONS );
+		reachRow( at, part );
+		return;
+	}
+	$( box ).one( LOADED, () => reachRow( at, part ) );
 	openTab( doc, VARIATIONS );
+}
+
+/**
+ * Open the variation's row where it is loaded, and scroll to its fields once it has opened.
+ *
+ * @param at   What opening needs.
+ * @param part The variation's ID.
+ */
+function reachRow( at: Opening, part: string ): void {
+	const { doc, $ } = at;
+	const row = Array.from(
+		doc.querySelectorAll< HTMLInputElement >( 'input.variable_post_id' )
+	)
+		.find( ( input ) => input.value === part )
+		?.closest( '.woocommerce_variation' );
+	if ( ! row ) {
+		return;
+	}
+	if ( row.classList.contains( 'closed' ) ) {
+		row.querySelector< HTMLElement >( 'h3' )?.click();
+	}
+	const fields = () =>
+		show( at, row.querySelector( '.cbuild-part-specs' ) ?? row );
+	const content = row.querySelector( '.wc-metabox-content' );
+	if ( content ) {
+		// The row opens with an animation; its fields have no place on the page until it ends.
+		$( content ).promise().done( fields );
+	} else {
+		fields();
+	}
 }
 
 /**

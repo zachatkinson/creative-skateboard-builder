@@ -46,11 +46,18 @@ final class InMemorySpecTables implements SpecTables {
 		return $found;
 	}
 
+	/**
+	 * The last ID given.
+	 */
+	private int $next = 0;
+
 	public function create( string $name, SpecTable $table, string $seed = '' ): int {
 		if ( null !== $this->fails && count( $this->made ) >= $this->failsAfter ) {
 			throw $this->fails;
 		}
-		$id                = count( $this->made ) + 1;
+		// Past every ID given, as a post's is never given again (TINT-34); a test may have written `$made` itself.
+		$id                = max( $this->next, ...array_keys( $this->made ), ...array( 0 ) ) + 1;
+		$this->next        = $id;
 		$this->made[ $id ] = array(
 			'name'  => $name,
 			'table' => $table,

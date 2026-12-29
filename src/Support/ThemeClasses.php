@@ -14,8 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Every class a theme may style, in one place, so the templates, the cart's hooks, docs/HOOKS.md's tests and the API
- * snapshot (through `ThemeClasses::all()`) read the same names. Moved out of `Options` (D-1094), which names what the
+ * Every class a theme may style, in one place, so the cart's hooks, docs/HOOKS.md's tests and the API snapshot
+ * (through `ThemeClasses::all()`) read the same names. The templates write them as literals, which `OptionsTest`
+ * holds to these. Moved out of `Options` (D-1094), which names what the
  * plugin stores; these name what it prints.
  */
 final class ThemeClasses {

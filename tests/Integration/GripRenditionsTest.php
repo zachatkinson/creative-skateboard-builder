@@ -40,8 +40,12 @@ final class GripRenditionsTest extends CartTestCase {
 	 */
 	private const SIZES = array( '115x420', '229x839', '458x1677' );
 
+	/**
+	 * The same at a 9 by 30 inch sheet's, the grip `layered( true )` gives (TINT-13).
+	 */
+	private const SIZED = array( '104x381', '208x762', '416x1524' );
+
 	public function tear_down(): void {
-		LayerFiles::emptyRenditions();
 		as_unschedule_all_actions( Options::JOB_INDEX_PART, array(), Options::QUEUE_GROUP );
 		as_unschedule_all_actions( Options::JOB_REINDEX, array(), Options::QUEUE_GROUP );
 		parent::tear_down();
@@ -80,6 +84,9 @@ final class GripRenditionsTest extends CartTestCase {
 		$grip  = wc_get_product( $this->parts['grip'] );
 		if ( ! $sized ) {
 			$grip->delete_meta_data( Options::META_SPECS );
+		} else {
+			// A sheet shorter than the usual 9 by 33, so a size dropped on the way can't pass for one kept (TINT-13).
+			$grip->update_meta_data( Options::META_SPECS, array( 'grip_width' => '9.0000', 'grip_length' => '30.0000' ) );
 		}
 		$grip->update_meta_data( Options::META_LAYER, (string) $image );
 		$grip->save();
@@ -105,10 +112,11 @@ final class GripRenditionsTest extends CartTestCase {
 		self::work();
 		self::assertSame(
 			array(
-				'avif' => self::SIZES,
-				'webp' => self::SIZES,
+				'avif' => self::SIZED,
+				'webp' => self::SIZED,
 			),
-			self::made( $image )
+			self::made( $image ),
+			'the 30 inch sheet\'s sizes, not the usual sheet\'s'
 		);
 	}
 
@@ -132,7 +140,7 @@ final class GripRenditionsTest extends CartTestCase {
 		self::assertSame( array(), self::made( $image ), 'the job before found no layer image' );
 		self::assertContains( array( 'part' => $this->parts['grip'] ), self::waiting( Options::JOB_INDEX_PART ), 'the save queued its own job' );
 		self::work();
-		self::assertSame( self::SIZES, self::made( $image )['webp'] ?? array() );
+		self::assertSame( self::SIZED, self::made( $image )['webp'] ?? array() );
 	}
 
 	// Issue #129 (D-372): Site Health names the parts whose copies are missing, so the shop knows which to look at,

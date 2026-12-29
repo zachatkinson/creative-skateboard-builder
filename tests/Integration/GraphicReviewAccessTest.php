@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Order\GraphicReviewActions;
 use CreativeBranding\SkateboardBuilder\Service\OrderGraphics;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Support\StaffSeesGraphic;
+use CreativeBranding\SkateboardBuilder\Tests\Support\DiedWith;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -26,6 +27,11 @@ final class GraphicReviewAccessTest extends IntegrationTestCase {
 
 	public function test_a_stale_nonce_another_lines_nonce_or_a_user_who_cannot_edit_orders_is_refused(): void {
 		self::assertSame( 403, $this->stopped( 'approve', null, 'stale' ) );
+		// It says to go back to the order, and gives the link (the rotation read's ROT-A-503).
+		$this->post( 'approve', null, 'stale' );
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own, as admin-post.php fires it.
+		self::assertTrue( DiedWith::args( static fn() => do_action( 'admin_post_' . GraphicReviewActions::ACTION ) )['back_link'] ?? null );
+		$_POST = array();
 		self::assertSame( 403, $this->stopped( 'approve', null, wp_create_nonce( GraphicReviewActions::nonce( $this->order->get_id(), $this->item + 1 ) ) ) );
 		$this->signedInAs( 'customer' );
 		self::assertSame( 403, $this->stopped( 'approve' ) );

@@ -26,15 +26,7 @@ final class CheckActionsTest extends IntegrationTestCase {
 	use \CreativeBranding\SkateboardBuilder\Tests\Support\DrawsTheCheckScreen;
 
 	public function test_a_manager_starts_the_reindex_again_from_the_page_and_nobody_else_does(): void {
-		$sent = static function ( CheckScreen $screen, bool $nonce = true ): string {
-			$_POST['cbuild_action'] = 'reindex';
-			unset( $_REQUEST['_wpnonce'] );
-			if ( $nonce ) {
-				$_REQUEST['_wpnonce'] = wp_create_nonce( CheckScreen::NONCE );
-			}
-			$screen->handle();
-			return self::drawn( $screen );
-		};
+		$sent = static fn( CheckScreen $screen, bool $nonce = true ): string => self::acted( $screen, 'reindex', $nonce );
 		// A reindex that stopped for good: the check says where to start it again, and the page has the button.
 		$this->service( ReindexStore::class )->save( ( new ReindexState( ReindexState::FAILED, 0, 0, 1, null, false, ReindexState::MAX_FAILURES, 'gone' ) )->toArray() );
 		$this->signedInAs( 'shop_manager' );
@@ -101,14 +93,7 @@ final class CheckActionsTest extends IntegrationTestCase {
 	// "Offer in the builder again" (Zach, 26 November): a box each with no script, the kit's action with one.
 	public function test_parts_kept_out_are_offered_again_by_their_boxes_and_only_they_are_saved(): void {
 		$own    = self::keptPart( 'Kept deck' );
-		$parent = new \WC_Product_Variable();
-		$parent->set_name( 'Kept trucks' );
-		$parent->update_meta_data( Options::META_NOT_OFFERED, 'yes' );
-		$parent->save();
-		$size = new \WC_Product_Variation();
-		$size->set_parent_id( $parent->get_id() );
-		$size->set_regular_price( '30' );
-		$size->save();
+		[ $parent, $size ] = self::keptVariation( 'Kept trucks' );
 		$other = self::keptPart( 'Left kept' );
 		$free  = new \WC_Product_Simple();
 		$free->set_name( 'Offered' );
@@ -174,14 +159,8 @@ final class CheckActionsTest extends IntegrationTestCase {
 	 * @param bool        $nonce  Whether the form's nonce is sent.
 	 */
 	private static function offered( CheckScreen $screen, mixed $parts, bool $nonce = true ): string {
-		$_POST['cbuild_action'] = 'offer';
-		$_POST['cbuild_parts']  = $parts;
-		unset( $_REQUEST['_wpnonce'] );
-		if ( $nonce ) {
-			$_REQUEST['_wpnonce'] = wp_create_nonce( CheckScreen::NONCE );
-		}
-		$screen->handle();
-		return self::drawn( $screen );
+		$_POST['cbuild_parts'] = $parts;
+		return self::acted( $screen, 'offer', $nonce );
 	}
 
 	// Audit, Security: what the form sends is not trusted. The nonce, the capability, the shape and each part are checked.
