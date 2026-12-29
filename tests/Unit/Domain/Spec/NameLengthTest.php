@@ -2,7 +2,7 @@
 /**
  * How long a name the spec charts and the attribute map keep.
  *
- * @package CreativeBranding\SkateboardBuilder
+ * @package CreativeBranding\SkateboardBuilder\Tests
  */
 
 declare( strict_types=1 );
