@@ -55,7 +55,7 @@ final class SavedBuildForms {
 	public function answer(): ?string {
 		$sent = self::sent();
 		$user = get_current_user_id();
-		if ( ! in_array( $sent, array( SavedBuildHooks::SAVE, SavedBuildHooks::RENAME, SavedBuildHooks::DELETE, SavedBuildHooks::RESTORE ), true ) || $user < 1 ) {
+		if ( null === SavedBuildForm::tryFrom( $sent ) || $user < 1 ) {
 			return null;
 		}
 		$uuid = self::uuid();
