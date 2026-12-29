@@ -23,9 +23,10 @@ final class StylesheetClassesTest extends TestCase {
 	 * Modifiers written as a constant, two hyphens and a value.
 	 */
 	private const BUILT = array(
-		'cbuild-board__layer--deck'  => 'BoardPicture: ThemeClasses::CLASS_LAYER and the slot',
-		'cbuild-board__layer--grip'  => 'BoardPicture: ThemeClasses::CLASS_LAYER and the slot',
-		'cbuild-review__item--wrong' => 'ReviewRows: ThemeClasses::CLASS_REVIEW_ITEM and "wrong"',
+		'cbuild-board__layer--deck'    => 'LayerKey: ThemeClasses::CLASS_LAYER and the slot',
+		'cbuild-board__layer--grip'    => 'LayerKey: ThemeClasses::CLASS_LAYER and the slot',
+		'cbuild-board__layer--graphic' => 'LayerKey: ThemeClasses::CLASS_LAYER and LayerKey::GRAPHIC (FRT-307)',
+		'cbuild-review__item--wrong'   => 'ReviewRows: ThemeClasses::CLASS_REVIEW_ITEM and "wrong"',
 	);
 
 	public function test_each_class_the_stylesheets_name_is_printed(): void {

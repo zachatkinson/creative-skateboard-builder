@@ -3,6 +3,7 @@
  * view asked again once the graphic is taken off, or deck-alone mode's panel needs the server's proof (COH-T-5, D-3104;
  * F2-12).
  */
+import { LAYER_GRAPHIC } from '../board-image';
 import { nav } from '../nav';
 import type { Shown, State } from '../shape';
 import type { Art } from './client';
@@ -30,7 +31,7 @@ export function pictured( state: State, art: Art ): void {
  */
 function drawnOn( view: Shown, art: Art ): void {
 	const layer = view.picture?.board?.layers.find(
-		( one ) => 'graphic-1' === one.key
+		( one ) => LAYER_GRAPHIC === one.key
 	);
 	if ( layer ) {
 		layer.src = art.src;
