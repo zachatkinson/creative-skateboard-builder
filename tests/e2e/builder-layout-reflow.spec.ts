@@ -519,6 +519,31 @@ async function largeText( at: string ): Promise< {
 					one.getBoundingClientRect().left
 				) } to ${ Math.round( one.getBoundingClientRect().right ) }`
 		);
+	// What a box that scrolls or clips (the parts list, at most 60vh, scrolls) leaves past its edges is not drawn: a
+	// word is read as far as the boxes around it show it, and not at all where they show none of it.
+	const shownOf = ( one: Element, box: DOMRect ): DOMRect | null => {
+		let { left, top, right, bottom } = box;
+		for (
+			let up: Element | null = one.parentElement;
+			up && up !== builder;
+			up = up.parentElement
+		) {
+			const flow = getComputedStyle( up );
+			if (
+				'visible' !== flow.overflowX ||
+				'visible' !== flow.overflowY
+			) {
+				const edge = up.getBoundingClientRect();
+				left = Math.max( left, edge.left );
+				top = Math.max( top, edge.top );
+				right = Math.min( right, edge.right );
+				bottom = Math.min( bottom, edge.bottom );
+			}
+		}
+		return right - left > 0 && bottom - top > 0
+			? new DOMRect( left, top, right - left, bottom - top )
+			: null;
+	};
 	const broken: string[] = [];
 	const lines: { box: DOMRect; of: Element; layer: Element | null }[] = [];
 	const walker = document.createTreeWalker( builder, NodeFilter.SHOW_TEXT );
@@ -546,7 +571,12 @@ async function largeText( at: string ): Promise< {
 				broken.push( `${ at }: "${ word[ 0 ] }" in ${ said( of ) }` );
 			}
 			const layer = layerOf( of );
-			lines.push( ...boxes.map( ( box ) => ( { box, of, layer } ) ) );
+			for ( const box of boxes ) {
+				const shown = shownOf( of, box );
+				if ( shown ) {
+					lines.push( { box: shown, of, layer } );
+				}
+			}
 		}
 	}
 	// Two words of different elements, neither inside the other, drawn over each other: by more than a pixel across,
