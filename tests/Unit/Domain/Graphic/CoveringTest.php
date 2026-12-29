@@ -152,13 +152,15 @@ final class CoveringTest extends TestCase {
 		self::assertEquals( $kept, Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $kept ), 'kept again as it is' );
 	}
 
-	public function test_a_graphic_turned_a_degree_is_held_by_its_own_sides_not_by_its_upright_box(): void {
-		// Turned 45°, the square's side runs along the diagonal, where the cut line reaches 312,151: its middle may be
-		// 341,196 that way, its upright box would let it go farther.
-		$kept = Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), new Placement( 9999999, 9999999, 100000, 45 ) );
+	public function test_a_graphic_turned_45_degrees_is_held_by_its_own_sides_not_by_its_upright_box(): void {
+		// Turned 45°, the square's sides run along the deck's diagonals. Sent far down one, it is brought back along it
+		// alone, to where the part of it on the deck reaches the floor; held by its upright box, or as the unturned square
+		// is, it would stop elsewhere (the 1.14.0 audit's TDOM-C3: the place was not pinned).
+		$sent = new Placement( 9999999, 9999999, 100000, 45 );
+		$kept = Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $sent );
+		self::assertEquals( new Placement( 245438, 245438, 100000, 45 ), $kept );
 		self::assertEquals( $kept, Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), $kept ), 'kept again as it is' );
-		self::assertLessThan( 9999999, $kept->x );
-		self::assertSame( $kept->x, $kept->y, 'brought back along the diagonal it was sent on' );
+		self::assertEquals( new Placement( 133820, 435445, 100000, 0 ), Covering::kept( Decks::usual(), new ArtSize( 1000, 1000 ), new Placement( 9999999, 9999999, 100000, 0 ) ), 'unturned, it stops at the corner of its upright reach' );
 	}
 
 	public function test_every_placement_with_its_middle_on_the_deck_and_room_to_grab_is_kept_as_it_was(): void {

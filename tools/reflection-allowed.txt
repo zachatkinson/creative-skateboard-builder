@@ -68,3 +68,6 @@ tests/Unit/Admin/ScreenAddressesTest.php:Admin\ImportScreen::notice D-3588 no pu
 # would be public code nothing in src/ calls, which the dead-code detector refuses (D-1196).
 tests/Unit/Domain/Guide/ReadyBuildsTest.php:Domain\Rule\RuleSet::rules D-3588 no public path: the standard rules with one more, which RuleSet::standard() cannot extend; a with() for the test alone would be dead code (D-1196)
 tests/Unit/Domain/Spec/SpecTableTest.php:Domain\Spec\SpecTable::number D-3588 no public path: a size with a line break after it, which every public reader trims before it asks
+# 1.10.0's print settings, which held no floor: read() and sent() fill every key this release knows, so only the private
+# constructor makes settings as the update's request may meet them (the 1.11.0 audit's ALL-B-2; the 1.14.0 audit's TDOM-C4).
+tests/Unit/Domain/Graphic/PrintFloorTest.php:Domain\Graphic\PrintSettings::__construct D-3324 no public path: settings with no floor, as 1.10.0's class, loaded first in the update's request, makes them
