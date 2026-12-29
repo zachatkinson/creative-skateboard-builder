@@ -1803,7 +1803,7 @@ export interface CbuildState {
 				 */
 				axle: number;
 				/**
-				 * From the baseplate's bottom to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).
+				 * From the baseplate's top, at the deck's underside or the riser's, to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).
 				 */
 				height: number;
 				hanger: number;
