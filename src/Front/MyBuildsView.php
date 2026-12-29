@@ -257,7 +257,6 @@ final class MyBuildsView {
 		return add_query_arg( self::PARAM, $build->uuid, $link->address( KitAddress::of( $this->address, $build->kit, $kit ), $kit->slots ) );
 	}
 
-
 	/**
 	 * A build's name as My builds shows it: the one the customer gave, or, for an unnamed build, its parts' title.
 	 *

@@ -440,7 +440,9 @@ $cbuild_surface = array(
 			// From 1.14.0 the rate limit's code, which LimitAnswer reads from the upload form's constant (ADM-405).
 			cbuild_api_source_const( $cbuild_root . '/src/Front/GraphicForm.php', 'LIMITED' ),
 			// From 1.11.0 also the editor's refusal where the host has no image editor, a constant of the domain's (ALL-M-1).
-			cbuild_api_source_const( $cbuild_root . '/src/Domain/Graphic/EditorRefused.php', 'CODE' )
+			cbuild_api_source_const( $cbuild_root . '/src/Domain/Graphic/EditorRefused.php', 'CODE' ),
+			// From 1.14.0 the unexpected failure's code, which the routes and the graphic form read from one constant (FRT-103).
+			cbuild_api_source_const( $cbuild_root . '/src/Rest/UnavailableCode.php', 'CODE' )
 		)
 	),
 	// The 1.11.0 audit's ALL-M-1 (D-3351): the graphic's codes HOOKS.md publishes that no group read. Why the Store API
