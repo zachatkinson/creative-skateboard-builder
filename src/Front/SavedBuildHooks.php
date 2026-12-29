@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Service\ErasedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -305,10 +306,7 @@ final class SavedBuildHooks implements Hookable {
 	 */
 	public function styles(): void {
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( self::ENDPOINT ) ) {
-			// A handle with no file: WordPress prints what is added to it and asks for nothing (as the carts' styles).
-			wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-			wp_add_inline_style( self::STYLE, Inline::text( Inline::MY_BUILDS_STYLES ) );
-			wp_enqueue_style( self::STYLE );
+			InlineStyle::add( self::STYLE, Inline::text( Inline::MY_BUILDS_STYLES ) );
 		}
 	}
 
