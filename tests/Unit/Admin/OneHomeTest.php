@@ -46,7 +46,7 @@ final class OneHomeTest extends TestCase {
 
 	public function test_the_product_search_is_described_once(): void {
 		self::assertSame( array( 'Admin/ProductSearch.php' ), SourceCode::holding( 'woocommerce_json_search_products_and_variations' ), 'ADM-14' );
-		self::assertStringNotContainsString( 'woocommerce_json_search_products_and_variations', SourceCode::code( 'templates/admin/part-specs.php' ), 'ADM-14' );
+		self::assertStringNotContainsString( 'woocommerce_json_search_products_and_variations', SourceCode::code( 'templates/admin/part-pack.php' ), 'ADM-14: the pack card, the panel\'s partial since FRT-518' );
 		self::assertSame(
 			array(
 				'class'    => 'wc-product-search',
