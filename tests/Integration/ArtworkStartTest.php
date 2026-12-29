@@ -93,8 +93,8 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	public function test_a_deck_that_takes_a_graphic_is_sold_from_its_page_only_with_artwork(): void {
 		$html = $this->form( $this->taking );
 		self::assertStringContainsString( '>Add artwork to this board</a>', $html );
-		self::assertStringNotContainsString( 'class="single_add_to_cart_button', $html, 'no Add to cart' );
-		self::assertSame( 1, substr_count( $html, 'Add artwork to this board' ), 'the button once, where the form was' );
+		self::assertStringNotContainsString( 'single_add_to_cart_button', self::withoutModel( $html ), 'no Add to cart' );
+		self::assertSame( 1, substr_count( self::withoutModel( $html ), 'Add artwork to this board' ), 'the button once, where the form was' );
 		self::assertStringNotContainsString( 'name="quantity"', $html, 'no quantity' );
 		self::assertStringContainsString( 'cbuild[deck]=' . $this->taking, rawurldecode( html_entity_decode( $html ) ), 'with the deck picked' );
 		self::assertStringContainsString( 'cbuild[step]=deck', rawurldecode( html_entity_decode( $html ) ), 'on the deck step, where its artwork is added' );
@@ -106,14 +106,18 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	// page's main action, and a deck that keeps Add to cart keeps the second button and its match script (D-377).
 	public function test_standing_in_for_add_to_cart_the_button_is_drawn_as_add_to_cart_is(): void {
 		$alone = $this->form( $this->taking );
-		self::assertStringContainsString( '<a class="button alt wp-element-button cbuild-start__link"', $alone );
-		self::assertStringNotContainsString( 'single_add_to_cart_button', $alone );
-		self::assertStringNotContainsString( '<script', $alone, 'no Add to cart to match it to' );
+		self::assertStringContainsString( '<a class="button alt wp-element-button cbuild-start__link--main cbuild-start__link"', $alone );
+		self::assertStringNotContainsString( 'single_add_to_cart_button', self::withoutModel( $alone ) );
+		// #424 (D-4230): a model of Add to cart before it, which nothing reaches, and the script that draws it as one.
+		self::assertSame( 1, preg_match( '/<div class="cbuild-start__model" hidden><form class="cart" inert aria-hidden="true"><button type="button" class="single_add_to_cart_button button alt wp-element-button" tabindex="-1">Add artwork to this board<\/button><\/form><\/div><p class="cbuild-start">/', $alone ), 'hidden, inert, out of the accessibility tree, submitting nothing, just before the button' );
+		self::assertSame( 1, substr_count( $alone, '<script' ), 'the script that draws it as its model' );
+		self::assertStringContainsString( 'cbuild-start__model', (string) preg_replace( '/\A.*<script[^>]*>/s', '', $alone ), 'and not the match script' );
 		remove_all_actions( 'woocommerce_simple_add_to_cart' );
 		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
 		$beside = $this->form( $this->plain );
 		self::assertStringContainsString( '<a class="button wp-element-button cbuild-start__link"', $beside, 'the second button beside Add to cart' );
 		self::assertStringContainsString( '<script', $beside, 'matched to Add to cart' );
+		self::assertStringNotContainsString( 'cbuild-start__model', $beside, 'beside Add to cart, no model' );
 	}
 
 	// The M23 audit's F6 (D-4015): in place of a simple deck's form, the after-form action fired without the one before,
@@ -167,7 +171,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertStringContainsString( '>Add artwork to this board</a>', $html );
 		$href = html_entity_decode( (string) preg_replace( '/\A.*?href="([^"]*)".*\z/s', '$1', $html ) );
 		self::assertStringStartsWith( (string) get_permalink( $this->kit ), $href, 'the kit that offers a graphic' );
-		self::assertStringNotContainsString( 'class="single_add_to_cart_button', $html );
+		self::assertStringNotContainsString( 'single_add_to_cart_button', self::withoutModel( $html ) );
 		self::assertSame( 'Build a complete with this deck', $this->text( $this->plain ), 'a plain blank keeps the first kit' );
 	}
 
@@ -206,7 +210,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		$starts = $this->starts( $parent );
 
 		self::assertFalse( has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ), 'no Add to cart for the variation chosen' );
-		self::assertSame( 'button alt wp-element-button cbuild-start__link', $this->classes, 'the page\'s main action (#419)' );
+		self::assertSame( 'button alt wp-element-button cbuild-start__link--main cbuild-start__link', $this->classes, 'the page\'s main action (#419, #424)' );
 		self::assertSame( array_map( 'strval', $variations ), array_map( 'strval', array_keys( $starts ) ), 'each variation in stock' );
 		foreach ( $starts as $variation => $start ) {
 			$start = rawurldecode( $start );
@@ -227,6 +231,16 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		foreach ( $starts as $start ) {
 			self::assertStringNotContainsString( '_alone', rawurldecode( $start ) );
 		}
+	}
+
+	/**
+	 * A page's markup without the hidden, inert model of Add to cart the main start button is drawn from, and without its
+	 * scripts, whose words name the model's class (#424).
+	 *
+	 * @param string $html The markup.
+	 */
+	private static function withoutModel( string $html ): string {
+		return (string) preg_replace( '/<div class="cbuild-start__model" hidden>.*?<\/div>|<script\b.*?<\/script>/s', '', $html );
 	}
 
 	/**
