@@ -190,6 +190,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
 - [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](decisions/D-4195.md)
 - [D-4210 · Sixteen domain members only their own class reads go private · 2026-12-29](decisions/D-4210.md)
+- [D-4212 · The Catalogue check keeps its own table, its lists said by CheckLists · 2026-12-29](decisions/D-4212.md)
 - [D-4216 · WordPress's and WooCommerce's page globals are read where their hooks pass nothing · 2026-12-29](decisions/D-4216.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
@@ -2763,7 +2764,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4167 to D-4169
 - D-4198 to D-4209
-- D-4212 to D-4215
+- D-4213 to D-4215
 - D-4217 to D-4218
 - D-4223 to D-4224
 - D-4227

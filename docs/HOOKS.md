@@ -1873,7 +1873,7 @@ The plugin sends nothing anywhere itself, and each carries IDs and keys alone, n
 
 **`detail`.**
 
-`{ kit: number, reason: string }`: the kit's ID, and why: `load` (the 3D view's script did not load), `webgl` (the browser draws no WebGL 2), `lost` (its WebGL context was lost) or `error` (anything else thrown while it drew).
+`{ kit: number, reason: string }`: the kit's ID, and why: `load` (the 3D view's script did not load), `webgl` (the browser draws no WebGL 2), `lost` (its WebGL context was lost) or `error` (anything else thrown while it drew). From 1.14.0 a failure after the browser has made the WebGL 2 renderer is `error`, not `webgl`, as the browser does draw WebGL 2 (the 1.14.0 rotation's ROT-F-603).
 
 **When.**
 

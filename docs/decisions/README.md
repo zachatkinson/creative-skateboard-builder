@@ -120,6 +120,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](D-4197.md)
 - [D-4210 · Sixteen domain members only their own class reads go private · 2026-12-29](D-4210.md)
 - [D-4211 · Minor units refuse more than eight decimals and an amount past an integer, each edge falling back · 2026-12-29](D-4211.md)
+- [D-4212 · The Catalogue check keeps its own table, its lists said by CheckLists · 2026-12-29](D-4212.md)
 - [D-4216 · WordPress's and WooCommerce's page globals are read where their hooks pass nothing · 2026-12-29](D-4216.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](D-4219.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](D-4220.md)
