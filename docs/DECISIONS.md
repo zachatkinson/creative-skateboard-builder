@@ -712,6 +712,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4136 · The review's fields are bounded in the words' own colour · 2026-12-28](decisions/D-4136.md)
 - [D-4137 · A swipe on the proof's deck scrolls the review · 2026-12-28](decisions/D-4137.md)
 - [D-4138 · The editor's side wraps under the deck where it does not fit beside it · 2026-12-28](decisions/D-4138.md)
+- [D-4168 · The manual screen-reader pass waits until Zach signs off the final UX · 2026-12-29](decisions/D-4168.md)
 - [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](decisions/D-4184.md)
 - [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](decisions/D-4186.md)
 
@@ -2767,7 +2768,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4102 to D-4104
 - D-4109 to D-4110
 - D-4114 to D-4115
-- D-4168 to D-4169
+- D-4169
 - D-4202 to D-4209
 - D-4213 to D-4215
 - D-4217 to D-4218
