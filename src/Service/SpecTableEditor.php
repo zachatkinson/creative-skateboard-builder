@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Service;
 
+use CreativeBranding\SkateboardBuilder\Domain\Spec\NameLength;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\StoredSpecs;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
@@ -31,7 +32,7 @@ final class SpecTableEditor {
 	/**
 	 * The longest name a chart takes, and the most rows.
 	 */
-	public const int MAX_NAME = 190;
+	public const int MAX_NAME = NameLength::MOST;
 	public const int MAX_ROWS = 100;
 
 	/**
@@ -143,7 +144,7 @@ final class SpecTableEditor {
 		if ( '' === $name ) {
 			return ChartProblem::of( 0, self::NAME, self::NAME_MISSING );
 		}
-		if ( strlen( $name ) > self::MAX_NAME ) {
+		if ( NameLength::over( $name ) ) {
 			return ChartProblem::of( 0, self::NAME, self::NAME_LONG );
 		}
 		foreach ( $this->tables->all() as $other => $chart ) {
