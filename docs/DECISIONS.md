@@ -189,6 +189,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](decisions/D-4177.md)
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
 - [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](decisions/D-4195.md)
+- [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
+- [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
 
 ### Fit rules and pricing in the domain
 
@@ -626,6 +628,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](decisions/D-4124.md)
 - [D-4130 · The editor's requests and the cart's add have LIMIT ms, as the state route's · 2026-12-28](decisions/D-4130.md)
 - [D-4133 · A Back or Forward that changes the fragment alone asks the state route nothing · 2026-12-28](decisions/D-4133.md)
+- [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 
 ### Accessibility
 
@@ -2752,4 +2755,5 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4167 to D-4169
-- D-4198 to D-4229
+- D-4198 to D-4218
+- D-4222 to D-4229
