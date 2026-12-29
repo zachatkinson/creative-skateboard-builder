@@ -39,7 +39,8 @@ final class TickedTest extends TestCase {
 		self::assertSame( array( 'Admin/PartSpecs/InBuilderFields.php', 'Admin/PartSpecs/PackForm.php' ), SourceCode::holding( "['checked'] ? Ticked::ON : ''" ) );
 		// The page with no script writes the value out; GraphicBox's box is drawn through the same template, whose three
 		// boxes are one partial (COH-D-13, D-2363).
-		$template = (string) file_get_contents( $root . '/templates/admin/part-specs.php' );
+		// The panel and its cards' partials (FRT-518).
+		$template = implode( "\n", array_map( static fn( string $file ): string => (string) file_get_contents( $root . '/templates/admin/' . $file ), array( 'part-specs.php', 'part-layer.php', 'part-pack.php' ) ) );
 		$row      = (string) file_get_contents( $root . '/templates/admin/checkbox-row.php' );
 		self::assertSame( 0, substr_count( $template, 'type="checkbox"' ) );
 		self::assertSame( 3, substr_count( $template, "require __DIR__ . '/checkbox-row.php';" ) );

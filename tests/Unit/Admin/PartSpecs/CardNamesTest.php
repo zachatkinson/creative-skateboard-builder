@@ -23,7 +23,8 @@ final class CardNamesTest extends TestCase {
 	}
 
 	public function test_the_template_writes_none_of_the_descriptions_titles(): void {
-		$template = SourceCode::code( 'templates/admin/part-specs.php' );
+		// The panel and its cards' partials (FRT-518).
+		$template = implode( "\n", array_map( SourceCode::code( ... ), array( 'templates/admin/part-specs.php', 'templates/admin/part-layer.php', 'templates/admin/part-pack.php' ) ) );
 		foreach ( array( "'Picture'", "'Wheel pack'", "'Layer image'" ) as $title ) {
 			self::assertStringNotContainsString( $title, $template );
 		}

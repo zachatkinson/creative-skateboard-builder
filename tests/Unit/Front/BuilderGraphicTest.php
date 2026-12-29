@@ -187,6 +187,7 @@ final class BuilderGraphicTest extends TestCase {
 				'upload' => '',
 				'place'  => '',
 				'remove' => '',
+				'token'  => 'TOKEN',
 			),
 			$view['graphic']['routes']
 		);
@@ -204,6 +205,7 @@ final class BuilderGraphicTest extends TestCase {
 				'upload' => 'https://shop.test/wp-json/cbuild/v1/graphics',
 				'place'  => 'https://shop.test/wp-json/cbuild/v1/graphics/TOKEN/placement',
 				'remove' => 'https://shop.test/wp-json/cbuild/v1/graphics/placement',
+				'token'  => 'TOKEN',
 			),
 			$view['graphic']['routes']
 		);

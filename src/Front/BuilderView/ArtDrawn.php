@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -116,10 +115,10 @@ final class ArtDrawn {
 		foreach ( Cast::items( $board['layers'] ?? null ) as $layer ) {
 			$layer    = Cast::map( $layer );
 			$layers[] = $layer;
-			if ( SlotKey::DECK . '-1' === ( $layer['key'] ?? null ) ) {
+			if ( LayerKey::of( SlotKey::DECK, 1 ) === ( $layer['key'] ?? null ) ) {
 				$layers[] = array(
-					'key'      => 'graphic-1',
-					'classes'  => ThemeClasses::CLASS_LAYER . ' cbuild-board__layer--graphic',
+					'key'      => LayerKey::of( LayerKey::GRAPHIC, 1 ),
+					'classes'  => implode( ' ', LayerKey::classes( LayerKey::GRAPHIC ) ),
 					'style'    => Cast::str( $layer['style'] ?? null ) . ';--cbuild-mask:' . LayerFile::style( $layer ),
 					'src'      => Cast::str( $art['src'] ?? null ),
 					'width'    => Cast::int( $pixels['width'] ?? null ),

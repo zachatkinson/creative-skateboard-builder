@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use CreativeBranding\SkateboardBuilder\Order\ReviewFormIds;
 use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 
 ?>
@@ -26,11 +27,21 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 	<?php if ( '' !== $said['text'] ) : ?>
 		<div id="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Order\GraphicReviewBox::SAID_ID ); ?>" class="notice inline <?php echo $said['error'] ? 'notice-error' : 'notice-success'; ?>" tabindex="-1"><p><?php echo esc_html( $said['text'] ); ?></p></div>
 	<?php endif; ?>
+	<?php
+	// A decision's button: it submits that decision's form, and is named with the line's deck, as the line's controls
+	// are (the 1.10.0 audit's UX-6, D-2922).
+	$cbuild_button = static function ( int $item, string $form, string $text, bool $primary ): void {
+		$id = ReviewFormIds::form( $item, $form );
+		?>
+		<button class="button<?php echo $primary ? ' button-primary' : ''; ?>" type="submit" form="<?php echo esc_attr( $id ); ?>" id="<?php echo esc_attr( $id . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $id . '-button ' . ReviewFormIds::line( $item ) ); ?>" name="decision" value="<?php echo esc_attr( $form ); ?>"><?php echo esc_html( $text ); ?></button>
+		<?php
+	};
+	?>
 	<?php foreach ( $lines as $cbuild_line ) : ?>
 		<?php
 		$cbuild_item = (int) $cbuild_line['item'];
 		$cbuild_art  = is_array( $cbuild_line['art'] ) ? $cbuild_line['art'] : null;
-		$cbuild_id   = 'cbuild-review-graphic-' . $cbuild_item;
+		$cbuild_id   = ReviewFormIds::line( $cbuild_item );
 		// The decisions the line offers, the forms order-graphic-forms.php prints (the 1.11.0 audit's ALL-D-3, D-3410).
 		$cbuild_forms = (array) $cbuild_line['forms'];
 		?>
@@ -82,28 +93,28 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 						<?php // Before the button: an order not paid is warned of, and the button says so too (#349, D-3255). ?>
 						<div class="notice notice-warning inline"><p><?php echo esc_html( (string) $cbuild_line['unpaid'] ); ?></p></div>
 					<?php endif; ?>
-					<p><button class="button button-primary" type="submit" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE ); ?>" id="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::APPROVE . '-button ' . $cbuild_id ); ?>" name="decision" value="<?php echo esc_attr( ReviewForms::APPROVE ); ?>"><?php echo esc_html( (string) $cbuild_line[ ReviewForms::APPROVE ] ); ?></button></p>
+					<p><?php $cbuild_button( $cbuild_item, ReviewForms::APPROVE, (string) $cbuild_line[ ReviewForms::APPROVE ], true ); ?></p>
 					<p>
 						<?php // Named with its deck, as the buttons are, where an order has two (the 1.11.0 release audit's U-3, D-3558). ?>
 						<label id="<?php echo esc_attr( $cbuild_id . '-reason-label' ); ?>" for="<?php echo esc_attr( $cbuild_id . '-reason' ); ?>"><?php esc_html_e( 'Reason to refuse', 'creative-skateboard-builder' ); ?></label><br>
-						<select id="<?php echo esc_attr( $cbuild_id . '-reason' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-reason-label ' . $cbuild_id ); ?>" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::REFUSE ); ?>" name="reason" required>
+						<select id="<?php echo esc_attr( $cbuild_id . '-reason' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-reason-label ' . $cbuild_id ); ?>" form="<?php echo esc_attr( ReviewFormIds::form( $cbuild_item, ReviewForms::REFUSE ) ); ?>" name="reason" required>
 							<option value=""><?php esc_html_e( 'Choose a reason', 'creative-skateboard-builder' ); ?></option>
 							<?php foreach ( (array) $cbuild_line['reasons'] as $cbuild_key => $cbuild_reason ) : ?>
 								<option value="<?php echo esc_attr( (string) $cbuild_key ); ?>"><?php echo esc_html( (string) $cbuild_reason ); ?></option>
 							<?php endforeach; ?>
 						</select>
-						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::REFUSE ); ?>" id="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::REFUSE . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::REFUSE . '-button ' . $cbuild_id ); ?>" name="decision" value="<?php echo esc_attr( ReviewForms::REFUSE ); ?>"><?php echo esc_html( (string) $cbuild_line[ ReviewForms::REFUSE ] ); ?></button>
+						<?php $cbuild_button( $cbuild_item, ReviewForms::REFUSE, (string) $cbuild_line[ ReviewForms::REFUSE ], false ); ?>
 					</p>
 				<?php endif; ?>
 				<?php if ( in_array( ReviewForms::PAID_BACK, $cbuild_forms, true ) ) : ?>
 					<?php // Once staff have paid the shopper back, the refund is recorded (#330, #331, D-3176). ?>
 					<?php // Confirmed first, as WooCommerce's own refund asks before it records one, here with no script (D-2208, D-3295). ?>
 					<p>
-						<input type="checkbox" id="<?php echo esc_attr( $cbuild_id . '-paid' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-paid-label ' . $cbuild_id ); ?>" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::PAID_BACK ); ?>" name="paid" value="1" required>
+						<input type="checkbox" id="<?php echo esc_attr( $cbuild_id . '-paid' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-paid-label ' . $cbuild_id ); ?>" form="<?php echo esc_attr( ReviewFormIds::form( $cbuild_item, ReviewForms::PAID_BACK ) ); ?>" name="paid" value="1" required>
 						<label id="<?php echo esc_attr( $cbuild_id . '-paid-label' ); ?>" for="<?php echo esc_attr( $cbuild_id . '-paid' ); ?>"><?php echo esc_html( (string) $cbuild_line['confirm'] ); ?></label>
 					</p>
 					<p>
-						<button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::PAID_BACK ); ?>" id="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::PAID_BACK . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::PAID_BACK . '-button ' . $cbuild_id ); ?>" name="decision" value="<?php echo esc_attr( ReviewForms::PAID_BACK ); ?>"><?php esc_html_e( 'Mark as paid back', 'creative-skateboard-builder' ); ?></button>
+						<?php $cbuild_button( $cbuild_item, ReviewForms::PAID_BACK, __( 'Mark as paid back', 'creative-skateboard-builder' ), false ); ?>
 						<?php // A refund staff record themselves marks the deck only where it refunds the deck's line (the 1.11.0 release audit's A-10, D-3559). ?>
 						<span class="description"><?php esc_html_e( 'Press it once you have paid the shopper back for the deck. It records the deck\'s refund in WooCommerce. A refund you record yourself marks it only when it refunds the deck\'s line.', 'creative-skateboard-builder' ); ?></span>
 					</p>
@@ -116,7 +127,7 @@ use CreativeBranding\SkateboardBuilder\Order\ReviewForms;
 					<?php else : ?>
 						<p><?php esc_html_e( 'The print file was not made. The order\'s notes say why where the server could say. Make it again below.', 'creative-skateboard-builder' ); ?></p>
 					<?php endif; ?>
-					<p><button class="button" type="submit" form="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::AGAIN ); ?>" id="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::AGAIN . '-button' ); ?>" aria-labelledby="<?php echo esc_attr( $cbuild_id . '-' . ReviewForms::AGAIN . '-button ' . $cbuild_id ); ?>" name="decision" value="<?php echo esc_attr( ReviewForms::AGAIN ); ?>"><?php esc_html_e( 'Make the print file again', 'creative-skateboard-builder' ); ?></button></p>
+					<p><?php $cbuild_button( $cbuild_item, ReviewForms::AGAIN, __( 'Make the print file again', 'creative-skateboard-builder' ), false ); ?></p>
 				<?php endif; ?>
 			</div>
 		</section>

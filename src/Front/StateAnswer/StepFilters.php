@@ -40,10 +40,11 @@ final class StepFilters {
 		$measures = array();
 		foreach ( $offered as $option ) {
 			$brand = $option->part->brand;
-			if ( '' !== $brand ) {
+			// A brand the shop has no name for is left out, not shown by its slug (ROT-F-204).
+			if ( '' !== ( $names[ $brand ] ?? '' ) ) {
 				$brands[ $brand ] ??= array(
 					'value'    => $brand,
-					'label'    => $names[ $brand ] ?? $brand,
+					'label'    => $names[ $brand ],
 					'count'    => 0,
 					'selected' => $brand === $link->brand,
 				);

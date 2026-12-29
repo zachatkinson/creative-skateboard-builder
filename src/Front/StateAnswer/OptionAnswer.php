@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\StateAnswer;
 
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PriceChange;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\Pricer;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StateStep;
@@ -99,14 +100,8 @@ final class OptionAnswer {
 	private function delta( Option $option, ?StateStep $step ): array {
 		$change = Pricer::change( $option, $step?->counted(), $this->state->discount );
 		$amount = $change ?? 0;
-		$kind   = 'none';
-		if ( null !== $change ) {
-			$kind = $amount < 0 ? 'less' : ( 0 === $amount ? 'free' : 'more' );
-			if ( $option->part->id === $step?->counted()?->part->id ) {
-				$kind = 'included';
-			}
-		}
-		$text = $this->amounts->text( abs( $amount ) );
+		$kind   = PriceChange::of( $change, $option->part->id === $step?->counted()?->part->id )->value;
+		$text   = $this->amounts->text( abs( $amount ) );
 		return array(
 			'kind'   => $kind,
 			'amount' => $amount,

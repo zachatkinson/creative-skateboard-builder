@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 
@@ -53,7 +54,7 @@ final class AloneTotal {
 		$summary['hasAssembly'] = false;
 		// No build discount on a deck bought alone, and its row at the price the total says (#401, D-4076).
 		$summary['hasSaved'] = false;
-		$summary['rows']     = AloneDeckLine::rows( Cast::items( $summary['rows'] ?? null ), $summary['total'] );
+		$summary['rows']     = self::rows( Cast::items( $summary['rows'] ?? null ), $summary['total'] );
 		$bar                 = Cast::map( $view['bar'] ?? null );
 		$bar['amount']       = $summary['total'];
 		$bar['total']        = SummaryView::total( $summary );
@@ -66,5 +67,16 @@ final class AloneTotal {
 		// The build in a sentence with the deck's total, and where its upload is, as the view first said it.
 		$view['status'] = UploadLink::said( StatusLine::status( $answer, Cast::map( $answer['changes'] ?? null ), '' ), Cast::map( $view['graphic'] ?? null ), $link );
 		return $view;
+	}
+
+	/**
+	 * The summary's rows with the deck's at its own price (FRT-309).
+	 *
+	 * @param list<mixed> $rows  The summary's rows.
+	 * @param string      $price The deck's own price, as the shop writes it.
+	 * @return list<mixed>
+	 */
+	private static function rows( array $rows, string $price ): array {
+		return array_map( static fn( mixed $row ): mixed => is_array( $row ) && SlotKey::DECK === ( $row['key'] ?? null ) ? array_merge( $row, array( 'amount' => $price ) ) : $row, $rows );
 	}
 }

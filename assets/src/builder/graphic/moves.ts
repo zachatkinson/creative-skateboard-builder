@@ -200,7 +200,7 @@ export async function placed(
 	const made = moves;
 	const answer = await asked(
 		graphic,
-		graphic.routes.place.replace( 'TOKEN', graphic.art.token ),
+		graphic.routes.place.replace( graphic.routes.token, graphic.art.token ),
 		'PUT',
 		JSON.stringify( {
 			kit: graphic.kit,

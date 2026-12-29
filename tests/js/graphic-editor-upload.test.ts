@@ -56,7 +56,7 @@ describe( 'the upload', () => {
 		expect( ( init.body as FormData ).get( 'kit' ) ).toBe( '7' );
 		expect( init.headers ).toEqual( { 'X-CBuild-Nonce': 'n0nce' } );
 		expect( sent.mock.calls[ 1 ]?.[ 0 ] ).toBe(
-			ROUTES.place.replace( 'TOKEN', 'b'.repeat( 32 ) )
+			ROUTES.place.replace( ROUTES.token, 'b'.repeat( 32 ) )
 		);
 		expect(
 			JSON.parse( String( sent.mock.calls[ 1 ]?.[ 1 ]?.body ) )

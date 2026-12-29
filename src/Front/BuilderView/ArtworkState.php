@@ -39,11 +39,6 @@ final class ArtworkState {
 	public const string KEY = '_choose';
 
 	/**
-	 * The editor's ID, which the links to it name (`templates/builder/graphic.php`).
-	 */
-	private const string EDITOR = BuilderAnchors::GRAPHIC;
-
-	/**
 	 * The step's fields of the state, where there is none: the review, a step that is not the deck's, a kit with no
 	 * graphic.
 	 *
@@ -94,12 +89,12 @@ final class ArtworkState {
 				'hasChoose'  => false,
 				'chooseUrl'  => '',
 				'chooseText' => '',
-				'uploadUrl'  => '#' . self::EDITOR,
+				'uploadUrl'  => '#' . BuilderAnchors::GRAPHIC,
 			),
 			Cast::items( $step['options'] ?? null )
 		);
 		if ( 0 !== $choosing ) {
-			return self::choosing( $step, $choosing, $url( self::cards( $link, 0 ) ) . '#' . self::EDITOR );
+			return self::choosing( $step, $choosing, $url( self::cards( $link, 0 ) ) . '#' . BuilderAnchors::GRAPHIC );
 		}
 		$picked = null;
 		foreach ( $step['options'] as $card ) {
@@ -163,13 +158,10 @@ final class ArtworkState {
 	 */
 	private static function quiet( array $step ): array {
 		$shelf = Cast::map( $step['shelf'] ?? null );
-		foreach ( array( 'width', 'search', 'chips', 'sort' ) as $tool ) {
+		foreach ( array( 'width', 'search', 'chips', 'sort', 'soldOut' ) as $tool ) {
 			if ( isset( $shelf[ $tool ] ) ) {
 				$shelf[ $tool ] = array( 'shown' => false ) + Cast::map( $shelf[ $tool ] );
 			}
-		}
-		if ( isset( $shelf['soldOut'] ) ) {
-			$shelf['soldOut'] = array( 'shown' => false ) + Cast::map( $shelf['soldOut'] );
 		}
 		$step['shelf'] = $shelf;
 		$step['more']  = ShowMore::none();

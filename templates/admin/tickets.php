@@ -75,8 +75,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<article class="cbuild-ticket" aria-labelledby="<?php echo esc_attr( $cbuild_page['id'] ); ?>">
 				<h2 id="<?php echo esc_attr( $cbuild_page['id'] ); ?>">
 					<?php
-					/* translators: %s: the order's number. */
-					echo esc_html( sprintf( __( 'Order %s', 'creative-skateboard-builder' ), $cbuild_page['order']['number'] ) );
+					// Named as the Overview and WooCommerce name an order (FRT-513).
+					/* translators: %s: an order's number, such as 1042. */
+					echo esc_html( sprintf( __( 'Order #%s', 'creative-skateboard-builder' ), $cbuild_page['order']['number'] ) );
 					?>
 				</h2>
 				<dl class="cbuild-ticket__facts">

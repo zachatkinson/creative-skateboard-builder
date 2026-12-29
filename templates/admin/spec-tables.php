@@ -102,6 +102,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				id="cbuild-name"
 				name="cbuild_name"
 				value="<?php echo esc_attr( $name ); ?>"
+				maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\SpecTableEditor::MAX_NAME ); ?>"
 				autocomplete="off"
 				<?php
 				$cbuild_invalid   = '' !== $problem;

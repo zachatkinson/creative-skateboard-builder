@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PriceChange;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
@@ -64,10 +65,13 @@ final class StepView {
 		// which names the next, leaves them behind (D-150).
 		$filters = FiltersView::filters( $answer, $slot );
 		$on      = null !== $shelf || $filters['shown'] || null !== ( $answer['more'] ?? null );
+		$label   = self::label( $step, $slot );
+		// The sizing chart opens only where asked, and closes to the step as it is (#420, D-4124).
+		$shown = WidthChange::onto( ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, $label, $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#' . BuilderAnchors::SEARCH, false, HelpAsked::of( $fit, $state->kit->settings, WidthHelp::opened( $url( $link ) ), $url( $link->shelved( $link->shelf ) ) ) ), isset( $counted[ SlotKey::DECK ] ) );
 		return ArtworkState::away(
 			array(
 				'slot'    => $slot,
-				'legend'  => Cast::str( $step['label'] ?? $slot ),
+				'legend'  => $label,
 				'help'    => Cast::str( $step['help'] ?? null ),
 				'hasHelp' => '' !== Cast::str( $step['help'] ?? null ),
 			) + self::lead( $state, $counted, $every ? AllWidths::VALUE : $width ) + array(
@@ -82,11 +86,11 @@ final class StepView {
 				'hidden'    => HiddenParts::of( $answer, $step ),
 				'filters'   => null === $shelf ? $filters : FiltersView::filters( array(), '' ),
 				'more'      => null === $shelf ? ShowMore::more( $answer, count( $options ) ) : ShowMore::page( $shelf, count( $options ), $link ),
-				// The sizing chart opens only where asked, and closes to the step as it is (#420, D-4124).
-				'shelf'     => WidthChange::onto( ShelfView::shelf( $shelf ?? array(), $slot, $folded, $state->id, $state->kit->settings->guide, Cast::str( $step['label'] ?? $slot ), $link->shelf->width, $url( $link->shelved( new ShelfQuery( AllWidths::VALUE ) ) ) . '#' . BuilderAnchors::SEARCH, false, HelpAsked::of( $fit, $state->kit->settings, WidthHelp::opened( $url( $link ) ), $url( $link->shelved( $link->shelf ) ) ) ), isset( $counted[ SlotKey::DECK ] ) ),
+				'shelf'     => $shown,
 				// The deck step asking its width lists nothing yet, and says nothing is missing; a search that lists nothing
-				// says so itself, so the fit rule is not given as the reason (#83).
-				'empty'     => array() === $options && ! ( null !== $shelf && SlotKey::DECK === $slot && '' === $link->shelf->width ) && true !== $found['shown'],
+				// says so itself, so the fit rule is not given as the reason (#83). Whether it is asking is the width
+				// question's own answer, not worked out again here (FRT-408).
+				'empty'     => array() === $options && true !== ( Cast::map( $shown['width'] ?? null )['asking'] ?? null ) && true !== $found['shown'],
 				'emptyText' => StepWords::nothing( $link, SlotKey::DECK === $slot ? WidthQuestion::shown( $shelf ?? array(), 'text' ) : '' ),
 				'found'     => $found,
 				'leave'     => self::leave( $state, Cast::bool( $step['required'] ?? null ), $counted, Cast::map( $lines[ $slot ] ?? null ) ),
@@ -218,7 +222,7 @@ final class StepView {
 			'id'      => 'cbuild-' . $state->id . '-' . $slot . '-none',
 			'label'   => SlotKey::RISERS === $slot ? __( 'No risers', 'creative-skateboard-builder' ) : __( 'None', 'creative-skateboard-builder' ),
 			'checked' => ! $required && ! isset( $counted[ $slot ] ),
-			'delta'   => PriceWords::delta( isset( $counted[ $slot ] ) ? 'less' : 'included', Cast::str( $line['amount'] ?? null ) ),
+			'delta'   => PriceWords::delta( ( isset( $counted[ $slot ] ) ? PriceChange::Less : PriceChange::Included )->value, Cast::str( $line['amount'] ?? null ) ),
 		);
 	}
 
@@ -241,7 +245,7 @@ final class StepView {
 		$after = State::REVIEW === $next ? null : ( $steps[ $place + 2 ] ?? State::REVIEW );
 		$back  = $place > 0 ? $steps[ $place - 1 ] : null;
 		return array(
-			'back' => self::backTo( $back, $link, $url, null === $back ? '' : Cast::str( $about[ $back ]['label'] ?? $back ) ),
+			'back' => self::backTo( $back, $link, $url, null === $back ? '' : self::label( $about[ $back ] ?? array(), $back ) ),
 			'next' => array(
 				'value'   => $next,
 				'text'    => self::nextTo( self::named( $next, $about ) ),
@@ -254,7 +258,7 @@ final class StepView {
 				// Next goes on once the step has a pick, or where the step needs none: the rule the server stops a step
 				// on, a required slot with nothing counted (#100). Until then the store dims it, and a press says this.
 				'ready'   => ! StepStop::stops( Cast::bool( $step['required'] ?? null ), $picked ),
-				'missing' => StepWords::missing( $slot, Cast::str( $step['label'] ?? $slot ) ),
+				'missing' => StepWords::missing( $slot, self::label( $step, $slot ) ),
 			),
 		);
 	}
@@ -276,7 +280,17 @@ final class StepView {
 	 * @param array<string, array<string, mixed>> $about The answer's steps, by slot.
 	 */
 	private static function named( string $slot, array $about ): string {
-		return StepName::of( $slot, static fn( string $key ): string => Cast::str( $about[ $key ]['label'] ?? $key ) );
+		return StepName::of( $slot, static fn( string $key ): string => self::label( $about[ $key ] ?? array(), $key ) );
+	}
+
+	/**
+	 * A step's label, as the answer gives it, or its slot's key where it gives none (FRT-409).
+	 *
+	 * @param array<string, mixed> $step The answer's step.
+	 * @param string               $slot The step's slot.
+	 */
+	private static function label( array $step, string $slot ): string {
+		return Cast::str( $step['label'] ?? $slot );
 	}
 
 	/**
