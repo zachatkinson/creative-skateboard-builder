@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PriceChange;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
@@ -218,7 +219,7 @@ final class StepView {
 			'id'      => 'cbuild-' . $state->id . '-' . $slot . '-none',
 			'label'   => SlotKey::RISERS === $slot ? __( 'No risers', 'creative-skateboard-builder' ) : __( 'None', 'creative-skateboard-builder' ),
 			'checked' => ! $required && ! isset( $counted[ $slot ] ),
-			'delta'   => PriceWords::delta( isset( $counted[ $slot ] ) ? 'less' : 'included', Cast::str( $line['amount'] ?? null ) ),
+			'delta'   => PriceWords::delta( ( isset( $counted[ $slot ] ) ? PriceChange::Less : PriceChange::Included )->value, Cast::str( $line['amount'] ?? null ) ),
 		);
 	}
 

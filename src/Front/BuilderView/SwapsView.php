@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SwapKind;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -64,11 +65,11 @@ final class SwapsView {
 				$to   = $to->pick( $slot, Cast::int( $part['part'] ?? null ) );
 			}
 			$control = array(
-				'id'   => 'board' === $kind ? $board['id'] : 'cbuild-swap-' . $slot . '-' . $kind,
+				'id'   => SwapKind::Board->value === $kind ? $board['id'] : 'cbuild-swap-' . $slot . '-' . $kind,
 				'url'  => $url( $to->undoing( $link->picks ) ),
 				'text' => SwapWords::swap( $kind, $name, Cast::int( $change['amount'] ?? null ), Cast::str( $change['text'] ?? null ) ),
 			);
-			if ( 'board' === $kind ) {
+			if ( SwapKind::Board->value === $kind ) {
 				$board = array( 'shown' => true ) + $control;
 			} else {
 				$slots[ $slot ][] = $control;
