@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -25,11 +26,11 @@ final class CommonWidthTest extends TestCase {
 		self::assertSame( 82500, CommonWidth::DEFAULT );
 		self::assertSame( 'common_width', CommonWidth::KEY );
 		self::assertSame( 82500, KitSettings::fromDocument( null )->commonWidth );
-		self::assertSame( 82500, KitSettings::fromDocument( array( 'schema_version' => 1, 'common_width' => '' ) )->commonWidth, 'left empty' );
+		self::assertSame( 82500, KitDocuments::settings( array( 'common_width' => '' ) )->commonWidth, 'left empty' );
 	}
 
 	public function test_the_kits_own_width_from_5_to_12_inches(): void {
-		$guide = static fn( string $common ): KitSettings => KitSettings::fromDocument( array( 'schema_version' => 1, 'common_width' => $common ) );
+		$guide = static fn( string $common ): KitSettings => KitDocuments::settings( array( 'common_width' => $common ) );
 		self::assertSame( 80000, $guide( '8' )->commonWidth );
 		self::assertSame( 50000, $guide( '5' )->commonWidth );
 		self::assertSame( 120000, $guide( '12' )->commonWidth );
@@ -49,7 +50,7 @@ final class CommonWidthTest extends TestCase {
 	#[DataProvider( 'wrong' )]
 	public function test_a_width_out_of_shape_is_refused_at_its_field( mixed $common, string $code ): void {
 		try {
-			KitSettings::fromDocument( array( 'schema_version' => 1, 'common_width' => $common ) );
+			KitDocuments::settings( array( 'common_width' => $common ) );
 			self::fail( 'refused' );
 		} catch ( InvalidDocument $refused ) {
 			self::assertSame( array( $code, 'common_width' ), array( $refused->reason->value, $refused->path ) );

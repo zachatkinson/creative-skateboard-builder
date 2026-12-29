@@ -50,9 +50,9 @@ final class AssemblyChoiceTest extends TestCase {
 
 	public function test_a_kit_saved_before_leaves_it_to_the_shopper_and_one_that_says_decides_it(): void {
 		self::assertSame( AssemblyChoice::Shopper, KitSettings::fromDocument( null )->assembly, 'a kit with no settings' );
-		self::assertSame( AssemblyChoice::Shopper, KitSettings::fromDocument( array( 'schema_version' => 1, 'save_build' => false ) )->assembly, 'settings saved before 1.5.0' );
+		self::assertSame( AssemblyChoice::Shopper, KitDocuments::settings( array( 'save_build' => false ) )->assembly, 'settings saved before 1.5.0' );
 		foreach ( AssemblyChoice::cases() as $choice ) {
-			$read = KitSettings::fromDocument( array( 'schema_version' => 1, 'assembly' => $choice->value ) );
+			$read = KitDocuments::settings( array( 'assembly' => $choice->value ) );
 			self::assertSame( $choice, $read->assembly );
 			self::assertSame( array( true, true, true ), array( $read->saves, $read->shares, $read->swaps ), $choice->value . ', and nothing else changes' );
 		}
@@ -74,7 +74,7 @@ final class AssemblyChoiceTest extends TestCase {
 			'a boolean'  => array( true, 'document_wrong_type' ),
 		) as $case => [ $value, $code ] ) {
 			try {
-				KitSettings::fromDocument( array( 'schema_version' => 1, 'assembly' => $value ) );
+				KitDocuments::settings( array( 'assembly' => $value ) );
 				self::fail( $case . ': refused' );
 			} catch ( InvalidDocument $refused ) {
 				self::assertSame( array( $code, 'assembly' ), array( $refused->reason->value, $refused->path ), $case );
