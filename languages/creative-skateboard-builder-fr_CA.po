@@ -9378,12 +9378,12 @@ msgstr "planche à roulettes"
 #. translators: %s: a kit's name, such as Build a complete.
 #, php-format
 msgid "%s cannot be bought as it is now."
-msgstr "%s : cet article ne peut pas être acheté dans son état actuel."
+msgstr "%s : cet article ne peut pas être acheté dans son état actuel."
 
 #. translators: %s: a kit's name, such as Build a complete.
 #, php-format
 msgid "%s is no longer sold."
-msgstr "%s : cet article n’est plus en vente."
+msgstr "%s : cet article n’est plus en vente."
 
 msgid "Remove it from your cart to check out."
 msgstr "Retirez-le de votre panier pour passer la commande."
