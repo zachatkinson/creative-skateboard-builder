@@ -85,31 +85,34 @@ final class LayoutTest extends TestCase {
 	}
 
 	public function test_nothing_is_laid_out_before_a_deck_is_picked(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ), 300 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ), 300 ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertSame( 0, $layout->width );
 		self::assertSame( 0, $layout->height );
 		self::assertSame( array(), $layout->layers );
 		self::assertSame( array(), $layout->top );
-		self::assertSame( array(), self::assumed( Parts::picks( array( SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ), 300 ) ) ) ) );
+		self::assertSame( array(), self::assumed( $picks ) );
 	}
 
 	public function test_nothing_is_laid_out_for_a_deck_with_no_width(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_length' => '32' ), 100 ), SlotKey::GRIP => Parts::of( array(), 700 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_length' => '32' ), 100 ), SlotKey::GRIP => Parts::of( array(), 700 ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertSame( array(), $layout->layers );
 		self::assertSame( array( 0, 0 ), array( $layout->width, $layout->height ) );
-		self::assertSame( array(), self::assumed( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_length' => '32' ), 100 ), SlotKey::GRIP => Parts::of( array(), 700 ) ) ) ) );
+		self::assertSame( array(), self::assumed( $picks ) );
 	}
 
 	public function test_the_deck_is_drawn_by_its_width_and_length_at_the_centre(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => self::deck() ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => self::deck() ) );
+		$layout = Layout::of( $picks );
 
 		// 8.25 in is 209.55 mm, and 32 in is 812.8 mm.
 		self::assertSame( array( array( SlotKey::DECK, 100, 0, 0, 2095500, 8128000 ) ), self::rows( $layout ) );
 		self::assertSame( 2095500, $layout->width );
 		self::assertSame( 8128000, $layout->height );
-		self::assertSame( array(), self::assumed( Parts::picks( array( SlotKey::DECK => self::deck() ) ) ) );
+		self::assertSame( array(), self::assumed( $picks ) );
 	}
 
 	public function test_a_whole_board_from_the_bottom_of_the_stack_up(): void {
@@ -194,10 +197,11 @@ final class LayoutTest extends TestCase {
 	}
 
 	public function test_the_wheels_are_scaled_by_their_diameter(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '60' ), 300 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '60' ), 300 ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertSame( array( SlotKey::WHEELS, 300, -867750, 2079625, 360000, 600000 ), self::rows( $layout )[3] );
-		self::assertSame( array(), self::assumed( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '60' ), 300 ) ) ) ) );
+		self::assertSame( array(), self::assumed( $picks ) );
 	}
 
 	public function test_the_board_is_as_wide_as_axles_that_stand_out_past_the_deck(): void {
@@ -252,12 +256,13 @@ final class LayoutTest extends TestCase {
 	}
 
 	public function test_a_deck_with_no_wheelbase_gets_its_lengths_usual_one(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '31.875' ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '31.875' ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) );
+		$layout = Layout::of( $picks );
 
 		// 0.445 of 31.875 in is 14.1843 in, which is 360.2812 mm.
 		self::assertSame( 2071281, $layout->layers[1]->y );
 		self::assertSame( 8096250, $layout->height );
-		self::assertSame( array( SpecKey::Wheelbase ), self::assumed( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25', 'deck_length' => '31.875' ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) ) ) );
+		self::assertSame( array( SpecKey::Wheelbase ), self::assumed( $picks ) );
 	}
 
 	/**
@@ -276,62 +281,69 @@ final class LayoutTest extends TestCase {
 
 	#[DataProvider( 'widths' )]
 	public function test_a_deck_with_no_length_either_gets_its_widths_usual_wheelbase_and_the_usual_length( string $width, int $wide, int $out ): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => $width ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => $width ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertSame( array( SlotKey::DECK, 100, 0, 0, $wide, 8128000 ), self::rows( $layout )[0] );
 		self::assertSame( $out, $layout->layers[1]->y );
 		self::assertSame( -$out, $layout->layers[2]->y );
-		self::assertSame( array( SpecKey::Wheelbase, SpecKey::DeckLength ), self::assumed( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => $width ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) ) ) );
+		self::assertSame( array( SpecKey::Wheelbase, SpecKey::DeckLength ), self::assumed( $picks ) );
 	}
 
 	public function test_a_deck_with_a_wheelbase_and_no_length_is_drawn_at_the_usual_length(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25', 'wheelbase' => '15' ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25', 'wheelbase' => '15' ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertSame( 8128000, $layout->height );
 		// Half of 15 in and half of 2.125 in.
 		self::assertSame( 2174875, $layout->layers[1]->y );
-		self::assertSame( array( SpecKey::DeckLength ), self::assumed( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25', 'wheelbase' => '15' ), 100 ), SlotKey::TRUCKS => Parts::indy( '144' ) ) ) ) );
+		self::assertSame( array( SpecKey::DeckLength ), self::assumed( $picks ) );
 	}
 
 	public function test_trucks_with_no_axle_width_are_drawn_as_wide_as_the_deck(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::of( array( 'deck_min' => '8.0', 'deck_max' => '8.5' ), 200 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::of( array( 'deck_min' => '8.0', 'deck_max' => '8.5' ), 200 ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertSame( array( SlotKey::TRUCKS, 200, 0, 2079625, 2095500, 762000 ), self::rows( $layout )[1] );
-		self::assertSame( array( SpecKey::AxleWidth ), self::assumed( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::of( array( 'deck_min' => '8.0', 'deck_max' => '8.5' ), 200 ) ) ) ) );
+		self::assertSame( array( SpecKey::AxleWidth ), self::assumed( $picks ) );
 	}
 
 	public function test_wheels_picked_before_trucks_sit_at_the_decks_edges(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ), 300 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ), 300 ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertCount( 5, $layout->layers );
 		self::assertSame( array( SlotKey::WHEELS, 300, -885750, 2079625, 324000, 540000 ), self::rows( $layout )[1] );
-		self::assertSame( array( SpecKey::AxleWidth ), self::assumed( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::WHEELS => Parts::of( array( 'wheel_diameter' => '54' ), 300 ) ) ) ) );
+		self::assertSame( array( SpecKey::AxleWidth ), self::assumed( $picks ) );
 	}
 
 	public function test_wheels_with_no_diameter_are_drawn_at_the_usual_one(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array(), 300 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array(), 300 ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertSame( array( SlotKey::WHEELS, 300, 885750, -2079625, 324000, 540000 ), self::rows( $layout )[6] );
-		self::assertSame( array( SpecKey::WheelDiameter ), self::assumed( Parts::picks( array( SlotKey::DECK => self::deck(), SlotKey::TRUCKS => Parts::indy( '144' ), SlotKey::WHEELS => Parts::of( array(), 300 ) ) ) ) );
+		self::assertSame( array( SpecKey::WheelDiameter ), self::assumed( $picks ) );
 	}
 
 	public function test_every_assumption_is_named_in_the_order_it_was_made(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25' ), 100 ), SlotKey::WHEELS => Parts::of( array(), 300 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25' ), 100 ), SlotKey::WHEELS => Parts::of( array(), 300 ) ) );
+		$layout = Layout::of( $picks );
 
-		self::assertSame( array( SpecKey::Wheelbase, SpecKey::DeckLength, SpecKey::AxleWidth, SpecKey::WheelDiameter ), self::assumed( Parts::picks( array( SlotKey::DECK => Parts::of( array( 'deck_width' => '8.25' ), 100 ), SlotKey::WHEELS => Parts::of( array(), 300 ) ) ) ) );
+		self::assertSame( array( SpecKey::Wheelbase, SpecKey::DeckLength, SpecKey::AxleWidth, SpecKey::WheelDiameter ), self::assumed( $picks ) );
 	}
 
 	// Cowork's 1.0.0 review, F18 (#103): "a grip's layer image should be the whole sheet, drawn like a deck's artwork:
 	// once, at the sheet's real size, centred on the deck nose to tail, clipped to the deck's outline".
 	public function test_the_grip_is_drawn_on_the_top_alone_as_its_whole_sheet_centred_on_the_deck(): void {
-		$layout = Layout::of( Parts::picks( array( SlotKey::DECK => self::deck( array( 'deck_width' => '8.5' ) ), SlotKey::GRIP => Parts::of( array( 'grip_width' => '10', 'grip_length' => '34' ), 700 ) ) ) );
+		$picks  = Parts::picks( array( SlotKey::DECK => self::deck( array( 'deck_width' => '8.5' ) ), SlotKey::GRIP => Parts::of( array( 'grip_width' => '10', 'grip_length' => '34' ), 700 ) ) );
+		$layout = Layout::of( $picks );
 
 		self::assertCount( 1, $layout->layers, 'no strip underneath' );
 		$grip = $layout->top[1];
 		self::assertSame( array( SlotKey::GRIP, 700, 0, 0, 2540000, 8636000 ), self::table( $layout->top )[1] );
 		// Centred: its corner is half the overhang outside the deck's, each way.
 		self::assertSame( array( -190500, -254000 ), $layout->corner( $grip ) );
-		self::assertSame( array(), self::assumed( Parts::picks( array( SlotKey::DECK => self::deck( array( 'deck_width' => '8.5' ) ), SlotKey::GRIP => Parts::of( array( 'grip_width' => '10', 'grip_length' => '34' ), 700 ) ) ) ), 'a grip with no size is drawn at the usual sheet, as nothing else in the picture rests on it' );
+		self::assertSame( array(), self::assumed( $picks ), 'a grip with no size is drawn at the usual sheet, as nothing else in the picture rests on it' );
 	}
 
 	public function test_parts_the_board_hides_are_not_drawn(): void {

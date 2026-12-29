@@ -11,6 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\ArtworkStartAnswer;
+use CreativeBranding\SkateboardBuilder\Front\DeckPageForm;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -19,14 +21,19 @@ use PHPUnit\Framework\TestCase;
  * M23 audit's F4, D-4013): which form a deck's page loses, and what its start button says and opens.
  */
 #[CoversClass( ArtworkStartAnswer::class )]
+#[CoversClass( DeckPageForm::class )]
 final class ArtworkStartAnswerTest extends TestCase {
 
 	public function test_a_deck_sold_only_with_artwork_loses_its_forms_button_by_its_type(): void {
-		self::assertSame( ArtworkStartAnswer::KEPT, ArtworkStartAnswer::form( false, false ), 'a plain blank keeps its form' );
-		self::assertSame( ArtworkStartAnswer::KEPT, ArtworkStartAnswer::form( false, true ) );
+		self::assertSame( DeckPageForm::Kept, DeckPageForm::of( false, false ), 'a plain blank keeps its form' );
+		self::assertSame( DeckPageForm::Kept, DeckPageForm::of( false, true ) );
+		self::assertSame( DeckPageForm::Simple, DeckPageForm::of( true, false ) );
+		self::assertSame( DeckPageForm::Variable, DeckPageForm::of( true, true ) );
+		// 1.13.0's ArtworkStart compares the strings (D-208, FRT-107).
+		self::assertSame( 'kept', ArtworkStartAnswer::form( false, true ) );
 		self::assertSame( ArtworkStartAnswer::SIMPLE, ArtworkStartAnswer::form( true, false ) );
 		self::assertSame( ArtworkStartAnswer::VARIABLE, ArtworkStartAnswer::form( true, true ) );
-		self::assertCount( 3, array_unique( array( ArtworkStartAnswer::KEPT, ArtworkStartAnswer::SIMPLE, ArtworkStartAnswer::VARIABLE ) ) );
+		self::assertSame( array( 'simple', 'variable' ), array( ArtworkStartAnswer::SIMPLE, ArtworkStartAnswer::VARIABLE ) );
 	}
 
 	public function test_the_button_says_add_artwork_and_opens_the_kit_chosen_on_its_deck_step_alone(): void {
@@ -90,5 +97,12 @@ final class ArtworkStartAnswerTest extends TestCase {
 	 */
 	private static function unordered( array $kits ): array {
 		return $kits;
+	}
+
+	// The 1.14.0 whole read's FRT-107: the hook compares the enum's cases, not the answer's string constants.
+	public function test_the_hook_compares_the_forms_cases(): void {
+		$code = SourceCode::code( 'src/Front/ArtworkStart.php' );
+		self::assertStringContainsString( 'DeckPageForm::of(', $code );
+		self::assertDoesNotMatchRegularExpression( '/ArtworkStartAnswer::(form\(|KEPT|SIMPLE|VARIABLE)/', $code );
 	}
 }

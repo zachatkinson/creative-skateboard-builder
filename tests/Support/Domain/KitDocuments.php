@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Domain;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\RuleSettings;
 
 /**
@@ -151,5 +152,15 @@ final class KitDocuments {
 	 */
 	public static function kit( ?array $slots = null, ?array $rules = null, ?array $presets = null, ?array $assembly = null, mixed $picture = null, mixed $layout = null, mixed $settings = null ): Kit {
 		return Kit::fromDocuments( $slots ?? self::slots(), $rules ?? self::rules(), $presets ?? self::presets(), $assembly ?? self::assembly(), $picture, $layout, $settings );
+	}
+
+	/**
+	 * A kit's settings from a document of these keys beside the version, which the settings' tests each wrote inline
+	 * (the 1.14.0 audit's TDOM-D4).
+	 *
+	 * @param array<string, mixed> $keys The keys.
+	 */
+	public static function settings( array $keys = array() ): KitSettings {
+		return KitSettings::fromDocument( array( 'schema_version' => 1 ) + $keys );
 	}
 }

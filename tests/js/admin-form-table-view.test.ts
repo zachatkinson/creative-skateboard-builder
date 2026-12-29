@@ -21,21 +21,9 @@ import {
 } from '../../assets/src/admin/form/table-view';
 import { ask as askRow } from '../../assets/src/admin/form/table-actions';
 import { mount, roots, type Element } from './support/editor';
-import { FINDINGS, FINDINGS_TABLE } from './support/findings';
+import { FINDINGS, FINDINGS_PICKED, FINDINGS_TABLE } from './support/findings';
 
-const picked = {
-	name: 'cbuild_parts[]',
-	submit: 'cbuild-offer',
-	column: 'kind',
-	values: [ 'kept' ],
-	words: {
-		label: 'Offer in the builder again',
-		lead: 'The parts picked go back into the builder.',
-		count: 'Parts picked: %s',
-		confirm: 'Offer them again',
-		cancel: 'Cancel',
-	},
-};
+const picked = FINDINGS_PICKED;
 
 const rows: Record_[] = FINDINGS;
 

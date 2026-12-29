@@ -155,11 +155,7 @@ final class GraphicView {
 			'closed'    => $shown && null !== $this->editors && ( $this->editors )()->none(),
 			'art'       => $shown && null !== $art ? $art : ArtView::none(),
 			// The editor's addresses, only where it is shown.
-			'routes'    => $shown ? self::routes() : array(
-				'upload' => '',
-				'place'  => '',
-				'remove' => '',
-			),
+			'routes'    => self::routes( $shown ),
 		) + self::zone( $words );
 	}
 
@@ -384,15 +380,21 @@ final class GraphicView {
 	}
 
 	/**
-	 * Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`.
+	 * Where the editor's script sends what the shopper does: the placement's address names its graphic by `TOKEN`, which
+	 * the script reads from `token`, not from a copy of its own (FRT-311).
 	 *
-	 * @return array{upload: string, place: string, remove: string}
+	 * Empty where the editor is not shown, but the placeholder.
+	 *
+	 * @param bool $shown Whether the editor is shown.
+	 * @return array{upload: string, place: string, remove: string, token: string}
 	 */
-	private static function routes(): array {
+	private static function routes( bool $shown ): array {
+		$route = static fn( string $path ): string => $shown ? rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . $path ) : '';
 		return array(
-			'upload' => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS ),
-			'place'  => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . '/' . self::TOKEN . GraphicAnswers::PLACEMENT ),
-			'remove' => rest_url( RestNamespace::NAME . GraphicAnswers::UPLOADS . GraphicAnswers::PLACEMENT ),
+			'upload' => $route( '' ),
+			'place'  => $route( '/' . self::TOKEN . GraphicAnswers::PLACEMENT ),
+			'remove' => $route( GraphicAnswers::PLACEMENT ),
+			'token'  => self::TOKEN,
 		);
 	}
 }

@@ -1479,7 +1479,7 @@ A slot's key starts with a letter, so none can be one.
   `lead` and `accept`, the editor's lead and the file field's MIME types, each from the types the shop takes (`cbuild_graphic_limits` may narrow them), `accept` empty where the editor is not shown and, from 1.10.0, `lead` given on the deck step whether or not the editor shows, so the room a deck's press keeps for the editor holds its words (D-3100), and empty off it;
   from 1.10.0 `held`, the store's alone and never in the server's answer, true while that room is kept (D-3100); and `bleed` and `safe`, the legend's two lengths in the inch's pattern (D-2232); `removed`, said once by the script as Remove graphic takes the graphic off the deck and focus moves to the file field, empty where the editor is not shown (D-2226);
   and `art`, the placed graphic as `PUT cbuild/v1/graphics/<token>/placement` answers it, or its fields empty with `shown` false.
-- `routes`: `upload`, `place` (with `TOKEN` for the graphic's token) and `remove`, the editor's addresses (D-2157), empty off the deck step, where `deck` is 0 too (D-2160).
+- `routes`: `upload`, `place` (with `TOKEN` for the graphic's token) and `remove`, the editor's addresses (D-2157), empty off the deck step, where `deck` is 0 too (D-2160); from 1.14.0 `token`, that placeholder, which the script reads in place of a copy of its own (FRT-311).
 - `art.styles` holds each layer's place as the deck's custom properties: `frame`, `outside`, `bleed`, `art`, `cut`, `safe`, `deck` (the graphic on the cut line's box, as the picture places it), `shape` (the cut line's box alone, its ratio and rounded ends, D-2250) and `holes`.
 - Where a deck with no layer image is drawn by its photo (#82), the photo's item in `view.picture.items` carries `art`: `src`, `shape` and `inner`, the graphic in the photo's place, drawn in the photo's place (D-2250).
 - Where a graphic is placed, `view.picture.description`, the caption and the 3D canvas's name, ends "Your own graphic is on the deck.", and `view.picture.graphic` holds that sentence where the editor is shown, for its script to take once one is placed (D-2265).
@@ -1664,7 +1664,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
 - What the guided start recommends from a shopper's answers, after the kit's settings: `width`, the deck width its ready builds are made at, from the kit's width guide (the in-stock deck width nearest the middle of the shoe size's row), and `wheels`, with `from` and `to`, the wheel sizes from the kit's `wheel_guide` for where they skate.
 - Each size is written as the build link writes a width, a number and its unit, such as `8.25in` or `54mm`; an empty `width` is any width, an empty `wheels.from` any wheel and an empty `wheels.to` any from `from` up.
 - `$answers` has `shoe` (the width guide's row, counted from 0, or null), `style` (or null) and `budget` (a whole amount, or null).
-- The builds are then made at the answer, from parts in stock that pass the fit engine (D-401); a size that does not read is left out, so the builds take any.
+- The builds are then made at the answer, from parts in stock that pass the fit engine (D-401); a size that does not read is left out, so the builds take any. From 1.14.0 a `wheels.to` below `wheels.from` is left out too, so the wheels run from `from` up (the 1.14.0 rotation's ROT-D-4).
 - Asked once each time the answers are sent, never cached.
 
 #### Detail of cbuild_help_me_choose
@@ -1873,7 +1873,7 @@ The plugin sends nothing anywhere itself, and each carries IDs and keys alone, n
 
 **`detail`.**
 
-`{ kit: number, reason: string }`: the kit's ID, and why: `load` (the 3D view's script did not load), `webgl` (the browser draws no WebGL 2), `lost` (its WebGL context was lost) or `error` (anything else thrown while it drew).
+`{ kit: number, reason: string }`: the kit's ID, and why: `load` (the 3D view's script did not load), `webgl` (the browser draws no WebGL 2), `lost` (its WebGL context was lost) or `error` (anything else thrown while it drew). From 1.14.0 a failure after the browser has made the WebGL 2 renderer is `error`, not `webgl`, as the browser does draw WebGL 2 (the 1.14.0 rotation's ROT-F-603).
 
 **When.**
 

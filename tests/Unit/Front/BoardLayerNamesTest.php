@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\LayerKey;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
@@ -24,9 +25,10 @@ use PHPUnit\Framework\TestCase;
 final class BoardLayerNamesTest extends TestCase {
 
 	public function test_the_layer_key_is_the_slot_and_its_count_on_both_sides(): void {
-		self::assertStringContainsString( "'key'     => \$slot . '-' . \$times,", SourceCode::code( 'src/Front/BuilderView/BoardPicture.php' ), 'BoardPicture writes the key as the slot, a hyphen and its count from 1' );
-		self::assertStringContainsString( "SlotKey::DECK . '-1' === ( \$layer['key'] ?? null )", SourceCode::code( 'src/Front/BuilderView/ArtDrawn.php' ), 'ArtDrawn finds the deck by its first layer' );
-		self::assertSame( 1, preg_match( "/'(\\w+)-1' === layer\\.key/", SourceCode::code( 'assets/src/builder/board-image.ts' ), $deck ), 'board-image.ts finds the deck by its first layer' );
+		self::assertSame( SlotKey::WHEELS . '-3', LayerKey::of( SlotKey::WHEELS, 3 ), 'LayerKey writes the key as the slot, a hyphen and its count from 1' );
+		self::assertStringContainsString( "'key'     => LayerKey::of( \$slot, \$times ),", SourceCode::code( 'src/Front/BuilderView/BoardPicture.php' ), 'BoardPicture makes the key there' );
+		self::assertStringContainsString( "LayerKey::of( SlotKey::DECK, 1 ) === ( \$layer['key'] ?? null )", SourceCode::code( 'src/Front/BuilderView/ArtDrawn.php' ), 'ArtDrawn finds the deck by its first layer' );
+		self::assertSame( 1, preg_match( "/LAYER_DECK = '(\\w+)-1'/", SourceCode::code( 'assets/src/builder/board-image.ts' ), $deck ), 'board-image.ts finds the deck by its first layer' );
 		self::assertSame( SlotKey::DECK, $deck[1] );
 		$moments = SourceCode::code( 'assets/src/builder/board-moments.ts' );
 		self::assertSame( 1, preg_match( '/layer\.key\.replace\( \/(.+?)\/, \'\' \)/', $moments, $strip ), 'board-moments.ts strips the count to find the slot' );

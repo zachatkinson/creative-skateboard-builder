@@ -24,6 +24,15 @@ use CreativeBranding\SkateboardBuilder\Front\SavedBuildNonce;
 use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 
+// What each of the page's forms posts besides its own fields: what it does, the build it does it to and a nonce for
+// both, a field each. A nonce field each, without wp_nonce_field()'s id, which every row would repeat (FRT-511).
+$cbuild_posted = static function ( string $act, string $uuid ): void {
+	?>
+	<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( $act ); ?>">
+	<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $uuid ); ?>">
+	<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::NONCE ); ?>" value="<?php echo esc_attr( wp_create_nonce( SavedBuildNonce::action( $act, $uuid ) ) ); ?>">
+	<?php
+};
 ?>
 <?php if ( null !== $said ) : ?>
 	<p class="cbuild-compare__said"><?php echo esc_html( $said ); ?></p>
@@ -31,9 +40,7 @@ use CreativeBranding\SkateboardBuilder\Words\ListWords;
 <?php if ( null !== $undo ) : ?>
 	<?php /* A form that puts the build back, without JavaScript, for `UndoStore::MINUTES` after the Delete. It names the build; the build itself is the session's copy (Cowork's 0.8.0 review, F3; D-231, D-275). */ ?>
 	<form class="cbuild-my-builds__undo" method="post" action="<?php echo esc_url( $action ); ?>">
-		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( SavedBuildHooks::RESTORE ); ?>">
-		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $undo['uuid'] ); ?>">
-		<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::NONCE ); ?>" value="<?php echo esc_attr( wp_create_nonce( SavedBuildNonce::action( SavedBuildHooks::RESTORE, $undo['uuid'] ) ) ); ?>">
+		<?php $cbuild_posted( SavedBuildHooks::RESTORE, $undo['uuid'] ); ?>
 		<?php // Its own sentence, since a theme can move WooCommerce's notice far from it (Cowork's review of 0.9.0, F1). ?>
 		<p class="cbuild-my-builds__deleted">
 			<?php
@@ -116,17 +123,11 @@ use CreativeBranding\SkateboardBuilder\Words\ListWords;
 				<form class="cbuild-my-builds__rename" method="post" action="<?php echo esc_url( $action ); ?>">
 					<label for="<?php echo esc_attr( $cbuild_id . '-name' ); ?>"><?php esc_html_e( 'Name', 'creative-skateboard-builder' ); ?></label>
 					<input type="text" id="<?php echo esc_attr( $cbuild_id . '-name' ); ?>" name="<?php echo esc_attr( SavedBuildHooks::NAME ); ?>" value="<?php echo esc_attr( $cbuild_row['name'] ); ?>" maxlength="<?php echo esc_attr( (string) \CreativeBranding\SkateboardBuilder\Service\SavedBuilds::NAME ); ?>" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Name of %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>">
-					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( SavedBuildHooks::RENAME ); ?>">
-					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $cbuild_row['uuid'] ); ?>">
-					<?php /* A nonce field each, without wp_nonce_field()'s id, which every row would repeat. */ ?>
-					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::NONCE ); ?>" value="<?php echo esc_attr( wp_create_nonce( SavedBuildNonce::action( SavedBuildHooks::RENAME, $cbuild_row['uuid'] ) ) ); ?>">
+					<?php $cbuild_posted( SavedBuildHooks::RENAME, $cbuild_row['uuid'] ); ?>
 					<button type="submit" class="button" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Rename %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>"><?php esc_html_e( 'Rename', 'creative-skateboard-builder' ); ?></button>
 				</form>
 				<form class="cbuild-my-builds__delete" method="post" action="<?php echo esc_url( $action ); ?>">
-					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::FIELD ); ?>" value="<?php echo esc_attr( SavedBuildHooks::DELETE ); ?>">
-					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::UUID ); ?>" value="<?php echo esc_attr( $cbuild_row['uuid'] ); ?>">
-					<?php /* A nonce field each, without wp_nonce_field()'s id, which every row would repeat. */ ?>
-					<input type="hidden" name="<?php echo esc_attr( SavedBuildHooks::NONCE ); ?>" value="<?php echo esc_attr( wp_create_nonce( SavedBuildNonce::action( SavedBuildHooks::DELETE, $cbuild_row['uuid'] ) ) ); ?>">
+					<?php $cbuild_posted( SavedBuildHooks::DELETE, $cbuild_row['uuid'] ); ?>
 					<button type="submit" class="button" aria-label="<?php /* translators: %s: the saved build's name. */ echo esc_attr( sprintf( __( 'Delete %s', 'creative-skateboard-builder' ), $cbuild_row['name'] ) ); ?>"><?php esc_html_e( 'Delete', 'creative-skateboard-builder' ); ?></button>
 				</form>
 			</td>

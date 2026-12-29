@@ -181,11 +181,8 @@ final readonly class Layout {
 	private static function wheels( Board $frame ): array {
 		$layers = array();
 		if ( null !== $frame->wheels ) {
-			$side = WheelSide::of( $frame );
-			foreach ( array( $frame->out, -$frame->out ) as $y ) {
-				foreach ( array( -$side, $side ) as $x ) {
-					$layers[] = new Layer( SlotKey::WHEELS, $frame->wheels->id, $x, $y, $frame->wheelWidth, $frame->wheel );
-				}
+			foreach ( WheelPlaces::of( $frame ) as [ $x, $y ] ) {
+				$layers[] = new Layer( SlotKey::WHEELS, $frame->wheels->id, $x, $y, $frame->wheelWidth, $frame->wheel );
 			}
 		}
 		return $layers;

@@ -10,6 +10,7 @@ import {
 	choose,
 	ride,
 	settled,
+	startFromStreet,
 } from './support/builder';
 
 /**
@@ -91,7 +92,7 @@ test.describe( "The builder's store, before its regions are hydrated (#93)", () 
 						'x-creative-test': '1',
 					},
 				} );
-				// Fixed wait: the state answer is held 300 ms, as a slow site gives it; the span is the case.
+				// Fixed wait: the builder's script is held 300 ms, as a slow site gives it; the span is the case.
 				await new Promise( ( done ) => setTimeout( done, 300 ) );
 				await route.fulfill( { response } );
 			} );
@@ -334,10 +335,7 @@ test.describe( 'Every control a name of its own (P11)', () => {
 			const twice = ( list: string[] ) =>
 				list.filter( ( name, at ) => list.indexOf( name ) !== at );
 			expect( twice( await names() ) ).toEqual( [] );
-			await page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click();
+			await startFromStreet( page ).click();
 			await expect( heading( page ) ).toHaveText(
 				'Step 7 of 7: Check your build'
 			);

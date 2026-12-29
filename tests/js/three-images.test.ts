@@ -27,7 +27,7 @@ vi.mock( 'three', async () => {
 	return { ...three, ImageLoader };
 } );
 
-const { images, LAID } =
+const { images, KEPT, LAID } =
 	await import( '../../assets/src/builder/three/images' );
 
 beforeEach( () => {
@@ -69,6 +69,28 @@ describe( 'images', () => {
 		await Promise.resolve();
 		expect( seen ).toEqual( [ late ] );
 		expect( late?.image ).toBe( image );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-604: every image asked for was kept while the view was open.
+	it( 'keeps the KEPT images that arrived last, lets the first go, and keeps a load on its way', async () => {
+		const texture = images( window, () => null );
+		texture( '/waiting.jpg', vi.fn(), '#111111' );
+		for ( let one = 0; one <= KEPT; one++ ) {
+			texture( `/part-${ one }.jpg`, vi.fn(), '#111111' );
+			loads.at( -1 )!.done( document.createElement( 'img' ) );
+		}
+		const asked = (): number => loads.length;
+		const before = asked();
+		// The last KEPT are kept, and the one on its way still waits on its one load.
+		for ( let one = 1; one <= KEPT; one++ ) {
+			texture( `/part-${ one }.jpg`, vi.fn(), '#111111' );
+		}
+		texture( '/waiting.jpg', vi.fn(), '#111111' );
+		expect( asked() ).toBe( before );
+		// The first that arrived went, and is asked for again.
+		texture( '/part-0.jpg', vi.fn(), '#111111' );
+		expect( asked() ).toBe( before + 1 );
+		await Promise.resolve();
 	} );
 
 	it( 'tells each texture of a failure, and asks again for the next', () => {

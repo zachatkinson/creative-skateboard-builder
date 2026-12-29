@@ -11,16 +11,22 @@ export const threeActions = {
 	 * View in 3D (1.4.0, #139): open the 3D view, or close it and show the board again. A press while its
 	 * script is on its way closes it as well. Focus stays on the button, which keeps its name and says it is
 	 * pressed: a mouse press in Safari gives a button no focus, and the view drawn above moves it down the
-	 * page (the walkthrough of M15, finding 17; D-774).
+	 * page (the walkthrough of M15, finding 17; D-774). Focus is given at the press; once the view's script is in, it
+	 * is given again only where the drawing dropped it, not where the shopper has taken it on meanwhile (ROT-F-505).
 	 */
 	async three(): Promise< void > {
 		const button = getElement().ref as HTMLElement | null;
+		button?.focus();
 		if ( state.three.open || state.three.loading ) {
 			flatten( state );
-		} else {
-			await rise( state );
+			return;
 		}
-		button?.focus();
+		await rise( state );
+		if (
+			button?.ownerDocument.activeElement === button?.ownerDocument.body
+		) {
+			button?.focus();
+		}
 	},
 	/**
 	 * One of the 3D view's camera buttons: the button's value names where it sends the camera.

@@ -283,12 +283,16 @@ describe( 'the lock around wp-env', () => {
 			said += chunk.toString();
 		} );
 		const exited = new Promise( ( done ) => child.on( 'exit', done ) );
-		await vi.waitFor( () => {
-			expect(
-				existsSync( path.join( lock, 'owner' ) ),
-				'the other process holds it'
-			).toBe( true );
-		} );
+		await vi.waitFor(
+			() => {
+				expect(
+					existsSync( path.join( lock, 'owner' ) ),
+					'the other process holds it'
+				).toBe( true );
+				// A spawned child's start, which a loaded machine slows past vi.waitFor's 1 s (TJS-28).
+			},
+			{ timeout: 10_000 }
+		);
 
 		const ran = withLock( lock, () => Date.now(), 500 );
 		await exited;

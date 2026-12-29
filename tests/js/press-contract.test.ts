@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { chosen, foretell } from '../../assets/src/builder/pick-mark';
+import { LEFT, chosen, foretell } from '../../assets/src/builder/pick-mark';
 import { folding } from '../../assets/src/builder/press-fold';
 import { leave } from '../../assets/src/builder/press-leave';
 import { onward } from '../../assets/src/builder/press-onward';
@@ -195,4 +195,17 @@ describe( 'a press', () => {
 			expect( made( fixture.view ) ).toEqual( made( fixture.answer ) );
 		}
 	);
+} );
+
+it( "leaves a slot empty by the value the step's No risers radio sends, and the server's no-risers press (FRT-601)", () => {
+	const step = readFileSync(
+		join( __dirname, '../../templates/builder/step.php' ),
+		'utf8'
+	);
+	const radio =
+		/<input type="radio" value="([^"]*)" data-wp-bind--id="state\.view\.step\.leave\.id"/.exec(
+			step
+		);
+	expect( radio?.[ 1 ] ).toBe( LEFT );
+	expect( read( 'no-risers.json' ).press.pick ).toBe( LEFT );
 } );

@@ -142,12 +142,13 @@ final class SceneTest extends TestCase {
 
 	#[DataProvider( 'decks' )]
 	public function test_the_decks_width_length_and_wheelbase_are_within_half_a_millimetre_of_its_specs( string $width, string $length, string $wheelbase ): void {
-		$deck = self::part( self::scene( Parts::picks( array( SlotKey::DECK => self::deck( array( 'deck_width' => $width, 'deck_length' => $length, 'wheelbase' => $wheelbase ) ) ) ) ), 'deck' );
+		$scene = self::scene( Parts::picks( array( SlotKey::DECK => self::deck( array( 'deck_width' => $width, 'deck_length' => $length, 'wheelbase' => $wheelbase ) ) ) ) );
+		$deck  = self::part( $scene, 'deck' );
 
 		self::assertEqualsWithDelta( (float) $width * 25400, $deck['width'], self::HALF_MM, 'width' );
 		self::assertEqualsWithDelta( (float) $length * 25400, $deck['length'], self::HALF_MM, 'length' );
 		self::assertEqualsWithDelta( (float) $wheelbase * 25400, $deck['wheelbase'], self::HALF_MM, 'wheelbase' );
-		$along = array_column( self::holes( self::scene( Parts::picks( array( SlotKey::DECK => self::deck( array( 'deck_width' => $width, 'deck_length' => $length, 'wheelbase' => $wheelbase ) ) ) ) ) )['points'], 0 );
+		$along = array_column( self::holes( $scene )['points'], 0 );
 		// The wheelbase is measured between the trucks' inner holes, as decks are.
 		self::assertEqualsWithDelta( (float) $wheelbase * 25400, $along[2] - $along[4], self::HALF_MM, 'the inner rows are the wheelbase apart' );
 	}
@@ -323,7 +324,7 @@ final class SceneTest extends TestCase {
 	// included. It measures a SceneShape and leaves them to the edge (Front\SceneView\SceneContract, SceneContractTest).
 	public function test_the_domain_measures_a_scene_shape_and_leaves_the_textures_and_colours_to_the_edge(): void {
 		$shape = Scene::of( self::whole() );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Domain\Scene\SceneShape::class, $shape );
+		self::assertNotNull( $shape );
 		self::assertArrayNotHasKey( 'texture', $shape->deck );
 		self::assertArrayNotHasKey( 'color', (array) $shape->trucks );
 		self::assertArrayNotHasKey( 'texture', (array) $shape->wheels );

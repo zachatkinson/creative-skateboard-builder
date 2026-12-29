@@ -141,6 +141,26 @@ final class SheetSizeTest extends TestCase {
 		}
 	}
 
+	// The 1.14.0 whole read's DOM-18: a sheet's size reads with the shop's separator and then a point, as
+	// Reading::typed() reads a size alone. Each size of a pair reads as it would typed alone, in a comma shop and a
+	// point shop, so the two reads never drift apart.
+	public function test_each_size_of_a_pair_reads_as_the_size_typed_alone(): void {
+		foreach ( array( ',', '.' ) as $separator ) {
+			foreach ( array( '8,5', '8.5', '8,25', '8.25', '9', '1.000,5', '1,000.5' ) as $size ) {
+				$alone = Reading::typed( self::map( 'grip_width' )->spec, $size, Origin::Attribute, 'pa_size', $separator, self::map( 'grip_width' )->unit );
+				$read  = SheetSize::readings( self::map( 'grip_width' ), $size . ' x 2000', 'pa_size', $separator );
+				$label = $size . ' with "' . $separator . '"';
+				if ( ! $alone instanceof Reading ) {
+					self::assertCount( 1, $read, $label . ' does not read alone, so the pair is not two sizes' );
+					continue;
+				}
+				self::assertCount( 2, $read, $label );
+				self::assertInstanceOf( Reading::class, $read[0], $label );
+				self::assertSame( array( 'grip_width', $alone->text ), array( $read[0]->key->value, $read[0]->text ), $label );
+			}
+		}
+	}
+
 	/**
 	 * A value in inches as the index stores it.
 	 *

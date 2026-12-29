@@ -807,7 +807,8 @@ fi
 
 # 41. The shopper's scripts and styles reaching outside the builder's root (docs/AUDIT.md: what is never done, and the
 # exceptions; the 1.8.0 audit's JS-3, D-2017). Under assets/src/builder and assets/src/cart, a script that names the
-# page's root, the body or an ancestor (`documentElement`, `document.body`, `parentElement`), or a stylesheet's rule
+# page's root, the body, the head or an ancestor (`documentElement`, `document.body` or `.head`, an element's
+# `ownerDocument.body.` or `.head.` reached into, `parentElement`; ROT-F-506), or a stylesheet's rule
 # on `:root`, `html` or `body`, is in a file tools/outside-root-allowed.txt lists with its decision. On the plugin's own
 # tree, not another the self-tests point the gates at, an entry whose file is gone or reaches outside no more fails too,
 # so the list stays the code's.
@@ -819,7 +820,7 @@ if gate 41; then
 	done
 	hits=""
 	if [ "${#front[@]}" -gt 0 ]; then
-		hits="$(grep -rnE 'documentElement|document\.body|parentElement' "${front[@]}" --include='*.ts' --include='*.tsx' 2> /dev/null | grep -vE "$ts_comment" || true)"
+		hits="$(grep -rnE 'documentElement|document\.body|document\.head|Document\.body\.|Document\.head\.|parentElement' "${front[@]}" --include='*.ts' --include='*.tsx' 2> /dev/null | grep -vE "$ts_comment" || true)"
 		hits+=$'\n'"$(grep -rnE '^\s*(:root|html|body)([][[:space:].:#{,>~+]|$)' "${front[@]}" --include='*.scss' --include='*.css' 2> /dev/null || true)"
 	fi
 	unlisted=""
@@ -969,15 +970,16 @@ fi
 # 47. A fixed wait in a browser test without its reason (SR-3, D-3589): a wait for a span of time passes or fails by
 # the machine's speed, so a test waits on the signal it means, and a wait kept, to see that nothing happens over a
 # span, says so in the comment just above it, which starts "Fixed wait:". The comment and the wait are each one line
-# or more; a blank line between them breaks the pair. A wait written as a bare `setTimeout(` is read too (D-3731).
+# or more; a blank line between them breaks the pair. A wait written as a bare `setTimeout(` is read too (D-3731), and
+# one written as `window.setTimeout(` in the page or `Atomics.wait(` in the runner (TJS-23).
 if gate 47; then
 	hits=""
 	if [ -d tests/e2e ]; then
 		hits="$(find tests/e2e \( -name node_modules -o -name __snapshots__ \) -prune -o \( -name '*.ts' -o -name '*.mjs' \) -type f -print | LC_ALL=C sort | xargs awk '
 			FNR == 1 { said = 0 }
-			# A wait written as a promise around a bare setTimeout( is read too (T-4, D-3731); test.setTimeout() and
-			# window.setTimeout() are the test limit and the page own timer, not a wait.
-			( /waitForTimeout\(/ || /(^|[^.A-Za-z_])setTimeout\(/ ) && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
+			# A wait written as a promise around a bare setTimeout( is read too (T-4, D-3731), and the page own
+			# window.setTimeout( and the runner Atomics.wait( (TJS-23); test.setTimeout() is the test limit, not a wait.
+			( /waitForTimeout\(/ || /(^|[^.A-Za-z_])setTimeout\(/ || /window\.setTimeout\(/ || /Atomics\.wait\(/ ) && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
 			/^[[:space:]]*\/\// { if ( $0 ~ /\/\/[[:space:]]*Fixed wait:/ ) { said = 1 } ; next }
 			{ said = 0 }
 		' || true)"

@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front;
 
+use CreativeBranding\SkateboardBuilder\Domain\Guide\GuideWidths;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -124,35 +125,36 @@ final class WidthGuide {
 
 	/**
 	 * The plugin's rows, after Skate Warehouse's deck buying guide, in its own translatable words: each shoe size as
-	 * the shopper's language writes it, and the deck widths it rides. The Build tab starts a kit's own rows from these.
+	 * the shopper's language writes it, and the deck widths it rides, the guide's bands (`GuideWidths`, FRT-209). The Build tab starts a kit's own rows from these.
 	 *
 	 * @since 1.2.0
 	 *
 	 * @return list<array{shoe: string, from: Measure, to: Measure|null}>
 	 */
 	public static function defaults(): array {
+		$bands = GuideWidths::bands();
 		return array(
 			array(
 				/* translators: %s: a US shoe size, such as 7. */
 				'shoe' => sprintf( __( '%s or smaller', 'creative-skateboard-builder' ), PlainNumber::of( 6.5, 1 ) ),
-				'from' => Measure::inches( 70000 ),
-				'to'   => Measure::inches( 77500 ),
+				'from' => $bands[0]->from,
+				'to'   => $bands[0]->to,
 			),
 			array(
 				'shoe' => RangeWords::of( PlainNumber::of( 7 ), PlainNumber::of( 8 ) ),
-				'from' => Measure::inches( 77500 ),
-				'to'   => Measure::inches( 80000 ),
+				'from' => $bands[1]->from,
+				'to'   => $bands[1]->to,
 			),
 			array(
 				'shoe' => RangeWords::of( PlainNumber::of( 8.5, 1 ), PlainNumber::of( 9 ) ),
-				'from' => Measure::inches( 80000 ),
-				'to'   => Measure::inches( 82500 ),
+				'from' => $bands[2]->from,
+				'to'   => $bands[2]->to,
 			),
 			array(
 				/* translators: %s: a size, such as 59 mm, or a US shoe size, such as 9. */
 				'shoe' => sprintf( __( '%s and larger', 'creative-skateboard-builder' ), PlainNumber::of( 9.5, 1 ) ),
-				'from' => Measure::inches( 82500 ),
-				'to'   => null,
+				'from' => $bands[3]->from,
+				'to'   => $bands[3]->to,
 			),
 		);
 	}

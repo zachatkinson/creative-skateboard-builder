@@ -52,4 +52,28 @@ final class Decks {
 		Assert::assertNotNull( $layout );
 		return $layout;
 	}
+
+	/**
+	 * A deck's order line as the order stores it, read back, at 300 DPI, which PrintFileTest and PrintLayoutTest each
+	 * wrote of their own (the 1.14.0 audit's TDOM-C6).
+	 *
+	 * @param string $at     The placement, as written.
+	 * @param int    $width  The deck's width, in micrometres.
+	 * @param int    $length Its length.
+	 */
+	public static function line( string $at, int $width = 215900, int $length = 812800 ): GraphicLine {
+		$line = GraphicLine::read(
+			array(
+				'token'  => str_repeat( 'a', 32 ),
+				'kit'    => 1,
+				'deck'   => 2,
+				'at'     => $at,
+				'dpi'    => 300,
+				'width'  => $width,
+				'length' => $length,
+			)
+		);
+		Assert::assertNotNull( $line );
+		return $line;
+	}
 }

@@ -89,24 +89,27 @@ test.describe( 'Motion', () => {
 				// The moment's answer, drawn, is what the trace must hold: Next's answer is asked ahead, so the press waits for
 				// it with the builder not yet busy, and under load it came after the trace had stopped (#278, D-2614). A
 				// moment the route answers is waited for until its view is drawn, however long the site takes; the turn
-				// and the cart ask it nothing.
+				// and the cart ask it nothing. The cart's add is waited for by its own event: a quick add never makes the
+				// builder busy (ROT-F-503), so aria-busy false came before the add's answer and its board's flight.
 				const routed = ! [ 'turn', 'cart' ].includes( name );
-				if ( routed ) {
-					await page.evaluate( () => {
+				const own: Record< string, string > = { cart: 'cbuild:added' };
+				const awaited = routed
+					? 'cbuild:rendered'
+					: ( own[ name ] ?? '' );
+				if ( '' !== awaited ) {
+					await page.evaluate( ( type ) => {
 						(
 							window as unknown as { drawn: Promise< void > }
 						 ).drawn = new Promise( ( done ) =>
-							document.addEventListener(
-								'cbuild:rendered',
-								() => done(),
-								{ once: true }
-							)
+							document.addEventListener( type, () => done(), {
+								once: true,
+							} )
 						);
-					} );
+					}, awaited );
 				}
 				await browser.startTracing( page, { path: trace } );
 				await act();
-				if ( routed ) {
+				if ( '' !== awaited ) {
 					await page.evaluate(
 						() =>
 							( window as unknown as { drawn: Promise< void > } )

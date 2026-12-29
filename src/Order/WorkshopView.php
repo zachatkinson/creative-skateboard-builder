@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @phpstan-type Spec array{label: string, value: string}
  * @phpstan-type Row array{slot: string, label: string, name: string, sku: string, quantity: int, specs: list<Spec>, ticket: list<Spec>}
- * @phpstan-type Board array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}
+ * @phpstan-type Board array{style: string, layers: list<array{slot: string, style: string, sizes: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>}
  * @phpstan-type Graphic array{src: string, said: string}
  * @phpstan-type Shown array{id: string, title: string, boards: int, assembly: bool, assembled: string, rows: list<Row>, problems: list<string>, board: Board|null, graphic: Graphic|null, description: string, steps: list<string>}
  * @phpstan-type View array{order: int, number: string, customer: string, note: string, problems: list<string>, builds: list<Shown>, assembles: bool}

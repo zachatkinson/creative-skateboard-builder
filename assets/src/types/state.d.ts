@@ -1589,12 +1589,16 @@ export interface CbuildState {
 				};
 			};
 			/**
-			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.
+			 * Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `token`, and Remove graphic.
 			 */
 			routes: {
 				upload: string;
 				place: string;
 				remove: string;
+				/**
+				 * From 1.14.0 (FRT-311): the placeholder the placement's address holds where the graphic's token goes, said once by the server.
+				 */
+				token: string;
 			};
 		};
 		/**
@@ -1803,7 +1807,7 @@ export interface CbuildState {
 				 */
 				axle: number;
 				/**
-				 * From the baseplate's bottom to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).
+				 * From the baseplate's top, at the deck's underside or the riser's, to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).
 				 */
 				height: number;
 				hanger: number;

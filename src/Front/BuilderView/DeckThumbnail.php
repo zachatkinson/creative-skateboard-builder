@@ -39,7 +39,7 @@ final class DeckThumbnail {
 	 */
 	public static function preload( array $board ): array {
 		$height = Cast::int( $board['height'] ?? null );
-		$layer  = Cast::map( Cast::items( $board['layers'] ?? null )[0] ?? null );
+		$layer  = self::layer( $board );
 		$image  = Cast::map( $layer['image'] ?? null );
 		$src    = Cast::str( $image['src'] ?? null );
 		if ( $height <= 0 || '' === $src ) {
@@ -72,7 +72,7 @@ final class DeckThumbnail {
 	 * @return array{hasImage: bool, drawn: bool, src: string, srcset: string, sizes: string, width: int, height: int}|null
 	 */
 	public static function drawn( array $board ): ?array {
-		$image  = Cast::map( Cast::map( Cast::items( $board['layers'] ?? null )[0] ?? null )['image'] ?? null );
+		$image  = Cast::map( self::layer( $board )['image'] ?? null );
 		$width  = Cast::int( $image['width'] ?? null );
 		$height = Cast::int( $image['height'] ?? null );
 		$sets   = ImageSources::sets( $image );
@@ -89,5 +89,15 @@ final class DeckThumbnail {
 			'width'    => $width,
 			'height'   => $height,
 		);
+	}
+
+	/**
+	 * The board's first layer, the deck's, which the preload and the card's small picture both draw from (FRT-308).
+	 *
+	 * @param array<string, mixed> $board The board the deck would draw alone, from the answer.
+	 * @return array<string, mixed>
+	 */
+	private static function layer( array $board ): array {
+		return Cast::map( Cast::items( $board['layers'] ?? null )[0] ?? null );
 	}
 }

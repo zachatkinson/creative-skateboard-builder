@@ -95,72 +95,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 		echo '</div>';
 	}
 	?>
-	<?php
-	$cbuild_fix   = __( 'What to fix', 'creative-skateboard-builder' );
-	$cbuild_lists = array(
-		array( 'cbuild-found', __( 'What it found', 'creative-skateboard-builder' ), '', $lists['fixes']['rows'], $lists['fixes']['more'], $cbuild_fix ),
-		array(
-			'cbuild-unlaid',
-			__( 'Parts with no layer image', 'creative-skateboard-builder' ),
-			\CreativeBranding\SkateboardBuilder\Admin\Check\CheckResultWords::unlaid( $unlaid ),
-			$lists['layers']['rows'],
-			$lists['layers']['more'],
-			$cbuild_fix,
-		),
-		array(
-			'cbuild-scene',
-			__( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
-			__( 'These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is.', 'creative-skateboard-builder' ),
-			$lists['scenes']['rows'],
-			$lists['scenes']['more'],
-			__( 'What it says', 'creative-skateboard-builder' ),
-		),
-		array(
-			'cbuild-shared',
-			__( 'Variations that share a card', 'creative-skateboard-builder' ),
-			__( 'The builder shows a product\'s variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own.', 'creative-skateboard-builder' ),
-			$lists['looks']['rows'],
-			$lists['looks']['more'],
-			__( 'What it says', 'creative-skateboard-builder' ),
-		),
-		array(
-			'cbuild-kept',
-			__( 'Parts kept out of the builder', 'creative-skateboard-builder' ),
-			__( 'Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part\'s Part specs to offer it again.', 'creative-skateboard-builder' ),
-			$lists['out']['rows'],
-			$lists['out']['more'],
-			__( 'What it says', 'creative-skateboard-builder' ),
-		),
-		array(
-			'cbuild-packs',
-			__( 'Plain wheel faces in 3D', 'creative-skateboard-builder' ),
-			__( 'The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered.', 'creative-skateboard-builder' ),
-			$lists['packs']['rows'],
-			$lists['packs']['more'],
-			__( 'What it says', 'creative-skateboard-builder' ),
-		),
-	);
-	?>
 	<?php if ( null !== $table ) : ?>
 		<form method="post" action="<?php echo esc_url( $back ); ?>">
 			<?php // The page's first form holds the field with the id; an id is not repeated. ?>
 			<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $nonce ) ); ?>" />
 			<?php echo \CreativeBranding\SkateboardBuilder\Admin\Form\TableMount::open( $table ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The kit's mount: its attribute escaped and its JSON written with JSON_HEX_TAG. ?>
 	<?php endif; ?>
-	<?php foreach ( $ran ? $cbuild_lists : array() as list( $cbuild_id, $cbuild_heading, $cbuild_intro, $cbuild_rows, $cbuild_more, $cbuild_column ) ) : ?>
+	<?php foreach ( $ran ? \CreativeBranding\SkateboardBuilder\Admin\Check\CheckLists::of( $lists, $unlaid ) : array() as $cbuild_list ) : ?>
 		<?php
-		if ( array() === $cbuild_rows ) {
+		if ( array() === $cbuild_list['rows'] ) {
 			continue;
 		}
+		$cbuild_id     = $cbuild_list['id'];
+		$cbuild_rows   = $cbuild_list['rows'];
+		$cbuild_more   = $cbuild_list['more'];
+		$cbuild_column = $cbuild_list['column'];
+		$cbuild_pick   = $cbuild_list['pick'];
 		// A list whose rows belong to no kit, as parts kept out of every kit, has no Kit column.
 		$cbuild_kits = array() !== array_filter( array_column( $cbuild_rows, 'kit' ), static fn( string $kit ): bool => '' !== $kit );
-		// Parts kept out on purpose can be picked and offered again, a box each (D-633).
-		$cbuild_pick = 'cbuild-kept' === $cbuild_id;
 		?>
 		<?php // An h2 under the page's h1, as the reindex button's is (UX-10, D-1803). ?>
-		<h2 id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_heading ); ?></h2>
-		<?php if ( '' !== $cbuild_intro ) : ?>
-			<p><?php echo esc_html( $cbuild_intro ); ?></p>
+		<h2 id="<?php echo esc_attr( $cbuild_id ); ?>"><?php echo esc_html( $cbuild_list['heading'] ); ?></h2>
+		<?php if ( '' !== $cbuild_list['intro'] ) : ?>
+			<p><?php echo esc_html( $cbuild_list['intro'] ); ?></p>
 		<?php endif; ?>
 		<div class="cbuild-scroll" role="region" aria-labelledby="<?php echo esc_attr( $cbuild_id ); ?>" tabindex="0">
 			<table class="widefat striped">

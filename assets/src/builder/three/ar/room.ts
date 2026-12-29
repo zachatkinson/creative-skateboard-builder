@@ -13,6 +13,7 @@ import {
 	Scene,
 	type Object3D,
 } from 'three';
+import { dispose } from '../assembly';
 import { exportRoot } from './export';
 
 /** What a session draws, and gives back on its end. */
@@ -90,11 +91,7 @@ export function room( board: Object3D ): Room {
 		holder,
 		dispose: () => {
 			made.dispose();
-			for ( const one of [ reticle, ...reticle.children ] ) {
-				const { geometry, material } = one as typeof reticle;
-				geometry.dispose();
-				material.dispose();
-			}
+			dispose( reticle );
 		},
 	};
 }

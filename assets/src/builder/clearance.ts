@@ -4,7 +4,7 @@
  * screen, is brought into view (C-24); their sizes are bar-room.ts's (F3-4).
  */
 import { above, keepWaiting } from './bar-room';
-import { root } from './root';
+import { barOf, root, stageOf } from './root';
 
 /**
  * Keep a focused control clear of the phone bar at the foot and the stage that sticks on top: the builder's focusin.
@@ -58,8 +58,8 @@ export function covered( target: EventTarget | null ): target is HTMLElement {
 	if ( ! ( target instanceof HTMLElement ) || ! root?.contains( target ) ) {
 		return false;
 	}
-	const bar = root.querySelector< HTMLElement >( '.cbuild-bar' );
-	const shown = root.querySelector< HTMLElement >( '.cbuild__stage' );
+	const bar = barOf( root );
+	const shown = stageOf( root );
 	const place = target.getBoundingClientRect();
 	// A browser that scrolls a focused control only when it leaves the screen (Firefox, WebKit) leaves it under
 	// the bar at the foot, or the stage that sticks on top; scrolling it into view honours the page's scroll

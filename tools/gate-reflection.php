@@ -102,7 +102,7 @@ foreach ( is_file( $cbuild_allowed ) ? (array) file( $cbuild_allowed, FILE_IGNOR
 	$cbuild_listed[ $cbuild_found[1] ] = false;
 }
 
-$cbuild_reach = '/new\s+\\\\?Reflection(Method|Property|ClassConstant)\(\s*([^,()]+?)\s*,\s*([^)]+?)\s*\)|Closure::bind\((?:[^;]*?),\s*([\\\\\w]+)::class\s*\)/';
+$cbuild_reach = '/new\s+\\\\?Reflection(Method|Property|ClassConstant)\(\s*([^,()]+?)\s*,\s*([^)]+?)\s*\)|Closure::bind\((?:[^;]*?),\s*([\\\\\w]+)::class\s*\)|(\$\w+)->(?:getConstructor\(\s*\)|getMethod\(\s*\'(\w+)\'\s*\))\s*\??->invoke(?:Args)?\(/';
 $cbuild_files = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $cbuild_root, FilesystemIterator::SKIP_DOTS ) );
 $cbuild_paths = array();
 foreach ( $cbuild_files as $cbuild_file ) {
@@ -118,7 +118,13 @@ foreach ( $cbuild_paths as $cbuild_path ) {
 	preg_match_all( $cbuild_reach, $cbuild_code, $cbuild_reaches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
 	foreach ( $cbuild_reaches as $cbuild_found ) {
 		$cbuild_at = substr_count( substr( $cbuild_code, 0, $cbuild_found[0][1] ), "\n" ) + 1;
-		if ( isset( $cbuild_found[4] ) && '' !== $cbuild_found[4][0] ) {
+		if ( isset( $cbuild_found[5] ) && '' !== $cbuild_found[5][0] ) {
+			// A method or a constructor called through the class's reflection (the 1.14.0 audit's TDOM-C4): named where
+			// the variable is the file's `new ReflectionClass( X::class )`, else by the variable, so it is listed.
+			$cbuild_kind   = 'Invoke';
+			$cbuild_class  = 1 === preg_match( '/' . preg_quote( $cbuild_found[5][0], '/' ) . '\s*=\s*new\s+\\\\?ReflectionClass\(\s*([\\\\\w]+)::class\s*\)/', $cbuild_code, $cbuild_named ) ? cbuild_reflection_class( $cbuild_named[1], $cbuild_code ) : $cbuild_found[5][0];
+			$cbuild_member = isset( $cbuild_found[6] ) && '' !== $cbuild_found[6][0] ? $cbuild_found[6][0] : '__construct';
+		} elseif ( isset( $cbuild_found[4] ) && '' !== $cbuild_found[4][0] ) {
 			$cbuild_kind   = 'Scope';
 			$cbuild_class  = cbuild_reflection_class( $cbuild_found[4][0], $cbuild_code );
 			$cbuild_member = '*';
@@ -134,11 +140,11 @@ foreach ( $cbuild_paths as $cbuild_path ) {
 			continue;
 		}
 		// A constructor is read for its parameters, which the container's and the contracts' tests compare.
-		if ( '__construct' === $cbuild_member ) {
+		if ( '__construct' === $cbuild_member && 'Invoke' !== $cbuild_kind ) {
 			continue;
 		}
 		$cbuild_named = $cbuild_known && 1 === preg_match( '/^\w+$/', $cbuild_member );
-		if ( $cbuild_named && 'Scope' !== $cbuild_kind && 'public' === cbuild_reflection_visibility( $cbuild_class, $cbuild_kind, $cbuild_member ) ) {
+		if ( $cbuild_named && 'Scope' !== $cbuild_kind && 'public' === cbuild_reflection_visibility( $cbuild_class, 'Invoke' === $cbuild_kind ? 'Method' : $cbuild_kind, $cbuild_member ) ) {
 			continue;
 		}
 		$cbuild_short = str_starts_with( $cbuild_class, CBUILD_REFLECTION_PLUGIN ) ? substr( $cbuild_class, strlen( CBUILD_REFLECTION_PLUGIN ) ) : $cbuild_class;
@@ -147,7 +153,7 @@ foreach ( $cbuild_paths as $cbuild_path ) {
 			$cbuild_listed[ $cbuild_key ] = true;
 			continue;
 		}
-		$cbuild_said[] = $cbuild_path . ':' . $cbuild_at . ': ' . ( 'Scope' === $cbuild_kind ? 'Closure::bind() into ' : 'Reflection' . $cbuild_kind . ' on ' ) . $cbuild_short . '::' . $cbuild_member . ' (' . $cbuild_key . ')';
+		$cbuild_said[] = $cbuild_path . ':' . $cbuild_at . ': ' . ( array( 'Scope' => 'Closure::bind() into ', 'Invoke' => 'a reflected call of ' )[ $cbuild_kind ] ?? 'Reflection' . $cbuild_kind . ' on ' ) . $cbuild_short . '::' . $cbuild_member . ' (' . $cbuild_key . ')';
 	}
 }
 foreach ( array_unique( $cbuild_said ) as $cbuild_line ) {

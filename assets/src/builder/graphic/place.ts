@@ -5,15 +5,10 @@
  * placement on the deck and works out its resolution and safe area; this only draws the move until it answers.
  */
 import type { Move, Turn } from '../graphic-keys';
+import type { Art } from './client';
 
-/** A placement, with the height its width gives. */
-export interface Place {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-	turn: number;
-}
+/** A placement, with the height its width gives: the server's, as the view sends it (FRT-812). */
+export type Place = Art[ 'place' ];
 
 /** A width and a length, or a height. */
 export interface Size {
@@ -118,10 +113,19 @@ export function circled( turn: number ): number {
 /**
  * Radians as degrees.
  *
- * @param radians The angle.
+ * @param angle The angle.
  */
-export function degrees( radians: number ): number {
-	return ( radians * 180 ) / Math.PI;
+export function degrees( angle: number ): number {
+	return ( angle * 180 ) / Math.PI;
+}
+
+/**
+ * Degrees as radians: degrees()'s inverse, beside it (FRT-811).
+ *
+ * @param turn The angle, in degrees.
+ */
+export function radians( turn: number ): number {
+	return ( turn * Math.PI ) / 180;
 }
 
 /**

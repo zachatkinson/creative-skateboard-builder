@@ -12,6 +12,7 @@ import {
 	next,
 	choose,
 	build,
+	startFromStreet,
 } from './support/builder';
 
 /**
@@ -71,10 +72,7 @@ test.describe( "The review's Save build and link, each switched off (S1, S2)", (
 		await check();
 		if ( javaScriptEnabled ) {
 			await page.goto( fixture().page );
-			await page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click();
+			await startFromStreet( page ).click();
 			await expect( heading( page ) ).toHaveText( /: Check your build$/ );
 			await check();
 		}
@@ -218,10 +216,7 @@ test.describe( 'Who decides assembly (B6)', () => {
 		if ( javaScriptEnabled ) {
 			// As the store draws the review from the state route's answer.
 			await page.goto( fixture().page );
-			await page
-				.locator( '.cbuild-presets' )
-				.getByRole( 'button', { name: 'Start from Street' } )
-				.click();
+			await startFromStreet( page ).click();
 			await nothing();
 		}
 	} );

@@ -5,6 +5,7 @@ import { BUILDER_KIT_PAGE } from './support/fixture';
 import { now as pageNow } from './support/held';
 import { withLook } from './support/look';
 import {
+	measuresShifts,
 	shiftsOf,
 	recordShifts,
 	shiftTotal,
@@ -169,6 +170,7 @@ test.describe( 'The full-width builder on a theme', () => {
 				};
 			} );
 			const shift = shiftTotal( await shiftsOf( page, { since } ) );
+			const measured = await measuresShifts( page );
 			release();
 			await page.unroute( isRoute );
 			expect(
@@ -180,7 +182,18 @@ test.describe( 'The full-width builder on a theme', () => {
 				seen.left >= seen.from - 1 && seen.right <= seen.to + 1,
 				`in the panel's column, ${ seen.from } to ${ seen.to } px: ${ seen.left } to ${ seen.right } px`
 			).toBe( true );
-			expect( shift, 'nothing moved as it came' ).toBe( 0 );
+			// Only Chromium reports layout shifts; elsewhere the line is said to be left out, not passed on nothing
+			// measured (TJS-7).
+			if ( ! measured ) {
+				test.info().annotations.push( {
+					type: 'not measured',
+					description:
+						'Only Chromium reports layout shifts: "nothing moved as it came" is not read here.',
+				} );
+			}
+			expect( measured ? shift : 0, 'nothing moved as it came' ).toBe(
+				0
+			);
 		} );
 	}
 

@@ -4,7 +4,13 @@
 import type { Page } from '@playwright/test';
 import { fullBuild } from './support/builds';
 import { test, expect } from './support/test';
-import { fixture, id, linkTo, heading } from './support/builder';
+import {
+	fixture,
+	id,
+	linkTo,
+	heading,
+	startFromStreet,
+} from './support/builder';
 import { overflows, threeSteps } from './support/builder-layout';
 import { shelf } from './support/shelf';
 
@@ -110,10 +116,7 @@ test.describe( "The builder's styles", () => {
 		await page.setViewportSize( { width: 320, height: 640 } );
 		await page.goto( fixture().page );
 		expect( await overflows( page ) ).toEqual( [] );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);
@@ -132,10 +135,7 @@ test.describe( "The builder's styles", () => {
 			expect( await overflows( page ), link ).toEqual( [] );
 		}
 		await page.goto( fixture().page );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);
@@ -461,8 +461,10 @@ async function largeText( at: string ): Promise< {
 			parseFloat( padded.paddingRight )
 		);
 	};
-	// What sticks over the page, or lies over it, is drawn over the words under it as the page scrolls, by design.
-	const layered = ( one: Element ): boolean => {
+	// What sticks over the page, or lies over it, is drawn over the words under it as the page scrolls, by design: a
+	// word is compared with the words of its own layer, that sticky or fixed box's or the page's, so the bar's words
+	// are still read against each other (TJS-12).
+	const layerOf = ( one: Element ): Element | null => {
 		for (
 			let up: Element | null = one;
 			up && up !== builder;
@@ -473,10 +475,10 @@ async function largeText( at: string ): Promise< {
 					getComputedStyle( up ).position
 				)
 			) {
-				return true;
+				return up;
 			}
 		}
-		return false;
+		return null;
 	};
 	// What is read and not shown is clipped to nothing (%cbuild-hidden), and its words with it: Firefox gives the
 	// picture's hidden caption's spans their one line's width, 2,500 px, inside the 1 px box that clips them (CI run
@@ -517,8 +519,33 @@ async function largeText( at: string ): Promise< {
 					one.getBoundingClientRect().left
 				) } to ${ Math.round( one.getBoundingClientRect().right ) }`
 		);
+	// What a box that scrolls or clips (the parts list, at most 60vh, scrolls) leaves past its edges is not drawn: a
+	// word is read as far as the boxes around it show it, and not at all where they show none of it.
+	const shownOf = ( one: Element, box: DOMRect ): DOMRect | null => {
+		let { left, top, right, bottom } = box;
+		for (
+			let up: Element | null = one.parentElement;
+			up && up !== builder;
+			up = up.parentElement
+		) {
+			const flow = getComputedStyle( up );
+			if (
+				'visible' !== flow.overflowX ||
+				'visible' !== flow.overflowY
+			) {
+				const edge = up.getBoundingClientRect();
+				left = Math.max( left, edge.left );
+				top = Math.max( top, edge.top );
+				right = Math.min( right, edge.right );
+				bottom = Math.min( bottom, edge.bottom );
+			}
+		}
+		return right - left > 0 && bottom - top > 0
+			? new DOMRect( left, top, right - left, bottom - top )
+			: null;
+	};
 	const broken: string[] = [];
-	const lines: { box: DOMRect; of: Element }[] = [];
+	const lines: { box: DOMRect; of: Element; layer: Element | null }[] = [];
 	const walker = document.createTreeWalker( builder, NodeFilter.SHOW_TEXT );
 	for ( let node = walker.nextNode(); node; node = walker.nextNode() ) {
 		const of = node.parentElement!;
@@ -543,8 +570,12 @@ async function largeText( at: string ): Promise< {
 			if ( tops.size > 1 && long <= line( of ) ) {
 				broken.push( `${ at }: "${ word[ 0 ] }" in ${ said( of ) }` );
 			}
-			if ( ! layered( of ) ) {
-				lines.push( ...boxes.map( ( box ) => ( { box, of } ) ) );
+			const layer = layerOf( of );
+			for ( const box of boxes ) {
+				const shown = shownOf( of, box );
+				if ( shown ) {
+					lines.push( { box: shown, of, layer } );
+				}
 			}
 		}
 	}
@@ -555,6 +586,7 @@ async function largeText( at: string ): Promise< {
 	lines.forEach( ( one, at1 ) => {
 		for ( const two of lines.slice( at1 + 1 ) ) {
 			if (
+				one.layer === two.layer &&
 				one.of !== two.of &&
 				! one.of.contains( two.of ) &&
 				! two.of.contains( one.of ) &&

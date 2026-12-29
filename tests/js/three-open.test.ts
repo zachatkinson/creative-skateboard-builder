@@ -58,7 +58,7 @@ vi.mock( 'three', async ( original ) => {
 		setClearColor( color: unknown, alpha: number ) {
 			this.cleared = [ color, alpha ];
 		}
-		dispose() {}
+		dispose = vi.fn();
 	}
 	class PMREMGenerator {
 		target = { texture: new three.Texture(), dispose: vi.fn() };
@@ -120,9 +120,24 @@ vi.mock( 'three/addons/environments/RoomEnvironment.js', async () => {
 	};
 } );
 
-const { open, tricks: TRICKS } =
-	await import( '../../assets/src/builder/three/index' );
+const three = await import( '../../assets/src/builder/three/index' );
+const { tricks: TRICKS } = three;
+
+/** Each view a test opens, closed after it, passed or not (TJS-29); closing one twice does nothing. */
+const views: ReturnType< typeof three.open >[] = [];
+
+/**
+ * The view opened, as the module opens it, and kept to be closed after the test.
+ *
+ * @param opening What it opens on.
+ */
+const open: typeof three.open = ( opening ) => {
+	const view = three.open( opening );
+	views.push( view );
+	return view;
+};
 const { images } = await import( '../../assets/src/builder/three/images' );
+const { UNSTAGED } = await import( '../../assets/src/builder/picture' );
 
 beforeEach( () => {
 	// jsdom draws no WebGL: the context a canvas gives the renderer stands in for the browser's (D-2260).
@@ -151,6 +166,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	views.splice( 0 ).forEach( ( view ) => view?.close() );
 	vi.useRealTimers();
 	document.documentElement.removeAttribute( 'data-cbuild-probe' );
 	delete ( window as Window & { cbuildProbe?: unknown } ).cbuildProbe;
@@ -235,6 +251,30 @@ describe( 'open', () => {
 		expect( made.renderers ).toHaveLength( 0 );
 	} );
 
+	// The 1.14.0 rotation's ROT-F-603: a stage that threw kept its renderer, and was reported as no WebGL 2.
+	it( 'gives the renderer back where the stage cannot be set up, and names it an error that may pass', () => {
+		const canvas = document.createElement( 'canvas' );
+		const broken = new Error( 'a listener' );
+		vi.spyOn( canvas, 'addEventListener' ).mockImplementation( () => {
+			throw broken;
+		} );
+		let thrown: unknown;
+		try {
+			open( { canvas, reduced: () => false, failed: vi.fn() } );
+		} catch ( error ) {
+			thrown = error;
+		}
+		expect( thrown ).toMatchObject( {
+			name: UNSTAGED,
+			message: 'The 3D view could not be set up.',
+			cause: broken,
+		} );
+		const [ renderer ] = made.renderers as unknown as {
+			dispose: () => void;
+		}[];
+		expect( renderer!.dispose ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'draws on the server’s canvas with a WebGL 2 renderer in sRGB', () => {
 		const { canvas, view } = opened();
 		const [ renderer ] = made.renderers;
@@ -259,7 +299,7 @@ describe( 'open', () => {
 		expect( renderer!.cleared ).toEqual( [ 0x000000, 0 ] );
 	} );
 
-	it( 'lights the room through PMREM after the first frame, and gives it back on close', () => {
+	it( 'lights the room through PMREM after the first frame, gives the generator back at once and the map on close', () => {
 		const { view } = opened();
 		view.show( scene(), false );
 		vi.advanceTimersToNextFrame();
@@ -271,9 +311,11 @@ describe( 'open', () => {
 			0.04
 		);
 		expect( made.rooms ).toBe( 0 );
-		view.close();
+		// The generator's own cube target goes once the map is made, not at close (ROT-F-601).
 		expect( generator!.dispose ).toHaveBeenCalled();
-		// The lit room's render target too, which holds its own GPU memory (#176).
+		expect( generator!.target.dispose ).not.toHaveBeenCalled();
+		view.close();
+		// The lit room's render target, which holds its own GPU memory, at close (#176).
 		expect( generator!.target.dispose ).toHaveBeenCalled();
 	} );
 

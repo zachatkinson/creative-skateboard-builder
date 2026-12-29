@@ -48,7 +48,7 @@ final class MyBuildsPage {
 	 */
 	public function compared( int $user ): ?array {
 		$compare = $this->compare;
-		$asked   = null === $compare ? null : CompareView::asked();
+		$asked   = null === $compare ? null : CompareAsked::uuids();
 		if ( null === $compare || null === $asked ) {
 			return null;
 		}

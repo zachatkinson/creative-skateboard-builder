@@ -15,7 +15,7 @@ import { inTime } from './navigate';
 /**
  * What the add works with, given by the store or a test.
  */
-export interface CartDeps {
+interface CartDeps {
 	/** The Store API's cart, as WordPress writes its address, or empty where the page names none. */
 	cart: string;
 	fetch: ( input: string, init?: RequestInit ) => Promise< Response >;
@@ -104,12 +104,13 @@ function under( cart: string, path: string ): string {
  * Adds a build to the cart, and says whether it was added: null where the cart has not answered within LIMIT ms, when
  * the add is given up and may or may not have reached the cart (the 1.14.0 rotation's ROT-F-502, D-4130).
  *
- * @param deps   The cart and fetch.
- * @param fields The review form's fields.
+ * @param deps The cart and fetch.
+ * @param item The build, as body() makes it from the review form's fields: made once, for the add and what tells the
+ *             page of it (FRT-605).
  */
 export async function add(
 	deps: CartDeps,
-	fields: Iterable< [ string, string ] >
+	item: AddItem
 ): Promise< boolean | null > {
 	if ( '' === deps.cart ) {
 		return false;
@@ -133,7 +134,7 @@ export async function add(
 					'Content-Type': 'application/json',
 					Nonce: nonce,
 				},
-				body: JSON.stringify( body( fields ) ),
+				body: JSON.stringify( item ),
 				signal,
 			} );
 			return added.ok;

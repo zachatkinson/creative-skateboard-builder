@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,20 +28,11 @@ final class ViewControlsTest extends TestCase {
 
 	private const ALL_VIEWS = array( 'top', 'under', 'side', 'graphic' );
 
-	/**
-	 * The kit's settings from a document with these keys beside the version.
-	 *
-	 * @param array<string, mixed> $keys The keys.
-	 */
-	private static function settings( array $keys ): KitSettings {
-		return KitSettings::fromDocument( array( 'schema_version' => 1 ) + $keys );
-	}
-
 	public function test_a_kit_saved_before_1_8_0_offers_every_control(): void {
 		foreach ( array(
 			'no settings'                 => KitSettings::fromDocument( null ),
-			'settings saved before 1.8.0' => self::settings( array( 'view_3d' => true, 'board_view' => 'both', 'tricks' => true, 'view_3d_opens' => 'graphic' ) ),
-			'each said on'                => self::settings( array_fill_keys( array_merge( array_values( ViewControls::TRICKS ), array_values( ViewControls::VIEWS ), array( 'view_zoom', 'view_pan' ) ), true ) ),
+			'settings saved before 1.8.0' => KitDocuments::settings( array( 'view_3d' => true, 'board_view' => 'both', 'tricks' => true, 'view_3d_opens' => 'graphic' ) ),
+			'each said on'                => KitDocuments::settings( array_fill_keys( array_merge( array_values( ViewControls::TRICKS ), array_values( ViewControls::VIEWS ), array( 'view_zoom', 'view_pan' ) ), true ) ),
 		) as $case => $settings ) {
 			$controls = $settings->controls;
 			self::assertSame( self::ALL_TRICKS, $controls->tricks(), $case . ': every trick, in the buttons\' order' );
@@ -48,7 +40,7 @@ final class ViewControlsTest extends TestCase {
 			self::assertSame( array( true, true ), array( $controls->zoom, $controls->pan ), $case . ': zoom and pan' );
 			self::assertEquals( KitSettings::fromDocument( null )->controls, $controls, $case );
 		}
-		self::assertSame( 'graphic', self::settings( array( 'view_3d_opens' => 'graphic' ) )->view3dOpens, 'and the view opens where it was set to' );
+		self::assertSame( 'graphic', KitDocuments::settings( array( 'view_3d_opens' => 'graphic' ) )->view3dOpens, 'and the view opens where it was set to' );
 	}
 
 	public function test_the_keys_are_the_settings_names_the_plan_gives(): void {
@@ -68,7 +60,7 @@ final class ViewControlsTest extends TestCase {
 
 	public function test_each_trick_turns_off_on_its_own(): void {
 		foreach ( ViewControls::TRICKS as $value => $key ) {
-			$controls = self::settings( array( $key => false ) )->controls;
+			$controls = KitDocuments::settings( array( $key => false ) )->controls;
 			self::assertSame( array_values( array_diff( self::ALL_TRICKS, array( $value ) ) ), $controls->tricks(), $key . ' off leaves the others, in order' );
 			self::assertSame( self::ALL_VIEWS, $controls->views(), $key . ' off changes no view button' );
 			self::assertSame( array( true, true ), array( $controls->zoom, $controls->pan ), $key . ' off changes neither zoom nor pan' );
@@ -76,22 +68,22 @@ final class ViewControlsTest extends TestCase {
 	}
 
 	public function test_the_trick_buttons_switch_is_the_master(): void {
-		$off = self::settings( array( 'tricks' => false, 'trick_ollie' => true ) );
+		$off = KitDocuments::settings( array( 'tricks' => false, 'trick_ollie' => true ) );
 		self::assertSame( array(), $off->controls->tricks(), 'with the master off no trick shows, whatever its own switch says' );
 		self::assertFalse( $off->tricks );
 		self::assertSame( self::ALL_VIEWS, $off->controls->views(), 'and the view buttons stay' );
 		self::assertSame( array( true, true ), array( $off->controls->zoom, $off->controls->pan ) );
-		$none = self::settings( array_fill_keys( array_values( ViewControls::TRICKS ), false ) );
+		$none = KitDocuments::settings( array_fill_keys( array_values( ViewControls::TRICKS ), false ) );
 		self::assertSame( array(), $none->controls->tricks(), 'every trick off leaves none' );
 		self::assertTrue( $none->tricks, 'and the master as it was' );
 	}
 
 	public function test_zoom_and_pan_turn_off_apart(): void {
-		$zoom = self::settings( array( 'view_zoom' => false ) )->controls;
+		$zoom = KitDocuments::settings( array( 'view_zoom' => false ) )->controls;
 		self::assertSame( array( false, true ), array( $zoom->zoom, $zoom->pan ), 'zoom off' );
 		self::assertSame( self::ALL_TRICKS, $zoom->tricks() );
 		self::assertSame( self::ALL_VIEWS, $zoom->views() );
-		$pan = self::settings( array( 'view_pan' => false ) )->controls;
+		$pan = KitDocuments::settings( array( 'view_pan' => false ) )->controls;
 		self::assertSame( array( true, false ), array( $pan->zoom, $pan->pan ), 'pan off' );
 		self::assertSame( self::ALL_TRICKS, $pan->tricks() );
 		self::assertSame( self::ALL_VIEWS, $pan->views() );
@@ -99,7 +91,7 @@ final class ViewControlsTest extends TestCase {
 
 	public function test_each_view_button_turns_off_on_its_own(): void {
 		foreach ( ViewControls::VIEWS as $value => $key ) {
-			$controls = self::settings( array( $key => false ) )->controls;
+			$controls = KitDocuments::settings( array( $key => false ) )->controls;
 			self::assertSame( array_values( array_diff( self::ALL_VIEWS, array( $value ) ) ), $controls->views(), $key . ' off leaves the others, in order' );
 			self::assertSame( self::ALL_TRICKS, $controls->tricks(), $key . ' off changes no trick' );
 		}
@@ -125,7 +117,7 @@ final class ViewControlsTest extends TestCase {
 	 */
 	#[DataProvider( 'opening' )]
 	public function test_the_view_opens_on_the_build_where_its_button_is_off( array $keys, string $opens ): void {
-		self::assertSame( $opens, self::settings( $keys )->view3dOpens );
+		self::assertSame( $opens, KitDocuments::settings( $keys )->view3dOpens );
 	}
 
 	public function test_opens_keeps_the_build_and_each_view_left_on(): void {
@@ -133,7 +125,7 @@ final class ViewControlsTest extends TestCase {
 		foreach ( ViewOpens::cases() as $place ) {
 			self::assertSame( $place, $all->opens( $place ), $place->value . ' with every button on' );
 		}
-		$none = self::settings( array_fill_keys( array_values( ViewControls::VIEWS ), false ) )->controls;
+		$none = KitDocuments::settings( array_fill_keys( array_values( ViewControls::VIEWS ), false ) )->controls;
 		self::assertSame( array(), $none->views() );
 		foreach ( ViewOpens::cases() as $place ) {
 			self::assertSame( ViewOpens::Build, $none->opens( $place ), $place->value . ' with every button off' );
@@ -152,7 +144,7 @@ final class ViewControlsTest extends TestCase {
 	#[DataProvider( 'keys' )]
 	public function test_a_control_said_as_anything_but_true_or_false_is_refused( string $key ): void {
 		try {
-			self::settings( array( $key => 1 ) );
+			KitDocuments::settings( array( $key => 1 ) );
 			self::fail( 'refused' );
 		} catch ( InvalidDocument $refused ) {
 			self::assertSame( array( 'document_wrong_type', $key ), array( $refused->reason->value, $refused->path ) );

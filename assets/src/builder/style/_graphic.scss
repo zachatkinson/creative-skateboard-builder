@@ -216,14 +216,7 @@
 	".cbuild-graphic__hint-fine"
 );
 
-/* The file field's button is drawn as a chip, as Upload is (the 1.9.0 walkthrough's D-13, D-2266). */
-.cbuild .cbuild-graphic__file::file-selector-button {
-	@include cbuild-chip-look;
-}
-
-.cbuild .cbuild-graphic__file:hover::file-selector-button {
-	border-color: var(--cbuild-text);
-}
+// The file field's button is drawn as a chip, as Upload is, in _buttons.scss's list with the chips (D-13, D-2266).
 
 /* With the script, the upload is a drop zone around its field, a tile, its line the text's while a file is dragged over
    it (#390, D-3826). */
@@ -232,14 +225,18 @@
 }
 
 /* A page that will run the script keeps, from its first paint, the room of what the script shows: the controls and the
-   drop line held unseen, the drop zone's tile drawn and Upload out of the flow, so the store's showing them moves nothing under them. They were
-   451 to 475 px tall on a phone, and the print line, the legend and Remove graphic moved down by as much (#403).
-   Without the script, scripting is none and none of it is drawn. */
+   drop line held unseen, the drop zone's tile drawn and Upload out of the flow, so the store's showing them moves
+   nothing under them. They were 451 to 475 px tall on a phone, and the print line, the legend and Remove graphic moved
+   down by as much (#403). Without the script, scripting is none and none of it is drawn. Should the script never come,
+   the room is held for the same wait as Upload's and no longer, so no blank stays where the form is (ROT-F-705). */
 @media (scripting: enabled) {
 	.cbuild:not([data-ready])
 		:is(.cbuild-graphic__controls, .cbuild-graphic__drop)[hidden] {
 		display: grid;
+		max-block-size: 0;
 		visibility: hidden;
+		// Unclipped while the wait lasts, so the room is held; at its end, none (ROT-F-705).
+		animation: cbuild-unclip $settle step-start;
 	}
 
 	.cbuild:not([data-ready]) .cbuild-graphic__upload {
@@ -251,7 +248,7 @@
 	.cbuild:not([data-ready]) .cbuild-graphic__send {
 		position: absolute;
 		visibility: hidden;
-		animation: cbuild-submit-back 0s 4s forwards;
+		animation: cbuild-submit-back 0s $settle forwards;
 	}
 }
 

@@ -15,6 +15,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
+use CreativeBranding\SkateboardBuilder\Front\GraphicAsk;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 
 // The forms' fields are named as GraphicForm reads them (the 1.9.0 audit's COH-D-2, D-2255). Drawn in the stage; the
@@ -46,12 +47,12 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 			<div class="cbuild-graphic__bleed" data-wp-bind--style="state.view.graphic.art.styles.bleed">
 				<img class="cbuild-graphic__art" alt="" draggable="false" data-wp-bind--src="state.view.graphic.art.src" data-wp-bind--style="state.view.graphic.art.styles.art">
 			</div>
-			<div class="cbuild-graphic__guide cbuild-graphic__guide--bleed" data-wp-bind--style="state.view.graphic.art.styles.bleed"></div>
-			<div class="cbuild-graphic__guide cbuild-graphic__guide--cut" data-wp-bind--style="state.view.graphic.art.styles.cut"></div>
-			<div class="cbuild-graphic__guide cbuild-graphic__guide--safe" data-wp-bind--style="state.view.graphic.art.styles.safe"></div>
-			<template data-wp-each--hole="state.view.graphic.art.styles.holes" data-wp-each-key="context.hole.key">
-				<div class="cbuild-graphic__guide cbuild-graphic__guide--hole" data-wp-bind--style="context.hole.style"></div>
-			</template>
+			<?php
+			// The guides, the proof's own partial (FRT-503).
+			$cbuild_guides_bound = 'state.view.graphic.art.styles';
+			$cbuild_guides_drawn = array();
+			require __DIR__ . '/../graphic/guides.php';
+			?>
 			<?php // The graphic's frame with its corner handles inside its corners, turned with it: a corner scales it, with Option or Alt it turns it (#377, D-3821). Drawn with the script alone, which moves them. Each corner's place is the stylesheet's, by its name. ?>
 			<div class="cbuild-graphic__handles" hidden data-wp-bind--hidden="!state.live" data-wp-bind--style="state.view.graphic.art.styles.outside">
 				<span class="cbuild-graphic__handle" data-handle="nw"></span><span class="cbuild-graphic__handle" data-handle="ne"></span><span class="cbuild-graphic__handle" data-handle="sw"></span><span class="cbuild-graphic__handle" data-handle="se"></span>
@@ -103,7 +104,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 				<li class="cbuild-graphic__key cbuild-graphic__key--hole"><?php esc_html_e( 'Rings: the truck holes', 'creative-skateboard-builder' ); ?></li>
 			</ul>
 			<form class="cbuild-graphic__remove" method="post" data-wp-bind--action="state.view.graphic.back" data-wp-on--submit="actions.graphicRemove">
-				<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="remove">
+				<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="<?php echo esc_attr( GraphicAsk::Remove->value ); ?>">
 				<input type="hidden" name="<?php echo esc_attr( GraphicForm::BACK ); ?>" data-wp-bind--value="state.view.graphic.back">
 				<input type="hidden" name="<?php echo esc_attr( GraphicForm::KIT ); ?>" data-wp-bind--value="state.view.graphic.kit">
 				<input type="hidden" name="<?php echo esc_attr( GraphicForm::NONCE ); ?>" data-wp-bind--value="state.view.graphic.nonce">
@@ -128,7 +129,7 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 	// while the editor shows, goes the way a chosen one does (#390, D-3826). Without the script, the plain form alone.
 	?>
 	<form class="cbuild-graphic__upload" method="post" enctype="multipart/form-data" data-wp-bind--hidden="state.view.graphic.closed" data-wp-bind--action="state.view.graphic.action" data-wp-on--submit="actions.graphicUpload" data-wp-bind--aria-busy="state.graphicSending" data-wp-class--cbuild-graphic__zone="state.live" data-wp-class--cbuild-graphic__over="state.view.graphic.dragged" data-wp-on--dragenter="actions.graphicFiles" data-wp-on--dragover="actions.graphicFiles" data-wp-on--dragleave="actions.graphicFiles" data-wp-on--drop="actions.graphicFiles" data-wp-on-document--paste="actions.graphicFiles">
-		<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="upload">
+		<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="<?php echo esc_attr( GraphicAsk::Upload->value ); ?>">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::BACK ); ?>" data-wp-bind--value="state.view.graphic.back">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::KIT ); ?>" data-wp-bind--value="state.view.graphic.kit">
 		<input type="hidden" name="<?php echo esc_attr( GraphicForm::DECK ); ?>" data-wp-bind--value="state.view.graphic.deck">

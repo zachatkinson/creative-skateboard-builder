@@ -87,6 +87,13 @@ export function ready( state: State, view: View ): Promise< void > | null {
 	return fetchBoard( preloaded( deck, deck.src ) )?.decode() ?? null;
 }
 
+/**
+ * The keys of the deck's layer and of the shopper's graphic over it, as the server's `LayerKey` makes them: the slot,
+ * and which of its layers it is.
+ */
+export const LAYER_DECK = 'deck-1';
+export const LAYER_GRAPHIC = 'graphic-1';
+
 /** A view's board layer. */
 type Layer = Drawn[ 'layers' ][ number ];
 
@@ -97,7 +104,7 @@ type Layer = Drawn[ 'layers' ][ number ];
  */
 export function deckLayer( view: Shown ): Layer | undefined {
 	return view.picture?.board?.layers.find(
-		( layer ) => 'deck-1' === layer.key
+		( layer ) => LAYER_DECK === layer.key
 	);
 }
 
@@ -125,7 +132,7 @@ function preloaded( deck: Layer, src: string ): Preload {
  * @param deck    The deck's layer.
  * @param preload The image.
  */
-export function drawn( deck: Layer, preload: Preload ): void {
+export function paint( deck: Layer, preload: Preload ): void {
 	deck.src = preload.src;
 	deck.sizes = preload.sizes;
 	for ( const source of deck.sources ?? [] ) {

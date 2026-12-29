@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -26,13 +27,13 @@ final class KitSettingsThreeTest extends TestCase {
 	// so the kit stays readable.
 	public function test_the_3d_view_opens_on_the_build_unless_the_kit_names_a_place_it_knows(): void {
 		self::assertSame( 'build', KitSettings::fromDocument( null )->view3dOpens, 'a kit with no settings' );
-		self::assertSame( 'build', KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => true ) )->view3dOpens, 'settings saved before 1.5.0' );
+		self::assertSame( 'build', KitDocuments::settings( array( 'view_3d' => true ) )->view3dOpens, 'settings saved before 1.5.0' );
 		foreach ( \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens::values() as $place ) {
-			self::assertSame( $place, KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d_opens' => $place ) )->view3dOpens );
+			self::assertSame( $place, KitDocuments::settings( array( 'view_3d_opens' => $place ) )->view3dOpens );
 		}
 		self::assertSame( array( 'build', 'graphic', 'top' ), \CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens::values(), 'the build first, the default' );
 		foreach ( array( 'side', 'Top', '', 3, true, null, array( 'top' ) ) as $other ) {
-			$read = KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d_opens' => $other, 'tricks' => false ) );
+			$read = KitDocuments::settings( array( 'view_3d_opens' => $other, 'tricks' => false ) );
 			self::assertSame( 'build', $read->view3dOpens, var_export( $other, true ) );
 			self::assertFalse( $read->tricks, 'and the rest is read' );
 		}
@@ -65,7 +66,7 @@ final class KitSettingsThreeTest extends TestCase {
 			self::assertSame( $board, $settings->board, $case );
 			self::assertSame( BoardView::Flat !== $board, $settings->view3d, $case . ': the 3D view offered' );
 		}
-		self::assertFalse( KitSettings::fromDocument( array( 'schema_version' => 1, 'board_view' => 'ar', 'tricks' => false ) )->tricks, 'and the rest is read' );
+		self::assertFalse( KitDocuments::settings( array( 'board_view' => 'ar', 'tricks' => false ) )->tricks, 'and the rest is read' );
 	}
 
 	// See it at real size (1.6.0, D-909): on unless the kit turns it off, for a new kit and for one saved before 1.6.0,
@@ -81,7 +82,7 @@ final class KitSettingsThreeTest extends TestCase {
 		) as $case => $document ) {
 			self::assertTrue( KitSettings::fromDocument( $document )->ar, $case );
 		}
-		$off = KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => true, 'board_view' => '3d', 'ar' => false ) );
+		$off = KitDocuments::settings( array( 'view_3d' => true, 'board_view' => '3d', 'ar' => false ) );
 		self::assertFalse( $off->ar );
 		self::assertTrue( $off->tricks, 'and nothing else changes' );
 		self::assertSame( BoardView::Solid, $off->board );
@@ -92,8 +93,8 @@ final class KitSettingsThreeTest extends TestCase {
 		self::assertFalse( BoardView::Flat->offers3d() );
 		self::assertTrue( BoardView::Solid->offers3d() );
 		self::assertTrue( BoardView::Both->offers3d() );
-		self::assertSame( BoardView::Both, BoardView::fromSwitch( true ) );
-		self::assertSame( BoardView::Flat, BoardView::fromSwitch( false ) );
+		self::assertSame( BoardView::Both, BoardView::read( null, true ), 'view_3d on, no view named' );
+		self::assertSame( BoardView::Flat, BoardView::read( null, false ), 'view_3d off, no view named' );
 		foreach ( BoardView::cases() as $view ) {
 			self::assertSame( $view, BoardView::read( $view, null ), $view->value . ', no view_3d' );
 			self::assertSame( $view, BoardView::read( $view, $view->offers3d() ), $view->value . ', view_3d agreeing' );
@@ -104,6 +105,6 @@ final class KitSettingsThreeTest extends TestCase {
 
 	public function test_a_switch_that_is_not_true_or_false_is_refused(): void {
 		$this->expectException( InvalidDocument::class );
-		KitSettings::fromDocument( array( 'schema_version' => 1, 'view_3d' => 'on' ) );
+		KitDocuments::settings( array( 'view_3d' => 'on' ) );
 	}
 }

@@ -11,6 +11,14 @@ import { state } from './store-state';
 /** The frame the screen's change is fitted in, while it waits for it. */
 let fitting = 0;
 
+/**
+ * Forget the fit waiting for its frame: for a test, which gives each its own page (FRT-609, D-2023).
+ */
+export function forgetFitting(): void {
+	window.cancelAnimationFrame( fitting );
+	fitting = 0;
+}
+
 export const phoneActions = {
 	/**
 	 * Open or fold the phone's filters behind their button.

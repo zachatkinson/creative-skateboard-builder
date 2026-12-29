@@ -66,7 +66,9 @@ final class FieldTiesTest extends TestCase {
 	}
 
 	public function test_part_specs_draws_its_checkbox_rows_from_one_partial(): void {
-		self::assertSame( 0, substr_count( self::templates()['part-specs.php'], 'type="checkbox"' ) );
+		foreach ( array( 'part-specs.php', 'part-layer.php', 'part-pack.php' ) as $panel ) {
+			self::assertSame( 0, substr_count( self::templates()[ $panel ], 'type="checkbox"' ), $panel );
+		}
 		self::assertSame( 1, substr_count( self::templates()['checkbox-row.php'] ?? '', 'type="checkbox"' ) );
 	}
 

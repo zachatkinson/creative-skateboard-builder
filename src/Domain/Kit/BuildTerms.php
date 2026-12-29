@@ -199,7 +199,7 @@ final readonly class BuildTerms {
 	 * @param mixed $value The setting.
 	 * @return array<string, mixed>|null
 	 */
-	public static function assemblyFrom( mixed $value ): ?array {
+	private static function assemblyFrom( mixed $value ): ?array {
 		try {
 			$assembly = Assembly::fromDocument( $value );
 		} catch ( InvalidDocument ) {

@@ -25,7 +25,26 @@ import { lay } from '../../assets/src/builder/chips';
 import { rooted } from '../../assets/src/builder/root';
 import { state } from '../../assets/src/builder/store-state';
 import '../../assets/src/builder/early-press';
-import type { Shown } from '../../assets/src/builder/shape';
+import type { Shown, State } from '../../assets/src/builder/shape';
+import { arChanged, arDrawn, real } from '../../assets/src/builder/ar-view';
+import * as arOpen from '../../assets/src/builder/ar-open';
+import { phoneActions } from '../../assets/src/builder/phone-actions';
+import { chunk } from '../../assets/src/builder/graphic-actions';
+import { putBack } from './support/put-back';
+
+vi.mock( '../../assets/src/builder/ar-open', async ( original ) => ( {
+	...( await original<
+		typeof import( '../../assets/src/builder/ar-open' )
+	>() ),
+	real: vi.fn( async () => undefined ),
+	changed: vi.fn(),
+} ) );
+
+// What a test gives the document to find under the pointer is put back after it, passed or not (TJS-29).
+beforeEach( () => {
+	putBack( document, 'elementFromPoint' );
+	putBack( document, 'elementsFromPoint' );
+} );
 
 const CURRENCY = {
 	code: 'USD',
@@ -277,5 +296,27 @@ describe( 'reset()', () => {
 		} );
 		first!.dispatchEvent( settle );
 		expect( first!.getAttribute( 'data-picked' ) ).toBe( '12' );
+	} );
+
+	// FRT-609: AR's opening and the view the 3D view last drew, which keeps behind() true on a later page, the phone
+	// bar's fit waiting for its frame, and the editor's chunk as loaded.
+	it( "forgets AR's opening, the view drawn, the fit waiting and the editor's chunk", async () => {
+		arDrawn( { step: { slot: 'deck' } } as unknown as State[ 'view' ] );
+		await real( {} as State, {} as never, () => true, {} as never );
+		const drawn = vi.mocked( arOpen.real ).mock.calls[ 0 ]![ 4 ];
+		expect( drawn() ).not.toBeNull();
+		const frame = vi.spyOn( window, 'requestAnimationFrame' );
+		phoneActions.fit();
+		const fitting = frame.mock.results[ 0 ]!.value as number;
+		const cancelled = vi.spyOn( window, 'cancelAnimationFrame' );
+		const first = chunk();
+		reset();
+		expect( drawn() ).toBeNull();
+		arChanged();
+		expect( arOpen.changed ).not.toHaveBeenCalled();
+		expect( cancelled ).toHaveBeenCalledWith( fitting );
+		const again = chunk();
+		expect( again ).not.toBe( first );
+		await Promise.allSettled( [ first, again ] );
 	} );
 } );

@@ -17,7 +17,7 @@ import {
 	shiftsOf,
 	shiftTotal,
 } from './support/shifts';
-import { builderReady, expect, test } from './support/test';
+import { builderReady, expect, gotoAsServed, test } from './support/test';
 
 /**
  * In the page: the markup written into a frame the size of the page a cut at a time, through the browser's own parser,
@@ -329,6 +329,41 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 			} );
 		}
 	}
+
+	// ROT-F-705: the room held for the controls and the drop line is blank should the script never come (a blocker, a
+	// policy, an error). After the same wait as Upload's, it takes none, as Upload comes back.
+	test( 'gives back the room it held if the script never comes', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await page.goto( deckStep() );
+		await builderReady( page );
+		await upload( page );
+		await page.route( /\/build\/builder\/view\.js/, ( route ) =>
+			route.abort()
+		);
+		await gotoAsServed( page, deckStep(), { waitUntil: 'load' } );
+		const held = page.locator(
+			':is(.cbuild-graphic__controls, .cbuild-graphic__drop)[hidden]'
+		);
+		await expect( held.first() ).toBeAttached();
+		// The editor's run of cbuild-unclip has no fill, so once over it leaves document.getAnimations() and lifted()
+		// cannot see it finish; the heights are read until the wait ($settle, 4 s) is up.
+		await expect
+			.poll(
+				async () => [
+					...new Set(
+						await held.evaluateAll( ( all ) =>
+							all.map(
+								( one ) => one.getBoundingClientRect().height
+							)
+						)
+					),
+				],
+				{ message: 'no room once the wait is up', timeout: 15_000 }
+			)
+			.toEqual( [ 0 ] );
+	} );
 } );
 
 test.describe( 'The builder on a page read slowly, without the script (#370)', () => {

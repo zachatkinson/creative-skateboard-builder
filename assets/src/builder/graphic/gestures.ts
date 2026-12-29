@@ -4,7 +4,7 @@
  * the last lifts and the shopper pauses (COH-T-5, D-3104).
  */
 import type { State } from '../shape';
-import { sized, framed, type Place } from './place';
+import { sized, framed, written, type Place } from './place';
 import type { Art } from './client';
 import { current, drawn, editing, later } from './moves';
 import { least, scaled, snapped, turnedBy, twist, type Point } from './handles';
@@ -145,7 +145,8 @@ export function drag( state: State, event: Pointer ): void {
 }
 
 /**
- * A pointer lifts: the placement is sent once the shopper pauses.
+ * A pointer lifts: the placement is sent once the shopper pauses, where the gesture moved the graphic. A tap moves
+ * nothing, and sends nothing (ROT-F-708).
  *
  * @param state The store's state.
  * @param event The pointer.
@@ -154,7 +155,10 @@ export function drop( state: State, event: Pointer ): void {
 	const art = editing( state )?.art;
 	if ( undefined !== art && held.delete( event.id ) ) {
 		handle = '';
+		const moved = written( current( art ) ) !== written( start );
 		rebased( art );
-		later( state );
+		if ( moved ) {
+			later( state );
+		}
 	}
 }

@@ -25,22 +25,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Plain text, as WooCommerce's own plain templates write a name (includes/emails/class-wc-email.php:1105): escaped,
 // then decoded, since WooCommerce drops each entity it doesn't know from the plain text (:224, :931), and "can't"
 // escaped as "can&#039;t" read "cant" (D-3760).
-// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
-echo wp_specialchars_decode( esc_html( wp_strip_all_tags( $email_heading ) ), ENT_QUOTES ) . "\n\n";
+$cbuild_plain = static fn( string $text ): string => wp_specialchars_decode( esc_html( $text ), ENT_QUOTES );
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, by $cbuild_plain.
+echo $cbuild_plain( wp_strip_all_tags( $email_heading ) ) . "\n\n";
 foreach ( $lines as $cbuild_line ) {
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
-	echo wp_specialchars_decode( esc_html( $cbuild_line ), ENT_QUOTES ) . "\n\n";
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, by $cbuild_plain.
+	echo $cbuild_plain( $cbuild_line ) . "\n\n";
 }
 if ( null !== $link ) {
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
-	echo wp_specialchars_decode( esc_html( $link['text'] ), ENT_QUOTES ) . "\n" . esc_url_raw( $link['url'] ) . "\n\n";
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, by $cbuild_plain.
+	echo $cbuild_plain( $link['text'] ) . "\n" . esc_url_raw( $link['url'] ) . "\n\n";
 }
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its emails fire it.
 do_action( 'woocommerce_email_order_details', $order, $sent_to_admin, $plain_text, $email );
 echo "\n";
 if ( '' !== $additional_content ) {
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, as above.
-	echo wp_specialchars_decode( esc_html( wp_strip_all_tags( wptexturize( $additional_content ) ) ), ENT_QUOTES ) . "\n\n";
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- plain text: escaped, then decoded, by $cbuild_plain.
+	echo $cbuild_plain( wp_strip_all_tags( wptexturize( $additional_content ) ) ) . "\n\n";
 }
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own, as its emails do.
 echo wp_kses_post( (string) apply_filters( 'woocommerce_email_footer_text', get_option( 'woocommerce_email_footer_text' ) ) );

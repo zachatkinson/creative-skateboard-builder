@@ -52,14 +52,16 @@ final class AloneChoice {
 		}
 		$line   = AloneDeckLine::of( $answer ) ?? array();
 		$amount = static fn( int $minor ): string => PlainText::of( wc_price( (float) MinorUnits::to( $minor, Cast::int( Cast::map( $answer['currency'] ?? null )['decimals'] ?? null ) ) ) );
+		// The product the add posts: a variation's parent, else the deck itself (FRT-310).
 		$parent = $product->get_parent_id();
+		$posted = $parent > 0 ? $parent : $product->get_id();
 		$from   = AloneView::from( $state );
 		return array(
 			'on'       => true,
 			'shown'    => true,
 			'upload'   => false,
-			'action'   => (string) get_permalink( $parent > 0 ? $parent : $product->get_id() ),
-			'fields'   => self::fields( $product, $state->id ),
+			'action'   => (string) get_permalink( $posted ),
+			'fields'   => self::fields( $product, $posted, $state->id ),
 			'name'     => Cast::str( $line['name'] ?? null ),
 			// The deck's own price, as the add charges it, not the complete's part (#401, D-4076).
 			'price'    => Cast::str( Cast::map( $line['price'] ?? null )['text'] ?? null ),
@@ -78,13 +80,13 @@ final class AloneChoice {
 	 * and the variation, one of it, and the kit whose graphic it carries. The confirmations are the panel's own fields.
 	 *
 	 * @param WC_Product $product The deck.
+	 * @param int        $posted  The product the add posts: the variation's parent, else the deck.
 	 * @param int        $kit     The kit's ID.
 	 * @return list<array{name: string, value: string}>
 	 */
-	private static function fields( WC_Product $product, int $kit ): array {
-		$parent = $product->get_parent_id();
-		$fields = array( FormFields::pair( CartFormKeys::ADD, (string) ( $parent > 0 ? $parent : $product->get_id() ) ) );
-		if ( $parent > 0 ) {
+	private static function fields( WC_Product $product, int $posted, int $kit ): array {
+		$fields = array( FormFields::pair( CartFormKeys::ADD, (string) $posted ) );
+		if ( $posted !== $product->get_id() ) {
 			$fields[] = FormFields::pair( CartFormKeys::VARIATION, (string) $product->get_id() );
 		}
 		$fields[] = FormFields::pair( CartFormKeys::QUANTITY, '1' );

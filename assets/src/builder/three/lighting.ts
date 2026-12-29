@@ -3,9 +3,9 @@
  * them, or else on a task of its own, since its first build takes a while. Where shaders compile in parallel, the lit
  * scene's are compiled before the lighting goes on, so no frame stops to compile them.
  */
-import type { PerspectiveCamera, Scene as World, Texture } from 'three';
+import type { PerspectiveCamera, Scene as World } from 'three';
 import { windowOf } from './dom';
-import type { Drawing, Needs, Staging } from './needs';
+import type { Drawing, Environment, Needs, Staging } from './needs';
 
 /** What the lighting tells the stage, and asks of it. */
 export interface Lit extends Staging {
@@ -22,7 +22,7 @@ interface Room {
 }
 
 /** The environment made, as `Needs.environment` gives it. */
-type Made = { texture: Texture; dispose: () => void } | null;
+type Made = Environment | null;
 
 /**
  * Light the room once (F1-13): make the environment, compile the lit scene's shaders where the browser compiles in

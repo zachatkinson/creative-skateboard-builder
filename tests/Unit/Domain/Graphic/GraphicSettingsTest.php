@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicRetention;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSettings;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\SettingRanges;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -152,7 +153,7 @@ final class GraphicSettingsTest extends TestCase {
 		self::assertSame( array( 10, 10000 ), GraphicSettings::rangeOf( 'graphic_site_count_invalid' ) );
 		self::assertNull( GraphicSettings::rangeOf( 'graphic_megabytes' ) );
 		self::assertNull( GraphicSettings::rangeOf( 'rate_invalid' ) );
-		self::assertSame( UploadLimits::COUNT_KEY . GraphicSettings::INVALID, 'graphic_count_invalid' );
+		self::assertSame( UploadLimits::COUNT_KEY . SettingRanges::INVALID, 'graphic_count_invalid' );
 		self::assertSame( GraphicRetention::UNORDERED_KEY, 'graphic_unordered_days' );
 	}
 

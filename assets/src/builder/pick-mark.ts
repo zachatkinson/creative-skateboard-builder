@@ -6,6 +6,12 @@ import type { Shown } from './shape';
 import { cards } from './step-cards';
 
 /**
+ * The value of the step's radio that leaves its slot empty, No risers (templates/builder/step.php), as the server
+ * writes it in a build's link (FRT-601).
+ */
+export const LEFT = '0';
+
+/**
  * Mark a pick in the store at once: the step's cards bind their radios' checked to it, so a card drawn again while the
  * route is asked would otherwise put the pick back as it was until the answer came (#47). The answer then says the
  * same, or what the server found instead.
@@ -25,7 +31,7 @@ export function chosen( view: Shown, value: string ): void {
 	}
 	// A step with no No risers has none to mark.
 	if ( view.step.leave instanceof Object ) {
-		view.step.leave.checked = '0' === value;
+		view.step.leave.checked = LEFT === value;
 	}
 	// A radio of the step is checked, a part or No risers, so Next sends a pick: lit before the route answers, as the
 	// card is, so that a Next pressed straight after the pick goes on (#100). The answer then says the same.
@@ -53,7 +59,7 @@ export function foretell( view: Shown, value: string ): void {
 	if ( view.presets ) {
 		view.presets.shown = false;
 	}
-	const part = '0' !== value;
+	const part = LEFT !== value;
 	// The build has a part: the bar keeps the line for the estimate its answer brings (D-374).
 	if ( view.bar && part ) {
 		view.bar.started = true;

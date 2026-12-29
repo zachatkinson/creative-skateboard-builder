@@ -13,6 +13,7 @@ import {
 	isRoute,
 	mark,
 	stayed,
+	startFromStreet,
 } from './support/builder';
 import { beforeEachStoreTest, pickDeckHeld } from './support/builder-store';
 
@@ -181,13 +182,32 @@ test.describe( 'The builder with JavaScript', () => {
 		await mark( page );
 		const toggle = page.locator( '.cbuild-review__toggle button' );
 		const before = await toggle.textContent();
+		const total = page.locator( '.cbuild-bar__amount > span' ).first();
+		const was = ( ( await total.textContent() ) ?? '' ).trim();
 		await toggle.focus();
 		await page.keyboard.press( 'Enter' );
 		await expect( toggle ).not.toHaveText( before ?? '' );
 		await expect( toggle ).toBeFocused();
-		await expect(
-			page.locator( '.cbuild' ).getByRole( 'status' )
-		).toContainText( /\d/ );
+		// The status says the build and its new total, the bar's amount, not just any number (TJS-26). The button's
+		// words turn at the press, and the bar's amount counts to the new total over some frames: the two are read
+		// together until the count has landed on a total the status says.
+		const status = page.locator( '.cbuild' ).getByRole( 'status' );
+		await expect
+			.poll(
+				async () => {
+					const amount = (
+						( await total.textContent() ) ?? ''
+					).trim();
+					const said = ( await status.textContent() ) ?? '';
+					return (
+						amount !== was &&
+						/\d/.test( amount ) &&
+						said.includes( amount )
+					);
+				},
+				{ message: "the status says the bar's new total" }
+			)
+			.toBe( true );
 		expect( await stayed( page ) ).toBe( true );
 	} );
 
@@ -326,10 +346,7 @@ test.describe( 'The builder with JavaScript', () => {
 	test( 'starts from a preset without loading the page', async ( {
 		page,
 	} ) => {
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);

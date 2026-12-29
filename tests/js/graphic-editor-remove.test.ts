@@ -16,6 +16,7 @@ import {
 	sent,
 	state,
 	upload,
+	refused,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -56,10 +57,7 @@ describe( 'Remove graphic', () => {
 		const field = document.createElement( 'input' );
 		document.body.append( field );
 		sent.mockResolvedValueOnce(
-			answer( 403, {
-				code: 'cbuild_graphic_type',
-				message: 'This page has been open too long.',
-			} )
+			refused( 403, 'This page has been open too long.' )
 		);
 		await remove( shop, field );
 		expect( editor( shop ).art.shown ).toBe( true );
@@ -85,17 +83,10 @@ describe( 'Remove graphic', () => {
 		await remove( shop );
 		expect( navigator.go ).toHaveBeenCalledTimes( 1 );
 		const token = 'c'.repeat( 32 );
-		// The view Remove asked for is shown as the upload goes, unless the upload dropped it.
+		// The upload drops the view Remove asked for before it sends (files.ts), so it is never shown (TJS-17; the case
+		// where it is shown first is graphic-editor-races.test.ts's).
 		sent.mockImplementationOnce( async () => {
-			if ( 0 === navigator.drop.mock.calls.length ) {
-				shop.view = {
-					...shop.view,
-					graphic: {
-						...editor( shop ),
-						art: { ...editor( shop ).art, token: '', shown: false },
-					},
-				};
-			}
+			expect( navigator.drop ).toHaveBeenCalledTimes( 1 );
 			return answer( 201, { token } );
 		} ).mockResolvedValueOnce( answer( 200, { ...art(), token } ) );
 		document.body.innerHTML =
@@ -106,7 +97,7 @@ describe( 'Remove graphic', () => {
 		} );
 		await upload( shop, form );
 		expect( sent.mock.calls[ 2 ]?.[ 0 ] ).toBe(
-			ROUTES.place.replace( 'TOKEN', token )
+			ROUTES.place.replace( ROUTES.token, token )
 		);
 		expect( editor( shop ).art.shown ).toBe( true );
 		expect( editor( shop ).art.token ).toBe( token );
@@ -124,10 +115,7 @@ describe( 'Remove graphic', () => {
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
 		await remove( shop );
 		sent.mockResolvedValueOnce(
-			answer( 415, {
-				code: 'cbuild_graphic_type',
-				message: 'That file is not an image.',
-			} )
+			refused( 415, 'That file is not an image.' )
 		);
 		await upload( shop, form );
 		expect( navigator.drop ).toHaveBeenCalledTimes( 2 );

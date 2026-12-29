@@ -189,6 +189,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](decisions/D-4177.md)
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
 - [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](decisions/D-4195.md)
+- [D-4210 · Sixteen domain members only their own class reads go private · 2026-12-29](decisions/D-4210.md)
+- [D-4212 · The Catalogue check keeps its own table, its lists said by CheckLists · 2026-12-29](decisions/D-4212.md)
+- [D-4216 · WordPress's and WooCommerce's page globals are read where their hooks pass nothing · 2026-12-29](decisions/D-4216.md)
+- [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
+- [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
 
 ### Fit rules and pricing in the domain
 
@@ -211,6 +216,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](decisions/D-4095.md)
 - [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](decisions/D-4117.md)
 - [D-4192 · The engine's warnings by slot live in BuildWarnings and CartWarnings, amending D-4095 · 2026-12-28](decisions/D-4192.md)
+- [D-4211 · Minor units refuse more than eight decimals and an amount past an integer, each edge falling back · 2026-12-29](decisions/D-4211.md)
+- [D-4228 · Minor units refuse an amount past an integer alone, not a currency's ninth decimal · 2026-12-29](decisions/D-4228.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -626,6 +633,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4124 · The deck step starts on the width alone, and "I don't know" opens the sizing chart as a dialog · 2026-12-28](decisions/D-4124.md)
 - [D-4130 · The editor's requests and the cart's add have LIMIT ms, as the state route's · 2026-12-28](decisions/D-4130.md)
 - [D-4133 · A Back or Forward that changes the fragment alone asks the state route nothing · 2026-12-28](decisions/D-4133.md)
+- [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 
 ### Accessibility
 
@@ -832,6 +840,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4031 · An upload that sends nothing for 30 seconds is given up · 2026-12-21](decisions/D-4031.md)
 - [D-4134 · An image that arrives for a part already replaced in the 3D view is put on nothing · 2026-12-28](decisions/D-4134.md)
 - [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](decisions/D-4187.md)
+- [D-4222 · The 3D bolt head stays 9 mm across, beside the 2D picture's 3/8 in · 2026-12-29](decisions/D-4222.md)
+- [D-4225 · One maple: the editor and the proofs draw the bare deck in the board's #dcbf8f · 2026-12-29](decisions/D-4225.md)
 
 ### Cart, checkout and orders
 
@@ -1691,6 +1701,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](decisions/D-4196.md)
 - [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](decisions/D-4197.md)
 - [D-4198 · Lighthouse's job, red on its timings on a runner whose benchmarkIndex is under 2,500, is marked for a slow runner's rerun · 2026-12-28](decisions/D-4198.md)
+- [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](decisions/D-4226.md)
 
 ### Releases and the repository
 
@@ -2754,4 +2765,9 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4168 to D-4169
-- D-4199 to D-4229
+- D-4199 to D-4209
+- D-4213 to D-4215
+- D-4217 to D-4218
+- D-4223 to D-4224
+- D-4227
+- D-4229

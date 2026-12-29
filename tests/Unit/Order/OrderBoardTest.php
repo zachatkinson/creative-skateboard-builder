@@ -70,6 +70,7 @@ final class OrderBoardTest extends TestCase {
 			array(
 				'slot'    => 'deck',
 				'style'   => '--cbuild-layer-x:0%;--cbuild-layer-y:0%;--cbuild-layer-width:100%;--cbuild-layer-height:100%',
+				'sizes'   => '4.2509rem',
 				'src'     => 'https://shop.test/deck.png',
 				'width'   => 432,
 				'height'  => 1626,
@@ -84,6 +85,9 @@ final class OrderBoardTest extends TestCase {
 		);
 		self::assertSame( '--cbuild-layer-x:1.3889%;--cbuild-layer-y:14.7601%;--cbuild-layer-width:97.2222%;--cbuild-layer-height:7.3801%', $placed['layers'][1]['style'] );
 		self::assertSame( array(), $placed['layers'][1]['sources'] );
+		// FRT-512: each layer's image is chosen for its own width on a board 16rem tall, 216 / 813 of that for the deck
+		// and 210 / 813 for the trucks, where every layer said 16rem, the board's height, about four times too wide.
+		self::assertSame( '4.1328rem', $placed['layers'][1]['sizes'] );
 	}
 
 	public function test_a_board_with_no_layer_or_no_size_is_not_drawn(): void {

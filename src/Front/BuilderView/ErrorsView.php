@@ -52,7 +52,9 @@ final class ErrorsView {
 			$refused[] = $slot;
 			$errors[]  = array(
 				'text' => Cast::str( $problem['message'] ?? null ),
-				'url'  => $url( $link ),
+				// To the refused part's own step, where it is one, as the review's problems link (ROT-F-301): not the
+				// page shown, which a stale link's optional slot, or a required one after the step asked, lands past.
+				'url'  => self::to( $state, $link, $url, $steps, $slot ),
 			);
 		}
 		// The slot a refused part left empty is said once, by that part's line, not again as "nothing is chosen yet".
@@ -72,11 +74,24 @@ final class ErrorsView {
 				$errors[] = array(
 					// A part the build holds is named: one a preset or a link brought may be one the shopper never saw.
 					'text' => ProblemText::of( $problem, $label( $slot ), Cast::str( $lines[ $slot ]['name'] ?? null ) ),
-					'url'  => $url( $link->at( in_array( $slot, $steps, true ) ? $slot : $state->step ) ),
+					'url'  => self::to( $state, $link, $url, $steps, $slot ),
 				);
 			}
 		}
 		return $errors;
+	}
+
+	/**
+	 * The address that puts a slot's error right: its own step, or the step shown where the slot is not a step.
+	 *
+	 * @param State                       $state The build's state.
+	 * @param BuildLink                   $link  The address.
+	 * @param callable(BuildLink): string $url   An address on the builder's page.
+	 * @param list<string>                $steps The slots that are steps, in step order.
+	 * @param string                      $slot  The slot.
+	 */
+	private static function to( State $state, BuildLink $link, callable $url, array $steps, string $slot ): string {
+		return $url( $link->at( in_array( $slot, $steps, true ) ? $slot : $state->step ) );
 	}
 
 	/**

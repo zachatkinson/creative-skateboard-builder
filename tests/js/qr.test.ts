@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { correction, generate } from 'lean-qr';
+import { toSvgDataURL } from 'lean-qr/extras/svg';
 import { qr } from '../../assets/src/builder/qr';
 
 describe( 'qr', () => {
@@ -21,5 +22,19 @@ describe( 'qr', () => {
 		// Level L makes a smaller code for this link than M asks, so the module's size above is M's and not L's
 		// (ALL-L4-7): the viewBox tells the two levels apart only where their sizes differ.
 		expect( generate( link ).size ).toBeLessThan( code.size );
+	} );
+
+	// TJS-27: the modules drawn are the link's own, at M, not another's.
+	it( "encodes the link it is given, each module as lean-qr's code for it has it", () => {
+		const link = 'https://shop.test/build/?cbuild%5Bdeck%5D=7';
+		const drawn = ( of: string ) =>
+			toSvgDataURL(
+				generate( of, { minCorrectionLevel: correction.M } ),
+				{ on: 'black', off: 'white', pad: 4 }
+			);
+		expect( qr( link ) ).toBe( drawn( link ) );
+		expect( qr( link ) ).not.toBe(
+			drawn( 'https://shop.test/build/?cbuild%5Bdeck%5D=8' )
+		);
 	} );
 } );

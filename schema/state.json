@@ -2722,13 +2722,17 @@
 							}
 						},
 						"routes": {
-							"description": "Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `TOKEN`, and Remove graphic.",
+							"description": "Where the editor's script sends what the shopper does: the upload, the placement, whose address names its graphic by `token`, and Remove graphic.",
 							"type": "object",
-							"required": [ "upload", "place", "remove" ],
+							"required": [ "upload", "place", "remove", "token" ],
 							"properties": {
 								"upload": { "type": "string" },
 								"place": { "type": "string" },
-								"remove": { "type": "string" }
+								"remove": { "type": "string" },
+								"token": {
+									"description": "From 1.14.0 (FRT-311): the placeholder the placement's address holds where the graphic's token goes, said once by the server.",
+									"type": "string"
+								}
 							}
 						}
 					}
@@ -3102,7 +3106,7 @@
 													"minimum": 0
 												},
 												"height": {
-													"description": "From the baseplate's bottom to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).",
+													"description": "From the baseplate's top, at the deck's underside or the riser's, to the axle's centre. The axle is at z = -(deck.thickness + risers.thickness + height).",
 													"type": "integer",
 													"minimum": 0
 												},

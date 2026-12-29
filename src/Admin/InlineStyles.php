@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -76,8 +77,6 @@ final class InlineStyles {
 	 * @param string       ...$sheets The stylesheets, as the constants name them.
 	 */
 	public static function add( string $handle, array $needs, string ...$sheets ): void {
-		wp_register_style( $handle, false, $needs, CBUILD_VERSION );
-		wp_add_inline_style( $handle, implode( '', array_map( Inline::text( ... ), $sheets ) ) );
-		wp_enqueue_style( $handle );
+		InlineStyle::add( $handle, implode( '', array_map( Inline::text( ... ), $sheets ) ), $needs );
 	}
 }

@@ -3,7 +3,7 @@
  */
 
 import path from 'node:path';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { expect, test, type Page } from './support/test';
 import type { Response } from '@playwright/test';
 import {
@@ -309,9 +309,9 @@ test.describe( 'the graphic editor', () => {
 			false === javaScriptEnabled,
 			'The 3D view needs the script.'
 		);
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here (D-538, D-2476); the 3D view, and so its pan buttons, never shows.'
+		await needsWebGL(
+			page,
+			'the 3D view, and so its pan buttons, never shows'
 		);
 		await upload( page );
 		await page

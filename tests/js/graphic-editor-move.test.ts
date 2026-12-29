@@ -23,6 +23,7 @@ import {
 	setConfig,
 	state,
 	upload,
+	refused,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -176,9 +177,7 @@ describe( 'a move', () => {
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		move( shop, 'left' );
 		const moved = editor( shop ).art.at;
-		answered(
-			answer( 429, { code: 'cbuild_graphic_type', message: 'Too many.' } )
-		);
+		answered( refused( 429, 'Too many.' ) );
 		await vi.advanceTimersByTimeAsync( 0 );
 		expect( editor( shop ).art.at, 'the move made since stays' ).toBe(
 			moved
@@ -195,6 +194,8 @@ describe( 'a signed-in shopper', () => {
 		await frame( shop, 'fit' );
 		sent.mockResolvedValueOnce( new Response( null, { status: 204 } ) );
 		await remove( shop );
+		// TJS-16: the framing's and the removal's, so the loop below reads two.
+		expect( sent ).toHaveBeenCalledTimes( 2 );
 		for ( const [ , init ] of sent.mock.calls as [
 			string,
 			RequestInit,
@@ -233,6 +234,22 @@ describe( 'drag and pinch', () => {
 		expect( sent ).toHaveBeenCalledTimes( 1 );
 		drag( shop, pointer( 1, 200, 200 ) );
 		expect( editor( shop ).art.at ).toBe( '10000,-20000,215900,0' );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-708: a tap on the deck sent the placement it already had, and in deck-alone mode
+	// asked for the whole view again.
+	it( 'sends nothing for a tap that moves the graphic nowhere, and sends a drag', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '0,0,215900,0' ) ) );
+		grab( shop, pointer( 1, 100, 100 ) );
+		drop( shop, pointer( 1, 100, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).not.toHaveBeenCalled();
+		grab( shop, pointer( 1, 100, 100 ) );
+		drag( shop, pointer( 1, 140, 100 ) );
+		drop( shop, pointer( 1, 140, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	it( 'scales the graphic with the spread of two pointers, its middle kept', () => {

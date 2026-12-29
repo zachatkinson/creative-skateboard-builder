@@ -38,6 +38,12 @@ export interface Moves {
 /** 1.7.0's moves: zoom, and no pan. */
 export const MOVES: Moves = { zoom: true, pan: false };
 
+/** The room's lighting made: its environment map, and what gives it back (FRT-707). */
+export interface Environment {
+	texture: Texture;
+	dispose: () => void;
+}
+
 /**
  * Where an image lies on its texture (A2, D-2162): the shopper's graphic on the deck's underside, its middle from the
  * deck's, nose up, its printed size and its turn in degrees, and the deck's width and length, all in the scene's
@@ -87,9 +93,7 @@ export interface Needs {
 		camera: PerspectiveCamera
 	) => Promise< unknown >;
 	/** The room's lighting, made once the first frame has been drawn; none in a test. */
-	environment?: (
-		renderer: Drawing
-	) => { texture: Texture; dispose: () => void } | null;
+	environment?: ( renderer: Drawing ) => Environment | null;
 	/** How much memory the device says it has, in GB, where it says. */
 	memory?: number | undefined;
 	/** Told when the board changes, a part's group swapped or a texture arrived, for AR's export (M16, D-1038). */

@@ -2,7 +2,7 @@
  * Draws the pressed deck's board at its press, once its image is decoded, until the answer confirms it or puts it back
  * (F23, #121; D-357).
  */
-import { deckLayer, drawn, fetchBoard, preloadOf } from './board-image';
+import { deckLayer, fetchBoard, paint, preloadOf } from './board-image';
 import { board, root } from './root';
 import { build, outline } from './board-moments';
 import { calm } from './motion';
@@ -42,7 +42,7 @@ export function swap( view: Shown, value: string ): void {
 				return;
 			}
 			const before = layers.map( ( layer ) => ( { ...layer } ) );
-			drawn( deck, preload );
+			paint( deck, preload );
 			root?.setAttribute( 'data-swapped', '' );
 			window.requestAnimationFrame( () => {
 				build( board( false ), before, layers, calm( root ) );

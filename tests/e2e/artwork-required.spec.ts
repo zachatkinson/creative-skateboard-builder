@@ -100,6 +100,8 @@ test.describe( 'Artwork required (#373)', () => {
 		const errors = page.locator( '.cbuild-errors' );
 		await expect( errors ).toBeVisible();
 		const missing = errors.locator( 'a' ).last();
+		// Named in the review's words, not only linked (TJS-26).
+		await expect( missing ).toHaveText( 'Add your artwork' );
 		expect(
 			new URL(
 				( await missing.getAttribute( 'href' ) ) ?? ''

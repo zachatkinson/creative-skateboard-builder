@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\LayerPlace;
-use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -228,8 +227,8 @@ final class BoardPicture {
 	 */
 	private static function layer( string $slot, int $times, int $kit, array $layer ): array {
 		return array(
-			'key'     => $slot . '-' . $times,
-			'classes' => PartClasses::flagged( array( ThemeClasses::CLASS_LAYER, ThemeClasses::CLASS_LAYER . '--' . $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
+			'key'     => LayerKey::of( $slot, $times ),
+			'classes' => PartClasses::flagged( LayerKey::classes( $slot ), $kit, $slot, Cast::int( $layer['part'] ?? null ) ),
 		);
 	}
 }

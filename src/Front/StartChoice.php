@@ -112,8 +112,7 @@ final class StartChoice {
 		$starts = array();
 		foreach ( $every->offered( $kit, $slot ) as $part ) {
 			if ( $part->inStock && in_array( $part->id, $children, true ) ) {
-				$link                = ( new BuildLink() )->pick( $slot->key, $part->id );
-				$starts[ $part->id ] = ( '' === $step ? $link : $link->at( $step ) )->address( $base, $read->slots );
+				$starts[ $part->id ] = StartLink::of( $slot->key, $part->id, $step, $base, $read->slots );
 			}
 		}
 		return $starts;

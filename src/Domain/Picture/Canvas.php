@@ -20,7 +20,7 @@ final readonly class Canvas {
 	/**
 	 * The types, with their files' extensions.
 	 */
-	public const array TYPES = array(
+	private const array TYPES = array(
 		'image/jpeg' => 'jpg',
 		'image/webp' => 'webp',
 	);

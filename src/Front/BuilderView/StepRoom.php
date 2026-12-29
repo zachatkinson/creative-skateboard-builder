@@ -10,6 +10,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
+use CreativeBranding\SkateboardBuilder\Domain\Fit\SwapKind;
+use CreativeBranding\SkateboardBuilder\Domain\Pricing\PriceChange;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\PriceWords;
 use CreativeBranding\SkateboardBuilder\Words\SwapWords;
@@ -51,10 +53,10 @@ final class StepRoom {
 		}
 		$name  = self::widest( array_map( static fn( array $card ): string => Cast::str( $card['name'] ?? null ), $cards ) );
 		$words = array(
-			'more' => self::widest( array( PriceWords::change( 'more', $price ), PriceWords::change( 'free', $price ), PriceWords::change( 'included', $price ) ) ),
-			'less' => PriceWords::change( 'less', $price ),
-			'down' => SwapWords::swap( 'less', $name, -1, $price ),
-			'up'   => self::widest( array( SwapWords::swap( 'better', $name, 1, $price ), SwapWords::swap( 'better', $name, -1, $price ), SwapWords::swap( 'better', $name, 0, $price ) ) ),
+			'more' => self::widest( array( PriceWords::change( PriceChange::More->value, $price ), PriceWords::change( PriceChange::Free->value, $price ), PriceWords::change( PriceChange::Included->value, $price ) ) ),
+			'less' => PriceWords::change( PriceChange::Less->value, $price ),
+			'down' => SwapWords::swap( SwapKind::Less->value, $name, -1, $price ),
+			'up'   => self::widest( array( SwapWords::swap( SwapKind::Better->value, $name, 1, $price ), SwapWords::swap( SwapKind::Better->value, $name, -1, $price ), SwapWords::swap( SwapKind::Better->value, $name, 0, $price ) ) ),
 		);
 		if ( max( count( $cards ), $parts ) < 2 ) {
 			unset( $words['down'], $words['up'] );

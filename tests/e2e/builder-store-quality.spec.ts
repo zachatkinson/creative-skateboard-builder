@@ -14,6 +14,7 @@ import {
 	ride,
 	pickDeck,
 	isRoute,
+	startFromStreet,
 } from './support/builder';
 import { beforeEachStoreTest, pickDeckHeld } from './support/builder-store';
 
@@ -143,10 +144,7 @@ test.describe( 'The builder with JavaScript', () => {
 			'Step 2 of 7: Choose your trucks'
 		);
 		await page.goto( fixture().page );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);
@@ -328,10 +326,7 @@ test.describe( 'The builder with JavaScript', () => {
 
 		// The review, from a preset, and the build added.
 		await page.goto( fixture().page );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		await expect( heading( page ) ).toHaveText(
 			'Step 7 of 7: Check your build'
 		);

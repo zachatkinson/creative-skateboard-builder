@@ -1,6 +1,7 @@
 import { beforeEach } from 'vitest';
 import { type Query } from '../../../assets/src/admin/part-link';
 import type { PackQuery } from '../../../assets/src/admin/pack-order';
+import { putBack } from './put-back';
 
 /**
  * The product screen's script (D-083, D-086): the Catalogue check's links open the tab or the variation they name.
@@ -96,16 +97,15 @@ export function clicks(): string[] {
 	return seen;
 }
 
-// Where focus is, asked of the page the fixture drew.
-export function focus(): Element | null {
-	return document.body.ownerDocument.activeElement;
-}
+// Where focus is, asked of the page the fixture drew: build-tab.ts's, written once (TJS-30).
+export { focus } from './build-tab';
 
 export const scrolled: Array< [ Element, unknown ] > = [];
 
 export function recordScrolling(): void {
 	beforeEach( () => {
 		scrolled.length = 0;
+		putBack( Element.prototype, 'scrollIntoView' );
 		Element.prototype.scrollIntoView = function ( how?: unknown ) {
 			scrolled.push( [ this, how ] );
 		};

@@ -17,7 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Rounding;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Baseplate;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Board;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\WheelSide;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\WheelPlaces;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\BoltLengths;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\HeightClass;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
@@ -36,10 +36,11 @@ use function min;
  * Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face, midway
  * between the trucks; x runs toward the nose, y across the deck and z up. The deck's nose and tail are measured from
  * the outer holes to the tips, so the nose, the tail and the outer holes' span make the deck's length. A truck's height
- * runs from its baseplate's bottom to its axle's centre, so the axle and the wheels' centres are at z = -(the deck's
- * thickness + the riser + the truck's height). That height is measured here alone: each truck's axle's centre is sent
- * with the trucks, as the wheels' centres are, so the view draws both from the same point (the audit's F9). Where a
- * spec is not known, a usual value stands in and `assumed` names it.
+ * runs from its baseplate's top, where it meets the deck or the riser, to its axle's centre, so the axle and the
+ * wheels' centres are at z = -(the deck's thickness + the riser + the truck's height), and the view draws the
+ * baseplate inside that height (FRT-704). That height is measured here alone: each truck's axle's centre is sent with
+ * the trucks, as the wheels' centres are, so the view draws both from the same point (the audit's F9). Where a spec is
+ * not known, a usual value stands in and `assumed` names it.
  *
  * The scene is a `SceneShape`, which says nothing of how the route writes it (S1-8, D-1123).
  *
@@ -90,7 +91,7 @@ final class Scene {
 	private const int PLIES = 7;
 
 	/**
-	 * A truck's height from its baseplate's bottom to its axle's centre, by height class, where it gives none, in
+	 * A truck's height from its baseplate's top to its axle's centre, by height class, where it gives none, in
 	 * micrometres (D-473).
 	 */
 	private const array HEIGHTS = array(
@@ -128,7 +129,7 @@ final class Scene {
 		$holes   = array_map( static fn( array $hole ): array => array( self::um( $hole[0] ), self::um( $hole[1] ) ), $board->holes() );
 		$deck    = self::deck( $board, $holes, $assumed );
 		$trucks  = $board->trucks;
-		$height  = self::height( $trucks, null !== $trucks || null !== $board->wheels, $assumed );
+		$height  = self::height( $trucks, WheelPlaces::hangs( $trucks, $board->wheels ), $assumed );
 		$wheels  = $board->wheels;
 		if ( null !== $wheels && null === $wheels->specs->measure( SpecKey::WheelWidth ) ) {
 			$assumed[] = SpecKey::WheelWidth;
@@ -204,7 +205,7 @@ final class Scene {
 			'diameter' => self::um( $board->wheel ),
 			'width'    => $wide,
 			'contact'  => intdiv( $wide, 2 ),
-			'places'   => self::places( self::um( $board->out ), self::um( WheelSide::of( $board ) ), $under ),
+			'places'   => array_map( static fn( array $place ): array => array( self::um( $place[1] ), self::um( $place[0] ), $under ), WheelPlaces::of( $board ) ),
 		);
 	}
 
@@ -305,24 +306,6 @@ final class Scene {
 			$assumed[] = SpecKey::TruckHeight;
 		}
 		return self::HEIGHTS[ HeightClass::of( $trucks?->specs->choice( SpecKey::HeightClass ) )->value ];
-	}
-
-	/**
-	 * The four wheels' centres, the nose's pair first and each pair's left first.
-	 *
-	 * @param int $out  How far an axle is from the middle, along the deck.
-	 * @param int $side How far a wheel's centre is from the deck's centre line, across it.
-	 * @param int $z    The axle's height.
-	 * @return list<array{int, int, int}>
-	 */
-	private static function places( int $out, int $side, int $z ): array {
-		$places = array();
-		foreach ( array( $out, -$out ) as $along ) {
-			foreach ( array( -$side, $side ) as $across ) {
-				$places[] = array( $along, $across, $z );
-			}
-		}
-		return $places;
 	}
 
 	/**

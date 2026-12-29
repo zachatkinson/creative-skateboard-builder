@@ -41,7 +41,7 @@ enum BoardView: string {
 	 *
 	 * @param bool $view3d Whether the 3D view is on.
 	 */
-	public static function fromSwitch( bool $view3d ): self {
+	private static function fromSwitch( bool $view3d ): self {
 		return $view3d ? self::Both : self::Flat;
 	}
 

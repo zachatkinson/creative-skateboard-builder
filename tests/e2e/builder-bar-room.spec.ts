@@ -1,3 +1,4 @@
+import { twoFrames } from './support/shifts';
 import { fullBuild } from './support/builds';
 import { fixture, linkTo } from './support/builder';
 import { deckStep } from './support/graphic-editor';
@@ -46,12 +47,7 @@ async function ends( page: Page, scripted: boolean ): Promise< End[] > {
 	// The sizes the script keeps are written the frame after a change: two frames, and they are in. Without the script
 	// the page answers no promise, and there is nothing to wait for.
 	if ( scripted ) {
-		await page.evaluate(
-			() =>
-				new Promise( ( done ) =>
-					requestAnimationFrame( () => requestAnimationFrame( done ) )
-				)
-		);
+		await twoFrames( page );
 	}
 	return page.evaluate( () => {
 		const bar = document.querySelector( '.cbuild-bar' )!;
@@ -382,6 +378,22 @@ test.describe( 'Room at the end for the bar (#382)', () => {
 		await page.setViewportSize( { width: 1280, height: 800 } );
 		await page.goto( fixture().page );
 		const panel = page.locator( '.cbuild__body' );
+		// Both scroll, the panel and the page: where either did not, "stays at its end" and "goes on to the page" read
+		// nothing (TJS-26).
+		expect(
+			await panel.evaluate(
+				( box ) => box.scrollHeight > box.clientHeight
+			),
+			'the panel scrolls'
+		).toBe( true );
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollHeight >
+					document.documentElement.clientHeight
+			),
+			'the page scrolls'
+		).toBe( true );
 		await panel.evaluate( ( box ) => ( box.scrollTop = box.scrollHeight ) );
 		const at = ( await panel.boundingBox() )!;
 		await page.mouse.move( at.x + at.width / 2, at.y + at.height / 3 );

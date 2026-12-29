@@ -126,8 +126,9 @@ final class OverviewScreen {
 		$tabs    = BuilderHooks::tabs( BuilderTabs::OVERVIEW );
 		$steps   = SetupRows::of( $facts );
 		$done    = SetupRows::count( $facts );
-		$shows   = SetupStep::shows( $facts, $hidden );
-		$left    = $hidden && SetupStep::shows( $facts, false );
+		$all     = SetupStep::all( $facts );
+		$shows   = ! $hidden && ! $all;
+		$left    = $hidden && ! $all;
 		$waiting = array_map(
 			static fn( array $order ): array => array(
 				'number' => $order['number'],

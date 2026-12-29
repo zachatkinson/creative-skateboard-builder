@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BoardView;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Support\ThemeClasses;
 
@@ -63,7 +64,7 @@ final class ThreeSwitches {
 			// The kit offers the board in the room; whether the device can, its own test decides (1.6.0, D-910).
 			'ar'       => $settings->view3d && $settings->ar,
 			'canvas'   => PartClasses::joined( array( ThemeClasses::CLASS_THREE_CANVAS ), $added ),
-			'opens'    => 'build' === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
+			'opens'    => ViewOpens::Build->value === $settings->view3dOpens ? 'reset' : $settings->view3dOpens,
 			// A canvas a plugin veils with its classes would be shown sharp at real size, so See it at real size hides
 			// while it is (the options audit's N2, D-1045).
 			'veiled'   => array() !== $added,

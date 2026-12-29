@@ -18,13 +18,14 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The M17 second pass's FRONT-6 (D-1636): a link kept `array( 4, 20 )` of its own while the route's schema read
- * `Chips::MOST` and a literal 20. Both now read `Chips::MOST` and `ChipLimits::VALUES`.
+ * `Chips::MOST` and a literal 20. Both now read `ChipLimits::GROUPS` and `ChipLimits::VALUES` (the 1.14.0 whole read's
+ * DOM-27).
  */
 final class ChipLimitsTest extends TestCase {
 
 	public function test_the_route_and_a_link_keep_the_same_limits(): void {
 		$schema = BuildArguments::all()['chips'];
-		self::assertSame( Chips::MOST, $schema['maxProperties'] );
+		self::assertSame( ChipLimits::GROUPS, $schema['maxProperties'] );
 		self::assertSame( ChipLimits::VALUES, $schema['patternProperties'][ BuildArguments::KEY ]['maxItems'] ?? null );
 
 		$sent = array();

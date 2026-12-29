@@ -1,7 +1,7 @@
 import { frames, probe, still } from './support/probe';
 import { answerDrawn } from './support/state';
 import { build, fixture, open, scene, viewTests } from './support/three-d';
-import { drawsWebGL, middlePixel, paperPng, scanShot } from './support/webgl';
+import { middlePixel, paperPng, scanShot, needsWebGL } from './support/webgl';
 import { testsSite } from './support/site';
 import { withLook } from './support/look';
 import { expect, test, SITE } from './support/test';
@@ -257,10 +257,7 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.page ) );
 		await page.addStyleTag( {
 			content: '.cbuild { --cbuild-maple: rgb(10, 20, 30); }',

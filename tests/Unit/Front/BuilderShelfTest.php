@@ -354,6 +354,7 @@ final class BuilderShelfTest extends TestCase {
 				'upload' => 'https://shop.test/wp-json/cbuild/v1/graphics',
 				'place'  => 'https://shop.test/wp-json/cbuild/v1/graphics/TOKEN/placement',
 				'remove' => 'https://shop.test/wp-json/cbuild/v1/graphics/placement',
+				'token'  => 'TOKEN',
 			),
 			$editor['routes']
 		);
@@ -399,6 +400,7 @@ final class BuilderShelfTest extends TestCase {
 				'upload' => '',
 				'place'  => '',
 				'remove' => '',
+				'token'  => 'TOKEN',
 			),
 			$editor['routes']
 		);

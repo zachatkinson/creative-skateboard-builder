@@ -94,7 +94,7 @@ final class AssemblyFieldsTest extends TestCase {
 		self::assertSame( $kitRefused, $shopRefused, 'refused by both or neither' );
 		if ( ! $kitRefused ) {
 			self::assertNotNull( $shop->terms );
-			self::assertSame( $shop->terms->assembly, BuildTerms::assemblyFrom( $kit->documents[ Codes::ASSEMBLY ] ) );
+			self::assertSame( $shop->terms->assembly, BuildTerms::read( array( BuildTerms::KIT_DEFAULTS => array( 'assembly' => $kit->documents[ Codes::ASSEMBLY ] ) ) )->assembly );
 		}
 	}
 

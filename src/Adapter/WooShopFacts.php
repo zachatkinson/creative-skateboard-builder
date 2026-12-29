@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
@@ -94,17 +95,19 @@ final class WooShopFacts {
 	 * @return array{variation: bool, parent: int, price: int, attributes: mixed, variable: bool, kit: bool, status: string, visibility: string, password: string, purchasable: bool, in_stock: bool, managing: bool, backorders: bool, quantity: mixed, owner: array{status: string, visibility: string, password: string}|null, available: \Closure(): bool, brand: string, specs: array<string, string>, rank: int|null}
 	 */
 	private static function read( WC_Product $part, ?WC_Product $product, string $brand, array $specs ): array {
+		$price = self::minor( $part );
 		return array(
 			'variation'   => $part->is_type( 'variation' ),
 			'parent'      => $part->get_parent_id(),
-			'price'       => self::minor( $part ),
+			'price'       => $price ?? 0,
 			'attributes'  => $part->get_attributes(),
 			'variable'    => $part->is_type( 'variable' ),
 			'kit'         => KitType::is( $part ),
 			'status'      => $part->get_status(),
 			'visibility'  => $part->get_catalog_visibility(),
 			'password'    => Cast::str( $part->get_post_password() ),
-			'purchasable' => $part->is_purchasable(),
+			// A price past what the plugin can add up is no part a build can price, so none is sold (ROT-D-6, D-4211).
+			'purchasable' => null !== $price && $part->is_purchasable(),
 			'in_stock'    => $part->is_in_stock(),
 			'managing'    => $part->managing_stock(),
 			'backorders'  => $part->backorders_allowed(),
@@ -176,11 +179,16 @@ final class WooShopFacts {
 	}
 
 	/**
-	 * The price of one as the shop shows it, in the currency's minor units.
+	 * The price of one as the shop shows it, in the currency's minor units, or none where the shop's decimals or the
+	 * price are past what the plugin can add up (the 1.14.0 rotation's ROT-D-6, D-4211).
 	 *
 	 * @param WC_Product $part The part.
 	 */
-	private static function minor( WC_Product $part ): int {
-		return MinorUnits::from( Cast::float( wc_get_price_to_display( $part ) ), wc_get_price_decimals() );
+	private static function minor( WC_Product $part ): ?int {
+		try {
+			return MinorUnits::from( Cast::float( wc_get_price_to_display( $part ) ), wc_get_price_decimals() );
+		} catch ( InvalidMoney ) {
+			return null;
+		}
 	}
 }

@@ -469,7 +469,8 @@ test.describe( 'the graphic editor', () => {
 	}
 
 	// #408 (D-4100): the deck the graphic leaves bare was the page's own surface, near black on a dark theme beside "The
-	// rest of the deck stays bare maple". It is the proof's maple, whatever the theme.
+	// rest of the deck stays bare maple". It is the proof's maple, whatever the theme, and that is the board picture's
+	// usual maple, #dcbf8f (FRT-506, D-4225).
 	for ( const look of [
 		{ theme: 'twentytwentyfive' },
 		{ theme: 'kadence', scheme: 'demo-dark' },
@@ -482,7 +483,7 @@ test.describe( 'the graphic editor', () => {
 			await upload( page, false !== javaScriptEnabled );
 			await expect(
 				page.locator( '#cbuild-graphic .cbuild-graphic__bleed' )
-			).toHaveCSS( 'background-color', 'rgb(227, 199, 154)' );
+			).toHaveCSS( 'background-color', 'rgb(220, 191, 143)' );
 		} );
 	}
 } );

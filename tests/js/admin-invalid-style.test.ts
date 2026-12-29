@@ -31,6 +31,8 @@ describe( 'a refused field in the admin', () => {
 			'build-tab.php': 'src/Admin/BuildTab.php',
 			'checkbox-row.php': 'src/Admin/PartSpecs/Assets.php',
 			'import.php': 'src/Admin/ImportScreen.php',
+			'part-layer.php': 'src/Admin/PartSpecs/Assets.php',
+			'part-pack.php': 'src/Admin/PartSpecs/Assets.php',
 			'part-specs.php': 'src/Admin/PartSpecs/Assets.php',
 			'settings-mapping.php': 'src/Admin/SettingsHooks.php',
 			'settings-order.php': 'src/Admin/SettingsHooks.php',

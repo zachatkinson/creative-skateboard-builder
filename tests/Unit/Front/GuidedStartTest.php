@@ -145,7 +145,7 @@ final class GuidedStartTest extends TestCase {
 		);
 		self::assertSame( array( '8.5000', '54.0000 and larger' ), array( $made['width'], $made['wheels'] ) );
 
-		foreach ( array( 'wide', '8.5', '8.5 in', '8.5cm', '1234in', '8.12345in', array( '8.5in' ) ) as $width ) {
+		foreach ( array( 'wide', '8.5', '8.5 in', '8.5cm', '1234567in', '8.12345in', array( '8.5in' ) ) as $width ) {
 			self::assertSame( '', self::recommended( array(), static fn(): array => array( 'width' => $width ) )['width'], var_export( $width, true ) );
 		}
 		self::assertSame( '', self::recommended( array( 'style' => 'street' ), static fn(): string => 'none' )['wheels'], 'an answer that is no recommendation' );

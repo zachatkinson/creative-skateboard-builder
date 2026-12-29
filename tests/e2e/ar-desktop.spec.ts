@@ -1,6 +1,7 @@
 /**
  * See it at real size (milestone 16): the button in the open 3D view, on a device whose own test says it can. Here: the QR code a desktop offers in place of AR, and its review link.
  */
+import { startFromStreet } from './support/builder';
 import { editKitSettingsCode } from './support/kit-settings';
 import { axe } from './support/axe';
 import { php, phpValue } from './support/php';
@@ -154,10 +155,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 				( element ) => getComputedStyle( element ).direction
 			);
 		await page.goto( fixture().page );
-		await page
-			.locator( '.cbuild-presets' )
-			.getByRole( 'button', { name: 'Start from Street' } )
-			.click();
+		await startFromStreet( page ).click();
 		const review = page
 			.locator( '.cbuild-review' )
 			.getByLabel( 'Link to this build' );
