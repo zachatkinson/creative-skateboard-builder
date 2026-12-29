@@ -39,19 +39,13 @@ final class SignInGraphics {
 	public function __construct( private GraphicSessions $sessions, private GraphicHandover $handover ) {}
 
 	/**
-	 * Counts what a handover left with the token, from 1.14.0, given by the container through `withLeft()`. Without
-	 * it the token is let go whatever was left.
+	 * What counts the graphics a handover left with the token, and where they are written, at most hourly: from 1.14.0,
+	 * given by the container through `withLeft()`. Without them the token is let go whatever was left. One pair, as one
+	 * is never given without the other.
 	 *
-	 * @var GraphicsLeft|null
+	 * @var array{GraphicsLeft, Logger}|null
 	 */
-	private ?GraphicsLeft $left = null;
-
-	/**
-	 * Where graphics left with the token are written, from 1.14.0, at most hourly.
-	 *
-	 * @var Logger|null
-	 */
-	private ?Logger $logger = null;
+	private ?array $left = null;
 
 	/**
 	 * These graphics, keeping the token while the site would not move one, and saying so in the log (ROT-S-7).
@@ -62,9 +56,8 @@ final class SignInGraphics {
 	 * @param Logger       $logger Where they are written, at most hourly.
 	 */
 	public function withLeft( GraphicsLeft $left, Logger $logger ): self {
-		$given         = clone $this;
-		$given->left   = $left;
-		$given->logger = $logger;
+		$given       = clone $this;
+		$given->left = array( $left, $logger );
 		return $given;
 	}
 
@@ -100,8 +93,8 @@ final class SignInGraphics {
 		}
 		$from  = GraphicOwner::session( $token )->key;
 		$given = $this->handover->give( $from, GraphicOwner::signedIn( $user )->key );
-		if ( null !== $this->left && $this->left->left( $from ) > 0 ) {
-			$this->logger?->hourly( 'graphic_not_given', Logger::WARNING, 'A shopper\'s graphic could not be moved to the account they signed in to, so their session keeps it, to be moved at their next sign-in. The site refused to save the graphic\'s owner.' );
+		if ( null !== $this->left && $this->left[0]->left( $from ) > 0 ) {
+			$this->left[1]->hourly( 'graphic_not_given', Logger::WARNING, 'A shopper\'s graphic could not be moved to the account they signed in to, so their session keeps it, to be moved at their next sign-in. The site refused to save the graphic\'s owner.' );
 			return $given;
 		}
 		$this->sessions->forget();

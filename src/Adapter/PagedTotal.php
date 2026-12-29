@@ -29,6 +29,7 @@ final class PagedTotal {
 	 * @param mixed $found What the query gave.
 	 */
 	public static function of( mixed $found ): int {
-		return is_object( $found ) && isset( $found->total ) && is_numeric( $found->total ) ? (int) $found->total : 0;
+		$total = is_object( $found ) ? ( $found->total ?? null ) : null;
+		return is_numeric( $total ) ? (int) $total : 0;
 	}
 }

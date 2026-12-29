@@ -88,10 +88,14 @@ final class SignInGraphicsTest extends TestCase {
 	}
 
 	// An earlier release's container gives no count of what was left: the token goes, as it did.
+	// `withLeft()` gives a copy: the sign-in it was asked of is as it was (the 1.14.0 diff's Infection run).
 	public function test_without_the_count_the_token_goes_whatever_was_left(): void {
 		$this->graphics->ungivable = array( str_repeat( 'b', 32 ) );
-		self::assertSame( 1, ( new SignInGraphics( $this->graphics, $this->graphics ) )->carry( 5 ) );
+		$plain                     = new SignInGraphics( $this->graphics, $this->graphics );
+		$plain->withLeft( $this->graphics, $this->logger );
+		self::assertSame( 1, $plain->carry( 5 ) );
 		self::assertNull( $this->graphics->sessionToken );
+		self::assertSame( array(), $this->logger->keys );
 	}
 
 	public function test_no_account_or_no_token_moves_nothing(): void {
