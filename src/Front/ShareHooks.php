@@ -35,6 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 5.0.5.1's `AIOSEO_FILE` (all_in_one_seo_pack.php:74). Each prints Open Graph on every product page by default.
  *
  * @since 0.7.0
+ *
+ * @phpstan-import-type Card from ShareTags
  */
 final class ShareHooks implements Hookable {
 
@@ -48,7 +50,7 @@ final class ShareHooks implements Hookable {
 	/**
 	 * The cards worked out in this request, by page and build: an array, or false for none.
 	 *
-	 * @var array<string, array{title: string, description: string, url: string, image: array{src: string, width: int, height: int, type: string}|null, waiting: bool}|false>
+	 * @var array<string, Card|false>
 	 */
 	private array $cards = array();
 
@@ -202,7 +204,7 @@ final class ShareHooks implements Hookable {
 	/**
 	 * This request's card, or null where the page holds no builder with a build in its address.
 	 *
-	 * @return array{title: string, description: string, url: string, image: array{src: string, width: int, height: int, type: string}|null, waiting: bool}|null
+	 * @return Card|null
 	 */
 	private function card(): ?array {
 		$sent  = RequestedBuild::sent();

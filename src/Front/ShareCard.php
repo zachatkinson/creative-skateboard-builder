@@ -31,6 +31,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * until it is made the card shows the deck's layer image, or else the deck's photo.
  *
  * @since 0.7.0
+ *
+ * @phpstan-import-type Card from ShareTags
  */
 final class ShareCard {
 
@@ -63,7 +65,7 @@ final class ShareCard {
 	 * @param array<string, mixed> $answer The state's answer.
 	 * @param BuildLink            $link   The address it was asked at.
 	 * @param string               $base   The address of the page the builder is on, with no build in it.
-	 * @return array{title: string, description: string, url: string, image: array{src: string, width: int, height: int, type: string}|null, waiting: bool}|null
+	 * @return Card|null
 	 */
 	public function of( State $state, array $answer, BuildLink $link, string $base ): ?array {
 		if ( ! $state->ready() ) {
@@ -75,7 +77,8 @@ final class ShareCard {
 		return array(
 			'title'       => $this->title( $counted ),
 			'description' => self::description( Cast::str( Cast::map( Cast::map( $answer['total'] ?? null )['total'] ?? null )['text'] ?? null ) ),
-			// RFC 3986 reserves the brackets of `cbuild[deck]`: encoded, a strict parser reads the same link (M6).
+			// RFC 3986 reserves brackets: `address()` encodes the build's, `cbuild%5Bdeck%5D`, and this the base's, such as
+			// a language plugin's `lang[x]=fr`, so a strict parser reads the same link (M6, the 1.14.0 whole read's FRT-207).
 			'url'         => str_replace( array( '[', ']' ), array( '%5B', '%5D' ), $link->shared()->at( State::REVIEW )->address( $base, $state->kit->slots ) ),
 			'image'       => $image,
 			'waiting'     => $waiting,

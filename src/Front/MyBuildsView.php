@@ -262,14 +262,6 @@ final class MyBuildsView {
 		);
 	}
 
-	/**
-	 * When a build was last saved, as the shop writes dates, in its own time zone (D-2744).
-	 *
-	 * @param SavedBuild $build The build.
-	 */
-	private static function when( SavedBuild $build ): string {
-		return ShopDate::of( $build->updated );
-	}
 
 	/**
 	 * A build's name as My builds shows it: the one the customer gave, or, for an unnamed build, its parts' title.
@@ -304,7 +296,7 @@ final class MyBuildsView {
 	 * @return array{uuid: string, name: string, picture: string|null, photo: string, total: string, ready: bool, saved: string, open: string|null, graphic: string}
 	 */
 	private function row( SavedBuild $build ): array {
-		return $this->entry( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ), self::when( $build ), self::photo( ... ) );
+		return $this->entry( $build, $this->check->priced( $build->kit, $build->picks, $build->assembly ), ShopDate::of( $build->updated ), self::photo( ... ) );
 	}
 
 	/**

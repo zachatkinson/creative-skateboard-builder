@@ -94,4 +94,17 @@ final class LinkKeysTest extends TestCase {
 			self::assertDoesNotMatchRegularExpression( "/'\\[(shoe|style|budget|asked)\\]'|\\$(sent|query)\\[\\s*'(shoe|style|budget|asked)'/", SourceCode::code( $file ), $file );
 		}
 	}
+
+	/**
+	 * `BuildLink`'s docblock names every underscore key the link writes, LinkKeys' own and the ones 1.13.0 added beside
+	 * the code that reads them (the 1.14.0 audit's FRT-108): it stopped at `_cart`, leaving out `_saved`, `_guide`,
+	 * `_choose`, `_alone` and `_fit`. It reads the docblock, not what each key means.
+	 */
+	public function test_the_links_docblock_names_each_key_it_writes(): void {
+		$keys = array_values( ( new ReflectionClass( LinkKeys::class ) )->getConstants() );
+		$keys = array( ...$keys, AloneMode::KEY, WidthHelp::KEY, ArtworkState::KEY, FromCart::KEY );
+		$doc  = (string) ( new ReflectionClass( BuildLink::class ) )->getDocComment();
+		$left = array_values( array_filter( $keys, static fn( mixed $key ): bool => ! str_contains( $doc, '`' . (string) $key . '`' ) ) );
+		self::assertSame( array(), $left );
+	}
 }
