@@ -8823,6 +8823,7 @@ msgstr "Passée"
 
 #. translators: %s: an order's number, such as 1042.
 #: templates/admin/overview.php:106
+#: templates/admin/tickets.php:80
 #, php-format
 msgid "Order #%s"
 msgstr "Commande nº %s"
@@ -8995,12 +8996,6 @@ msgid "One page prints the first %1$s orders. %2$s more was picked: print it fro
 msgid_plural "One page prints the first %1$s orders. %2$s more were picked: print them from the next page of the list."
 msgstr[0] "Une page imprime les %1$s premières commandes. %2$s autre commande a été choisie : imprimez-la à partir de la page suivante de la liste."
 msgstr[1] "Une page imprime les %1$s premières commandes. %2$s autres commandes ont été choisies : imprimez-les à partir de la page suivante de la liste."
-
-#. translators: %s: the order's number.
-#: templates/admin/tickets.php:79
-#, php-format
-msgid "Order %s"
-msgstr "Commande %s"
 
 #: templates/admin/tickets.php:83
 msgid "Customer"
