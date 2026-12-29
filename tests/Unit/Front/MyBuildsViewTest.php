@@ -30,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Front\SavedGraphicLine;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUntil;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use CreativeBranding\SkateboardBuilder\Words\GraphicWords;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -103,6 +104,14 @@ final class MyBuildsViewTest extends TestCase {
 		unset( $this->kits->kits[ self::KIT ] );
 		$this->kits->hidden = array();
 		self::assertNull( $this->view()->open( self::build() ), 'a kit gone' );
+	}
+
+	// The 1.14.0 whole read's FRT-201: Open writes the build as BuildLink::address() does, not by hand; the bytes are
+	// the test above's.
+	public function test_open_writes_the_build_through_the_link(): void {
+		$code = SourceCode::code( 'src/Front/MyBuildsView.php' );
+		self::assertStringNotContainsString( 'urlencode_deep', $code );
+		self::assertStringContainsString( '->address(', $code );
 	}
 
 	public function test_the_views_given_an_address_or_the_meta_are_copies(): void {

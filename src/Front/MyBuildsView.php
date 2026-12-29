@@ -252,14 +252,9 @@ final class MyBuildsView {
 		if ( null === $kit || ! $this->kits->isPublic( $build->kit ) ) {
 			return null;
 		}
-		$query = ( new BuildLink( $build->picks, null, State::REVIEW, $build->assembly, saved: $build->uuid ) )->query( $kit->slots );
-		return add_query_arg(
-			array(
-				BuildLink::PARAM => urlencode_deep( $query ),
-				self::PARAM      => $build->uuid,
-			),
-			KitAddress::of( $this->address, $build->kit, $kit )
-		);
+		// The build written as every build link is (`BuildLink::address()`, the 1.14.0 whole read's FRT-201), then its UUID.
+		$link = new BuildLink( $build->picks, null, State::REVIEW, $build->assembly, saved: $build->uuid );
+		return add_query_arg( self::PARAM, $build->uuid, $link->address( KitAddress::of( $this->address, $build->kit, $kit ), $kit->slots ) );
 	}
 
 
