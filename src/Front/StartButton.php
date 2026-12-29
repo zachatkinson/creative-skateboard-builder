@@ -126,15 +126,8 @@ final class StartButton implements Hookable {
 			return;
 		}
 		$base = KitAddress::of( $this->address, $chosen['kit'], $chosen['read'] );
-		$link = ( new BuildLink() )->pick( $chosen['slot']->key, $chosen['part'] );
-		$url  = ( '' === $chosen['step'] ? $link : $link->at( $chosen['step'] ) )->address( $base, $chosen['read']->slots );
-		// From 1.13.0 the step it opens on, where the filter names one (#373, D-3808): each variation's link too.
-		$starts = $found instanceof \WC_Product_Variable ? StartChoice::variations( $kits, $children ?? array(), $chosen['kit'], $chosen['slot'], $chosen['read'], $base, $chosen['step'] ) : array();
-		// From 1.13.0 deck-alone mode, where the filter asks for it (#374, D-3812): each variation's link too.
-		if ( $chosen['alone'] ) {
-			$url    = AloneMode::onto( $url );
-			$starts = array_map( AloneMode::onto( ... ), $starts );
-		}
+		// The step it opens on and deck-alone mode, where the filter asks (#373, #374), each variation's link too.
+		[ 'url' => $url, 'starts' => $starts ] = StartLink::placed( $chosen, $kits, $found instanceof \WC_Product_Variable ? ( $children ?? array() ) : null, $base );
 		// From 1.14.0 drawn as the page's main action where it stands in for Add to cart (#419, D-4122).
 		$drawn = new StartPrint( $url, $chosen['text'], $starts, $found instanceof \WC_Product && ! CartShown::on( $found ) );
 		self::print( $chosen['hook'], $chosen['priority'], $drawn, array() !== $starts );
