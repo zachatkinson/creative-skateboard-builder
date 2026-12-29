@@ -252,6 +252,22 @@ describe( 'adding to the cart', () => {
 		expect( state.added ).toBe( true );
 	} );
 
+	// A page cached before its words were in the config gives up as quietly as it can: nothing said.
+	it( 'says nothing on giving up an add where the page has no late words', async () => {
+		review();
+		setConfig( NAME, { cart: CART, endpoint: ENDPOINT } );
+		vi.stubGlobal( 'fetch', () => new Promise< Response >( () => {} ) );
+		state.status = '';
+		const adding = actions.add(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.advanceTimersByTimeAsync( LIMIT );
+		await adding;
+		vi.advanceTimersToNextFrame();
+		expect( state.pending ).toBe( false );
+		expect( state.status ).toBe( '' );
+	} );
+
 	it( "sends the form to WooCommerce's own handler when the add fails, and says nothing was added", async () => {
 		const { root, sheet } = review();
 		cart( 400 );

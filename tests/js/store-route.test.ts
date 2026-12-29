@@ -21,6 +21,7 @@ import {
 } from './support/store';
 import { browser } from '../../assets/src/builder/forms';
 import { NAME } from '../../assets/src/builder/name';
+import { noteAddress } from '../../assets/src/builder/nav';
 import { SLOW, WAIT } from '../../assets/src/builder/navigate';
 
 describe( 'the store', () => {
@@ -360,10 +361,42 @@ describe( 'the store', () => {
 		await settle();
 		expect( fetched ).toHaveLength( asked );
 		expect( state.status ).toBe( 'As it was.' );
-		// An address that moved is asked as ever.
+		// An address that moved is asked as ever, its fragment changed with it or not.
 		window.history.replaceState( null, '', '/?page_id=25' );
 		actions.back();
 		expect( fetched ).toHaveLength( asked + 1 );
+		window.history.replaceState( null, '', '/?page_id=26#cbuild-heading' );
+		actions.back();
+		expect( fetched ).toHaveLength( asked + 2 );
+	} );
+
+	// The address noted where the builder starts, and where a chip replaces it, is the one a fragment's entry is held to:
+	// noted before either, an older address made the first Back after them ask again (ROT-F-501, D-4133).
+	it( 'holds a fragment alone to the address the builder started at, or a chip replaced it with', async () => {
+		window.history.replaceState( null, '', '/?page_id=24' );
+		noteAddress();
+		const at = '/?page_id=25&cbuild%5Bstep%5D=deck';
+		window.history.replaceState( null, '', at );
+		document.body.innerHTML = '<div class="cbuild"></div>';
+		setElement( document.querySelector< HTMLElement >( '.cbuild' )! );
+		(
+			defined.definition as { callbacks: { init: () => void } }
+		 ).callbacks.init();
+		window.history.pushState( null, '', at + '#cbuild-heading' );
+		actions.back();
+		expect( fetched ).toHaveLength( 0 );
+		document.body.innerHTML = `
+			<form method="get" action="/">
+				<input type="checkbox" name="cbuild[brand][]" value="acme" checked>
+			</form>`;
+		actions.narrow( {
+			target: document.querySelector( 'input' ),
+		} as unknown as Event );
+		await settle();
+		const asked = fetched.length;
+		window.history.pushState( null, '', '/?next#cbuild-heading' );
+		actions.back();
+		expect( fetched ).toHaveLength( asked );
 	} );
 
 	it( 'reloads the page it went back to when the route fails', async () => {

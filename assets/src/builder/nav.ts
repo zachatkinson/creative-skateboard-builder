@@ -65,12 +65,15 @@ let shownAt: { page: string; fragment: string } | undefined;
 
 /**
  * Note the address the builder shows now.
+ *
+ * @return The address noted.
  */
-export function noteAddress(): void {
+export function noteAddress(): { page: string; fragment: string } {
 	shownAt = {
 		page: window.location.pathname + window.location.search,
 		fragment: window.location.hash,
 	};
+	return shownAt;
 }
 
 /**
@@ -79,11 +82,11 @@ export function noteAddress(): void {
  */
 export function moved(): boolean {
 	const was = shownAt;
-	noteAddress();
+	const now = noteAddress();
 	return (
 		undefined === was ||
-		was.page !== shownAt?.page ||
-		was.fragment === shownAt.fragment
+		was.page !== now.page ||
+		was.fragment === now.fragment
 	);
 }
 
