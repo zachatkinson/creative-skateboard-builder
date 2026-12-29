@@ -22,8 +22,9 @@ export const threeActions = {
 			return;
 		}
 		await rise( state );
-		const now = button?.ownerDocument.activeElement;
-		if ( now === button?.ownerDocument.body || null === now ) {
+		if (
+			button?.ownerDocument.activeElement === button?.ownerDocument.body
+		) {
 			button?.focus();
 		}
 	},

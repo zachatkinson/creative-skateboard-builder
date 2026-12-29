@@ -249,7 +249,11 @@ describe( 'open', () => {
 		} catch ( error ) {
 			thrown = error;
 		}
-		expect( thrown ).toMatchObject( { name: UNSTAGED, cause: broken } );
+		expect( thrown ).toMatchObject( {
+			name: UNSTAGED,
+			message: 'The 3D view could not be set up.',
+			cause: broken,
+		} );
 		const [ renderer ] = made.renderers as unknown as {
 			dispose: () => void;
 		}[];
