@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Width;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BrandLabel;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
@@ -180,14 +181,14 @@ final class ShelfAnswer {
 
 	/**
 	 * A chip's name, as the shop names its value: a brand's name, or empty where the shop has none; any other
-	 * attribute's term, or the value itself.
+	 * attribute's term, or the value itself. A brand's is `BrandLabel`'s rule.
 	 *
 	 * @param ShelfView $view  The shelf and its names.
 	 * @param string    $group The chip's group.
 	 * @param string    $value The chip's value.
 	 */
 	private static function named( ShelfView $view, string $group, string $value ): string {
-		return $view->labels[ $group ][ $value ] ?? ( Shelf::BRAND === $group ? '' : $value );
+		return Shelf::BRAND === $group ? ( BrandLabel::of( $view->labels[ $group ] ?? array(), $value ) ?? '' ) : ( $view->labels[ $group ][ $value ] ?? $value );
 	}
 
 	/**

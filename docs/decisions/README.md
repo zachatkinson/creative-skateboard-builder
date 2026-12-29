@@ -129,6 +129,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4214 · The sizing chart has its own status while it is a modal · 2026-12-29](D-4214.md)
 - [D-4215 · A graphic's gesture is judged from its first pointer down, at its last lift · 2026-12-29](D-4215.md)
 - [D-4216 · WordPress's and WooCommerce's page globals are read where their hooks pass nothing · 2026-12-29](D-4216.md)
+- [D-4217 · A brand with no name has one rule, and is no filter · 2026-12-29](D-4217.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](D-4219.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](D-4220.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](D-4221.md)
