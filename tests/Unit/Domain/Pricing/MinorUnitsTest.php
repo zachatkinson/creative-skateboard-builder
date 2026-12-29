@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Pricing;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\MoneyError;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -80,5 +82,38 @@ final class MinorUnitsTest extends TestCase {
 		self::assertSame( 101, MinorUnits::from( '1.005', 2 ) );
 		self::assertSame( 101, MinorUnits::from( 1.005, 2 ) );
 		self::assertSame( -101, MinorUnits::from( '-1.005', 2 ) );
+	}
+
+	// The 1.14.0 rotation's ROT-D-6: 20 decimals gave -191823955604013056, 1e300 gave 0 and 92233720368547758 at
+	// two decimals PHP_INT_MIN, each with PHP's warning alone.
+	public function test_more_than_eight_decimals_or_more_minor_units_than_an_integer_holds_are_refused(): void {
+		$refused = array(
+			array( '59.95', 9 ),
+			array( '59.95', 20 ),
+			array( '1e300', 2 ),
+			array( '-1e300', 2 ),
+			array( '92233720368547758', 2 ),
+			array( '-92233720368547758.08', 2 ),
+			array( 1e19, 0 ),
+			array( '1e400', 2 ),
+			array( '-1e400', 0 ),
+		);
+		foreach ( $refused as [ $amount, $decimals ] ) {
+			try {
+				MinorUnits::from( $amount, $decimals );
+				self::fail( $amount . ' at ' . $decimals . ' decimals is refused' );
+			} catch ( InvalidMoney $money ) {
+				self::assertSame( MoneyError::TooManyDecimals->value, $money->getMessage() );
+			}
+		}
+	}
+
+	public function test_eight_decimals_and_the_most_an_integer_holds_near_its_end_are_kept(): void {
+		self::assertSame( 5995000000, MinorUnits::from( '59.95', 8 ) );
+		self::assertSame( 100000000000000, MinorUnits::from( '1000000000000', 2 ) );
+		self::assertSame( -100000000000000, MinorUnits::from( '-1000000000000', 2 ) );
+		self::assertGreaterThan( 9223372036000000000, MinorUnits::from( '92233720368', 8 ), 'just under the most an integer holds' );
+		self::assertLessThan( -9223372036000000000, MinorUnits::from( '-92233720368', 8 ) );
+		self::assertSame( 0, MinorUnits::from( 'nan', 2 ), 'not numeric, so none' );
 	}
 }

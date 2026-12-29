@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Guide;
 
+use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\MinorUnits;
 
 /**
@@ -30,6 +31,8 @@ final class BudgetCover {
 	 * @param int|null  $whole    The budget, a whole amount of the currency, or null for none.
 	 * @param int       $decimals The currency's decimals.
 	 * @return array{budget: int|null, kept: list<int>, over: bool}
+	 *
+	 * @throws InvalidMoney When the currency's decimals are more than eight (`MinorUnits::from()`).
 	 */
 	public static function of( array $totals, ?int $whole, int $decimals ): array {
 		$budget = null === $whole ? null : MinorUnits::from( (string) $whole, $decimals );
