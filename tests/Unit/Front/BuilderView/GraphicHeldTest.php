@@ -62,6 +62,15 @@ final class GraphicHeldTest extends TestCase {
 		);
 	}
 
+	// D-4132: the summary keeps the focus the step gave it, taking none of its own for the refused proof.
+	public function test_a_refused_proof_keeps_the_summarys_focus_as_the_step_gave_it(): void {
+		foreach ( array( true, false ) as $focus ) {
+			$view                    = self::view( self::SAID );
+			$view['errors']['focus'] = $focus;
+			self::assertSame( $focus, GraphicHeld::onto( $view, '/deck' )['errors']['focus'] ?? null );
+		}
+	}
+
 	public function test_a_proof_that_may_be_ordered_leaves_the_view_as_it_was(): void {
 		self::assertSame( self::view( '' ), GraphicHeld::onto( self::view( '' ), '/deck' ) );
 		$none = array( 'title' => 'Review' );
