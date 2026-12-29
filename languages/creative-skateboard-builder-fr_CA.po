@@ -54,6 +54,14 @@ msgstr "Le configurateur de planches à roulettes : ce qui en écarte une pièc
 msgid "Run the Catalogue check"
 msgstr "Lancer la vérification du catalogue"
 
+#: src/Admin/Overview/SetupRows.php:52
+msgid "Run the Catalogue check again"
+msgstr "Relancer la vérification du catalogue"
+
+#: src/Admin/Overview/SetupRows.php:53
+msgid "The shop has changed since its last run."
+msgstr "La boutique a changé depuis son dernier passage."
+
 #: src/Abilities/CatalogueCheckAbility.php:70
 msgid "Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing."
 msgstr "Liste ce qui écarte une pièce du configurateur : des sources qui ne concordent pas sur une pièce, des valeurs illisibles, des tâches en arrière-plan qui ont échoué et, pour chaque ensemble, des pièces sans caractéristique, des modèles prêts qui ne sont plus compatibles et des emplacements sans rien en stock. Elle lit chaque pièce et ne change rien."

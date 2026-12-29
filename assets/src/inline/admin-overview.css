@@ -60,6 +60,13 @@
 	color: var(--wpds-color-foreground-content-success, #007017);
 }
 
+/* Why a step is still to do, under its words and in line with them past the mark (#433). */
+.cbuild-overview__why {
+	display: block;
+	padding-inline-start: 1.5em;
+	color: var(--wpds-color-foreground-content-neutral-weak, #707070);
+}
+
 .cbuild-overview__tiles {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

@@ -188,8 +188,24 @@ final class OverviewScreenTest extends IntegrationTestCase {
 		self::assertStringContainsString( '>Open it<', $page, 'a check that has run is opened, not run' );
 		self::assertStringNotContainsString( 'Not run yet', $page );
 
+		self::assertMatchesRegularExpression( '#data-step="check">\s*<span>\s*<span[^>]*>[^<]*</span>\s*Run the Catalogue check\s*<span class="screen-reader-text">Done</span>\s*</span>#', $page, 'a fresh run ticks the step, with no line on why' );
+
 		$this->service( CheckRuns::class )->changed();
 		self::assertStringContainsString( '<p class="cbuild-overview__note">From a run the shop has changed since</p>', self::drawn( $this->screen() ) );
+	}
+
+	/**
+	 * #433: a run older than the shop's last change leaves the setup step to do, and its row says the check ran and why
+	 * it is asked again, as the tile does, where "Run the Catalogue check" read as a check never run. Drawn once: the
+	 * setup's facts are read once a request (`SetupState`).
+	 */
+	public function test_a_check_run_before_the_shop_changed_is_asked_for_again_with_why(): void {
+		KitFactory::kit( 'Stale kit' );
+		( new LastRun( $this->service( CheckRuns::class ) ) )->keep( new \DateTimeImmutable( '2026-12-19 15:00:00', new \DateTimeZone( 'UTC' ) ), array() );
+		$this->service( CheckRuns::class )->changed();
+		$stale = self::drawn( $this->screen() );
+		self::assertStringContainsString( '<p class="cbuild-overview__note">From a run the shop has changed since</p>', $stale );
+		self::assertMatchesRegularExpression( '#data-step="check">\s*<span>\s*<span[^>]*>[^<]*</span>\s*Run the Catalogue check again\s*<span class="screen-reader-text">Not done yet</span>\s*<span class="cbuild-overview__why">The shop has changed since its last run\.</span>\s*</span>\s*<a href="[^"]+">Open the check</a>#', $stale );
 	}
 
 	public function test_each_step_is_ticked_from_the_shops_state(): void {
