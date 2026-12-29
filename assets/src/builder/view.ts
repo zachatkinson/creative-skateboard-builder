@@ -42,7 +42,7 @@ import { linkActions } from './link-actions';
 import { NAME } from './name';
 import { phoneActions } from './phone-actions';
 import type { State } from './shape';
-import { sizingActions, sizingCallbacks } from './sizing';
+import { sizingActions, sizingCallbacks, sizingState } from './sizing';
 import { hold } from './store-state';
 import { threeActions, threeCallbacks } from './three-actions';
 import { turnActions, turnState } from './turn-actions';
@@ -96,7 +96,8 @@ const { state } = store(
 			arState,
 			turnState,
 			formState,
-			chipState
+			chipState,
+			sizingState
 		) as State,
 		callbacks: {
 			...chipCallbacks,

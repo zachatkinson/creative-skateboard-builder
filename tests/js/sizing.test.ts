@@ -8,11 +8,12 @@ import { navigator } from './support/nav-mock';
 import { setElement } from './support/interactivity';
 import { browser } from '../../assets/src/builder/forms';
 import { rooted } from '../../assets/src/builder/root';
-import { hold } from '../../assets/src/builder/store-state';
+import { hold, state } from '../../assets/src/builder/store-state';
 import type { State } from '../../assets/src/builder/shape';
 import {
 	sizingActions,
 	sizingCallbacks,
+	sizingState,
 } from '../../assets/src/builder/sizing';
 
 const CLOSE = '/deck/?cbuild%5Bstep%5D=deck&cbuild%5B_on%5D=deck';
@@ -135,6 +136,24 @@ describe( 'the sizing chart', () => {
 		setElement( element );
 		sizingCallbacks.sizing();
 		expect( element.calls ).toEqual( [ 'close' ] );
+	} );
+
+	it.each( [
+		[ 'open with the width asked', true, true, 'Said.' ],
+		[ 'the guide shut', true, false, '' ],
+		[ 'the width not asked', false, true, '' ],
+	] )(
+		'says the builder’s status in its own region only while it is a modal: %s',
+		( _case, asking, open, said ) => {
+			view( asking, open );
+			state.status = 'Said.';
+			expect( sizingState.sizingStatus ).toBe( said );
+		}
+	);
+
+	it( 'says nothing in its own region where the view has no shelf', () => {
+		hold( { view: { step: {} }, status: 'Said.' } as unknown as State );
+		expect( sizingState.sizingStatus ).toBe( '' );
 	} );
 
 	it( 'closed by Escape, gives focus back to I don’t know and asks for the step with it closed', () => {

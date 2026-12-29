@@ -139,6 +139,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4224 · The graphic editor's held room is timed by a delay, which a reduced-motion reset leaves · 2026-12-29](D-4224.md)
 - [D-4225 · One maple: the editor and the proofs draw the bare deck in the board's #dcbf8f · 2026-12-29](D-4225.md)
 - [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](D-4226.md)
+- [D-4227 · The sizing chart's status says the builder's words only while the chart is a modal · 2026-12-29](D-4227.md)
 - [D-4228 · Minor units refuse an amount past an integer alone, not a currency's ninth decimal · 2026-12-29](D-4228.md)
 
 ## 1.13.0

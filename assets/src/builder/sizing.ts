@@ -31,6 +31,17 @@ export function forgetSizing(): void {
 	modal = false;
 }
 
+export const sizingState = {
+	/**
+	 * What the chart's own status says: the builder's status while the chart is open as a modal, which makes the
+	 * builder's region, outside it, inert; nothing while it is closed, so the page holds one region saying each message
+	 * (RR-J-1, D-4227).
+	 */
+	get sizingStatus(): string {
+		return shown() ? state.status : '';
+	},
+};
+
 export const sizingCallbacks = {
 	/**
 	 * Open the chart as a modal where the view says, and close it where it no longer does.

@@ -202,6 +202,10 @@ test.describe( 'Help me pick a width (#381)', () => {
 		await page.keyboard.press( 'Escape' );
 		await expect( guide ).toBeHidden();
 		await expect( guide.locator( '[role="status"]' ) ).toBeHidden();
+		await expect(
+			guide.locator( '[role="status"]' ),
+			'and says nothing, so no second copy sits in the page'
+		).toHaveText( '' );
 	} );
 
 	test( 'a height with no deck in stock names the nearest width that has, with its count', async ( {

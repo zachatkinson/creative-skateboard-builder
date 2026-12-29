@@ -89,6 +89,8 @@ export interface State {
 	missing: string;
 	/** Whether the step's Next is dimmed: once the script runs, until the server's view says the step has a pick. */
 	readonly dimmed: boolean;
+	/** The sizing chart's own status: the builder's while the chart is a modal, empty otherwise (RR-J-1, D-4227). */
+	readonly sizingStatus: string;
 	/** The brand chips that don't fit in the row beside "N more", by value (#98). */
 	shut: string[];
 	/** The step whose "N more" the shopper opened, or empty. */

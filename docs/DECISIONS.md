@@ -720,6 +720,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](decisions/D-4186.md)
 - [D-4214 · The sizing chart has its own status while it is a modal · 2026-12-29](decisions/D-4214.md)
 - [D-4223 · A width chosen from the sizing chart takes focus, and reset() forgets the chart · 2026-12-29](decisions/D-4223.md)
+- [D-4227 · The sizing chart's status says the builder's words only while the chart is a modal · 2026-12-29](decisions/D-4227.md)
 
 ### Motion
 
@@ -2775,5 +2776,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4168 to D-4169
 - D-4201 to D-4209
-- D-4227
 - D-4229
