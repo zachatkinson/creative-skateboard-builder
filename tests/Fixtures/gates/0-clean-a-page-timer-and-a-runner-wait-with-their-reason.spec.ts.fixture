@@ -1,0 +1,11 @@
+import { test } from '@playwright/test';
+
+test( 'leaves the page and the runner alone over a span', async ( { page } ) => {
+	// Fixed wait: the span with no answer from the page is the case.
+	await page.evaluate( () => new Promise( ( done ) => window.setTimeout( done, 500 ) ) );
+	// Fixed wait: the span with no answer from a worker is the case.
+	await page.evaluate( () => new Promise( ( done ) => globalThis.setTimeout( done, 500 ) ) );
+	// Fixed wait: the runner sleeps while the other process holds the lock.
+	Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, 500 );
+	await test.setTimeout( 1000 );
+} );

@@ -217,6 +217,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](decisions/D-4095.md)
 - [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](decisions/D-4117.md)
 - [D-4192 · The engine's warnings by slot live in BuildWarnings and CartWarnings, amending D-4095 · 2026-12-28](decisions/D-4192.md)
+- [D-4201 · An amount past an integer keeps the decimals code, and MoneyError says so · 2026-12-29](decisions/D-4201.md)
 - [D-4211 · Minor units refuse more than eight decimals and an amount past an integer, each edge falling back · 2026-12-29](decisions/D-4211.md)
 - [D-4228 · Minor units refuse an amount past an integer alone, not a currency's ninth decimal · 2026-12-29](decisions/D-4228.md)
 
@@ -2767,7 +2768,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4109 to D-4110
 - D-4114 to D-4115
 - D-4168 to D-4169
-- D-4201 to D-4209
+- D-4202 to D-4209
 - D-4213 to D-4215
 - D-4217 to D-4218
 - D-4223 to D-4224

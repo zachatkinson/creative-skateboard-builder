@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Slots;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\TakesSets;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -315,5 +316,11 @@ final class SlotsTest extends TestCase {
 		self::assertFalse( TakesSets::slot( $slots->get( 'deck' ) ), 'one deck' );
 		self::assertTrue( TakesSets::slot( $slots->get( 'trucks' ) ), 'two trucks' );
 		self::assertTrue( TakesSets::slot( null ), 'a slot the kit lacks, whose units nobody knows' );
+	}
+
+	// The 1.14.0 release read's RR-D-3: TakesSets is R7's one home, so no other code asks a slot's units against one.
+	public function test_only_takes_sets_asks_whether_a_slot_takes_one_unit(): void {
+		$asks = '/\b1\s*===\s*\$(?:\w+->)?units\b|\$(?:\w+->)?units\s*(?:===\s*1|>\s*1|<\s*2|<=\s*1|>=\s*2)\b/';
+		self::assertSame( array( 'Domain/Kit/TakesSets.php' ), SourceCode::matching( $asks ) );
 	}
 }

@@ -179,7 +179,8 @@
 			"Adapter/FolderDiskSpace.php",
 			"Adapter/OptionShopDefaults.php",
 			// The kits set up, read through WooCommerce's products and the edit link (SRV-3, D-4163), split from the two above:
-			// OverviewScreenTest's settings card and ShopDefaultsTest prove it.
+			// OverviewScreenTest's settings card and ShopDefaultsQueriesTest prove it. SetUpKitsTest reads its source alone,
+			// so the unit run Infection mutates through never runs it.
 			"Adapter/SetUpKits.php",
 			"Adapter/OptionShopSettings.php",
 			"Adapter/PostSpecTables.php",
@@ -250,13 +251,16 @@
 			// The option read as an array and some keys stored over the rest (P-18, D-3025), through SettingsOption above:
 			// SettingsPageTest proves each adapter's save in wp-env.
 			"Adapter/StoredSettings.php",
-			// The 1.14.0 whole read's one-home classes (SRV-14 to SRV-87, D-4194), each a call into WordPress or WooCommerce
-			// alone, moved out of adapters excluded above: get_post_stati() (LiveStatuses; WheelPackCheckTest, KitHiddenTest),
-			// the kit product's load and reading (LoadedKit; KitProductTest, PublicKitsTest), a slot's sources' WP_Query
+			// The 1.14.0 whole read's one-home classes (SRV-14 to SRV-87, D-4194), moved out of adapters excluded above: a
+			// call into WordPress or WooCommerce, get_post_stati() (LiveStatuses; WheelPackCheckTest, KitHiddenTest), the
+			// kit product's load and reading (LoadedKit; KitProductTest, PublicKitsTest), a slot's sources' WP_Query
 			// (SlotTakes; WooPartSlotsTest, PrimedCachesTest), the graphics' WP_Query (TokenPosts, PostGraphicsLeft;
 			// GraphicReleaseTest, GraphicSignInTest), wc_get_order() (WooApprovalMarks; GraphicsToApproveTest) and the
-			// order screen's WC_Order (StaffScreenOrder; GraphicReviewApprovalTest, GraphicBuildShownTest). What they read
-			// is decided by classes mutated here: GraphicToken, PagedTotal, StaffSeesOrder's rule and the domain.
+			// order screen's WC_Order (StaffScreenOrder; GraphicReviewApprovalTest, GraphicBuildShownTest). Two also join
+			// what they read (RR-S-3): SlotTakes keeps each ID once through Domain\Kit\DistinctIds, which is mutated, and
+			// StaffScreenOrder keeps the screen's order only where Support/StaffSeesOrder (excluded below) lets staff see
+			// it, a join GraphicBuildShownTest's order clerk proves in wp-env. What they read is otherwise decided by
+			// classes mutated here: GraphicToken, PagedTotal and the domain.
 			"Adapter/LiveStatuses.php",
 			"Adapter/LoadedKit.php",
 			"Adapter/SlotTakes.php",

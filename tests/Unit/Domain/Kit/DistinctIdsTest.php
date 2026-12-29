@@ -27,4 +27,12 @@ final class DistinctIdsTest extends TestCase {
 	public function test_no_reader_writes_it_out(): void {
 		self::assertSame( array( 'Domain/Kit/DistinctIds.php' ), SourceCode::matching( '/array_values\(\s*array_unique\(\s*array_filter\([^;]*> 0 \) \) \)/' ) );
 	}
+
+	// The 1.14.0 release read's RR-S-3: SlotTakes is out of Infection's reach (infection.json5, D-4194), so the IDs it
+	// joins are kept once here, where Infection mutates.
+	public function test_the_slots_parts_are_kept_once_where_infection_reaches(): void {
+		$code = SourceCode::code( 'src/Adapter/SlotTakes.php' );
+		self::assertStringContainsString( 'DistinctIds::of(', $code );
+		self::assertStringNotContainsString( 'array_unique(', $code );
+	}
 }

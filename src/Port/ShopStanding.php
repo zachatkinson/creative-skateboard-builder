@@ -15,7 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * #391 (D-4065, D-4071): the reads the Overview's checklist and tiles need that no other port answers; the Products
- * list's view and the settings' card of kits that differ read them too.
+ * list's view and the settings' card of kits that differ read them too. One write beside them: whether the shop hid
+ * the checklist (`hide()`, D-4072), which `hidden()` reads back, kept here with its read rather than in a port of its
+ * own (the 1.14.0 release read's RR-S-5).
  *
  * @since 1.14.0
  */

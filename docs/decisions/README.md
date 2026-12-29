@@ -122,6 +122,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4198 · Lighthouse's job, red on its timings on a runner whose benchmarkIndex is under 2,500, is marked for a slow runner's rerun · 2026-12-28](D-4198.md)
 - [D-4199 · GuidedBuilds' kits go in 2.0.0, as Mismatch's item and OrderedPick's slot and item do · 2026-12-29](D-4199.md)
 - [D-4200 · A plain decimal and a case change each get one home, and the layers that may not reach it keep a copy held equal · 2026-12-29](D-4200.md)
+- [D-4201 · An amount past an integer keeps the decimals code, and MoneyError says so · 2026-12-29](D-4201.md)
 - [D-4210 · Sixteen domain members only their own class reads go private · 2026-12-29](D-4210.md)
 - [D-4211 · Minor units refuse more than eight decimals and an amount past an integer, each edge falling back · 2026-12-29](D-4211.md)
 - [D-4212 · The Catalogue check keeps its own table, its lists said by CheckLists · 2026-12-29](D-4212.md)

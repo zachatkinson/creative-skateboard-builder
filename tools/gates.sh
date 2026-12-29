@@ -971,15 +971,17 @@ fi
 # the machine's speed, so a test waits on the signal it means, and a wait kept, to see that nothing happens over a
 # span, says so in the comment just above it, which starts "Fixed wait:". The comment and the wait are each one line
 # or more; a blank line between them breaks the pair. A wait written as a bare `setTimeout(` is read too (D-3731), and
-# one written as `window.setTimeout(` in the page or `Atomics.wait(` in the runner (TJS-23).
+# one written as `window.setTimeout(` in the page or `Atomics.wait(` in the runner (TJS-23), and as
+# `globalThis.setTimeout(` or `self.setTimeout(` (RR-S-1).
 if gate 47; then
 	hits=""
 	if [ -d tests/e2e ]; then
 		hits="$(find tests/e2e \( -name node_modules -o -name __snapshots__ \) -prune -o \( -name '*.ts' -o -name '*.mjs' \) -type f -print | LC_ALL=C sort | xargs awk '
 			FNR == 1 { said = 0 }
 			# A wait written as a promise around a bare setTimeout( is read too (T-4, D-3731), and the page own
-			# window.setTimeout( and the runner Atomics.wait( (TJS-23); test.setTimeout() is the test limit, not a wait.
-			( /waitForTimeout\(/ || /(^|[^.A-Za-z_])setTimeout\(/ || /window\.setTimeout\(/ || /Atomics\.wait\(/ ) && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
+			# window.setTimeout( (or globalThis. or self.) and the runner Atomics.wait( (TJS-23, RR-S-1);
+			# test.setTimeout() is the test limit, not a wait.
+			( /waitForTimeout\(/ || /(^|[^.A-Za-z_])setTimeout\(/ || /(^|[^.A-Za-z_$])(window|globalThis|self)\.setTimeout\(/ || /Atomics\.wait\(/ ) && $0 !~ /^[[:space:]]*(\/\/|\*)/ { if ( ! said ) { print FILENAME ":" FNR ": " $0 } }
 			/^[[:space:]]*\/\// { if ( $0 ~ /\/\/[[:space:]]*Fixed wait:/ ) { said = 1 } ; next }
 			{ said = 0 }
 		' || true)"

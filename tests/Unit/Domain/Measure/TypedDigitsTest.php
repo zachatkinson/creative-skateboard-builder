@@ -29,7 +29,8 @@ final class TypedDigitsTest extends TestCase {
 		self::assertFalse( TypedDigits::are( '-1', 3 ) );
 	}
 
+	// The 1.14.0 release read's RR-D-6: PromisedDays wrote it with [0-9], which the test did not read.
 	public function test_no_other_reader_writes_the_pattern(): void {
-		self::assertSame( array( 'Domain/Measure/TypedDigits.php' ), SourceCode::matching( '/\\\\A\\\\d\{1,/' ) );
+		self::assertSame( array( 'Domain/Measure/TypedDigits.php' ), SourceCode::matching( '/\\\\A(?:\\\\d|\\[0-9\\])\{1,/' ) );
 	}
 }
