@@ -154,19 +154,20 @@ final class BuilderPage {
 		}
 		$this->rendered = true;
 		$level          = ob_get_level();
+		$title          = $titled ? get_the_title( $kit ) : '';
 		try {
 			$shown = $this->shown( $kit, $link, $base );
 			if ( null === $shown ) {
 				// A published kit whose settings do not read: the state has logged it, and the page has already given the
 				// builder the theme's title and form (PageHooks::kitLayout()), so it says so here (spec: Resilience, S12-1).
-				return self::failed( $titled ? get_the_title( $kit ) : '', UnreadKitWords::sentence() );
+				return self::failed( $title, UnreadKitWords::sentence() );
 			}
 			$this->publish( $kit, $shown['view'] );
 			// The panel's head: a way back to the shop for a theme whose header has none, and the h1 where the builder
 			// takes the theme's title's place (spec: Where it renders).
 			$head = array(
 				'shop'  => (string) wc_get_page_permalink( 'shop' ),
-				'title' => $titled ? get_the_title( $kit ) : '',
+				'title' => $title,
 			);
 			// The root's classes, from the kit's layout (S6-18).
 			$root = self::root( $shown['view'] );
@@ -191,7 +192,7 @@ final class BuilderPage {
 				'The builder could not be shown.',
 				array( 'kit' => $kit ) + ThrownContext::of( $failure )
 			);
-			return self::failed( $titled ? get_the_title( $kit ) : '', $failure->getMessage() );
+			return self::failed( $title, $failure->getMessage() );
 		}
 	}
 

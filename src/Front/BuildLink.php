@@ -31,8 +31,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * pressed in it stays on it and no other step takes them (D-150); `_replace`, the build in the cart an add takes the
  * place of. From 1.0.0 the step's shelf too (D-264): `_width`, the deck width asked, which every step keeps for the
  * visit (D-242); `_chips`, group to the values chosen; `_q`, the search; and `_sort`. From 1.3.0 `_undo`, the picks
- * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397). From 1.13.0 `_cart`, set by the
- * cart's Edit build alone, so that the graphic of the build replaced goes back on the deck as it opens (#384, D-3842).
+ * before a smart swap, slot key to part ID, which the swap's Undo puts back (D-397); `_guide`, Help me choose's answers
+ * (D-402). From 1.9.0 `_saved`, the saved build opened (`LinkKeys`). From 1.13.0 `_cart`, set by the cart's Edit build
+ * alone, so that the graphic of the build replaced goes back on the deck as it opens (#384, D-3842, `FromCart`);
+ * `_choose`, the deck whose cards the graphic step shows again (`BuilderView\ArtworkState`); `_alone`, deck-alone mode
+ * (#374, `AloneMode`); and `_fit`, the width help's answer, for the request that sent it alone (#381, `WidthHelp`). Who
+ * the board is for, `_for`, is read no more from 1.14.0 (#420, D-4124).
  *
  * Nothing sent is trusted. A link is read into IDs, keys and flags, and what is not one of those is left out. Which
  * parts a slot may hold, and whether an ID is a part at all, is the state's to say.

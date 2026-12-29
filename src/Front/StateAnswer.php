@@ -287,8 +287,8 @@ final class StateAnswer {
 			'step'       => $state->step,
 			'ready'      => $state->ready(),
 			'texts'      => array(
-				'lead_time'      => self::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
-				'returns_notice' => self::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
+				'lead_time'      => OwnerWords::text( $state->kit->assembly->leadTime, 'lead_time', $state->id ),
+				'returns_notice' => OwnerWords::text( $state->kit->assembly->returnsNotice, 'returns_notice', $state->id ),
 			),
 			'presets'    => ( new PresetAnswers( $this->cards, $this->pictures ) )->of( $state, $labels, $cards, $amounts, $link ),
 			'steps'      => StepsAnswer::of( $state, $labels ),

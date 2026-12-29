@@ -63,12 +63,12 @@ final class ArtworkStart implements Hookable {
 		if ( ! $product instanceof WC_Product ) {
 			return;
 		}
-		$form = ArtworkStartAnswer::form( ( $this->rule )()->bare( $product->get_id() ), $product->is_type( 'variable' ) );
-		if ( ArtworkStartAnswer::VARIABLE === $form ) {
+		$form = DeckPageForm::of( ( $this->rule )()->bare( $product->get_id() ), $product->is_type( 'variable' ) );
+		if ( DeckPageForm::Variable === $form ) {
 			// includes/wc-template-hooks.php:188 (WooCommerce 11.2.1).
 			remove_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button', 20 );
 		}
-		if ( ArtworkStartAnswer::SIMPLE === $form ) {
+		if ( DeckPageForm::Simple === $form ) {
 			// includes/wc-template-hooks.php:183 (WooCommerce 11.2.1).
 			remove_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
 			add_action( 'woocommerce_simple_add_to_cart', array( $this, 'simple' ), 30 );

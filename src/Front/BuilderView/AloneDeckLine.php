@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,11 +34,6 @@ final class AloneDeckLine {
 	 * @return array<string, mixed>|null
 	 */
 	public static function of( array $answer ): ?array {
-		$deck = null;
-		foreach ( Cast::items( Cast::map( $answer['total'] ?? null )['lines'] ?? null ) as $line ) {
-			$line = Cast::map( $line );
-			$deck = SlotKey::DECK === ( $line['slot'] ?? null ) ? $line : $deck;
-		}
-		return $deck;
+		return AnswerLines::of( $answer )[ SlotKey::DECK ] ?? null;
 	}
 }

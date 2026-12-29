@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Service\UndoStore;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Posted;
 use CreativeBranding\SkateboardBuilder\Support\PostedField;
+use CreativeBranding\SkateboardBuilder\Support\PostRequest;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -54,7 +55,7 @@ final class SavedBuildForms {
 	public function answer(): ?string {
 		$sent = self::sent();
 		$user = get_current_user_id();
-		if ( ! in_array( $sent, array( SavedBuildHooks::SAVE, SavedBuildHooks::RENAME, SavedBuildHooks::DELETE, SavedBuildHooks::RESTORE ), true ) || $user < 1 ) {
+		if ( null === SavedBuildForm::tryFrom( $sent ) || $user < 1 ) {
 			return null;
 		}
 		$uuid = self::uuid();
@@ -101,7 +102,7 @@ final class SavedBuildForms {
 	 */
 	private static function sent(): string {
 		// Each form's nonce is checked in answer(), by its own action.
-		return isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ? PostedField::of( SavedBuildHooks::FIELD )->key() : '';
+		return PostRequest::is() ? PostedField::of( SavedBuildHooks::FIELD )->key() : '';
 	}
 
 	/**

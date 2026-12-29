@@ -53,11 +53,13 @@ final class SavedBuildActs {
 	 * @param array<string, mixed> $build The build sent, for a save: its `picks` and `assembly`.
 	 */
 	public function act( string $sent, int $user, string $uuid, string $name, int $kit, array $build ): void {
-		match ( $sent ) {
-			SavedBuildHooks::RESTORE => $this->restore( $user, $uuid ),
-			SavedBuildHooks::SAVE    => $this->save( $user, $kit, $build, $name, $uuid ),
-			SavedBuildHooks::RENAME  => $this->change( $user, true, $uuid, $name ),
-			default                  => $this->change( $user, false, $uuid, $name ),
+		// Each form by name: one this release does not know does nothing (FRT-215), where it was taken as a delete.
+		match ( SavedBuildForm::tryFrom( $sent ) ) {
+			SavedBuildForm::Restore => $this->restore( $user, $uuid ),
+			SavedBuildForm::Save    => $this->save( $user, $kit, $build, $name, $uuid ),
+			SavedBuildForm::Rename  => $this->change( $user, true, $uuid, $name ),
+			SavedBuildForm::Delete  => $this->change( $user, false, $uuid, $name ),
+			null                    => null,
 		};
 	}
 

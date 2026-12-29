@@ -53,9 +53,7 @@ final class SaveBuildState {
 		}
 		// The page now holds this customer's nonce. WordPress sends them no-cache headers (wp-includes/class-wp.php:443);
 		// a page cache that reads only this constant is told too (spec: Security).
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The page caches' own constant, which they read by this name.
-		}
+		PageUncached::now();
 		// Read and checked against its owner, nothing changed.
 		$sent = Queried::text( MyBuildsView::PARAM );
 		// Read as a UUID before it is looked up, as every other saved build's ID is read: anything else asks the

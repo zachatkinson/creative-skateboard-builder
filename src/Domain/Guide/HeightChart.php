@@ -24,14 +24,14 @@ use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 final class HeightChart {
 
 	/**
-	 * Each row: the height it starts over and the one it goes to, in inches, and its narrowest and widest deck, in
-	 * ten-thousandths of an inch; null where the chart's end has none.
+	 * Each row: the height it starts over and the one it goes to, in inches, null where the chart's end has none. Its
+	 * widths are the guide's band in the same place (`GuideWidths`).
 	 */
 	private const array ROWS = array(
-		array( null, 63, 70000, 77500 ),
-		array( 63, 68, 77500, 80000 ),
-		array( 68, 72, 80000, 82500 ),
-		array( 72, null, 82500, null ),
+		array( null, 63 ),
+		array( 63, 68 ),
+		array( 68, 72 ),
+		array( 72, null ),
 	);
 
 	/**
@@ -43,8 +43,9 @@ final class HeightChart {
 	 */
 	public static function rows(): array {
 		return array_map(
-			static fn( array $row ): HeightRow => new HeightRow( $row[0], $row[1], new Span( Measure::inches( $row[2] ), null === $row[3] ? null : Measure::inches( $row[3] ) ) ),
-			self::ROWS
+			static fn( array $row, Span $widths ): HeightRow => new HeightRow( $row[0], $row[1], $widths ),
+			self::ROWS,
+			GuideWidths::bands()
 		);
 	}
 

@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -82,10 +83,7 @@ final class StartPrint {
 	 * @since 1.11.0
 	 */
 	public function styles(): void {
-		// A handle with no file: WordPress prints what is added to it and asks for nothing.
-		wp_register_style( self::HANDLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::HANDLE, Inline::text( Inline::START_STYLES ) );
-		wp_enqueue_style( self::HANDLE );
+		InlineStyle::add( self::HANDLE, Inline::text( Inline::START_STYLES ) );
 	}
 
 	/**

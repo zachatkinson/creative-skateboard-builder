@@ -15,6 +15,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\ReviewState;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicApprovedEmail;
 use CreativeBranding\SkateboardBuilder\Order\Email\GraphicRefusedEmail;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 use CreativeBranding\SkateboardBuilder\Support\Queried;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 use CreativeBranding\SkateboardBuilder\Words\PaidBackWords;
@@ -112,9 +113,7 @@ final class GraphicReviewBox {
 		}
 		$this->shown[ $order->get_id() ] = $lines;
 		add_meta_box( self::ID, __( 'Your own graphic', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'high' );
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
-		wp_enqueue_style( self::STYLE );
+		InlineStyle::add( self::STYLE, Inline::text( Sheets::BOARD_LAYER ) . Inline::text( self::DECK ) . Inline::text( self::SHEET ) );
 	}
 
 	/**

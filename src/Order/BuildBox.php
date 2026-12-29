@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Support\InlineStyle;
 use CreativeBranding\SkateboardBuilder\Support\Sheets;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -83,9 +84,7 @@ final class BuildBox {
 		}
 		$this->shown[ $order->get_id() ] = $view;
 		add_meta_box( self::ID, __( 'Build', 'creative-skateboard-builder' ), array( $this, 'render' ), $screen, 'normal', 'default' );
-		wp_register_style( self::STYLE, false, array(), CBUILD_VERSION );
-		wp_add_inline_style( self::STYLE, BoardSheets::text() . Inline::text( Sheets::ORDER_BOX ) );
-		wp_enqueue_style( self::STYLE );
+		InlineStyle::add( self::STYLE, BoardSheets::text() . Inline::text( Sheets::ORDER_BOX ) );
 	}
 
 	/**

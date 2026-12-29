@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\ImageFacts;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\BuildName;
 use CreativeBranding\SkateboardBuilder\Front\ShareCard;
 use CreativeBranding\SkateboardBuilder\Port\ComposedLayers;
 use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
@@ -29,6 +30,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPictureFiles;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeQueue;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -186,6 +188,15 @@ final class ShareCardTest extends TestCase {
 		$this->cards->missing     = array( 149 );
 		self::assertSame( '8.5″ complete: Part 103 and Part 302', $this->card()->title( $this->state()->counted() ), 'no brands: each card\'s name, a part with none left out' );
 		self::assertSame( array(), $this->cards->brandsAsked, 'no brand asked for' );
+	}
+
+	// The 1.14.0 whole read's FRT-208: the name is BuildName's, and ShareCard's title(), kept for 1.13.0, asks it.
+	public function test_the_name_is_build_names_and_the_card_only_asks_it(): void {
+		$this->stock( array( SlotKey::DECK => 'acme', SlotKey::TRUCKS => 'indy', SlotKey::WHEELS => 'bones' ) );
+		$counted = $this->state()->counted();
+		self::assertSame( '8.5″ complete: Acme, Indy 8.5″ and Bones 54 mm', str_replace( "\u{a0}", ' ', ( new BuildName( $this->cards ) )->title( $counted ) ) );
+		self::assertSame( ( new BuildName( $this->cards ) )->title( $counted ), $this->card()->title( $counted ) );
+		self::assertStringNotContainsString( 'NameWords', SourceCode::code( 'src/Front/ShareCard.php' ), 'the card names nothing itself' );
 	}
 
 	public function test_a_title_names_a_part_whose_brand_has_no_name_by_its_card(): void {
