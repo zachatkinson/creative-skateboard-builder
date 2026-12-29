@@ -132,6 +132,15 @@ export function move( state: State, wanted: Move, far = false ): void {
 }
 
 /**
+ * A held pointer moves the graphic: it counts as a move, so the answer of a placement sent before it is not drawn over
+ * the gesture, and the lift sends where the gesture left it (D-4202).
+ */
+export function touched(): void {
+	// Stryker disable next-line UpdateOperator: equivalent, as only a change in the count is read.
+	moves++;
+}
+
+/**
  * Send the placement once the shopper pauses.
  *
  * @param state The store's state.
