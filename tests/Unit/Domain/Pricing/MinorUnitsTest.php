@@ -85,7 +85,8 @@ final class MinorUnitsTest extends TestCase {
 	}
 
 	// The 1.14.0 rotation's ROT-D-6: 20 decimals gave -191823955604013056, 1e300 gave 0 and 92233720368547758 at
-	// two decimals PHP_INT_MIN, each with PHP's warning alone.
+	// two decimals PHP_INT_MIN, each with PHP's warning alone. Each is refused with the code that names decimals, as
+	// MoneyError takes no new case (D-4201).
 	public function test_more_minor_units_than_an_integer_holds_are_refused(): void {
 		$refused = array(
 			array( '59.95', 20 ),

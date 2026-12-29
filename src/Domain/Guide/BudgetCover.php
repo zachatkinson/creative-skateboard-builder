@@ -32,7 +32,7 @@ final class BudgetCover {
 	 * @param int       $decimals The currency's decimals.
 	 * @return array{budget: int|null, kept: list<int>, over: bool}
 	 *
-	 * @throws InvalidMoney When the currency's decimals are more than eight (`MinorUnits::from()`).
+	 * @throws InvalidMoney When the budget is more minor units than an integer holds (`MinorUnits::from()`).
 	 */
 	public static function of( array $totals, ?int $whole, int $decimals ): array {
 		$budget = null === $whole ? null : MinorUnits::from( (string) $whole, $decimals );
