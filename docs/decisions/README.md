@@ -90,6 +90,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4164 · One helper writes the build's inline files in the unit suite, BuildsInline · 2026-12-23](D-4164.md)
 - [D-4165 · 1.14.0 closes without waiting for the owner's second batch of UX notes; notes sent before its pull request join it, later ones go to milestone 25 · 2026-12-23](D-4165.md)
 - [D-4166 · The update check holds the services fixture to the list once narrowed the same way · 2026-12-28](D-4166.md)
+- [D-4167 · The handback reads a CI run again when GitHub answers 5xx · 2026-12-29](D-4167.md)
 - [D-4170 · The Catalogue check's notice and Site Health keep their own words for a run that keeps no part out · 2026-12-28](D-4170.md)
 - [D-4171 · The Takes your own graphic box keeps its field and its save in one class · 2026-12-28](D-4171.md)
 - [D-4172 · RowsField keeps turning a stored list's numbers into text · 2026-12-28](D-4172.md)

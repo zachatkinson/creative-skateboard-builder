@@ -235,9 +235,24 @@ browser_reason() {
 # The CI run given (--ci-run), read once: "green" for a full run's success at HEAD, "browsers" for a full run at HEAD red
 # only at CI's strict i18n check, which a lane's .po-only tree fails by design (D-922), or why it counts for nothing.
 # Since D-3865 a lane's run is green at its i18n check; the exemption stays harmless, for a run made before it.
+# A read of GitHub's API, tried again on a 5xx answer, three times more at most, CBUILD_GH_WAIT seconds apart (default
+# 10): its answer to a run of 74 jobs was 502 in turn (29 Dec), and two green handbacks failed on it (D-4167).
+gh_read() {
+	local out try
+	for try in 1 2 3 4; do
+		if out="$("${gh[@]}" "$@" 2>&1)"; then
+			printf '%s\n' "$out"
+			return 0
+		fi
+		grep -qE 'HTTP 5[0-9]{2}' <<< "$out" && [ "$try" -lt 4 ] || break
+		sleep "${CBUILD_GH_WAIT:-10}"
+	done
+	printf '%s\n' "$out"
+	return 1
+}
 ci_read() {
 	local run head status conclusion code artifacts failed
-	if ! run="$("${gh[@]}" run view "$ci_run" --json headSha,status,conclusion,workflowName,jobs 2>&1)"; then
+	if ! run="$(gh_read run view "$ci_run" --json headSha,status,conclusion,workflowName,jobs)"; then
 		echo "gh could not read run ${ci_run}: ${run}"
 		return 0
 	fi
@@ -250,7 +265,7 @@ ci_read() {
 		echo "run ${ci_run} is still ${status}: wait for it (gh run watch ${ci_run}), then hand back again"
 	else
 		code="$(bash tools/ci-code-hash.sh)"
-		artifacts="$("${gh[@]}" api "repos/{owner}/{repo}/actions/runs/${ci_run}/artifacts?per_page=100" --jq '.artifacts[].name' 2>&1 || true)"
+		artifacts="$(gh_read api "repos/{owner}/{repo}/actions/runs/${ci_run}/artifacts?per_page=100" --jq '.artifacts[].name' || true)"
 		conclusion="$(jq -r '.conclusion // ""' <<< "$run")"
 		failed="$(jq -r '[.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name] | join(", ")' <<< "$run")"
 		if ! grep -qxF "passed-code-${code}" <<< "$artifacts"; then
