@@ -141,14 +141,15 @@ test( 'still sticks at the text as set, upright and held sideways (D-4108)', asy
 		await page.setViewportSize( size );
 		await page.goto( linkTo( { ...fullBuild(), step: 'review' } ) );
 		// Measured as the test above measures, once the script has written its sizes and the fonts are in, not straight
-		// after the page opens (TJS-11).
+		// after the page opens (TJS-11). Without the script nothing writes a size, and a page that runs none runs no
+		// animation frame, so two frames are waited for only where it runs.
+		await page.evaluate( () => document.fonts.ready );
 		if ( false !== javaScriptEnabled ) {
 			await expect( page.locator( '.cbuild[data-ready]' ) ).toHaveCount(
 				1
 			);
+			await twoFrames( page );
 		}
-		await page.evaluate( () => document.fonts.ready );
-		await twoFrames( page );
 		const seen = await page.evaluate( stageSeen, 0.5 );
 		expect(
 			seen.stuck,
