@@ -20,6 +20,10 @@ final class CartCopiesTest extends TestCase {
 	// SRV-5: Edit build and Choose risers each wrote the address that opens a build in the cart.
 	public function test_a_carts_link_to_a_build_is_made_in_one_place(): void {
 		self::assertSame( array( 'Cart/CartBuildAddress.php' ), SourceCode::holding( 'cart: true' ) );
+		// The 1.14.0 re-read's RR-F-2: and that place wrote it by hand, where FRT-201 made `BuildLink::address()` the one
+		// writer of a build link's address.
+		self::assertSame( array(), SourceCode::holding( 'BuildLink::PARAM =>' ), 'no build link written by hand' );
+		self::assertStringContainsString( '->address( KitAddress::of(', SourceCode::code( 'src/Cart/CartBuildAddress.php' ) );
 	}
 
 	// SRV-63: the kit's line read its build and kit for its entries, then again for its warnings.

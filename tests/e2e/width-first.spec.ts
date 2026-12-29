@@ -134,11 +134,17 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 					? `outside: ${ now.outerHTML.slice( 0, 80 ) }`
 					: 'inside';
 			} );
+		// Out to the toolbar once, then in again: focus left on body Tab after Tab is no trap (RR-J-8).
+		let was = '';
 		for ( let at = 0; at < 14; at++ ) {
 			await page.keyboard.press( 'Tab' );
-			expect( [ 'inside', 'none' ], `Tab ${ at + 1 }` ).toContain(
-				await where()
-			);
+			const now = await where();
+			expect( [ 'inside', 'none' ], `Tab ${ at + 1 }` ).toContain( now );
+			expect(
+				'none' === was && 'none' === now,
+				`Tab ${ at + 1 }: not on body twice in a row`
+			).toBe( false );
+			was = now;
 		}
 		await page.keyboard.press( 'Escape' );
 		await expect( chart ).toBeHidden();
@@ -169,9 +175,18 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 				)
 				.toBe( true );
 		}
-		await answer.first().click();
+		// By the keyboard, so focus is read where a keyboard user has it on every engine (#417): on the width chosen, not
+		// on "I don't know", which folds away with the question (RR-J-3).
+		await answer.first().focus();
+		await answer.first().press( 'Enter' );
 		await expect( chart ).toBeHidden();
 		await expect( page.locator( '.cbuild-width__chosen' ) ).toBeVisible();
+		if ( javaScriptEnabled ) {
+			await expect(
+				page.locator( '.cbuild-width__chosen' ),
+				'focus on the width chosen'
+			).toBeFocused();
+		}
 		await expect( page.locator( '.cbuild-width__chosen' ) ).toContainText(
 			/8(,|\.)?(25)?″/
 		);

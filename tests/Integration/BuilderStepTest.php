@@ -57,7 +57,10 @@ final class BuilderStepTest extends IntegrationTestCase {
 		self::assertNotNull( $dom->query( '//li[contains(@class,"cbuild-card")][1]//span[@class="cbuild-card__delta"][@hidden]' )->item( 0 ), 'and no change before the step has a pick' );
 		self::assertSame( 'Next: Trucks', self::text( $dom, '//button[@name="cbuild[step]"]' ) );
 		self::assertSame( 'trucks', $dom->query( '//button[@name="cbuild[step]"]' )->item( 0 )->getAttribute( 'value' ) );
-		self::assertSame( 1, $dom->query( '//*[@role="status"]' )->length, 'The status region is in the page from the start.' );
+		self::assertSame( 1, $dom->query( '//*[@role="status"][contains(@class,"cbuild__status")]' )->length, 'The status region is in the page from the start.' );
+		// And the sizing chart's own, inside its dialog, which speaks while the chart is a modal (RR-J-1, D-4214).
+		self::assertSame( 2, $dom->query( '//*[@role="status"]' )->length );
+		self::assertSame( 1, $dom->query( '//dialog[contains(@class,"cbuild-width__guide")]//*[@role="status"]' )->length );
 		self::assertNotNull( $dom->query( '//section[contains(@class,"cbuild-review")][@hidden]' )->item( 0 ), 'The review is not this step.' );
 		self::assertNotNull( $dom->query( '//section[contains(@class,"cbuild-changes")][@hidden]' )->item( 0 ) );
 		self::assertNotNull( $dom->query( '//figcaption[contains(@class,"cbuild-picture__description")][@hidden]' )->item( 0 ), 'With nothing chosen, the summary says so alone (Cowork minor 15).' );

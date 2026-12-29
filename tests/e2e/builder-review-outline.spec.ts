@@ -8,6 +8,7 @@ import { heading, linkTo } from './support/builder';
 import { builderReady, expect, test } from './support/test';
 import { paintContrast } from './support/contrast';
 import { withLook } from './support/look';
+import { login } from './support/login';
 
 test( 'the review has one heading that says Check your build, in order with the rest', async ( {
 	page,
@@ -33,15 +34,25 @@ for ( const scheme of [ 'light', 'dark' ] as const ) {
 		javaScriptEnabled,
 	} ) => {
 		await withLook( context, { theme: 'twentytwentyfive', scheme } );
+		// Signed in, so Save build and its name are drawn (RR-J-5); the QR code's link is read in ar-desktop.spec.ts.
+		await login( page );
 		await page.goto( linkTo( { ...fullBuild(), step: 'review' } ) );
 		if ( javaScriptEnabled ) {
 			await builderReady( page );
 		}
-		const field = page.locator( '#cbuild-share-link' );
-		await expect( field ).toBeVisible();
-		expect(
-			await paintContrast( field, { part: 'border', from: 'parent' } ),
-			"the share link field's border against the review"
-		).toBeGreaterThanOrEqual( 3 );
+		for ( const [ selector, named ] of [
+			[ '#cbuild-share-link', 'the share link' ],
+			[ '#cbuild-save-name', 'the save name' ],
+		] as const ) {
+			const field = page.locator( selector );
+			await expect( field ).toBeVisible();
+			expect(
+				await paintContrast( field, {
+					part: 'border',
+					from: 'parent',
+				} ),
+				`${ named } field's border against the review`
+			).toBeGreaterThanOrEqual( 3 );
+		}
 	} );
 }

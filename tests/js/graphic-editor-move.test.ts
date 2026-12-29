@@ -252,6 +252,32 @@ describe( 'drag and pinch', () => {
 		expect( sent ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	// The 1.14.0 re-read's RR-J-2 (D-4215): a second finger that lands and lifts without moving rebased the gesture on
+	// the place the first had dragged to, so the last lift saw no move and the drag was never sent.
+	it( 'sends a drag when a second pointer lands and lifts without moving, at the last lift', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '40000,0,215900,0' ) ) );
+		grab( shop, pointer( 1, 100, 100 ) );
+		drag( shop, pointer( 1, 140, 100 ) );
+		grab( shop, pointer( 2, 200, 100 ) );
+		drop( shop, pointer( 2, 200, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect(
+			sent,
+			'one pointer still down: nothing sent yet'
+		).not.toHaveBeenCalled();
+		drop( shop, pointer( 1, 140, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+		// A tap with two pointers after it moves nothing from where that gesture began.
+		grab( shop, pointer( 1, 100, 100 ) );
+		grab( shop, pointer( 2, 200, 100 ) );
+		drop( shop, pointer( 2, 200, 100 ) );
+		drop( shop, pointer( 1, 100, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'scales the graphic with the spread of two pointers, its middle kept', () => {
 		const shop = state();
 		grab( shop, pointer( 1, 100, 100 ) );

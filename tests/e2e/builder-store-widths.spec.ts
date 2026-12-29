@@ -243,9 +243,14 @@ test.describe( 'The builder with JavaScript', () => {
 		await expect( title ).toBeVisible();
 		await page.unroute( picking );
 		await expect( title ).toBeFocused();
-		await expect( page.locator( '.cbuild [role="status"]' ) ).toHaveText(
+		await expect( page.locator( '.cbuild .cbuild__status' ) ).toHaveText(
 			'1 part no longer fits.'
 		);
+		// The sizing chart's own region, closed, holds no second copy (RR-J-1, D-4227).
+		await expect(
+			page.locator( '.cbuild-width__guide [role="status"]' ),
+			'the closed chart says nothing'
+		).toHaveText( '' );
 		await expect(
 			panel.getByText( 'Closest fit: Builder test trucks 149' )
 		).toBeVisible();
@@ -303,7 +308,7 @@ test.describe( 'The builder with JavaScript', () => {
 		} );
 		await expect( title ).toBeFocused();
 		await expect( page ).toHaveTitle( /^Step 1 of 7: Deck - / );
-		await expect( page.locator( '.cbuild [role="status"]' ) ).toHaveText(
+		await expect( page.locator( '.cbuild .cbuild__status' ) ).toHaveText(
 			'1 part no longer fits.'
 		);
 

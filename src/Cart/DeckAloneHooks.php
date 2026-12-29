@@ -207,8 +207,9 @@ final class DeckAloneHooks implements Hookable {
 			( $this->cart )()->remove( $line );
 		}
 		$alone = AloneLine::graphic( $item );
-		if ( AloneInCart::told( $over, $alone ) ) {
-			wc_add_notice( esc_html( TakeOverWords::notice() ), 'notice' );
+		$said  = TakeOverWords::said( $over, null !== $alone );
+		if ( null !== $said ) {
+			wc_add_notice( esc_html( $said ), 'notice' );
 		}
 		if ( null !== $alone ) {
 			( $this->cart )()->setQuantity( Cast::str( $key ), 1 );

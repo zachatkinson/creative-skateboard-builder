@@ -24,6 +24,24 @@ function shown(): boolean {
 	return true === width?.asking && true === width.guide.open;
 }
 
+/**
+ * Forget the chart opened as a modal: for tests, which give each its own page (D-2023's pattern; RR-J-7).
+ */
+export function forgetSizing(): void {
+	modal = false;
+}
+
+export const sizingState = {
+	/**
+	 * What the chart's own status says: the builder's status while the chart is open as a modal, which makes the
+	 * builder's region, outside it, inert; nothing while it is closed, so the page holds one region saying each message
+	 * (RR-J-1, D-4227).
+	 */
+	get sizingStatus(): string {
+		return shown() ? state.status : '';
+	},
+};
+
 export const sizingCallbacks = {
 	/**
 	 * Open the chart as a modal where the view says, and close it where it no longer does.
@@ -49,7 +67,8 @@ export const sizingCallbacks = {
 export const sizingActions = {
 	/**
 	 * The chart closed: by Escape, the step goes to its address with the chart closed, as Close does. Focus goes back to
-	 * "I don't know", where it is shown; Safari gives a link no focus on its press, so the browser would give it none.
+	 * "I don't know" while the width is asked; Safari gives a link no focus on its press, so the browser would give it
+	 * none.
 	 */
 	sizingClosed(): void {
 		// The close the server's open chart was shut with, before it opened as a modal, comes after: it is none.
@@ -61,7 +80,13 @@ export const sizingActions = {
 			return;
 		}
 		modal = false;
-		root?.querySelector< HTMLElement >( '.cbuild-width__ask a' )?.focus();
+		// Back to "I don't know" while the width is still asked, by Escape or Close. A width chosen from the answer folds
+		// it away, and the dialog's close hands focus back to it there, so the page's: focus goes to the width chosen,
+		// as a width pressed on the step does (summarise(); RR-J-3, D-4223).
+		const asked = true === state.view.step.shelf?.width?.asking;
+		root?.querySelector< HTMLElement >(
+			asked ? '.cbuild-width__ask a' : '.cbuild-width__chosen'
+		)?.focus();
 		const guide = state.view.step.shelf?.width?.guide;
 		if ( ! guide || ! shown() || ! guide.close.url ) {
 			return;

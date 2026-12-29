@@ -322,57 +322,61 @@ test.describe( 'The admin kit', () => {
 		// reset went through core's debounced write, never waited for, so a test after it could read the old view
 		// (TJS-25).
 		forgetView( 'e2e' );
-		await login( page );
-		await page.goto( PAGE );
-		const scope = 'creative-skateboard-builder/e2e';
-		type Preferences = {
-			wp: {
-				data: {
-					select: ( store: string ) => {
-						get: ( s: string, n: string ) => unknown;
-					};
-					dispatch: ( store: string ) => {
-						set: ( s: string, n: string, v: unknown ) => void;
+		// Forgotten after on a failure too, as the comment above says (RR-J-6).
+		try {
+			await login( page );
+			await page.goto( PAGE );
+			const scope = 'creative-skateboard-builder/e2e';
+			type Preferences = {
+				wp: {
+					data: {
+						select: ( store: string ) => {
+							get: ( s: string, n: string ) => unknown;
+						};
+						dispatch: ( store: string ) => {
+							set: ( s: string, n: string, v: unknown ) => void;
+						};
 					};
 				};
 			};
-		};
-		const read = () =>
-			page.evaluate(
+			const read = () =>
+				page.evaluate(
+					( where ) =>
+						( window as unknown as Preferences ).wp.data
+							.select( 'core/preferences' )
+							.get( where, 'view' ),
+					scope
+				);
+			// The save is core's PUT to users/me, sent at once (a write within 2.5 s of another is held back), which
+			// api-fetch may send as a POST with X-HTTP-Method-Override; a GET of users/me?context=edit matches the address
+			// too, so the wait asks for a write, not a read (D-1026, D-1059). It asks for this write: a page that wrote a
+			// preference of its own as it was drawn, as a table's view at a phone's width, has core hold the next back for
+			// 2.5 s, and a reload after the page's write found the server without this one (#196).
+			const saved = page.waitForResponse(
+				( response ) =>
+					( response.url().includes( 'users%2Fme' ) ||
+						response.url().includes( 'users/me' ) ) &&
+					'GET' !== response.request().method() &&
+					/"creative-skateboard-builder\/e2e":\{"view":\{[^}]*"perPage":50/.test(
+						response.request().postData() ?? ''
+					) &&
+					response.ok()
+			);
+			await page.evaluate(
 				( where ) =>
 					( window as unknown as Preferences ).wp.data
-						.select( 'core/preferences' )
-						.get( where, 'view' ),
+						.dispatch( 'core/preferences' )
+						.set( where, 'view', { type: 'table', perPage: 50 } ),
 				scope
 			);
-		// The save is core's PUT to users/me, sent at once (a write within 2.5 s of another is held back), which
-		// api-fetch may send as a POST with X-HTTP-Method-Override; a GET of users/me?context=edit matches the address
-		// too, so the wait asks for a write, not a read (D-1026, D-1059). It asks for this write: a page that wrote a
-		// preference of its own as it was drawn, as a table's view at a phone's width, has core hold the next back for
-		// 2.5 s, and a reload after the page's write found the server without this one (#196).
-		const saved = page.waitForResponse(
-			( response ) =>
-				( response.url().includes( 'users%2Fme' ) ||
-					response.url().includes( 'users/me' ) ) &&
-				'GET' !== response.request().method() &&
-				/"creative-skateboard-builder\/e2e":\{"view":\{[^}]*"perPage":50/.test(
-					response.request().postData() ?? ''
-				) &&
-				response.ok()
-		);
-		await page.evaluate(
-			( where ) =>
-				( window as unknown as Preferences ).wp.data
-					.dispatch( 'core/preferences' )
-					.set( where, 'view', { type: 'table', perPage: 50 } ),
-			scope
-		);
-		await saved;
-		await page.reload();
-		// With a kept record the store holds it by the page's load, from what the page preloads, as a table reads its
-		// view once as it is drawn: so it is read once, not waited for (D-1059).
-		expect( await read() ).toEqual( { type: 'table', perPage: 50 } );
-		forgetView( 'e2e' );
+			await saved;
+			await page.reload();
+			// With a kept record the store holds it by the page's load, from what the page preloads, as a table reads its
+			// view once as it is drawn: so it is read once, not waited for (D-1059).
+			expect( await read() ).toEqual( { type: 'table', perPage: 50 } );
+		} finally {
+			forgetView( 'e2e' );
+		}
 	} );
 
 	test( "the table's own words are core's, in the site's language", async ( {

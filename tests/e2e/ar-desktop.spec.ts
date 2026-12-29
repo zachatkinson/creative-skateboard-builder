@@ -4,6 +4,7 @@
 import { startFromStreet } from './support/builder';
 import { editKitSettingsCode } from './support/kit-settings';
 import { axe } from './support/axe';
+import { paintContrast } from './support/contrast';
 import { php, phpValue } from './support/php';
 import { expect, test, Locator } from './support/test';
 import { fixture } from './support/three-d';
@@ -86,6 +87,14 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		await expect(
 			dialog.getByRole( 'textbox', { name: 'Link to this build' } )
 		).toHaveValue( /cbuild/ );
+		// Its border, all that bounds it on the dialog's clear ground, 3:1 or more (WCAG 1.4.11; ROT-F-704, RR-J-5).
+		expect(
+			await paintContrast(
+				dialog.getByRole( 'textbox', { name: 'Link to this build' } ),
+				{ part: 'border', from: 'parent' }
+			),
+			"the QR code's link field's border against the dialog"
+		).toBeGreaterThanOrEqual( 3 );
 		await axe( page, 'The QR dialog', '.cbuild-3d__qr' );
 		// Copy link says so inside the dialog: the modal makes the builder's own status inert (the review's A4).
 		if ( 'chromium' === browserName ) {

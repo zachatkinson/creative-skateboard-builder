@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Front\SavedBuildHooks;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -101,5 +102,14 @@ final class SavedBuildHooksTest extends TestCase {
 			'with no Log out, a label another plugin gave it is kept'
 		);
 		self::assertNull( self::hooks()->menu( null ) );
+	}
+
+	// The 1.14.0 re-read's RR-F-5 (D-4218): answer() built a domain SavedBuild and stripped My builds' marker in a
+	// closure, logic in a hooks class. `SavedBuildBack` holds it; SaveBuildTest proves where a refused save goes.
+	public function test_where_a_refused_save_goes_back_to_is_not_worked_out_in_the_hooks(): void {
+		$code = SourceCode::code( 'src/Front/SavedBuildHooks.php' );
+		self::assertStringNotContainsString( 'new SavedBuild(', $code );
+		self::assertStringNotContainsString( 'remove_query_arg(', $code );
+		self::assertStringContainsString( '( new SavedBuildBack( fn( $build ): ?string => ( $this->view )()->open( $build ), $this->clock ) )->at( ... )', $code );
 	}
 }
