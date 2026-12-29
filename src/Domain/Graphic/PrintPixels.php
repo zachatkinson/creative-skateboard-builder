@@ -24,7 +24,7 @@ final class PrintPixels {
 	 *
 	 * @since 1.13.0
 	 */
-	public const int ROUNDED = 50;
+	private const int ROUNDED = 50;
 
 	/**
 	 * A length at a resolution, in pixels, not rounded.

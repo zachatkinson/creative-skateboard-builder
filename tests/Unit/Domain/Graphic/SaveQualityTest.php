@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 final class SaveQualityTest extends TestCase {
 
 	public function test_the_most_and_the_least(): void {
-		self::assertSame( array( 92, 70 ), array( SaveQuality::MOST, SaveQuality::LEAST ) );
+		self::assertSame( array( 92, 70 ), array( SaveQuality::from( 100 ), SaveQuality::from( 1 ) ) );
 	}
 
 	/**

@@ -36,7 +36,7 @@ final class SettingRangesTest extends TestCase {
 
 	public function test_both_settings_name_a_wrong_one_by_the_same_suffix(): void {
 		self::assertSame( '_invalid', SettingRanges::INVALID );
-		self::assertSame( SettingRanges::INVALID, GraphicSettings::INVALID );
+		self::assertSame( array( 1, 500 ), GraphicSettings::rangeOf( 'graphic_hourly' . SettingRanges::INVALID ) );
 		self::assertSame( SettingRanges::INVALID, PrintSettings::INVALID );
 	}
 }

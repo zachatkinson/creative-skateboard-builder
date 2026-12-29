@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ToApprove;
 use DateTimeImmutable;
 use DateTimeZone;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,12 +35,16 @@ final class ToApproveTest extends TestCase {
 	}
 
 	public function test_the_list_reads_placed_orders_and_keeps_a_status_the_shop_added(): void {
-		self::assertSame( array( 'pending', 'cancelled', 'failed', 'refunded' ), ToApprove::LEFT_OUT );
 		self::assertSame(
 			array( 'wc-processing', 'wc-on-hold', 'wc-completed', 'wc-shipped' ),
 			ToApprove::listed( array( 'wc-pending', 'wc-processing', 'wc-on-hold', 'wc-completed', 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-shipped' ) )
 		);
 		self::assertSame( array( 'processing', 'wc-pendingish' ), ToApprove::listed( array( 'pending', 'processing', 'failed', 'wc-pendingish' ) ), 'with wc- or without' );
 		self::assertSame( array(), ToApprove::listed( array() ) );
+	}
+
+	// The 1.14.0 whole read's DOM-20: whether a review waits is Review::decided()'s, read nowhere else from its state.
+	public function test_only_the_review_says_from_its_state_whether_it_is_decided(): void {
+		self::assertSame( array( 'Domain/Graphic/Review.php' ), SourceCode::matching( '/ReviewState::Pending\s*[!=]==\s*[^;]*->state\b/' ) );
 	}
 }

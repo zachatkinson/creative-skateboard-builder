@@ -16,8 +16,10 @@ use function substr;
 /**
  * #391 (D-4065): the Overview's graphics to approve, and the Orders list's filter, read an order meta flag the review
  * sets and clears, as no query lists every line's review. The one rule for the flag: an order waits while any of its
- * deck lines' reviews is `Pending`. The one rule for the list: a placed order, as "Graphic waiting for approval" has
- * placed, so neither one waiting for payment nor one that has ended (`OrderEnd`), whose review staff can't decide.
+ * deck lines' reviews is `Pending`. The one rule for the list (D-4070): every status of the shop's but waiting for
+ * payment and those that have ended (`OrderEnd`), whose review staff can't decide, so a status the shop added is
+ * listed. It is not the "Graphic waiting for approval" email's placed, which is WooCommerce's own moves into
+ * processing, on hold or completed: the two agree on WooCommerce's statuses and part on a shop's own.
  *
  * @since 1.14.0
  */
@@ -28,7 +30,7 @@ final class ToApprove {
 	 *
 	 * @since 1.14.0
 	 */
-	public const array LEFT_OUT = array( 'pending', ...OrderEnd::STATUSES );
+	private const array LEFT_OUT = array( 'pending', ...OrderEnd::STATUSES );
 
 	/**
 	 * Whether an order waits for staff: one of its lines' reviews, as stored, reads as waiting.
@@ -39,7 +41,7 @@ final class ToApprove {
 	 */
 	public static function waits( mixed ...$stored ): bool {
 		foreach ( $stored as $review ) {
-			if ( ReviewState::Pending === Review::read( $review )?->state ) {
+			if ( false === Review::read( $review )?->decided() ) {
 				return true;
 			}
 		}

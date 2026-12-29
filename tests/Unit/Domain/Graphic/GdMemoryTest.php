@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GdMemory;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,5 +48,11 @@ final class GdMemoryTest extends TestCase {
 		self::assertSame( -1, GdMemory::limit( -1, 256 * self::MB, true ) );
 		self::assertSame( -1, GdMemory::limit( 128 * self::MB, -1, true ), 'no limit for images, where PHP can take it' );
 		self::assertSame( 128 * self::MB, GdMemory::limit( 128 * self::MB, -1, false ), 'but not where PHP cannot' );
+	}
+
+	// The 1.14.0 whole read's DOM-21: the floor is the megapixel sizes are named by, written once.
+	public function test_the_floor_is_the_megapixel_the_sizes_are_named_by(): void {
+		self::assertSame( UploadLimits::MEGAPIXEL, GdMemory::FLOOR );
+		self::assertSame( array( 'Domain/Graphic/UploadLimits.php' ), SourceCode::matching( '/=\s*1000000\s*;/' ) );
 	}
 }

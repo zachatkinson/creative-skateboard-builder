@@ -92,8 +92,8 @@ final class KitSettingsThreeTest extends TestCase {
 		self::assertFalse( BoardView::Flat->offers3d() );
 		self::assertTrue( BoardView::Solid->offers3d() );
 		self::assertTrue( BoardView::Both->offers3d() );
-		self::assertSame( BoardView::Both, BoardView::fromSwitch( true ) );
-		self::assertSame( BoardView::Flat, BoardView::fromSwitch( false ) );
+		self::assertSame( BoardView::Both, BoardView::read( null, true ), 'view_3d on, no view named' );
+		self::assertSame( BoardView::Flat, BoardView::read( null, false ), 'view_3d off, no view named' );
 		foreach ( BoardView::cases() as $view ) {
 			self::assertSame( $view, BoardView::read( $view, null ), $view->value . ', no view_3d' );
 			self::assertSame( $view, BoardView::read( $view, $view->offers3d() ), $view->value . ', view_3d agreeing' );

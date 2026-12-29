@@ -25,7 +25,7 @@ final readonly class PrintLayout {
 	 *
 	 * @since 1.10.0
 	 */
-	public const int MOST = 120000000;
+	private const int MOST = 120000000;
 
 	/**
 	 * Constructor.

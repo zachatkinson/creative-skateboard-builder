@@ -26,7 +26,7 @@ final class Moment {
 	 *
 	 * @since 1.7.0
 	 */
-	public const string FORMAT = 'Y-m-d H:i:s';
+	private const string FORMAT = 'Y-m-d H:i:s';
 
 	/**
 	 * A time as it is kept.

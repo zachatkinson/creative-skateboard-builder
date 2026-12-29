@@ -41,7 +41,7 @@ final class Chips {
 	/**
 	 * The share of a step's looks, in percent, a facet must be carried by to be offered when it isn't always.
 	 */
-	public const int SHARE = 80;
+	private const int SHARE = 80;
 
 	/**
 	 * The step's chip groups.

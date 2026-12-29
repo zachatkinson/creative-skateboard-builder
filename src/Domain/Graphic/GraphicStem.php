@@ -37,7 +37,7 @@ final class GraphicStem {
 	 *
 	 * @since 1.10.0
 	 */
-	public const int DIGITS = 32;
+	private const int DIGITS = 32;
 
 	/**
 	 * The stem a token's files are stored under.

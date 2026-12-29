@@ -39,7 +39,7 @@ final readonly class GraphicSettings {
 	 *
 	 * @since 1.9.0
 	 */
-	public const string INVALID = SettingRanges::INVALID;
+	private const string INVALID = SettingRanges::INVALID;
 
 	/**
 	 * Constructor.

@@ -42,7 +42,7 @@ final class GdMemory {
 	 *
 	 * @since 1.9.0
 	 */
-	public const int FLOOR = 1000000;
+	public const int FLOOR = UploadLimits::MEGAPIXEL;
 
 	/**
 	 * The most pixels the memory left takes, or null where PHP's memory has no limit.
