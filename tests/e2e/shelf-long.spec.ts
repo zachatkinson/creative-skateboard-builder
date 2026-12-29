@@ -205,13 +205,16 @@ test.describe( 'A long step', () => {
 			await expect( page.locator( '.cbuild-chips' ) ).toHaveClass(
 				/cbuild-chips--folded/
 			);
-			// And the row laid out, so "N more" is where it stays before it is read once below (TJS-28).
-			await expect(
-				page.locator( '.cbuild-chips__options--laying' )
-			).toHaveCount( 0 );
 		}
 		if ( await filters.isVisible() ) {
 			await filters.click();
+		}
+		// And the row laid out, so "N more" is where it stays before it is read once below (TJS-28). Folded behind
+		// Filters on a phone the row has no width and is laid out only once Filters has opened it (D-3806).
+		if ( javaScriptEnabled ) {
+			await expect(
+				page.locator( '.cbuild-chips__options--laying' )
+			).toHaveCount( 0 );
 		}
 		// On a desktop, a brand past the row waits behind "N more brands", which opens it in place (#98).
 		const more = page.locator( '.cbuild-chips__more' ).first();
