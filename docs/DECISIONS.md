@@ -714,6 +714,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4138 · The editor's side wraps under the deck where it does not fit beside it · 2026-12-28](decisions/D-4138.md)
 - [D-4184 · A short column heading is named by the words it shows, then its full name · 2026-12-28](decisions/D-4184.md)
 - [D-4186 · The Overview's tiles say each number inside its sentence, and say nothing for a count with none · 2026-12-28](decisions/D-4186.md)
+- [D-4214 · The sizing chart has its own status while it is a modal · 2026-12-29](decisions/D-4214.md)
 
 ### Motion
 
@@ -2769,7 +2770,7 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4168 to D-4169
 - D-4201 to D-4209
-- D-4214 to D-4215
+- D-4215
 - D-4217 to D-4218
 - D-4223 to D-4224
 - D-4227

@@ -126,6 +126,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4211 · Minor units refuse more than eight decimals and an amount past an integer, each edge falling back · 2026-12-29](D-4211.md)
 - [D-4212 · The Catalogue check keeps its own table, its lists said by CheckLists · 2026-12-29](D-4212.md)
 - [D-4213 · All widths is the deck's alone, so a later step's card shows the size the build asks · 2026-12-29](D-4213.md)
+- [D-4214 · The sizing chart has its own status while it is a modal · 2026-12-29](D-4214.md)
 - [D-4216 · WordPress's and WooCommerce's page globals are read where their hooks pass nothing · 2026-12-29](D-4216.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](D-4219.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](D-4220.md)
