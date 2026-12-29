@@ -96,6 +96,9 @@ rm -f "$slow_file"
 CBUILD_RUNNER_SLOW_FILE="$slow_file" runner "$(times 1.2)" || true
 check "one under the limit writes none" "[ ! -e '$slow_file' ]"
 check "every job that checks its runner is marked on its verdict alone: the shards, the browser parts and the benchmarks" "[ \"\$(grep -c 'CBUILD_RUNNER_SLOW_FILE: tmp/runner-slow.txt' '$workflow')\" = 2 ] && [ \"\$(grep -c \"if: \\\${{ failure() && hashFiles('tmp/runner-slow.txt') != '' }}\" '$workflow')\" = 4 ]"
+# Lighthouse's job writes the mark from its reports after its run, and marks itself after that (D-4198): the integration
+# job's one mark step comes after the step that runs tools/lhci-runner.mjs with the Lighthouse step's outcome.
+check "the Lighthouse job marks a slow runner's red after its run, with its outcome (D-4198)" "awk '/tools\/lhci-runner\.mjs tmp\/lhci \"\\\$OUTCOME\"/ { r = NR } /OUTCOME: \\\$\{\{ steps\.lhci\.outcome \}\}/ { o = NR } /name: Runner too slow, marked for one rerun/ && r && ! m { m = NR } END { exit ! ( o && r > o && m > r ) }' '$workflow'"
 check "the limit and the reference are MachineSpeed's, written nowhere else" "! grep -vE '^\\s*(\\*|/\\*|//)' tools/runner-check.php | grep -E '[^0-9.]3\\.5[^0-9]|5\\.2[^0-9]' > /dev/null"
 check "every browser shard runs the check after its set-up and before its site starts" "step_of browsers | awk '/uses: shivammathur\\/setup-php/ { s = NR } /uses: ramsey\\/composer-install/ { c = NR } /runner-check\\.php/ { r = NR } /npm run env:start/ { e = NR } END { exit ! ( s && c && r > c && e > r ) }'"
 # The sharded legs (the e2e job) are where run 50452827010's slow runner was: they run it too, before their site.
