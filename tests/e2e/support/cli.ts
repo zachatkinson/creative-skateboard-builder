@@ -30,6 +30,7 @@ const DROPPED =
  * @param ms How long, in milliseconds.
  */
 function pause( ms: number ): void {
+	// Fixed wait: the span between tries is the caller's, and there is no signal to wait on.
 	Atomics.wait( new Int32Array( new SharedArrayBuffer( 4 ) ), 0, 0, ms );
 }
 

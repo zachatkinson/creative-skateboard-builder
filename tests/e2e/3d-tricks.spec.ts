@@ -1,7 +1,7 @@
 import { axe } from './support/axe';
 import { frames, probe, still } from './support/probe';
 import { build, fixture, open, viewTests } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { expect, test } from './support/test';
 import type { Page } from '@playwright/test';
 
@@ -97,10 +97,7 @@ test.describe( '3D view (milestone 14)', () => {
 	} ) => {
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.quiet ) );
 		await page.getByRole( 'button', { name: 'View in 3D' } ).click();
 		await expect(

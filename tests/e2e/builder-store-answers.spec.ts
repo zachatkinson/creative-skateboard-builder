@@ -540,6 +540,7 @@ test.describe( 'The builder with JavaScript', () => {
 							}
 							held = true;
 							event.stopImmediatePropagation();
+							// Fixed wait: the Mini-Cart's event held 150 ms, as a slow theme sends it; the span is the case.
 							window.setTimeout(
 								() =>
 									document.body.dispatchEvent(

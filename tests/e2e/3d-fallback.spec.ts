@@ -13,7 +13,7 @@ import {
 	viewTests,
 	withoutWebGL,
 } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { expect, expectedWarnings, test } from './support/test';
 
 /**
@@ -152,10 +152,7 @@ test.describe( '3D view (milestone 14)', () => {
 		// The suite's net fails the test on any warning the view gives, "The 3D view stopped" among them (D-3430).
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.first ) );
 		await next( page, /bearings/i );
 		await onward( page, 'Builder test bearings', /hardware/i );

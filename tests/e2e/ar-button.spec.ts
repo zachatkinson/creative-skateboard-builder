@@ -12,7 +12,7 @@ import type { BrowserContextOptions } from '@playwright/test';
 import { probing, still } from './support/probe';
 import { expect, expectedWarnings, test } from './support/test';
 import { build, fixture } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import {
 	button,
 	madeModels,
@@ -215,10 +215,7 @@ test.describe( 'See it at real size (milestone 16)', () => {
 		);
 		// Asked before the page opens: the engine's WebGL 2 is the same on a blank page, and a browser with none
 		// skips without loading it (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the 3D fallback tests cover it.'
-		);
+		await needsWebGL( page, 'the 3D fallback tests cover it' );
 		await page.goto( build( fixture().three.page ) );
 		await page.locator( '.cbuild-3d__open' ).click();
 		const ar = page.locator( '.cbuild-3d__ar-button' );

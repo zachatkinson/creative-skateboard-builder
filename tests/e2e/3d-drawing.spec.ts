@@ -1,7 +1,7 @@
 import { frames, onScreen, probe } from './support/probe';
 import { stateAnswered } from './support/state';
 import { build, fixture, open, viewTests } from './support/three-d';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { expect, test } from './support/test';
 
 /**
@@ -21,10 +21,7 @@ test.describe( '3D view (milestone 14)', () => {
 		// Without WebGL 2 the chunk still loads on the press, then the view goes back to the board, so the stage never
 		// shows: CI's Linux Firefox has none (#173, D-538). The fallback tests cover that path. Asked before the page
 		// opens, as the engine's WebGL 2 is the same on a blank page (D-3775).
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here; the fallback tests cover it.'
-		);
+		await needsWebGL( page );
 		await page.goto( build( fixture().three.page ) );
 		await expect( page.locator( '.cbuild-3d__stage' ) ).toBeHidden();
 		expect(

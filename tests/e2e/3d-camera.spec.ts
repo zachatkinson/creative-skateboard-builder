@@ -2,7 +2,7 @@ import { axe } from './support/axe';
 import { tab } from './support/keys';
 import { frames, probe, still } from './support/probe';
 import { build, fixture, open, viewTests } from './support/three-d';
-import { drawsWebGL, scanShot } from './support/webgl';
+import { scanShot, needsWebGL } from './support/webgl';
 import { readKitSettings, writeKitSettings } from './support/kit-settings';
 import { expect, test } from './support/test';
 
@@ -474,11 +474,9 @@ test.describe( '3D view (milestone 14)', () => {
 			page: browser,
 		} ) => {
 			await browser.emulateMedia( { reducedMotion: 'reduce' } );
+			// Asked before the page opens (D-3775, TJS-22).
+			await needsWebGL( browser );
 			await browser.goto( build( fixture().three[ page ] ) );
-			test.skip(
-				! ( await drawsWebGL( browser ) ),
-				'This browser has no WebGL 2 here; the fallback tests cover it.'
-			);
 			await browser.getByRole( 'button', { name: 'View in 3D' } ).click();
 			const places = browser.getByRole( 'group', {
 				name: 'Views of the board',

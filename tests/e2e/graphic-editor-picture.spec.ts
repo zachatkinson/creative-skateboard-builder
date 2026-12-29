@@ -3,7 +3,7 @@
  */
 
 import path from 'node:path';
-import { drawsWebGL } from './support/webgl';
+import { needsWebGL } from './support/webgl';
 import { probe, probing, still } from './support/probe';
 import { expect, expectedFailures, test, Page } from './support/test';
 import {
@@ -238,10 +238,7 @@ test.describe( 'the graphic editor', () => {
 			false === javaScriptEnabled,
 			'The 3D view needs the script.'
 		);
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here (D-538, D-2476); the 3D view never shows.'
-		);
+		await needsWebGL( page, 'the 3D view never shows' );
 		await probing( page );
 		// From 1.13.0 the editor holds the stage in the deck step's artwork state, and the 3D view is on it only while
 		// Preview in 3D shows it (#375, D-3880): first drawn there, once a graphic is placed.
@@ -353,10 +350,7 @@ test.describe( 'the graphic editor', () => {
 			false === javaScriptEnabled,
 			'The 3D view needs the script.'
 		);
-		test.skip(
-			! ( await drawsWebGL( page ) ),
-			'This browser has no WebGL 2 here (D-538, D-2476); the 3D view never shows.'
-		);
+		await needsWebGL( page, 'the 3D view never shows' );
 		expectedFailures( info, REFUSED );
 		await recordScenes( page );
 		await probing( page );
