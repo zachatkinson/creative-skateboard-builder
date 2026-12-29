@@ -6,7 +6,7 @@
  *
  * @package CreativeBranding\SkateboardBuilder
  *
- * @var array{style: string, layers: list<array{slot: string, style: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>} $cbuild_board       The board.
+ * @var array{style: string, layers: list<array{slot: string, style: string, sizes: string, src: string, width: int, height: int, sources: list<array{type: string, srcset: string}>}>} $cbuild_board       The board.
  * @var string                                                                                                                                                             $cbuild_described The build in a sentence.
  */
 
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php foreach ( $cbuild_board['layers'] as $cbuild_layer ) : ?>
 			<picture class="cbuild-order__layer cbuild-order__layer--<?php echo esc_attr( $cbuild_layer['slot'] ); ?>" style="<?php echo esc_attr( $cbuild_layer['style'] ); ?>">
 				<?php foreach ( $cbuild_layer['sources'] as $cbuild_source ) : ?>
-					<source type="<?php echo esc_attr( $cbuild_source['type'] ); ?>" srcset="<?php echo esc_attr( $cbuild_source['srcset'] ); ?>" sizes="16rem">
+					<source type="<?php echo esc_attr( $cbuild_source['type'] ); ?>" srcset="<?php echo esc_attr( $cbuild_source['srcset'] ); ?>" sizes="<?php echo esc_attr( $cbuild_layer['sizes'] ); ?>">
 				<?php endforeach; ?>
 				<img class="cbuild-order__image" src="<?php echo esc_url( $cbuild_layer['src'] ); ?>" width="<?php echo esc_attr( (string) $cbuild_layer['width'] ); ?>" height="<?php echo esc_attr( (string) $cbuild_layer['height'] ); ?>" alt="" decoding="async">
 			</picture>

@@ -40,7 +40,7 @@ final class ProofDeckTest extends TestCase {
 		}
 		$partial = self::read( self::PARTIAL );
 		self::assertStringContainsString( 'dir="ltr"', $partial );
-		self::assertStringContainsString( 'cbuild-graphic__guide--hole', $partial, 'with the truck holes' );
+		self::assertStringContainsString( 'cbuild-graphic__guide--hole', self::read( 'templates/graphic/guides.php' ), 'with the truck holes' );
 		self::assertStringContainsString( 'cbuild-proof--wood', $partial, 'and the wood where white is left unprinted' );
 	}
 
@@ -51,5 +51,22 @@ final class ProofDeckTest extends TestCase {
 		self::assertStringNotContainsString( 'cbuild-graphic__guide', self::read( 'assets/src/builder/style/_graphic.scss' ), 'no second copy in the builder' );
 		self::assertStringNotContainsString( 'guide', self::read( 'assets/src/inline/order-graphic.css' ), 'none in the order\'s box' );
 		self::assertStringContainsString( "Inline::text( self::DECK )", self::read( 'src/Order/GraphicReviewBox.php' ) );
+	}
+
+	/**
+	 * The 1.14.0 whole read's FRT-503 (M23's F7-4, marked done but never landed): the editor drew its guides as divs
+	 * and the proof as spans, the same four written in three places. One partial draws them, as spans, for both.
+	 */
+	public function test_the_editor_and_the_proof_draw_their_guides_from_one_partial_as_spans(): void {
+		$guides = self::read( 'templates/graphic/guides.php' );
+		foreach ( array( 'bleed', 'cut', 'safe', 'hole' ) as $guide ) {
+			self::assertMatchesRegularExpression( '/<span class="cbuild-graphic__guide cbuild-graphic__guide--(' . $guide . '|<\?php)/', $guides, $guide );
+		}
+		self::assertStringNotContainsString( '<div', $guides, 'no guide a div, whose outline wp-admin takes' );
+		foreach ( array( 'templates/builder/graphic.php' => "'/../graphic/guides.php'", self::PARTIAL => "'/guides.php'" ) as $template => $path ) {
+			$own = self::read( $template );
+			self::assertStringNotContainsString( 'cbuild-graphic__guide', $own, $template . ' draws no guide of its own' );
+			self::assertGreaterThanOrEqual( 1, substr_count( $own, 'require __DIR__ . ' . $path . ';' ), $template . ' draws the guides\' partial' );
+		}
 	}
 }

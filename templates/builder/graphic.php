@@ -46,12 +46,12 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 			<div class="cbuild-graphic__bleed" data-wp-bind--style="state.view.graphic.art.styles.bleed">
 				<img class="cbuild-graphic__art" alt="" draggable="false" data-wp-bind--src="state.view.graphic.art.src" data-wp-bind--style="state.view.graphic.art.styles.art">
 			</div>
-			<div class="cbuild-graphic__guide cbuild-graphic__guide--bleed" data-wp-bind--style="state.view.graphic.art.styles.bleed"></div>
-			<div class="cbuild-graphic__guide cbuild-graphic__guide--cut" data-wp-bind--style="state.view.graphic.art.styles.cut"></div>
-			<div class="cbuild-graphic__guide cbuild-graphic__guide--safe" data-wp-bind--style="state.view.graphic.art.styles.safe"></div>
-			<template data-wp-each--hole="state.view.graphic.art.styles.holes" data-wp-each-key="context.hole.key">
-				<div class="cbuild-graphic__guide cbuild-graphic__guide--hole" data-wp-bind--style="context.hole.style"></div>
-			</template>
+			<?php
+			// The guides, the proof's own partial (FRT-503).
+			$cbuild_guides_bound = 'state.view.graphic.art.styles';
+			$cbuild_guides_drawn = array();
+			require __DIR__ . '/../graphic/guides.php';
+			?>
 			<?php // The graphic's frame with its corner handles inside its corners, turned with it: a corner scales it, with Option or Alt it turns it (#377, D-3821). Drawn with the script alone, which moves them. Each corner's place is the stylesheet's, by its name. ?>
 			<div class="cbuild-graphic__handles" hidden data-wp-bind--hidden="!state.live" data-wp-bind--style="state.view.graphic.art.styles.outside">
 				<span class="cbuild-graphic__handle" data-handle="nw"></span><span class="cbuild-graphic__handle" data-handle="ne"></span><span class="cbuild-graphic__handle" data-handle="sw"></span><span class="cbuild-graphic__handle" data-handle="se"></span>
