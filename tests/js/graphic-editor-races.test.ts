@@ -14,6 +14,7 @@ import {
 	answer,
 	art,
 	done as ended,
+	drag,
 	drop,
 	editor,
 	frame,
@@ -420,12 +421,18 @@ describe( 'a choice made while another is on its way', () => {
 		await removing;
 	} );
 
-	it( 'sends where the graphic is for a pointer lifted with no move', async () => {
+	// The 1.14.0 rotation's ROT-F-708: a pointer lifted with no move sent the placement the server already had.
+	it( 'sends nothing for a pointer lifted with no move, and where the graphic is for one that moved it', async () => {
 		const shop = state();
-		const at = editor( shop ).art.at;
-		sent.mockResolvedValueOnce( answer( 200, art( at ) ) );
 		grab( shop, pointer );
 		drop( shop, pointer );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).not.toHaveBeenCalled();
+		grab( shop, pointer );
+		drag( shop, { ...pointer, x: pointer.x + 10 } );
+		drop( shop, { ...pointer, x: pointer.x + 10 } );
+		const at = editor( shop ).art.at;
+		sent.mockResolvedValueOnce( answer( 200, art( at ) ) );
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		const [ , init ] = sent.mock.calls[ 0 ] as [ string, RequestInit ];
 		expect( JSON.parse( String( init.body ) ).at ).toBe( at );

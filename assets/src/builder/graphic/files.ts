@@ -2,10 +2,9 @@
  * The editor's upload and Remove graphic (spec: The editor (A2)): an upload is sent and placed with Fit to deck, said
  * while it is on its way past a moment; Remove graphic takes the graphic off the deck (COH-T-5, D-3104).
  */
-import { getConfig } from '@wordpress/interactivity';
-import { NAME } from '../name';
 import { nav } from '../nav';
-import type { Config, State } from '../shape';
+import { pageConfig } from '../name';
+import type { State } from '../shape';
 import { asked, ours, refusal, sent, type Graphic } from './client';
 import { editing, placed, superseded, taken, taking } from './moves';
 import { again } from './shown';
@@ -385,7 +384,7 @@ function percent( quarters: number ): string {
  */
 function tagged(): string | undefined {
 	// Stryker disable next-line StringLiteral: with no locale, '' and the mutant's sentence, neither of them a tag, both fail `Intl.getCanonicalLocales()` at both tries, so the browser's own locale is used either way.
-	const locale = ( getConfig( NAME ) as Partial< Config > ).locale ?? '';
+	const locale = pageConfig().locale ?? '';
 	const tag = locale.replaceAll( '_', '-' );
 	for ( const tried of [ tag, tag.split( '-' ).slice( 0, 2 ).join( '-' ) ] ) {
 		try {

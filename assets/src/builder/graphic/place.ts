@@ -113,10 +113,19 @@ export function circled( turn: number ): number {
 /**
  * Radians as degrees.
  *
- * @param radians The angle.
+ * @param angle The angle.
  */
-export function degrees( radians: number ): number {
-	return ( radians * 180 ) / Math.PI;
+export function degrees( angle: number ): number {
+	return ( angle * 180 ) / Math.PI;
+}
+
+/**
+ * Degrees as radians: degrees()'s inverse, beside it (FRT-811).
+ *
+ * @param turn The angle, in degrees.
+ */
+export function radians( turn: number ): number {
+	return ( turn * Math.PI ) / 180;
 }
 
 /**

@@ -2,11 +2,10 @@
  * The editor's client of the graphics routes (spec: The editor (A2)): it asks a route with the editor's nonce and reads
  * what the route answers, a placed graphic or a refusal's words. It keeps nothing between asks (COH-T-5, D-3104).
  */
-import { getConfig } from '@wordpress/interactivity';
-import { NAME } from '../name';
+import { pageConfig } from '../name';
 import { inTime } from '../navigate';
 import { signed } from '../route-client';
-import type { Config, State } from '../shape';
+import type { State } from '../shape';
 
 export type Graphic = NonNullable< State[ 'view' ][ 'graphic' ] >;
 
@@ -19,6 +18,12 @@ const NONCE_HEADER = 'X-CBuild-Nonce';
  * How long an upload may send nothing, and get no answer, before it is given up as a lost one (the 1.13.0 audit's F8).
  */
 export const STALL = 30000;
+
+/**
+ * How long the server may take to answer once the upload's last byte has gone: its decode and checks of a large photo,
+ * which the benchmarks hold to 15 s on the lane, with room for a host four times as slow (ROT-F-707).
+ */
+export const DECODE = 60000;
 export type Art = Graphic[ 'art' ];
 
 /**
@@ -113,13 +118,10 @@ export async function asked(
 				body,
 				credentials: 'same-origin',
 				signal,
-				headers: signed(
-					( getConfig( NAME ) as Partial< Config > ).rest,
-					{
-						...headers,
-						[ NONCE_HEADER ]: graphic.nonce,
-					}
-				),
+				headers: signed( pageConfig().rest, {
+					...headers,
+					[ NONCE_HEADER ]: graphic.nonce,
+				} ),
 			} )
 		);
 	} catch {
@@ -145,22 +147,23 @@ export function sent(
 	return new Promise( ( resolve ) => {
 		const request = new XMLHttpRequest();
 		request.open( 'POST', url );
-		const headers = signed(
-			( getConfig( NAME ) as Partial< Config > ).rest,
-			{ [ NONCE_HEADER ]: graphic.nonce }
-		);
+		const headers = signed( pageConfig().rest, {
+			[ NONCE_HEADER ]: graphic.nonce,
+		} );
 		for ( const [ name, value ] of Object.entries( headers ) ) {
 			request.setRequestHeader( name, value );
 		}
 		// An upload that sends nothing for STALL ms is given up as a lost one: the editor says so and is free again
-		// (the 1.13.0 audit's F8). Each share sent waits again, so a large file on a slow line is not cut off.
+		// (the 1.13.0 audit's F8). Each share sent waits again, so a large file on a slow line is not cut off. Once the
+		// last byte has gone, the server's work on it has DECODE ms (ROT-F-707).
 		let stalled: ReturnType< typeof setTimeout > | undefined;
-		const watch = () => {
+		const watch = ( limit: number ) => {
 			clearTimeout( stalled );
-			stalled = setTimeout( () => request.abort(), STALL );
+			stalled = setTimeout( () => request.abort(), limit );
 		};
+		request.upload.onload = () => watch( DECODE );
 		request.upload.onprogress = ( event ) => {
-			watch();
+			watch( STALL );
 			if ( event.lengthComputable ) {
 				gone( event.loaded / Math.max( 1, event.total ) );
 			}
@@ -184,7 +187,7 @@ export function sent(
 		};
 		request.onabort = request.onerror;
 		request.ontimeout = request.onerror;
-		watch();
+		watch( STALL );
 		request.send( body );
 	} );
 }

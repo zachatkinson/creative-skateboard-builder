@@ -235,6 +235,22 @@ describe( 'drag and pinch', () => {
 		expect( editor( shop ).art.at ).toBe( '10000,-20000,215900,0' );
 	} );
 
+	// The 1.14.0 rotation's ROT-F-708: a tap on the deck sent the placement it already had, and in deck-alone mode
+	// asked for the whole view again.
+	it( 'sends nothing for a tap that moves the graphic nowhere, and sends a drag', async () => {
+		const shop = state();
+		sent.mockResolvedValue( answer( 200, art( '0,0,215900,0' ) ) );
+		grab( shop, pointer( 1, 100, 100 ) );
+		drop( shop, pointer( 1, 100, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).not.toHaveBeenCalled();
+		grab( shop, pointer( 1, 100, 100 ) );
+		drag( shop, pointer( 1, 140, 100 ) );
+		drop( shop, pointer( 1, 140, 100 ) );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		expect( sent ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'scales the graphic with the spread of two pointers, its middle kept', () => {
 		const shop = state();
 		grab( shop, pointer( 1, 100, 100 ) );
