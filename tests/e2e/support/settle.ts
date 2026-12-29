@@ -4,7 +4,8 @@ import { WAIT_POLLING } from './expect';
 /**
  * Wait until the stylesheet's own timer for a page whose script never came has run out: its animation named `name`,
  * which ends as the 4 s wait (`$settle`) is up, finished. A fixed 4.5 s stood here (TEST-3, D-3201), which a loaded
- * machine's late first paint could outrun. The shelf's filters and the graphic editor read it alike (ROT-F-705).
+ * machine's late first paint could outrun. Only a run with a fill stays in `getAnimations()` once over: the shelf's
+ * filters' does; the graphic editor's has none, so its test reads the room's heights (ROT-F-705).
  *
  * @param page The page.
  * @param name The animation's name.

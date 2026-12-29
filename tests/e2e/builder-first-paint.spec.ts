@@ -11,14 +11,13 @@ import { without } from './support/html';
 import { build, fixture } from './support/three-d';
 import { clearUploads, deckStep, upload } from './support/graphic-editor';
 import { graphicsRemoved } from './support/uploads';
-import { lifted } from './support/settle';
 import {
 	movedSaid,
 	recordShifts,
 	shiftsOf,
 	shiftTotal,
 } from './support/shifts';
-import { builderReady, expect, test } from './support/test';
+import { builderReady, expect, gotoAsServed, test } from './support/test';
 
 /**
  * In the page: the markup written into a frame the size of the page a cut at a time, through the browser's own parser,
@@ -343,20 +342,27 @@ test.describe( 'The editor with a graphic placed, from the first paint (#403)', 
 		await page.route( /\/build\/builder\/view\.js/, ( route ) =>
 			route.abort()
 		);
-		await page.goto( deckStep(), { waitUntil: 'load' } );
+		await gotoAsServed( page, deckStep(), { waitUntil: 'load' } );
 		const held = page.locator(
 			':is(.cbuild-graphic__controls, .cbuild-graphic__drop)[hidden]'
 		);
 		await expect( held.first() ).toBeAttached();
-		await lifted( page, 'cbuild-unclip' );
-		const heights = await held.evaluateAll( ( all ) =>
-			all.map( ( one ) => one.getBoundingClientRect().height )
-		);
-		expect( heights.length, 'the room held' ).toBeGreaterThan( 0 );
-		expect(
-			[ ...new Set( heights ) ],
-			'no room once the wait is up'
-		).toEqual( [ 0 ] );
+		// The editor's run of cbuild-unclip has no fill, so once over it leaves document.getAnimations() and lifted()
+		// cannot see it finish; the heights are read until the wait ($settle, 4 s) is up.
+		await expect
+			.poll(
+				async () => [
+					...new Set(
+						await held.evaluateAll( ( all ) =>
+							all.map(
+								( one ) => one.getBoundingClientRect().height
+							)
+						)
+					),
+				],
+				{ message: 'no room once the wait is up', timeout: 15_000 }
+			)
+			.toEqual( [ 0 ] );
 	} );
 } );
 
