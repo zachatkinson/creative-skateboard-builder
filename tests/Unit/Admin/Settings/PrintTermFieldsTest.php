@@ -151,15 +151,9 @@ final class PrintTermFieldsTest extends TestCase {
 		}
 	}
 
-	// The 1.14.0 audit's ADM-408: the card's summary and its problems' words are classes of their own; 1.13.0's code
-	// reaches them through PrintTermFields still.
-	public function test_the_summary_and_the_problems_words_are_their_own_and_the_old_names_give_the_same(): void {
-		$terms = array(
-			PrintSettings::DPI_KEY  => '300',
-			PrintSettings::LEAD_KEY => '21',
-		);
-		self::assertSame( PrintSummary::of( $terms ), PrintTermFields::summary( $terms ) );
-		self::assertSame( PrintProblemWords::of( PrintSettings::BLEED_KEY . PrintSettings::INVALID ), PrintTermFields::problem( PrintSettings::BLEED_KEY . PrintSettings::INVALID ) );
+	// The 1.14.0 audit's ADM-408: the card's summary and its problems' words are classes of their own. 1.13.0's code
+	// reached them through PrintTermFields, whose two copies 1.15.0 removes, as 1.14.0's code reaches them no more.
+	public function test_the_summary_and_the_problems_words_are_their_own(): void {
 		$code = \CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode::code( 'src/Admin/Settings/PrintTermFields.php' );
 		self::assertStringNotContainsString( '_n(', $code );
 		self::assertStringNotContainsString( 'Choose one from the list.', $code );

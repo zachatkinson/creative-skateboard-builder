@@ -17,26 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * A request begun on the previous release holds its `BuildLink`, loaded before the files were replaced, with no
- * `boardFor`, `choose`, `cart`, `alone` or `fit`, while this release's files read it (the update's straddle, D-3807). Each is read
- * here, as none on that link: the question asked as for a link that says nothing, no Choose a different deck, and no
- * graphic put back from the cart, no deck-alone mode, and no width help asked.
+ * `choose`, `cart`, `alone` or `fit`, while this release's files read it (the update's straddle, D-3807). Each is read
+ * here, as none on that link: no Choose a different deck, no graphic put back from the cart, no deck-alone mode, and
+ * no width help asked. `boardFor()`, which only 1.13.0's code asked (#420, D-4124), goes in 1.15.0.
  *
  * @since 1.13.0
  */
 final class LinkAdded {
-
-	/**
-	 * Who the board is for, as the link says it (#380, D-3803), or empty. From 1.14.0 no link says it and nothing of
-	 * this release's asks (#420, D-4124); 1.13.0's code asks it in the request that replaces the files (D-208). It goes
-	 * in 1.15.0 if 1.14.0's code no longer reaches it.
-	 *
-	 * @since 1.13.0
-	 *
-	 * @param object $link The build's link, of this release or the previous one.
-	 */
-	public static function boardFor( object $link ): string {
-		return Cast::str( get_object_vars( $link )['boardFor'] ?? null );
-	}
 
 	/**
 	 * The deck the link asks the cards in place of (#375, D-3804), or 0.

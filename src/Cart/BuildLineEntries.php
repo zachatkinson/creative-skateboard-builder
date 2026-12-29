@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * What KitLineData adds to a kit's line (D-157, D-1217): its assembly and Edit build, placed for each cart that prints
  * them, from the build and kit the line holds, read once by its caller (the 1.14.0 whole read's SRV-63). From 1.9.0 to
- * 1.13.0, `KitLineEntries::of()`, which reads them and asks here now (D-1351).
+ * 1.13.0, `KitLineEntries::of()`, which read them and asked here in 1.14.0 and goes in 1.15.0 (D-1351, D-3686).
  *
  * @since 1.14.0
  */

@@ -60,7 +60,7 @@ final class RouteWiring {
 			// Shoppers' graphics (1.9.0): each service built when a request asks for it.
 			GraphicRoute::class          => static fn( Container $c ): object => new GraphicRoute( $c->lazy( GraphicUploads::class ), $c->lazy( OwnGraphics::class ), $c->lazy( RateLimit::class ), $c->lazy( GraphicTerms::class ), $c->lazy( SentFiles::class ), $c->lazy( Logger::class ) ),
 			PlacementRoute::class        => static fn( Container $c ): object => new PlacementRoute( $c->lazy( ArtPlacing::class ), $c->lazy( RateLimit::class ), $c->lazy( PlacementRate::class ), $c->lazy( Logger::class ) ),
-			CatalogueCheckAbility::class => static fn( Container $c ): object => new CatalogueCheckAbility( $c->lazy( CatalogueCheck::class ) ),
+			CatalogueCheckAbility::class => static fn( Container $c ): object => new CatalogueCheckAbility( $c->lazy( CatalogueCheck::class ), $c->lazy( Logger::class ) ),
 			CheckBuildAbility::class     => self::build( CheckBuildAbility::class ),
 			PriceBuildAbility::class     => self::build( PriceBuildAbility::class ),
 		);

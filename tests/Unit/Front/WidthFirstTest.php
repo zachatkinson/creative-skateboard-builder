@@ -11,11 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SizeGuide;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
-use CreativeBranding\SkateboardBuilder\Front\BoardFor;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ForQuestion;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ShelfView;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthAsked;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthQuestion;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Answers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ShelvedKit;
@@ -123,19 +120,5 @@ final class WidthFirstTest extends TestCase {
 		self::assertTrue( WidthQuestion::question( $shelf, 1, SizeGuide::plugins(), '', '', true )[0]['guide']['open'], '1.13.0\'s caller, asking it open' );
 		self::assertFalse( WidthQuestion::question( $shelf, 1, SizeGuide::plugins() )[0]['guide']['open'] );
 		self::assertFalse( ShelfView::shelf( $shelf, SlotKey::DECK, array(), 1, SizeGuide::plugins() )['width']['guide']['open'] );
-	}
-
-	// What 1.13.0's code reaches in the request that replaces the files (D-208) answers as for a link that says nothing.
-	public function test_what_the_previous_release_reaches_asks_nothing_and_says_nothing(): void {
-		$link = BuildLink::read( array( '_for' => 'gift' ) );
-		self::assertFalse( ForQuestion::asks( SlotKey::DECK, $link, false ) );
-		self::assertFalse( ForQuestion::question( true )['shown'] );
-		self::assertSame( array(), ForQuestion::carried( $link ) );
-		self::assertFalse( ForQuestion::said( $link, static fn(): string => self::BASE )['shown'] );
-		$shelf = array( 'width' => array( 'legend' => 'What width do you ride?' ) );
-		self::assertSame( $shelf, WidthAsked::onto( $shelf, 'gift' ) );
-		// An order placed on 1.13.0 still says its answer, for the export (D-3958).
-		self::assertSame( 'gift', BoardFor::kept( 'gift' ) );
-		self::assertSame( '', BoardFor::kept( 'skip' ) );
 	}
 }

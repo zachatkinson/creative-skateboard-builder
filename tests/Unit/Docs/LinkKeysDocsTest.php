@@ -56,7 +56,7 @@ final class LinkKeysDocsTest extends TestCase {
 				array_push( $keys, ...$found[1] );
 			}
 		}
-		self::assertContains( '_for', $keys, 'the keys are read' );
+		self::assertContains( '_alone', $keys, 'the keys are read' );
 		return array_values( array_unique( $keys ) );
 	}
 }

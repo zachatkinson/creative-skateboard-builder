@@ -199,7 +199,7 @@ final class OneOwnerTest extends TestCase {
 		// Every folder read: PartSettings, and 1.7.0's Support readers, which keep D-2584's notes, by name, so a new reader
 		// anywhere fails.
 		self::assertSame(
-			array( 'Support/LayerMeta.php', 'Support/NotOffered.php', 'Support/PartRank.php', 'Support/PartSettings.php' ),
+			array( 'Support/NotOffered.php', 'Support/PartSettings.php' ),
 			self::writers( array(), '/get_meta\\( Options::META_(?:LAYER|NOT_OFFERED|RANK)\\b/' ),
 			'COH-11: Support\\PartSettings, which the panel and the adapters ask, and the domain reads its values'
 		);

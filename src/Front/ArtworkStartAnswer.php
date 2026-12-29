@@ -28,20 +28,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArtworkStartAnswer {
 
 	/**
-	 * A simple deck's form is left out, its stock line kept.
-	 *
-	 * @since 1.13.0
-	 */
-	public const string SIMPLE = DeckPageForm::Simple->value;
-
-	/**
-	 * A variable deck's form keeps its choices and loses its button.
-	 *
-	 * @since 1.13.0
-	 */
-	public const string VARIABLE = DeckPageForm::Variable->value;
-
-	/**
 	 * What the deck's page does with WooCommerce's form.
 	 *
 	 * @since 1.13.0

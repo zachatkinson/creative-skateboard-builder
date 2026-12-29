@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Cart\CartHooks;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\StepField;
 use CreativeBranding\SkateboardBuilder\Service\BuildRequestKeys;
-use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Support\DeckAloneKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
@@ -49,7 +48,7 @@ final class ConfirmationNamesTest extends TestCase {
 			self::assertStringContainsString( "'" . CartHooks::REQUEST . '[' . $key . "]' === name", $cart );
 		}
 		// From 1.14.0 no longer who the board is for (#420, D-4124).
-		self::assertStringNotContainsString( "'" . CartHooks::REQUEST . '[' . BoardForKeys::REQUEST . "]' === name", $cart );
+		self::assertStringNotContainsString( "'" . CartHooks::REQUEST . "[for]' === name", $cart );
 		self::assertSame( 2, preg_match_all( "/'cbuild\\[(\\w+)\\]' === name/", $cart ), 'no other name under cbuild is compared' );
 	}
 
