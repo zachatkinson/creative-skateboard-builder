@@ -12,8 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Front\PageUncached;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\PreserveGlobalState;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,9 +22,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( PageUncached::class )]
 final class PageUncachedTest extends TestCase {
 
-	// In a process of its own: the constant, once defined, stays for the run.
-	#[RunInSeparateProcess]
-	#[PreserveGlobalState( false )]
+	// The one unit test that defines the constant: no other unit test reads it. Not in a process of its own, whose
+	// coverage, sent back to Infection's run, took more memory than the run is given.
 	public function test_the_constant_is_defined_true_and_a_second_call_is_harmless(): void {
 		self::assertFalse( defined( 'DONOTCACHEPAGE' ) );
 		PageUncached::now();
