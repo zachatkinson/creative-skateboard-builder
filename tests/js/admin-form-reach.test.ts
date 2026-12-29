@@ -105,6 +105,8 @@ describe( 'reaching a field an address names', () => {
 	it( 'opens the group the field is folded into', async () => {
 		const found = await reach( named( 'cbuild-spec-not-offered' ) );
 		expect( document.querySelector( 'details' )!.open ).toBe( true );
+		// TJS-27: the field DataForm drew for it, not any control.
+		expect( found?.id ).toBe( 'dataform-3' );
 		expect( found?.ownerDocument.activeElement ).toBe( found );
 	} );
 
@@ -137,8 +139,9 @@ describe( 'reaching a field an address names', () => {
 		const inner = document.querySelector( 'details' )!;
 		inner.replaceWith( outer );
 		outer.append( inner );
-		await reach( named( 'cbuild-spec-not-offered' ) );
+		const found = await reach( named( 'cbuild-spec-not-offered' ) );
 		expect( [ outer.open, inner.open ] ).toEqual( [ true, true ] );
+		expect( found?.id ).toBe( 'dataform-3' );
 	} );
 
 	it( "opens a card by its toggle's words, read without the space around them", async () => {

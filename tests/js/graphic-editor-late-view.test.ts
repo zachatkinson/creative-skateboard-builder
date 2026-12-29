@@ -22,9 +22,12 @@ resetEditor();
 /**
  * The view asked again, as the navigator was handed it.
  */
-function asked(): Move {
+function asked(): Move & Required< Pick< Move, 'kept' > > {
 	expect( navigator.go ).toHaveBeenCalledTimes( 1 );
-	return navigator.go.mock.calls[ 0 ]?.[ 0 ] as Move;
+	const move = navigator.go.mock.calls[ 0 ]?.[ 0 ] as Move;
+	// TJS-14: a view asked with no `kept` would make each case below a no-op that passes.
+	expect( move.kept ).toBeTypeOf( 'function' );
+	return move as Move & Required< Pick< Move, 'kept' > >;
 }
 
 /**
@@ -68,11 +71,11 @@ describe( 'the view asked again', () => {
 		editor( shop ).said = 'before';
 		again( shop );
 		const same = answered();
-		asked().kept?.( same );
+		asked().kept( same );
 		expect( editor( { view: same } as State ).said ).toBe( 'the server’s' );
 		editor( shop ).said = 'refused';
 		const late = answered();
-		asked().kept?.( late );
+		asked().kept( late );
 		expect( editor( { view: late } as State ).said ).toBe( 'refused' );
 	} );
 
@@ -80,7 +83,7 @@ describe( 'the view asked again', () => {
 		const shop = state();
 		again( shop );
 		const same = answered();
-		asked().kept?.( same );
+		asked().kept( same );
 		expect( editor( { view: same } as State ).art.at ).toBe(
 			'5,5,100000,0'
 		);
@@ -90,7 +93,7 @@ describe( 'the view asked again', () => {
 		placed.styles.deck = 'inner';
 		editor( shop ).art = placed;
 		const late = answered();
-		asked().kept?.( late );
+		asked().kept( late );
 		const kept = editor( { view: late } as State ).art;
 		expect( kept ).toEqual( placed );
 		expect( kept, 'a copy, not the store’s own' ).not.toBe( placed );
@@ -109,7 +112,7 @@ describe( 'the view asked again', () => {
 		graphic.chosen = 'deck.png';
 		graphic.thumb = 'blob:deck';
 		const idle = answered();
-		asked().kept?.( idle );
+		asked().kept( idle );
 		expect( editor( { view: idle } as State ) ).toMatchObject( {
 			sending: '',
 			progress: 0,
@@ -118,7 +121,7 @@ describe( 'the view asked again', () => {
 		} );
 		shop.graphicSending = true;
 		const busy = answered();
-		asked().kept?.( busy );
+		asked().kept( busy );
 		expect( editor( { view: busy } as State ) ).toMatchObject( {
 			sending: 'Uploading your image.',
 			progress: 50,
@@ -132,17 +135,17 @@ describe( 'the view asked again', () => {
 		again( shop );
 		editor( shop ).said = 'refused';
 		const hidden = answered( false );
-		asked().kept?.( hidden );
+		asked().kept( hidden );
 		expect( editor( { view: hidden } as State ).said ).toBe(
 			'the server’s'
 		);
 		const none = answered();
 		delete ( none as { graphic?: unknown } ).graphic;
-		asked().kept?.( none );
+		asked().kept( none );
 		expect( none ).not.toHaveProperty( 'graphic' );
 		delete ( shop.view as { graphic?: unknown } ).graphic;
 		const after = answered();
-		asked().kept?.( after );
+		asked().kept( after );
 		expect( editor( { view: after } as State ).said ).toBe(
 			'the server’s'
 		);

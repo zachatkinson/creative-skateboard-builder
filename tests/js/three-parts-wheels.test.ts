@@ -284,10 +284,13 @@ describe( 'wheels of a pack', () => {
 		);
 		// One face for the four: one outer shape, one photo, one rest and one tread between them.
 		const [ first, last ] = [ four[ 0 ]!, four[ 3 ]! ].map( meshes );
-		expect( last![ 0 ]!.geometry ).toBe( first![ 0 ]!.geometry );
-		expect( last![ 0 ]!.material ).toBe( first![ 0 ]!.material );
-		expect( last![ 1 ]!.geometry ).toBe( first![ 1 ]!.geometry );
-		expect( last![ 1 ]!.material ).toBe( first![ 1 ]!.material );
+		// TJS-27: its meshes counted, each shared.
+		expect( first ).toHaveLength( 2 );
+		expect( last ).toHaveLength( 2 );
+		last!.forEach( ( piece, at ) => {
+			expect( piece.geometry ).toBe( first![ at ]!.geometry );
+			expect( piece.material ).toBe( first![ at ]!.material );
+		} );
 		delete made.wheels!.faces;
 		expect( wheels( made, { load } )?.children ?? [] ).toHaveLength( 4 );
 	} );

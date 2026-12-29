@@ -160,6 +160,8 @@ describe( 'See it at real size', () => {
 		expect( () => needs().failed() ).not.toThrow();
 		expect( state.status ).toBe( '' );
 		expect( state.ar.failed ).toBe( true );
+		// TJS-27: and moves nothing: the focus stays where it was.
+		expect( button.ownerDocument.activeElement ).toBe( button );
 	} );
 
 	// The milestone 16 review, A10: once failed, a part's change showed the button beside "can't be shown".

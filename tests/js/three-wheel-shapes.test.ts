@@ -153,6 +153,7 @@ describe( 'a bearing', () => {
 			[ rim, front ],
 			[ outer, front ],
 		];
+		expect( races ).toHaveLength( expected.length );
 		races.forEach( ( [ r, y ], at ) => {
 			expect( r ).toBeCloseTo( expected[ at ]![ 0 ]!, 9 );
 			expect( y ).toBeCloseTo( expected[ at ]![ 1 ]!, 9 );

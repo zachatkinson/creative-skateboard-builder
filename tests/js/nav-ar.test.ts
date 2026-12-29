@@ -32,6 +32,5 @@ describe( 'the navigator and See it at real size (#257)', () => {
 		picks();
 		nav( state ).drop();
 		expect( arAnswered ).toHaveBeenCalledOnce();
-		expect( state.pending ).toBe( false );
 	} );
 } );

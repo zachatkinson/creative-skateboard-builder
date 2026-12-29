@@ -77,6 +77,44 @@ describe( 'any answer from the graphics routes', () => {
 	);
 
 	/**
+	 * What the editor may say after an answer (D-4078, TJS-13): the view's own words, none, or the body's message
+	 * where its code is the plugin's (`cbuild_`). Another's message, as WordPress's, never.
+	 *
+	 * @param said What the editor says.
+	 * @param own  The view's own words, read before the answer.
+	 * @param text The answer's body.
+	 */
+	function sayable( said: string, own: string[], text: string ): boolean {
+		let read: unknown = null;
+		try {
+			read = JSON.parse( text );
+		} catch {
+			read = null;
+		}
+		const given = ( read ?? {} ) as { code?: unknown; message?: unknown };
+		const plugins =
+			'string' === typeof given.code &&
+			given.code.startsWith( 'cbuild_' ) &&
+			'string' === typeof given.message;
+		return (
+			'' === said ||
+			own.includes( said ) ||
+			( plugins && said === given.message )
+		);
+	}
+
+	/**
+	 * The view's own words, each string it holds.
+	 *
+	 * @param of The state.
+	 */
+	function ownWords( of: State ): string[] {
+		return Object.values( editor( of ) ).filter(
+			( value ): value is string => 'string' === typeof value
+		);
+	}
+
+	/**
 	 * Whether the editor's graphic is one it can draw: the fields a move and the picture read, of their types.
 	 *
 	 * @param of The state.
@@ -103,8 +141,11 @@ describe( 'any answer from the graphics routes', () => {
 				sent.mockResolvedValue(
 					new Response( text, { status: code } )
 				);
+				const own = ownWords( shop );
 				await frame( shop, 'fit' );
-				expect( typeof editor( shop ).said ).toBe( 'string' );
+				expect( sayable( editor( shop ).said, own, text ) ).toBe(
+					true
+				);
 				expect( drawable( shop ) ).toBe( true );
 			} )
 		);
@@ -128,8 +169,11 @@ describe( 'any answer from the graphics routes', () => {
 					'files',
 					{ value: [ new File( [ 'x' ], 'a.png' ) ] }
 				);
+				const own = ownWords( shop );
 				await upload( shop, sentForm );
-				expect( typeof editor( shop ).said ).toBe( 'string' );
+				expect( sayable( editor( shop ).said, own, text ) ).toBe(
+					true
+				);
 				expect( typeof editor( shop ).art.token ).toBe( 'string' );
 				// A refusal leaves the token as it was.
 				expect(
@@ -289,8 +333,11 @@ describe( 'any answer from the graphics routes', () => {
 				sent.mockResolvedValue(
 					new Response( text, { status: code } )
 				);
+				const own = ownWords( shop );
 				await remove( shop );
-				expect( typeof editor( shop ).said ).toBe( 'string' );
+				expect( sayable( editor( shop ).said, own, text ) ).toBe(
+					true
+				);
 				expect( editor( shop ).art.shown ).toBe( code >= 300 );
 			} )
 		);

@@ -18,6 +18,7 @@ import {
 	sent,
 	state,
 	upload,
+	refused,
 } from './support/graphic-editor';
 
 resetEditor();
@@ -148,12 +149,7 @@ describe( 'the upload', () => {
 		send.scrollIntoView = brought;
 		outside.scrollIntoView = brought;
 		send.focus();
-		sent.mockResolvedValueOnce(
-			answer( 413, {
-				code: 'cbuild_graphic_type',
-				message: 'That file is too large.',
-			} )
-		);
+		sent.mockResolvedValueOnce( refused( 413, 'That file is too large.' ) );
 		await upload( shop, sentForm );
 		expect(
 			brought,
@@ -163,12 +159,7 @@ describe( 'the upload', () => {
 		expect( brought ).toHaveBeenCalledTimes( 1 );
 		expect( brought ).toHaveBeenCalledWith( { block: 'nearest' } );
 		outside.focus();
-		sent.mockResolvedValueOnce(
-			answer( 413, {
-				code: 'cbuild_graphic_type',
-				message: 'That file is too large.',
-			} )
-		);
+		sent.mockResolvedValueOnce( refused( 413, 'That file is too large.' ) );
 		await upload( shop, sentForm );
 		draw();
 		expect( brought, 'focus outside the form' ).toHaveBeenCalledTimes( 1 );
@@ -204,12 +195,7 @@ describe( 'the upload', () => {
 		expect( editor( shop ).sending ).toBe( '' );
 		expect( sent ).toHaveBeenCalledTimes( 2 );
 		// A quick one says nothing, and a refused one is no longer busy.
-		sent.mockResolvedValueOnce(
-			answer( 413, {
-				code: 'cbuild_graphic_type',
-				message: 'Too large.',
-			} )
-		);
+		sent.mockResolvedValueOnce( refused( 413, 'Too large.' ) );
 		await upload( shop, sentForm );
 		await vi.advanceTimersByTimeAsync( BUSY );
 		expect( editor( shop ).sending ).toBe( '' );
@@ -280,31 +266,21 @@ describe( 'the upload', () => {
 		sent.mockReturnValueOnce(
 			new Promise< Response >( ( done ) => ( answered = done ) )
 		);
-		const refused = upload(
+		const uploading = upload(
 			shop,
 			form( new File( [ 'gif' ], 'deck.gif' ) )
 		);
 		await vi.advanceTimersByTimeAsync( BUSY + 1 );
 		expect( shop.graphicSaid ).toBe( UPLOADING );
-		answered(
-			answer( 415, {
-				code: 'cbuild_graphic_type',
-				message: 'Not a JPEG or PNG.',
-			} )
-		);
-		await refused;
+		answered( refused( 415, 'Not a JPEG or PNG.' ) );
+		await uploading;
 		expect( shop.graphicSaid, "the refusal is the alert's" ).toBe( '' );
 		sent.mockReturnValueOnce(
 			new Promise< Response >( ( done ) => ( answered = done ) )
 		);
 		const next = upload( shop, form( new File( [ 'png' ], 'deck.png' ) ) );
 		shop.graphicSaid = 'said since';
-		answered(
-			answer( 415, {
-				code: 'cbuild_graphic_type',
-				message: 'Not a JPEG or PNG.',
-			} )
-		);
+		answered( refused( 415, 'Not a JPEG or PNG.' ) );
 		await next;
 		expect( shop.graphicSaid, 'words said since are left' ).toBe(
 			'said since'
@@ -326,9 +302,7 @@ describe( 'the upload', () => {
 						BUSY
 					);
 				} )
-		).mockResolvedValueOnce(
-			answer( 422, { code: 'cbuild_graphic_type', message: 'Not kept.' } )
-		);
+		).mockResolvedValueOnce( refused( 422, 'Not kept.' ) );
 		const sending = upload(
 			shop,
 			form( new File( [ 'png' ], 'deck.png' ) )
@@ -352,12 +326,7 @@ describe( 'the upload', () => {
 		expect( editor( shop ).said, 'while the file is on its way' ).toBe(
 			''
 		);
-		answered(
-			answer( 413, {
-				code: 'cbuild_graphic_type',
-				message: 'Still too large.',
-			} )
-		);
+		answered( refused( 413, 'Still too large.' ) );
 		await first;
 		expect( editor( shop ).said ).toBe( 'Still too large.' );
 	} );
@@ -406,10 +375,7 @@ describe( 'the upload', () => {
 		sent.mockResolvedValueOnce(
 			answer( 201, { token: 'b'.repeat( 32 ) } )
 		).mockResolvedValueOnce(
-			answer( 403, {
-				code: 'cbuild_graphic_type',
-				message: 'This page has been open too long.',
-			} )
+			refused( 403, 'This page has been open too long.' )
 		);
 		await upload( state( false ), sentForm );
 		draw();

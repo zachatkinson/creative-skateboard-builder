@@ -91,7 +91,7 @@ describe( 'play', () => {
 	} );
 
 	it( 'ends a trick that is playing, or waiting, when the stage closes', async () => {
-		const { shown, reduce } = open();
+		const { shown } = open();
 		shown.show( scene(), false );
 		frame();
 		const one = shown.play( trick().trick );
@@ -110,9 +110,10 @@ describe( 'play', () => {
 		frame();
 		vi.advanceTimersByTime( 20 );
 		frame();
-		reduce( true );
 		fresh.reduce( true );
-		await first;
+		// TJS-27: the trick that played its 10 ms through says so, and the one waiting is ended by the calm; the closed
+		// stage's own `reduce` had stood here too, changing nothing.
+		await expect( first ).resolves.toBe( true );
 		await expect( later ).resolves.toBe( false );
 	} );
 
