@@ -51,4 +51,16 @@ final class KitPlace {
 	public static function named( string $name, array $item, ?array $items = null ): string {
 		return BuildCountWords::named( $name, ...self::of( $item, $items ) );
 	}
+
+	/**
+	 * What the carts show of a line, from what the build's line says it is, each kit's line with its place among its
+	 * kit's builds. `ClassicLines` and `CartLineExtension` each built it (the 1.14.0 whole read's SRV-64).
+	 *
+	 * @since 1.14.0
+	 *
+	 * @param BuildLine $line What a line is of a build.
+	 */
+	public static function shown( BuildLine $line ): LineShown {
+		return new LineShown( $line->told( ... ), static fn( array $item ): array => self::of( $item ) );
+	}
 }

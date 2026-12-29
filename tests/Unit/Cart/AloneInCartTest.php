@@ -9,6 +9,9 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Cart;
 
+use CreativeBranding\SkateboardBuilder\Cart\AloneInCart;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
@@ -29,5 +32,14 @@ final class AloneInCartTest extends TestCase {
 		self::assertStringNotContainsString( 'AloneInCart', SourceCode::code( 'src/Front/BuilderExtras.php' ) );
 		self::assertStringContainsString( '->withAlone( Cart\\AloneInCart::of( ... ) )', SourceCode::code( 'src/Wiring/Additions.php' ) );
 		self::assertStringNotContainsString( "function_exists( 'WC' )", SourceCode::code( 'src/Support/ShopCart.php' ) );
+	}
+
+	// SRV-65: the deck-alone hook decided itself whether the add says the takeover.
+	public function test_an_add_that_took_lines_over_says_so_unless_it_is_a_deck_bought_alone_again(): void {
+		$line = new GraphicLine( 'tok', 1, 2, new Placement( 0, 0, 1000, 0 ), 300, 1000, 1000 );
+		self::assertTrue( AloneInCart::told( array( 'a' ), null ) );
+		self::assertFalse( AloneInCart::told( array( 'a' ), $line ) );
+		self::assertFalse( AloneInCart::told( array(), null ) );
+		self::assertStringNotContainsString( 'array() !== $over', SourceCode::code( 'src/Cart/DeckAloneHooks.php' ) );
 	}
 }

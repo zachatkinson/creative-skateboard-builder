@@ -13,8 +13,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\Kit;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Rule\Finding;
 use CreativeBranding\SkateboardBuilder\Front\BuilderAddress;
-use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\KitAddress;
 use CreativeBranding\SkateboardBuilder\Service\Build;
 use CreativeBranding\SkateboardBuilder\Words\WarningWords;
 
@@ -77,8 +75,7 @@ final class KitLineFits {
 		if ( ! WarningWords::asksRisers( $finding, $kit->slots ) ) {
 			return '';
 		}
-		$query = ( new BuildLink( $build->picks, null, SlotKey::RISERS, $build->assembly, replace: $build->id, cart: true ) )->query( $kit->slots );
-		$url   = add_query_arg( array( BuildLink::PARAM => urlencode_deep( $query ) ), KitAddress::of( $address, $build->kit, $kit ) );
+		$url = CartBuildAddress::at( $build, $kit, $address, SlotKey::RISERS );
 		/* translators: %s: the build's name in the cart, such as "Complete skateboard (1 of 2)". */
 		$label = sprintf( __( 'Choose risers: %s', 'creative-skateboard-builder' ), $name );
 		return '<a href="' . esc_url( $url ) . '" aria-label="' . esc_attr( $label ) . '">' . esc_html( WarningWords::chooseRisers() ) . '</a>';
