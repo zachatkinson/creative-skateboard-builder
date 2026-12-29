@@ -807,7 +807,8 @@ fi
 
 # 41. The shopper's scripts and styles reaching outside the builder's root (docs/AUDIT.md: what is never done, and the
 # exceptions; the 1.8.0 audit's JS-3, D-2017). Under assets/src/builder and assets/src/cart, a script that names the
-# page's root, the body or an ancestor (`documentElement`, `document.body`, `parentElement`), or a stylesheet's rule
+# page's root, the body, the head or an ancestor (`documentElement`, `document.body` or `.head`, an element's
+# `ownerDocument.body.` or `.head.` reached into, `parentElement`; ROT-F-506), or a stylesheet's rule
 # on `:root`, `html` or `body`, is in a file tools/outside-root-allowed.txt lists with its decision. On the plugin's own
 # tree, not another the self-tests point the gates at, an entry whose file is gone or reaches outside no more fails too,
 # so the list stays the code's.
@@ -819,7 +820,7 @@ if gate 41; then
 	done
 	hits=""
 	if [ "${#front[@]}" -gt 0 ]; then
-		hits="$(grep -rnE 'documentElement|document\.body|parentElement' "${front[@]}" --include='*.ts' --include='*.tsx' 2> /dev/null | grep -vE "$ts_comment" || true)"
+		hits="$(grep -rnE 'documentElement|document\.body|document\.head|Document\.body\.|Document\.head\.|parentElement' "${front[@]}" --include='*.ts' --include='*.tsx' 2> /dev/null | grep -vE "$ts_comment" || true)"
 		hits+=$'\n'"$(grep -rnE '^\s*(:root|html|body)([][[:space:].:#{,>~+]|$)' "${front[@]}" --include='*.scss' --include='*.css' 2> /dev/null || true)"
 	fi
 	unlisted=""

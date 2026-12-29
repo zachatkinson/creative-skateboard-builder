@@ -21,7 +21,7 @@ import { browser } from '../../assets/src/builder/forms';
 import { NAME } from '../../assets/src/builder/name';
 import { SETTLE } from '../../assets/src/builder/say';
 import { reset } from '../../assets/src/builder/reset';
-import { LIMIT, WAIT } from '../../assets/src/builder/navigate';
+import { LIMIT, SLOW, WAIT } from '../../assets/src/builder/navigate';
 
 describe( 'adding to the cart', () => {
 	function review(): { root: HTMLElement; sheet: HTMLFormElement } {
@@ -252,6 +252,42 @@ describe( 'adding to the cart', () => {
 		expect( state.added ).toBe( true );
 	} );
 
+	// The 1.14.0 rotation's ROT-F-503: the builder went pending at the press, muting the total on every quick add.
+	it( 'shows the add on its way once the shopper has waited SLOW ms for it, and not at all for a quick one', async () => {
+		review();
+		let respond: ( response: Response ) => void = () => undefined;
+		vi.stubGlobal( 'fetch', ( input: string ) =>
+			input === CART
+				? Promise.resolve(
+						new Response( '{}', { headers: { Nonce: 'n' } } )
+					)
+				: new Promise< Response >( ( resolve ) => {
+						respond = resolve;
+					} )
+		);
+		const adding = actions.add(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		await vi.advanceTimersByTimeAsync( SLOW - 1 );
+		expect( state.pending ).toBe( false );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( state.pending ).toBe( true );
+		respond( new Response( '{}', { status: 201 } ) );
+		await adding;
+		expect( state.pending ).toBe( false );
+		// A quick add, answered at once: never pending.
+		cart( 201 );
+		const seen: boolean[] = [];
+		const quick = actions.add(
+			new SubmitEvent( 'submit', { cancelable: true } )
+		);
+		seen.push( state.pending );
+		await quick;
+		await vi.advanceTimersByTimeAsync( SLOW );
+		seen.push( state.pending );
+		expect( seen ).toEqual( [ false, false ] );
+	} );
+
 	// A page cached before its words were in the config gives up as quietly as it can: nothing said.
 	it( 'says nothing on giving up an add where the page has no late words', async () => {
 		review();
@@ -304,17 +340,6 @@ describe( 'adding to the cart', () => {
 		vi.advanceTimersByTime( WAIT );
 		await settle();
 		expect( state.added ).toBe( false );
-	} );
-
-	it( 'shows the add on its way while it is', async () => {
-		review();
-		cart( 201 );
-		const adding = actions.add(
-			new SubmitEvent( 'submit', { cancelable: true } )
-		);
-		expect( state.pending ).toBe( true );
-		await adding;
-		expect( state.pending ).toBe( false );
 	} );
 
 	it( "sends the form to WooCommerce's own handler, asking nothing, where the page names no Store API cart", async () => {

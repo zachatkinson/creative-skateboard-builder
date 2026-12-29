@@ -15,6 +15,14 @@ let opened: typeof import( './ar-open' ) | null = null;
 let drawnView: State[ 'view' ] | null = null;
 
 /**
+ * Forget AR's opening and the view the 3D view last drew: for a test, which gives each its own page (FRT-609, D-2023).
+ */
+export function forgetAr(): void {
+	opened = null;
+	drawnView = null;
+}
+
+/**
  * AR's state at rest: no model made, nothing failed or refused, and no link, code or line shown.
  */
 export function arAtRest(): State[ 'ar' ] {

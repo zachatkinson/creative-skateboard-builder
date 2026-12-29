@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+	DECODE,
 	STALL,
 	asked,
 	sent,
@@ -118,7 +119,10 @@ describe( 'a request of a graphics route', () => {
 		vi.useFakeTimers();
 		const made: Stalled[] = [];
 		class Stalled {
-			upload: { onprogress?: ( event: ProgressEvent ) => void } = {};
+			upload: {
+				onprogress?: ( event: ProgressEvent ) => void;
+				onload?: () => void;
+			} = {};
 			onerror?: () => void;
 			onabort?: () => void;
 			ontimeout?: () => void;
@@ -183,6 +187,18 @@ describe( 'a request of a graphics route', () => {
 		answered.onload?.();
 		await vi.advanceTimersByTimeAsync( STALL );
 		expect( answered.aborted ).toBe( 0 );
+		// The 1.14.0 rotation's ROT-F-707: once the last byte has gone, the server's decode has DECODE ms, not STALL.
+		answer = undefined;
+		void sent( graphic, '/graphics', new FormData(), () => {} ).then(
+			( read ) => ( answer = read )
+		);
+		const decoding = made[ 4 ] as Stalled;
+		decoding.upload.onload?.();
+		await vi.advanceTimersByTimeAsync( DECODE - 1 );
+		expect( decoding.aborted, 'the server still at work' ).toBe( 0 );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( decoding.aborted ).toBe( 1 );
+		expect( answer ).toBeNull();
 		vi.useRealTimers();
 	} );
 } );

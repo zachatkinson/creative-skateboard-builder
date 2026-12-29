@@ -43,3 +43,30 @@ export function estimateOf(): HTMLElement | null {
 		root?.querySelector< HTMLElement >( '.cbuild-bar__estimate' ) ?? null
 	);
 }
+
+/**
+ * The builder's bar, where it has one (FRT-608).
+ *
+ * @param within The builder's element.
+ */
+export function barOf( within: ParentNode ): HTMLElement | null {
+	return within.querySelector< HTMLElement >( '.cbuild-bar' );
+}
+
+/**
+ * The builder's stage, where it has one (FRT-608).
+ *
+ * @param within The builder's element.
+ */
+export function stageOf( within: ParentNode ): HTMLElement | null {
+	return within.querySelector< HTMLElement >( '.cbuild__stage' );
+}
+
+/**
+ * The builder's panel, where it has one (FRT-608).
+ *
+ * @param within The builder's element.
+ */
+export function panelOf( within: ParentNode ): HTMLElement | null {
+	return within.querySelector< HTMLElement >( '.cbuild__body' );
+}

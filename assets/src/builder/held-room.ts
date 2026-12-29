@@ -34,6 +34,7 @@ import { estimateOf, root } from './root';
 import type { StepCard } from '../types/state';
 import type { Shown } from './shape';
 import { cards } from './step-cards';
+import { LEFT } from './pick-mark';
 
 /** The estimate's own height, without the room kept, as the last view drawn has it, in px; none until one is read. */
 // Stryker disable next-line StringLiteral: any word but a length is a value the browser, as jsdom, refuses, so the
@@ -68,7 +69,7 @@ function offered( view: Shown ): boolean {
 export function reserve( view: Shown, value: string ): void {
 	// A deck is never swapped (#135, D-394).
 	const swapped = 'deck' !== view.step.slot;
-	const changed = '0' !== value && true !== view.step.compact;
+	const changed = LEFT !== value && true !== view.step.compact;
 	const upload = ! swapped && offered( view );
 	for ( const card of cards( view ) ) {
 		card.swapsHeld = swapped && card.value === value;
@@ -116,7 +117,7 @@ function holdEditor( view: Shown, deck: boolean ): void {
  */
 function holdStage( view: Shown, value: string ): void {
 	const picture = view.picture;
-	if ( false === picture?.captioned && '0' !== value ) {
+	if ( false === picture?.captioned && LEFT !== value ) {
 		picture.held = true;
 	}
 }

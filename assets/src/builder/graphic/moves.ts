@@ -144,10 +144,23 @@ export function later( state: State ): void {
 	moves++;
 	clearTimeout( sending );
 	due = true;
-	sending = setTimeout( () => {
-		due = false;
-		pending = placed( state );
-	}, PAUSE );
+	sending = setTimeout( () => void sendNow( state ), PAUSE );
+}
+
+/**
+ * Send now: the placement the view has, or a framing, in place of one waiting for the shopper's pause (FRT-810).
+ *
+ * @param state      The store's state.
+ * @param sent       The framing, as `frame`; with none, the placement the view has now.
+ * @param sent.frame
+ * @return The answer's wait, as `placed()` gives it.
+ */
+function sendNow( state: State, sent?: { frame: string } ): Promise< boolean > {
+	clearTimeout( sending );
+	due = false;
+	const answered = placed( state, sent );
+	pending = answered;
+	return answered;
 }
 
 /**
@@ -160,10 +173,7 @@ export async function frame( state: State, which: string ): Promise< void > {
 	if ( removing ) {
 		return;
 	}
-	clearTimeout( sending );
-	due = false;
-	pending = placed( state, { frame: which } );
-	await pending;
+	await sendNow( state, { frame: which } );
 }
 
 /**
@@ -261,9 +271,7 @@ async function unkept(
  */
 export async function settled( state: State ): Promise< void > {
 	if ( due ) {
-		clearTimeout( sending );
-		due = false;
-		pending = placed( state );
+		void sendNow( state );
 	}
 	await pending;
 }

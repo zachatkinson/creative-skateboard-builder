@@ -74,7 +74,10 @@ describe( 'keeping the control in use where it was', () => {
 		expect( state.view ).toMatchObject( { status: 'A deck.' } );
 		expect( scrolled ).not.toHaveBeenCalled();
 		vi.advanceTimersToNextFrame();
-		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( 0, -166 );
+		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( {
+			top: -166,
+			behavior: 'instant',
+		} );
 	} );
 
 	it( 'keeps the control with focus in the builder where it was, ahead of the part picked', async () => {
@@ -84,7 +87,10 @@ describe( 'keeping the control in use where it was', () => {
 		at( radio, [ 300, 0 ] );
 		await pick( radio );
 		vi.advanceTimersToNextFrame();
-		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( 0, 60 );
+		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( {
+			top: 60,
+			behavior: 'instant',
+		} );
 	} );
 
 	// WebKit focuses no button a pointer presses: the control under the press is kept in place, ahead of what has focus,
@@ -100,7 +106,10 @@ describe( 'keeping the control in use where it was', () => {
 			);
 			await pick( radio );
 			vi.advanceTimersToNextFrame();
-			expect( scrolled ).toHaveBeenCalledExactlyOnceWith( 0, -26 );
+			expect( scrolled ).toHaveBeenCalledExactlyOnceWith( {
+				top: -26,
+				behavior: 'instant',
+			} );
 
 			scrolled.mockClear();
 			document.dispatchEvent( new Event( end ) );
@@ -180,7 +189,10 @@ describe( 'keeping the control in use where it was', () => {
 		at( radio, [ 300, 299, 300 ] );
 		await pick( radio );
 		vi.advanceTimersToNextFrame();
-		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( 0, -1 );
+		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( {
+			top: -1,
+			behavior: 'instant',
+		} );
 
 		scrolled.mockClear();
 		at( radio, [ 300, 300.5 ] );
@@ -198,8 +210,8 @@ describe( 'keeping the control in use where it was', () => {
 		await pick( radio );
 		vi.advanceTimersToNextFrame();
 		expect( scrolled.mock.calls ).toEqual( [
-			[ 0, 171 ],
-			[ 0, 39 ],
+			[ { top: 171, behavior: 'instant' } ],
+			[ { top: 39, behavior: 'instant' } ],
 		] );
 	} );
 
@@ -209,9 +221,9 @@ describe( 'keeping the control in use where it was', () => {
 		await pick( radio );
 		vi.advanceTimersToNextFrame();
 		expect( scrolled.mock.calls ).toEqual( [
-			[ 0, 100 ],
-			[ 0, 100 ],
-			[ 0, 100 ],
+			[ { top: 100, behavior: 'instant' } ],
+			[ { top: 100, behavior: 'instant' } ],
+			[ { top: 100, behavior: 'instant' } ],
 		] );
 	} );
 
@@ -238,7 +250,10 @@ describe( 'keeping the control in use where it was', () => {
 		at( radio, [ 300, 134, 300 ] );
 		await pick( radio );
 		vi.advanceTimersToNextFrame();
-		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( 0, -166 );
+		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( {
+			top: -166,
+			behavior: 'instant',
+		} );
 	} );
 
 	it( 'leaves focus where it was when the part picked, not a control with focus, sits in a folded width', async () => {

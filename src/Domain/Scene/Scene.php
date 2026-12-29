@@ -36,10 +36,11 @@ use function min;
  * Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face, midway
  * between the trucks; x runs toward the nose, y across the deck and z up. The deck's nose and tail are measured from
  * the outer holes to the tips, so the nose, the tail and the outer holes' span make the deck's length. A truck's height
- * runs from its baseplate's bottom to its axle's centre, so the axle and the wheels' centres are at z = -(the deck's
- * thickness + the riser + the truck's height). That height is measured here alone: each truck's axle's centre is sent
- * with the trucks, as the wheels' centres are, so the view draws both from the same point (the audit's F9). Where a
- * spec is not known, a usual value stands in and `assumed` names it.
+ * runs from its baseplate's top, where it meets the deck or the riser, to its axle's centre, so the axle and the
+ * wheels' centres are at z = -(the deck's thickness + the riser + the truck's height), and the view draws the
+ * baseplate inside that height (FRT-704). That height is measured here alone: each truck's axle's centre is sent with
+ * the trucks, as the wheels' centres are, so the view draws both from the same point (the audit's F9). Where a spec is
+ * not known, a usual value stands in and `assumed` names it.
  *
  * The scene is a `SceneShape`, which says nothing of how the route writes it (S1-8, D-1123).
  *
@@ -90,7 +91,7 @@ final class Scene {
 	private const int PLIES = 7;
 
 	/**
-	 * A truck's height from its baseplate's bottom to its axle's centre, by height class, where it gives none, in
+	 * A truck's height from its baseplate's top to its axle's centre, by height class, where it gives none, in
 	 * micrometres (D-473).
 	 */
 	private const array HEIGHTS = array(

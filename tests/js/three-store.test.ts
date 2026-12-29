@@ -16,6 +16,7 @@ import {
 	PLACES,
 	TRICKS,
 	trickOf,
+	UNSTAGED,
 } from '../../assets/src/builder/picture';
 import { scene } from './support/scene';
 import { putBack } from './support/put-back';
@@ -154,6 +155,29 @@ describe( 'View in 3D', () => {
 		button.blur();
 		await actions.three();
 		expect( state.three.open ).toBe( false );
+		expect( button.ownerDocument.activeElement ).toBe( button );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-505: focus came back to View in 3D once the chunk was in, from wherever the shopper
+	// had taken it while it loaded.
+	it( 'gives View in 3D focus at its press, and leaves it where the shopper has taken it while the view loads', async () => {
+		page();
+		const button =
+			document.querySelector< HTMLElement >( '.cbuild-3d__open' )!;
+		const other = document.createElement( 'button' );
+		document.body.append( other );
+		setElement( button );
+		const pressed = actions.three();
+		expect( button.ownerDocument.activeElement ).toBe( button );
+		other.focus();
+		await pressed;
+		expect( state.three.open ).toBe( true );
+		expect( button.ownerDocument.activeElement ).toBe( other );
+		// Dropped by the drawing, it comes back.
+		await actions.three();
+		const opening = actions.three();
+		button.blur();
+		await opening;
 		expect( button.ownerDocument.activeElement ).toBe( button );
 	} );
 
@@ -732,5 +756,24 @@ describe( 'the 3D view, to the letter', () => {
 		await actions.three();
 		document.removeEventListener( 'cbuild:3d-failed', hear );
 		expect( told ).toEqual( [ 'webgl' ] );
+	} );
+
+	// The 1.14.0 rotation's ROT-F-603: a stage that could not be set up on a renderer made was told as no WebGL 2, and
+	// the view never opened again. It is an error, which the next press may not meet.
+	it( 'tells a stage that could not be set up as an error, and opens the view again on the next press', async () => {
+		warned();
+		page();
+		const told: unknown[] = [];
+		const hear = ( event: Event ) =>
+			told.push( ( event as CustomEvent ).detail.reason );
+		document.addEventListener( 'cbuild:3d-failed', hear );
+		opened.open.mockImplementationOnce( () => {
+			throw Object.assign( new Error( 'unstaged' ), { name: UNSTAGED } );
+		} );
+		await actions.three();
+		document.removeEventListener( 'cbuild:3d-failed', hear );
+		expect( told ).toEqual( [ 'error' ] );
+		await actions.three();
+		expect( state.three.open ).toBe( true );
 	} );
 } );

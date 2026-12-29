@@ -15,6 +15,13 @@ type Chunk = typeof import( './graphic/index' );
 let loading: Promise< Chunk > | null = null;
 
 /**
+ * Forget the editor's chunk as loaded: for a test, which gives each its own page (FRT-609, D-2023).
+ */
+export function forgetChunk(): void {
+	loading = null;
+}
+
+/**
  * The editor's chunk, loaded at its first use. One that fails to load is forgotten, so the next press loads it again.
  */
 export function chunk(): Promise< Chunk > {

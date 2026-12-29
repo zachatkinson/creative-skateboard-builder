@@ -4,6 +4,7 @@
  */
 import { ImageLoader, SRGBColorSpace, Texture } from 'three';
 import type { Laid, Needs } from './needs';
+import { DEGREE } from './shapes';
 
 /**
  * How a texture's address is loaded: the scene's are the plugin's renditions, on the shop's origin, or on an image
@@ -43,6 +44,31 @@ type Load = {
 		refused: () => void;
 	}[];
 };
+
+/**
+ * How many arrived images the loads keep for a texture that asks for one again: a build's parts twice over. Each
+ * texture draws its own copy, so an image let go is only asked of the browser again where a part asks for it later
+ * (ROT-F-604).
+ */
+export const KEPT = 16;
+
+/**
+ * Let the images that arrived first go, past the KEPT most recent; a load still on its way is kept.
+ *
+ * @param loads The loads, in the order they were asked for.
+ */
+function trim( loads: Map< string, Load > ): void {
+	let over = -KEPT;
+	for ( const load of loads.values() ) {
+		over += load.image ? 1 : 0;
+	}
+	for ( const [ url, load ] of loads ) {
+		if ( over > 0 && load.image ) {
+			loads.delete( url );
+			over--;
+		}
+	}
+}
 
 /**
  * Loads each address once, however many ask for it: an image that arrives is handed to each at once, as it arrives,
@@ -88,6 +114,7 @@ function shared(
 			url,
 			( image ) => {
 				one.image = image;
+				trim( loads );
 				for ( const wait of one.waiting.splice( 0 ) ) {
 					wait.arrived( image );
 				}
@@ -144,7 +171,7 @@ export function lay(
 		pen.canvas.width / 2 + laid.x * scale,
 		pen.canvas.height / 2 + laid.y * scale
 	);
-	pen.rotate( ( laid.turn * Math.PI ) / 180 );
+	pen.rotate( laid.turn * DEGREE );
 	pen.drawImage(
 		image,
 		( -laid.width * scale ) / 2,
@@ -152,6 +179,38 @@ export function lay(
 		laid.width * scale,
 		laid.height * scale
 	);
+}
+
+/**
+ * Paint an image on its sheet over its part's colour: the sheet the deck's shape, with the image where it lies, for a
+ * graphic laid; else the image's own size, the image across it (FRT-714).
+ *
+ * @param sheet The sheet.
+ * @param pen   Its pen.
+ * @param image The image.
+ * @param under The part's colour.
+ * @param laid  Where the image lies on its deck, for a graphic laid.
+ */
+function paint(
+	sheet: OffscreenCanvas,
+	pen: OffscreenCanvasRenderingContext2D,
+	image: HTMLImageElement,
+	under: string,
+	laid: Laid | undefined
+): void {
+	[ sheet.width, sheet.height ] = laid
+		? sheetFor( laid )
+		: [
+				image.naturalWidth || image.width,
+				image.naturalHeight || image.height,
+			];
+	pen.fillStyle = under;
+	pen.fillRect( 0, 0, sheet.width, sheet.height );
+	if ( laid ) {
+		lay( pen, image, sheet.width / laid.across, laid );
+	} else {
+		pen.drawImage( image, 0, 0, sheet.width, sheet.height );
+	}
 }
 
 /**
@@ -196,19 +255,7 @@ export function images(
 					return;
 				}
 				if ( drawn && pen ) {
-					[ drawn.width, drawn.height ] = laid
-						? sheetFor( laid )
-						: [
-								image.naturalWidth || image.width,
-								image.naturalHeight || image.height,
-							];
-					pen.fillStyle = under;
-					pen.fillRect( 0, 0, drawn.width, drawn.height );
-					if ( laid ) {
-						lay( pen, image, drawn.width / laid.across, laid );
-					} else {
-						pen.drawImage( image, 0, 0, drawn.width, drawn.height );
-					}
+					paint( drawn, pen, image, under, laid );
 				}
 				texture.image = drawn && pen ? drawn : image;
 				texture.needsUpdate = true;

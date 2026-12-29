@@ -125,7 +125,7 @@ function preloaded( deck: Layer, src: string ): Preload {
  * @param deck    The deck's layer.
  * @param preload The image.
  */
-export function drawn( deck: Layer, preload: Preload ): void {
+export function paint( deck: Layer, preload: Preload ): void {
 	deck.src = preload.src;
 	deck.sizes = preload.sizes;
 	for ( const source of deck.sources ?? [] ) {

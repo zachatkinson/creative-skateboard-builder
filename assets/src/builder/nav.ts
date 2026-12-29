@@ -1,19 +1,18 @@
 /**
  * The builder's navigator, made once from the page's config: what it asks the state route, ahead of a press too (D-355).
  */
-import { getConfig } from '@wordpress/interactivity';
 import { arAnswered, arPicked } from './ar-view';
 import { ready } from './board-image';
 import { unswap } from './board-swap';
 import { drawn } from './drawn';
 import { browser, fields } from './forms';
-import { NAME } from './name';
+import { pageConfig } from './name';
 import { Navigator } from './navigate';
 import { unfold } from './press-fold';
 import { undoPress } from './press-undo';
 import { root } from './root';
 import { sayAgain } from './say-again';
-import type { Config, Shown, State } from './shape';
+import type { Shown, State } from './shape';
 import { show } from './show';
 
 let navigator: Navigator | undefined;
@@ -88,13 +87,6 @@ export function moved(): boolean {
 		was.page !== now.page ||
 		was.fragment === now.fragment
 	);
-}
-
-/**
- * The page's config, as the server wrote it for the builder: the navigator's and the add's (F3-10).
- */
-export function pageConfig(): Partial< Config > {
-	return getConfig( NAME ) as Partial< Config >;
 }
 
 /**
