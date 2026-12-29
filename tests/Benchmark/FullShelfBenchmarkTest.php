@@ -161,7 +161,10 @@ final class FullShelfBenchmarkTest extends IntegrationTestCase {
 				$times = array();
 				for ( $request = 0; $request < self::REQUESTS; $request++ ) {
 					if ( $flush ) {
-						wp_cache_flush();
+						// Cold as the state route's own benchmark has it (D-3745): on a site with a persistent object cache, the
+						// first request of a process finds the runtime's cache empty and the persistent one as the requests
+						// before it left it; an emptied persistent cache is held there by its misses, not its time.
+						wp_using_ext_object_cache() ? wp_cache_flush_runtime() : wp_cache_flush();
 					}
 					$times[] = $ask( $width )[0];
 					self::beside();
