@@ -157,10 +157,10 @@ final class Health {
 	 * The moment failed jobs count from, as `FailedWork::since()` says.
 	 *
 	 * @since 0.3.0
-	 * @api No code calls it since 1.6.0's `CatalogueCheck`; 1.13.0's container still lists it among this service's
+	 * @api No code calls it since 1.6.0's `CatalogueCheck`; 1.14.0's container still lists it among this service's
 	 *      members (`tests/Fixtures/previous-release/services.json`), since its code calls a `since()` on another
 	 *      object (`tools/upgrade/calls.php`, D-1271), and `PreviousContainerTest` holds that list (D-208). It goes in
-	 *      1.15.0 if 1.14.0's list no longer names it (W2-14, D-3929).
+	 *      1.16.0 if 1.15.0's list no longer names it (W2-14, D-3929).
 	 *
 	 * @param ReindexState|null $reindex The reindex's state.
 	 * @return int A UTC timestamp, 0 for the beginning.

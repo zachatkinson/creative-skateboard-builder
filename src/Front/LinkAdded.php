@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * A request begun on the previous release holds its `BuildLink`, loaded before the files were replaced, with no
  * `choose`, `cart`, `alone` or `fit`, while this release's files read it (the update's straddle, D-3807). Each is read
  * here, as none on that link: no Choose a different deck, no graphic put back from the cart, no deck-alone mode, and
- * no width help asked. `boardFor()`, which only 1.13.0's code asked (#420, D-4124), goes in 1.15.0.
+ * no width help asked. `boardFor()`, which only 1.13.0's code asked (#420, D-4124), went in 1.15.0.
  *
  * @since 1.13.0
  */

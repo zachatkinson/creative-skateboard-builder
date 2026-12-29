@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 1.14.0 the deck step starts on the width alone and nothing asks it (#420, D-4124): no link carries `cbuild[_for]` and
  * nothing reads it. What is left is how an order placed on 1.13.0 says its answer, which the personal data export
  * words (`Order\BoardForSaid`). What only 1.13.0's code reached in the request that replaces the files (D-208), the
- * link's key and the lines' kept answer, goes in 1.15.0.
+ * link's key and the lines' kept answer, went in 1.15.0.
  *
  * @since 1.13.0
  */

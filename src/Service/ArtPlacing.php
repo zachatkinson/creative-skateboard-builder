@@ -206,8 +206,8 @@ final class ArtPlacing {
 	 * @since 1.9.0
 	 * @api Nothing of this release calls it: `GraphicCheckout::placed()` works the build out once and answers what is
 	 *      placed, where this answered only whether (PERF-5, D-3054). 1.9.0's `Cart\GraphicCartHooks` called it, and
-	 *      1.13.0's container still lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest),
-	 *      so a request that began on 1.13.0 may run it (D-208). It goes in 1.15.0 if 1.14.0's list no longer names it
+	 *      1.14.0's container still lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest),
+	 *      so a request that began on 1.14.0 may run it (D-208). It goes in 1.16.0 if 1.15.0's list no longer names it
 	 *      (D-3686).
 	 *
 	 * @param int          $kit   The kit product's ID.
