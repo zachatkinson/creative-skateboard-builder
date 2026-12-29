@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\IndexedSpec;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\Specs;
 use DateTimeImmutable;
+use RuntimeException;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -36,6 +37,8 @@ interface SpecIndex {
 	 * @param int               $partId The part: a product's or a variation's ID.
 	 * @param list<IndexedSpec> $rows   Its specs, one per key.
 	 * @param DateTimeImmutable $at     When they were read, UTC.
+	 *
+	 * @throws RuntimeException Where the database refused a write: the adapter's `PluginException` (ROT-S-4).
 	 */
 	public function replace( int $partId, array $rows, DateTimeImmutable $at ): void;
 
@@ -45,6 +48,8 @@ interface SpecIndex {
 	 * @since 0.3.0
 	 *
 	 * @param int ...$partIds The parts.
+	 *
+	 * @throws RuntimeException Where the database refused a write: the adapter's `PluginException` (ROT-S-4).
 	 */
 	public function forget( int ...$partIds ): void;
 
