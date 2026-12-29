@@ -251,11 +251,19 @@ gh_read() {
 	return 1
 }
 ci_read() {
-	local run head status conclusion code artifacts failed
-	if ! run="$(gh_read run view "$ci_run" --json headSha,status,conclusion,workflowName,jobs)"; then
+	local run jobs head status conclusion code artifacts failed
+	if ! run="$(gh_read run view "$ci_run" --json headSha,status,conclusion,workflowName)"; then
 		echo "gh could not read run ${ci_run}: ${run}"
 		return 0
 	fi
+	# Its jobs 25 a page: `gh run view --json jobs` asks for 100, which GitHub answered with 502 every time for a run of
+	# 74 jobs with a job run again (52485779743, 29 Dec), where 25 a page is read (D-4167).
+	if ! jobs="$(gh_read api --paginate "repos/{owner}/{repo}/actions/runs/${ci_run}/jobs?per_page=25" \
+		--jq '.jobs[] | {name, conclusion, steps: [(.steps // [])[] | {name, conclusion}]}')"; then
+		echo "gh could not read run ${ci_run}'s jobs: ${jobs}"
+		return 0
+	fi
+	run="$(jq -c --slurpfile jobs <(printf '%s\n' "$jobs") '. + {jobs: $jobs}' <<< "$run")"
 	head="$(git rev-parse HEAD)"
 	if [ "$(jq -r .workflowName <<< "$run")" != CI ]; then
 		echo "run ${ci_run} is not ci.yml's: give the ID of a run of CI"

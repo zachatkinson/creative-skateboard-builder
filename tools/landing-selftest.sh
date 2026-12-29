@@ -458,7 +458,15 @@ hb_stub gh 'if [ -n "${CBUILD_STUB_GH_502:-}" ]; then
 	echo "$tries" > "$CBUILD_STUB_GH_TRIES.$1"
 	if [ "$tries" -le "$CBUILD_STUB_GH_502" ]; then echo "HTTP 502: Server Error (https://api.github.com/repos/o/r/actions/runs/7/jobs?per_page=100)" >&2; exit 1; fi
 fi
-case "$1" in run) cat "$CBUILD_STUB_RUN" ;; api) printf "%s\n" "${CBUILD_STUB_ARTIFACTS:-}" ;; esac'
+# With CBUILD_STUB_GH_JOBS_502 set, a read that asks for the jobs of the run at 100 a page fails every time, as GitHub
+# did for run 52485779743 (29 Dec); the jobs at 25 a page are read.
+if [ -n "${CBUILD_STUB_GH_JOBS_502:-}" ] && [ "$1" = run ] && grep -q jobs <<< "$*"; then
+	echo "HTTP 502: Server Error (https://api.github.com/repos/o/r/actions/runs/7/jobs?per_page=100)" >&2; exit 1
+fi
+case "$1" in
+	run) cat "$CBUILD_STUB_RUN" ;;
+	api) if grep -q "/jobs?" <<< "$*"; then jq -c ".jobs[]" "$CBUILD_STUB_RUN"; else printf "%s\n" "${CBUILD_STUB_ARTIFACTS:-}"; fi ;;
+esac'
 export CBUILD_STUB_LOG="$hb_log"
 handback() {
 	( cd "$hb" && PATH="$work/hb-bin:$PATH" CBUILD_PORT=9990 CBUILD_TESTS_PORT=9991 CBUILD_COMPOSER="bash $work/composer-stub.sh" \
@@ -595,6 +603,12 @@ check "given a green full run at HEAD, the handback is green, its CI step naming
 rm -f "$work/gh-tries".*
 CBUILD_STUB_GH_502=2 CBUILD_STUB_GH_TRIES="$work/gh-tries" CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-502.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a run's read that GitHub answers with 502 twice is tried again, and the green run counts" "[ '$hb_code' = 0 ] && grep -q 'CI run 7 passed' '$work/hb-ci-502.out'"
+CBUILD_STUB_GH_JOBS_502=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-jobs.out" 2>&1 && hb_code=0 || hb_code=$?
+check "a run whose jobs GitHub won't give 100 a page is read 25 a page, and the green run counts" "[ '$hb_code' = 0 ] && grep -q 'CI run 7 passed' '$work/hb-ci-jobs.out'"
+hb_run "$hb_head" completed failure 'Browser shard (newest, chromium-desktop, 1 of 3):The shard'"'"'s spec files'
+CBUILD_STUB_GH_JOBS_502=1 CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-jobs-red.out" 2>&1 && hb_code=0 || hb_code=$?
+check "read 25 a page, a red run still fails it, naming the failed job" "[ '$hb_code' = 1 ] && grep -qF 'run 7 ended failure: Browser shard (newest, chromium-desktop, 1 of 3)' '$work/hb-ci-jobs-red.out'"
+hb_run "$hb_head" completed success
 rm -f "$work/gh-tries".*
 CBUILD_STUB_GH_502=9 CBUILD_STUB_GH_TRIES="$work/gh-tries" CBUILD_STUB_RUN="$work/run.json" CBUILD_STUB_ARTIFACTS="$hb_marker" handback main --ci-run 7 > "$work/hb-ci-502s.out" 2>&1 && hb_code=0 || hb_code=$?
 check "a read GitHub keeps refusing fails it, saying so" "[ '$hb_code' = 1 ] && grep -q 'gh could not read run 7: HTTP 502' '$work/hb-ci-502s.out'"
