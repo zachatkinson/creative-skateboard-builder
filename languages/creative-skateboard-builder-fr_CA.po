@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-29T07:18:56+00:00\n"
+"PO-Revision-Date: 2026-12-29T12:42:18+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.14.0\n"
@@ -159,13 +159,13 @@ msgid "Builder"
 msgstr "Configurateur"
 
 #: src/Admin/BuildTab.php:228
-#: src/Cart/KitLineEntries.php:95
-#: src/Order/BuildBox.php:85
+#: src/Cart/BuildLineEntries.php:89
+#: src/Order/BuildBox.php:86
 #: src/Order/OrderLineWords.php:201
 #: src/Order/WorkshopWords.php:252
-#: templates/account/my-builds.php:68
-#: templates/account/my-builds.php:79
-#: templates/admin/tickets.php:85
+#: templates/account/my-builds.php:75
+#: templates/account/my-builds.php:86
+#: templates/admin/tickets.php:86
 msgid "Build"
 msgstr "Montage"
 
@@ -337,12 +337,12 @@ msgid "Layout"
 msgstr "Disposition"
 
 #: src/Admin/BuildTab/CardTitles.php:41
-#: src/Cart/KitLineEntries.php:129
-#: src/Front/CompareView.php:294
+#: src/Cart/BuildLineEntries.php:123
+#: src/Front/CompareView.php:282
 #: src/Order/OrderLineWords.php:200
 #: src/Order/OrdersList.php:65
 #: src/Privacy/BuildExport.php:65
-#: templates/admin/tickets.php:91
+#: templates/admin/tickets.php:92
 msgid "Assembly"
 msgstr "Assemblage"
 
@@ -429,7 +429,7 @@ msgstr "Vérifier la longueur de la feuille en plus de sa largeur"
 
 #: src/Admin/BuildTab/ControlLabels.php:78
 #: src/Privacy/BuildExport.php:53
-#: templates/account/my-builds.php:117
+#: templates/account/my-builds.php:124
 msgid "Name"
 msgstr "Nom"
 
@@ -587,27 +587,28 @@ msgstr "Creative Search corrige les fautes de frappe et classe les résultats. C
 msgid "A shopper whose device asks for less motion always sees fades."
 msgstr "Un client dont l’appareil demande moins d’animation voit toujours des fondus."
 
-#: src/Admin/BuildTab/Page.php:59
+#. translators: "Edit build" is the cart line's link of that name; word it as the link is.
+#: src/Admin/BuildTab/Page.php:60
 msgid "The page shoppers build on. The kit's own page, \"Build a complete with this deck\" and the cart's Edit build send them there. The list holds the published pages that hold this kit's Skateboard builder block. A page that is taken down or loses the block is not used, and shoppers go to the kit's own page."
 msgstr "La page où les clients font leur montage. La page de l’ensemble, « Monter une planche complète à partir de celle-ci » et « Modifier le montage » dans le panier les y envoient. La liste contient les pages publiées qui ont le bloc Configurateur de planches à roulettes de cet ensemble. Une page retirée ou qui perd le bloc n’est pas utilisée, et les clients vont à la page de l’ensemble."
 
 #. translators: A field's help, 140 characters at most.
-#: src/Admin/BuildTab/Page.php:81
+#: src/Admin/BuildTab/Page.php:82
 msgid "The page shoppers build on. It lists the published pages that hold this kit's Skateboard builder block."
 msgstr "La page du montage. Elle liste les pages publiées qui ont le bloc Configurateur de planches à roulettes de cet ensemble."
 
-#: src/Admin/BuildTab/Page.php:94
+#: src/Admin/BuildTab/Page.php:95
 msgid "The kit's own page"
 msgstr "La page de l’ensemble"
 
 #. translators: %s: a page's title.
-#: src/Admin/BuildTab/Page.php:101
+#: src/Admin/BuildTab/Page.php:102
 #, php-format
 msgid "%s (not in use now)"
 msgstr "%s (non utilisée pour l’instant)"
 
 #. translators: %s: a page's ID, as an identifier: no digit groups.
-#: src/Admin/BuildTab/Page.php:114
+#: src/Admin/BuildTab/Page.php:115
 #, php-format
 msgid "Page %s"
 msgstr "Page %s"
@@ -705,7 +706,7 @@ msgstr "Choisir une photo pour %s"
 #: src/Admin/BuildTab/Presets.php:206
 #: src/Admin/BuildTab/Slots.php:276
 #: src/Front/BuilderView/ReviewRows.php:66
-#: src/Front/BuilderView/StepView.php:219
+#: src/Front/BuilderView/StepView.php:223
 #: src/Health/SiteInfo.php:214
 #: templates/account/compare.php:53
 msgid "None"
@@ -1078,20 +1079,20 @@ msgid "Ratings on cards"
 msgstr "Évaluations sur les fiches"
 
 #: src/Admin/BuildTab/Switches.php:139
-#: src/Front/BuilderView/ReviewView.php:169
+#: src/Front/BuilderView/ReviewView.php:172
 msgid "Save build"
 msgstr "Enregistrer le montage"
 
 #: src/Admin/BuildTab/Switches.php:140
-#: src/Front/BuilderView/ReviewView.php:163
+#: src/Front/BuilderView/ReviewView.php:166
 #: templates/builder/three-ar.php:48
 msgid "Link to this build"
 msgstr "Lien vers ce montage"
 
 #: src/Admin/BuildTab/Switches.php:141
-#: src/Order/GraphicReviewBox.php:114
+#: src/Order/GraphicReviewBox.php:115
 #: src/Words/ProofWords.php:43
-#: templates/builder/graphic.php:27
+#: templates/builder/graphic.php:28
 msgid "Your own graphic"
 msgstr "Votre propre image"
 
@@ -1407,6 +1408,58 @@ msgstr "Décoché, le guide est retiré de la page, et ses lignes sont conservé
 msgid "Leave it empty for that width and wider."
 msgstr "Laissez vide pour cette largeur et plus."
 
+#: src/Admin/Check/CheckLists.php:35
+#: src/Admin/Check/FindingsTable.php:151
+msgid "What to fix"
+msgstr "Quoi corriger"
+
+#: src/Admin/Check/CheckLists.php:36
+msgid "What it says"
+msgstr "Ce qu’il indique"
+
+#: src/Admin/Check/CheckLists.php:47
+#: src/Admin/Check/FindingsTable.php:144
+msgid "What it found"
+msgstr "Ce qu’elle a trouvé"
+
+#: src/Admin/Check/CheckLists.php:48
+msgid "Parts with no layer image"
+msgstr "Pièces sans image de calque"
+
+#: src/Admin/Check/CheckLists.php:49
+#: src/Admin/Check/FindingsTable.php:88
+msgid "Sizes the 3D view assumes"
+msgstr "Tailles que la vue 3D suppose"
+
+#: src/Admin/Check/CheckLists.php:49
+msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
+msgstr "Ces pièces n’indiquent pas une taille que la vue 3D dessine, donc elle dessine la valeur habituelle. Chacune est toujours offerte et n’a rien à corriger. Remplissez la taille dans ses caractéristiques pour dessiner la pièce telle qu’elle est."
+
+#: src/Admin/Check/CheckLists.php:50
+msgid "Variations that share a card"
+msgstr "Variations qui partagent une carte"
+
+#: src/Admin/Check/CheckLists.php:50
+msgid "The builder shows a product's variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own."
+msgstr "Le configurateur montre en une seule carte les variations d’un produit qui ont la même photo et la même image de calque, et demande ce qui les distingue après le choix. Donnez à une variation sa propre photo pour lui donner sa propre carte."
+
+#: src/Admin/Check/CheckLists.php:52
+msgid "Parts kept out of the builder"
+msgstr "Pièces tenues hors du configurateur"
+
+#: src/Admin/Check/CheckLists.php:52
+msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
+msgstr "« Non proposé dans le configurateur » est coché sur ces pièces, ou sur leur produit, donc aucun ensemble ne les propose. Elles restent en boutique. Décochez-le dans les caractéristiques de la pièce pour la proposer de nouveau."
+
+#: src/Admin/Check/CheckLists.php:53
+#: src/Admin/Check/FindingsTable.php:91
+msgid "Plain wheel faces in 3D"
+msgstr "Faces de roue unies en 3D"
+
+#: src/Admin/Check/CheckLists.php:53
+msgid "The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered."
+msgstr "La vue 3D dessine ces roues avec des faces unies : les lots mixtes, parce que rien de ce qu’ils contiennent ne lui donne une face pour chaque roue, et les roues, parce que leurs photos n’en donnent aucune. Chacune est toujours proposée."
+
 #: src/Admin/Check/CheckResultWords.php:31
 msgid "The check found nothing to fix."
 msgstr "La vérification n’a rien trouvé à corriger."
@@ -1671,11 +1724,6 @@ msgstr "Offerte avec une valeur habituelle supposée"
 msgid "No layer image"
 msgstr "Sans image de calque"
 
-#: src/Admin/Check/FindingsTable.php:88
-#: templates/admin/check.php:112
-msgid "Sizes the 3D view assumes"
-msgstr "Tailles que la vue 3D suppose"
-
 #: src/Admin/Check/FindingsTable.php:89
 msgid "Shares a card"
 msgstr "Partage une carte"
@@ -1683,16 +1731,6 @@ msgstr "Partage une carte"
 #: src/Admin/Check/FindingsTable.php:90
 msgid "Kept out on purpose"
 msgstr "Écartée volontairement"
-
-#: src/Admin/Check/FindingsTable.php:91
-#: templates/admin/check.php:136
-msgid "Plain wheel faces in 3D"
-msgstr "Faces de roue unies en 3D"
-
-#: src/Admin/Check/FindingsTable.php:144
-#: templates/admin/check.php:101
-msgid "What it found"
-msgstr "Ce qu’elle a trouvé"
 
 #: src/Admin/Check/FindingsTable.php:146
 #: src/Admin/Import/ReportTables.php:66
@@ -1712,7 +1750,7 @@ msgstr "UGS"
 
 #: src/Admin/Check/FindingsTable.php:148
 #: src/Privacy/BuildExport.php:57
-#: templates/admin/check.php:174
+#: templates/admin/check.php:131
 #: templates/admin/settings-kits-differ.php:36
 #: build/builder/index.js:1
 msgid "Kit"
@@ -1721,11 +1759,6 @@ msgstr "Ensemble"
 #: src/Admin/Check/FindingsTable.php:150
 msgid "Kind"
 msgstr "Type"
-
-#: src/Admin/Check/FindingsTable.php:151
-#: templates/admin/check.php:99
-msgid "What to fix"
-msgstr "Quoi corriger"
 
 #: src/Admin/Check/FindingsTable.php:157
 msgid "Fix"
@@ -1742,7 +1775,7 @@ msgid "Search by name or SKU"
 msgstr "Chercher par nom ou UGS"
 
 #: src/Admin/Check/FindingsTable.php:184
-#: templates/admin/check.php:212
+#: templates/admin/check.php:169
 msgid "Offer in the builder again"
 msgstr "Offrir de nouveau dans le configurateur"
 
@@ -1842,8 +1875,8 @@ msgid "Move down %s"
 msgstr "Descendre %s"
 
 #: src/Admin/Form/KitWords.php:44
-#: templates/account/my-builds.php:71
-#: templates/account/my-builds.php:103
+#: templates/account/my-builds.php:78
+#: templates/account/my-builds.php:110
 #: templates/admin/spec-tables.php:57
 msgid "Actions"
 msgstr "Actions"
@@ -1854,7 +1887,7 @@ msgstr "Ligne retirée."
 
 #: src/Admin/Form/KitWords.php:46
 #: src/Front/BuilderView/ChangesView.php:164
-#: templates/account/my-builds.php:52
+#: templates/account/my-builds.php:59
 msgid "Undo"
 msgstr "Annuler"
 
@@ -2333,7 +2366,7 @@ msgstr[0] "%s règle ses propres fonctions"
 msgstr[1] "%s règlent leurs propres fonctions"
 
 #. translators: %s: how many orders have a graphic to approve, such as 24.
-#: src/Admin/OverviewScreen.php:145
+#: src/Admin/OverviewScreen.php:146
 #, php-format
 msgid "See the %s order in the Orders list"
 msgid_plural "See all %s orders in the Orders list"
@@ -2389,7 +2422,7 @@ msgid "A truck that names its size in a chart takes that row's figures."
 msgstr "Un truck qui indique sa taille dans un tableau prend les valeurs de cette rangée."
 
 #: src/Admin/PartSpecs/GraphicBox.php:58
-#: src/Words/GraphicWords.php:152
+#: src/Words/GraphicWords.php:151
 msgid "Takes your own graphic"
 msgstr "Accepte votre propre image"
 
@@ -3605,7 +3638,7 @@ msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr "Les réglages n’ont pas été enregistrés. Chaque problème est indiqué à côté de son champ."
 
 #: src/Admin/SlotKinds.php:36
-#: templates/admin/tickets.php:94
+#: templates/admin/tickets.php:95
 msgid "Deck"
 msgstr "Planche"
 
@@ -3753,12 +3786,12 @@ msgstr "Il n’y a pas encore de tableau. Un tableau donne aux trucks leur large
 
 #: src/Admin/SpecTables/ChartTable.php:77
 #: src/Privacy/BuildExport.php:61
-#: templates/admin/tickets.php:108
+#: templates/admin/tickets.php:109
 msgid "Parts"
 msgstr "Pièces"
 
 #: src/Admin/SpecTables/ChartTable.php:84
-#: templates/account/my-builds.php:130
+#: templates/account/my-builds.php:131
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -3962,15 +3995,22 @@ msgctxt "the label of a field, with its unit"
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: src/Cart/AgainHooks.php:228
-msgid "A build from that order cannot be bought as it was, so none of it was added. Build it again to order it."
-msgstr "Un montage de cette commande ne peut pas être acheté tel quel, donc aucune de ses pièces n’a été ajoutée. Refaites le montage pour le commander."
+#: src/Cart/BuildLineEntries.php:51
+msgid "Edit build"
+msgstr "Modifier le montage"
 
-#. translators: %s: a kit's name, such as Build a complete.
-#: src/Cart/AgainHooks.php:229
+#. translators: %s: the kit's name, such as Street complete.
+#: src/Cart/BuildLineEntries.php:53
 #, php-format
-msgid "%s from that order cannot be bought as it was, so none of it was added. Build it again to order it."
-msgstr "%s, de cette commande, ne peut pas être acheté tel quel, donc aucune de ses pièces n’a été ajoutée. Refaites le montage pour le commander."
+msgid "Edit build: %s"
+msgstr "Modifier le montage : %s"
+
+#. translators: 1: what a build's assembly costs, such as $15.00; 2: the Edit build link.
+#: src/Cart/BuildLineEntries.php:101
+#, php-format
+msgctxt "a kit's line: its assembly, then Edit build"
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
 
 #: src/Cart/CartLineExtension.php:102
 msgid "The line's part in a build: kit, part, or empty for a line of no build."
@@ -3996,32 +4036,15 @@ msgstr "Pour une pièce, son nom avec le libellé de son emplacement. Pour un en
 msgid "For a part, what the cart says when its build is removed."
 msgstr "Pour une pièce, ce que le panier affiche quand son montage est retiré."
 
-#: src/Cart/KitLineEntries.php:57
-msgid "Edit build"
-msgstr "Modifier le montage"
-
-#. translators: %s: the kit's name, such as Street complete.
-#: src/Cart/KitLineEntries.php:59
-#, php-format
-msgid "Edit build: %s"
-msgstr "Modifier le montage : %s"
-
-#. translators: 1: what a build's assembly costs, such as $15.00; 2: the Edit build link.
-#: src/Cart/KitLineEntries.php:107
-#, php-format
-msgctxt "a kit's line: its assembly, then Edit build"
-msgid "%1$s %2$s"
-msgstr "%1$s %2$s"
-
 #. translators: 1: what a part of the build needs, such as "Needs ¼″ risers with your trucks". 2: a link to the step that has it, "Choose risers".
-#: src/Cart/KitLineFits.php:54
+#: src/Cart/KitLineFits.php:52
 #, php-format
 msgctxt "a kit's line: a fit warning, then its link"
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. translators: %s: the build's name in the cart, such as "Complete skateboard (1 of 2)".
-#: src/Cart/KitLineFits.php:83
+#: src/Cart/KitLineFits.php:80
 #, php-format
 msgid "Choose risers: %s"
 msgstr "Choisir des risers : %s"
@@ -4049,6 +4072,27 @@ msgstr "Fait partie de"
 #, php-format
 msgid "%s was removed from your cart."
 msgstr "Article retiré de votre panier : %s."
+
+#. translators: %s: a kit's name, such as Build a complete.
+#: src/Cart/Refusals.php:84
+#, php-format
+msgid "%s cannot be bought as it is now."
+msgstr "%s : cet article ne peut pas être acheté dans son état actuel."
+
+#. translators: %s: a kit's name, such as Build a complete.
+#: src/Cart/Refusals.php:88
+#, php-format
+msgid "%s is no longer sold."
+msgstr "%s : cet article n’est plus en vente."
+
+#: src/Cart/Refusals.php:90
+msgid "Remove it from your cart to check out."
+msgstr "Retirez-le de votre panier pour passer la commande."
+
+#. translators: "Edit build" is the cart line's link of that name; word it as the link is.
+#: src/Cart/Refusals.php:93
+msgid "Use Edit build to change it, or remove it to check out."
+msgstr "Utilisez Modifier le montage pour le changer, ou retirez-le pour passer la commande."
 
 #. translators: %s: how many parts a batch reads, such as 100.
 #: src/Cli/ReindexCommand.php:65
@@ -4128,35 +4172,35 @@ msgstr "%s n’est pas un fichier .csv."
 msgid "The file has no %s column. Add one, or match parts by the other with --key."
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
-#: src/Front/BuilderPage.php:248
+#: src/Front/BuilderPage.php:249
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr "La boutique n’a pas répondu à temps. Réessayez dans un instant."
 
-#: src/Front/BuilderPage.php:288
+#: src/Front/BuilderPage.php:289
 msgid "This builder isn't available right now."
 msgstr "Ce configurateur n’est pas disponible pour le moment."
 
 #. translators: %s: why the builder could not be shown, as the error said it.
-#: src/Front/BuilderPage.php:292
+#: src/Front/BuilderPage.php:293
 #, php-format
 msgid "Shown to shop managers only: %s"
 msgstr "Affiché aux gestionnaires de la boutique seulement : %s"
 
-#: src/Front/BuilderView/AloneChoice.php:66
+#: src/Front/BuilderView/AloneChoice.php:68
 msgid "Add this deck to cart"
 msgstr "Ajouter cette planche au panier"
 
-#: src/Front/BuilderView/AloneChoice.php:69
+#: src/Front/BuilderView/AloneChoice.php:71
 msgid "Build a complete with it"
 msgstr "Monter une planche complète avec celle-ci"
 
 #. translators: %s: the least the other parts of a complete that fit the deck cost together, such as $86.00.
-#: src/Front/BuilderView/AloneChoice.php:71
+#: src/Front/BuilderView/AloneChoice.php:73
 #, php-format
 msgid "Parts from %s"
 msgstr "Pièces à partir de %s"
 
-#: src/Front/BuilderView/ArtworkState.php:127
+#: src/Front/BuilderView/ArtworkState.php:122
 msgid "Choose a different deck"
 msgstr "Choisir une autre planche"
 
@@ -4432,7 +4476,7 @@ msgstr "Aucun grip ne correspond à « %s »."
 msgid "No parts match %s."
 msgstr "Aucune pièce ne correspond à « %s »."
 
-#: src/Front/BuilderView/ErrorsView.php:96
+#: src/Front/BuilderView/ErrorsView.php:111
 msgid "Fix these before going on"
 msgstr "Corrigez ces points avant de continuer"
 
@@ -4453,7 +4497,7 @@ msgid "Filter the parts"
 msgstr "Filtrer les pièces"
 
 #. translators: %s: how much of the image has been sent, as a percentage, such as "40 %".
-#: src/Front/BuilderView/GraphicView.php:306
+#: src/Front/BuilderView/GraphicView.php:302
 #, php-format
 msgid "Uploading your image: %s sent."
 msgstr "Téléversement de votre image : %s envoyé."
@@ -4718,48 +4762,48 @@ msgstr "Changer"
 msgid "Change %s"
 msgstr "Changer : %s"
 
-#: src/Front/BuilderView/ReviewView.php:61
+#: src/Front/BuilderView/ReviewView.php:64
 msgid "Add risers"
 msgstr "Ajouter des risers"
 
-#: src/Front/BuilderView/ReviewView.php:115
+#: src/Front/BuilderView/ReviewView.php:118
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
 
-#: src/Front/BuilderView/ReviewView.php:115
+#: src/Front/BuilderView/ReviewView.php:118
 msgid "Add to cart"
 msgstr "Ajouter au panier"
 
-#: src/Front/BuilderView/ReviewView.php:135
+#: src/Front/BuilderView/ReviewView.php:137
 msgid "Saving replaces the build in your cart."
 msgstr "L’enregistrement remplace le montage dans votre panier."
 
-#: src/Front/BuilderView/ReviewView.php:137
+#: src/Front/BuilderView/ReviewView.php:139
 msgid "Your cart has the changed build."
 msgstr "Votre panier contient le montage modifié."
 
-#: src/Front/BuilderView/ReviewView.php:137
+#: src/Front/BuilderView/ReviewView.php:139
 msgid "The build is in your cart."
 msgstr "Le montage est dans votre panier."
 
-#: src/Front/BuilderView/ReviewView.php:164
+#: src/Front/BuilderView/ReviewView.php:167
 #: templates/builder/three-ar.php:50
 msgid "Copy link"
 msgstr "Copier le lien"
 
-#: src/Front/BuilderView/ReviewView.php:165
+#: src/Front/BuilderView/ReviewView.php:168
 msgid "Link copied."
 msgstr "Lien copié."
 
-#: src/Front/BuilderView/ReviewView.php:170
+#: src/Front/BuilderView/ReviewView.php:173
 msgid "Name it (optional)"
 msgstr "Nommez-le (facultatif)"
 
-#: src/Front/BuilderView/ReviewView.php:173
+#: src/Front/BuilderView/ReviewView.php:176
 msgid "Sign in to save this build"
 msgstr "Connectez-vous pour enregistrer ce montage"
 
-#: src/Front/BuilderView/ReviewView.php:199
+#: src/Front/BuilderView/ReviewView.php:202
 msgid "Check your build"
 msgstr "Vérifiez votre montage"
 
@@ -4885,16 +4929,16 @@ msgstr[1] "%s pièces ne sont plus compatibles."
 msgid "Review"
 msgstr "Récapitulatif"
 
-#: src/Front/BuilderView/StepView.php:196
+#: src/Front/BuilderView/StepView.php:200
 msgid "Start with a width. Every later step offers only what fits the deck you choose."
 msgstr "Commencez par une largeur. Chaque étape suivante ne propose que ce qui est compatible avec la planche choisie."
 
-#: src/Front/BuilderView/StepView.php:219
+#: src/Front/BuilderView/StepView.php:223
 msgid "No risers"
 msgstr "Sans risers"
 
 #. translators: %s: the next step's name, such as Wheels.
-#: src/Front/BuilderView/StepView.php:269
+#: src/Front/BuilderView/StepView.php:273
 #, php-format
 msgid "Next: %s"
 msgstr "Suivant : %s"
@@ -4981,49 +5025,49 @@ msgstr "%s : faites d’abord un choix."
 msgid "Back: %s"
 msgstr "Retour : %s"
 
-#: src/Front/BuilderView/SummaryView.php:62
+#: src/Front/BuilderView/SummaryView.php:63
 msgid "Your build"
 msgstr "Votre montage"
 
-#: src/Front/BuilderView/SummaryView.php:73
+#: src/Front/BuilderView/SummaryView.php:74
 msgid "Remove assembly"
 msgstr "Retirer l’assemblage"
 
-#: src/Front/BuilderView/SummaryView.php:73
+#: src/Front/BuilderView/SummaryView.php:74
 msgid "Add assembly"
 msgstr "Ajouter l’assemblage"
 
 #. translators: %s: an amount of money, such as $12.00.
-#: src/Front/BuilderView/SummaryView.php:77
+#: src/Front/BuilderView/SummaryView.php:78
 #, php-format
 msgid "Build discount: %s"
 msgstr "Rabais sur le montage : %s"
 
-#: src/Front/BuilderView/SummaryView.php:78
+#: src/Front/BuilderView/SummaryView.php:79
 #: templates/builder/bar.php:21
 msgid "Total"
 msgstr "Total"
 
 #. translators: %s: an amount of money, such as $184.00.
-#: src/Front/BuilderView/SummaryView.php:84
+#: src/Front/BuilderView/SummaryView.php:85
 #, php-format
 msgid "A complete board from about %s"
 msgstr "Une planche complète à partir d’environ %s"
 
 #. translators: %s: how many of a part a build takes.
-#: src/Front/BuilderView/SummaryView.php:111
+#: src/Front/BuilderView/SummaryView.php:112
 #, php-format
 msgid "× %s"
 msgstr "× %s"
 
 #. translators: %s: the build's total, such as $184.00.
-#: src/Front/BuilderView/SummaryView.php:141
-#: src/Front/ShareCard.php:145
+#: src/Front/BuilderView/SummaryView.php:142
+#: src/Front/ShareCard.php:99
 #, php-format
 msgid "Total: %s"
 msgstr "Total : %s"
 
-#: src/Front/BuilderView/SwapsView.php:109
+#: src/Front/BuilderView/SwapsView.php:110
 msgid "Undo swap"
 msgstr "Annuler le remplacement"
 
@@ -5135,42 +5179,42 @@ msgstr "Largeur de planche selon la pointure"
 msgid "Deck width"
 msgstr "Largeur de la planche"
 
-#: src/Front/CompareView.php:126
+#: src/Front/CompareView.php:114
 msgid "Choose two or more of your saved builds to compare."
 msgstr "Choisissez au moins deux de vos montages enregistrés à comparer."
 
-#: src/Front/CompareView.php:246
+#: src/Front/CompareView.php:234
 msgid "No total to compare"
 msgstr "Aucun total à comparer"
 
-#: src/Front/CompareView.php:250
+#: src/Front/CompareView.php:238
 msgid "Same total"
 msgstr "Même total"
 
-#: src/Front/CompareView.php:254
+#: src/Front/CompareView.php:242
 msgid "Lowest total"
 msgstr "Total le plus bas"
 
 #. translators: %s: how much more this build costs than the cheapest of those compared, such as $12.00.
-#: src/Front/CompareView.php:259
+#: src/Front/CompareView.php:247
 #, php-format
 msgid "%s more than the lowest"
 msgstr "%s de plus que le plus bas"
 
-#: src/Front/CompareView.php:284
+#: src/Front/CompareView.php:272
 #: src/Order/WorkshopWords.php:194
 msgid "Not assembled"
 msgstr "Non assemblée"
 
-#: src/Front/CompareView.php:285
+#: src/Front/CompareView.php:273
 msgid "Free"
 msgstr "Gratuit"
 
-#: src/Front/CompareView.php:286
+#: src/Front/CompareView.php:274
 msgid "Assembled"
 msgstr "Assemblée"
 
-#: src/Front/CompareView.php:372
+#: src/Front/CompareView.php:360
 msgid "This build cannot be priced at the moment."
 msgstr "Le prix de ce montage ne peut pas être établi pour le moment."
 
@@ -5193,7 +5237,7 @@ msgstr "Point de terminaison de la page « Mon compte → Mes montages ». Lai
 msgid "My builds"
 msgstr "Mes montages"
 
-#: src/Front/MyBuildsView.php:297
+#: src/Front/MyBuildsView.php:283
 msgid "A saved build"
 msgstr "Un montage enregistré"
 
@@ -5215,59 +5259,59 @@ msgstr "%1$s n’existe pas en %2$s, donc la planche est retirée."
 msgid "%1$s - %2$s"
 msgstr "%1$s - %2$s"
 
-#: src/Front/SavedBuildActs.php:79
+#: src/Front/SavedBuildActs.php:81
 msgid "That build is not among your saved builds."
 msgstr "Ce montage ne fait pas partie de vos montages enregistrés."
 
-#: src/Front/SavedBuildActs.php:80
+#: src/Front/SavedBuildActs.php:82
 msgid "The shop could not change this build. It is as it was. Try again in a moment."
 msgstr "La boutique n’a pas pu modifier ce montage. Il est resté tel quel. Réessayez dans un instant."
 
-#: src/Front/SavedBuildActs.php:86
+#: src/Front/SavedBuildActs.php:88
 msgid "The build is renamed."
 msgstr "Le montage est renommé."
 
-#: src/Front/SavedBuildActs.php:89
+#: src/Front/SavedBuildActs.php:91
 msgid "The build is deleted."
 msgstr "Le montage est supprimé."
 
-#: src/Front/SavedBuildActs.php:111
+#: src/Front/SavedBuildActs.php:113
 msgid "That build can no longer be brought back."
 msgstr "Ce montage ne peut plus être rétabli."
 
-#: src/Front/SavedBuildActs.php:138
+#: src/Front/SavedBuildActs.php:140
 msgid "The build is saved. It is listed below."
 msgstr "Le montage est enregistré. Il figure ci-dessous."
 
-#: src/Front/SavedBuildActs.php:139
+#: src/Front/SavedBuildActs.php:141
 msgid "Your saved build is updated."
 msgstr "Votre montage enregistré est mis à jour."
 
-#: src/Front/SavedBuildActs.php:140
+#: src/Front/SavedBuildActs.php:142
 msgid "Builds of this kit are not saved."
 msgstr "Les montages de cet ensemble ne sont pas enregistrés."
 
-#: src/Front/SavedBuildActs.php:142
+#: src/Front/SavedBuildActs.php:144
 msgid "This build could not be saved: a part is missing or no longer fits. Open it in the builder to check it."
 msgstr "Ce montage n’a pas pu être enregistré : une pièce manque ou n’est plus compatible. Ouvrez-le dans le configurateur pour le vérifier."
 
-#: src/Front/SavedBuildActs.php:158
+#: src/Front/SavedBuildActs.php:160
 msgid "The shop could not save this build. Try again in a moment."
 msgstr "La boutique n’a pas pu enregistrer ce montage. Réessayez dans un instant."
 
 #. translators: %s: how many builds a customer may keep, such as 100.
-#: src/Front/SavedBuildActs.php:162
+#: src/Front/SavedBuildActs.php:164
 #, php-format
 msgid "You have %s saved build, the most you can keep. Delete it to save another."
 msgid_plural "You have %s saved builds, the most you can keep. Delete one to save another."
 msgstr[0] "Vous avez %s montage enregistré, le plus que vous pouvez garder. Supprimez-le pour en enregistrer un autre."
 msgstr[1] "Vous avez %s montages enregistrés, le plus que vous pouvez garder. Supprimez-en un pour en enregistrer un autre."
 
-#: src/Front/SavedBuildActs.php:181
+#: src/Front/SavedBuildActs.php:183
 msgid "The build is back in My builds."
 msgstr "Le montage est de retour dans Mes montages."
 
-#: src/Front/SavedBuildForms.php:62
+#: src/Front/SavedBuildForms.php:64
 msgid "That form has expired. Try again."
 msgstr "Ce formulaire a expiré. Réessayez."
 
@@ -5315,13 +5359,13 @@ msgid "Length"
 msgstr "Longueur"
 
 #. translators: %s: a US shoe size, such as 7.
-#: src/Front/WidthGuide.php:137
+#: src/Front/WidthGuide.php:139
 #, php-format
 msgid "%s or smaller"
 msgstr "%s ou moins"
 
 #. translators: %s: a size, such as 59 mm, or a US shoe size, such as 9.
-#: src/Front/WidthGuide.php:153
+#: src/Front/WidthGuide.php:155
 #: src/Words/MeasureWords.php:80
 #, php-format
 msgid "%s and larger"
@@ -5855,35 +5899,35 @@ msgstr "Vous n’avez pas le droit d’examiner les images des clients."
 msgid "This form has expired. Go back to the order and try again."
 msgstr "Ce formulaire a expiré. Revenez à la commande et réessayez."
 
-#: src/Order/GraphicReviewBox.php:164
+#: src/Order/GraphicReviewBox.php:163
 msgid "Approved. The print file is being made, and the shopper is emailed."
 msgstr "Approuvée. Le fichier d’impression est en préparation, et le client en est avisé par courriel."
 
-#: src/Order/GraphicReviewBox.php:164
+#: src/Order/GraphicReviewBox.php:163
 msgid "Approved. The print file is being made."
 msgstr "Approuvée. Le fichier d’impression est en préparation."
 
-#: src/Order/GraphicReviewBox.php:165
+#: src/Order/GraphicReviewBox.php:164
 msgid "Refused. The deck is refunded, and the shopper is emailed why."
 msgstr "Refusée. La planche est remboursée, et le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:165
+#: src/Order/GraphicReviewBox.php:164
 msgid "Refused. The deck is refunded."
 msgstr "Refusée. La planche est remboursée."
 
-#: src/Order/GraphicReviewBox.php:168
+#: src/Order/GraphicReviewBox.php:167
 msgid "Refused. The shopper is emailed why."
 msgstr "Refusée. Le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:168
+#: src/Order/GraphicReviewBox.php:167
 msgid "Refused."
 msgstr "Refusée."
 
-#: src/Order/GraphicReviewBox.php:169
+#: src/Order/GraphicReviewBox.php:168
 msgid "Refused. Nothing was refunded, as the order isn't paid, and the shopper is emailed why."
 msgstr "Refusée. Rien n’a été remboursé, car la commande n’est pas payée, et le client reçoit un courriel qui dit pourquoi."
 
-#: src/Order/GraphicReviewBox.php:170
+#: src/Order/GraphicReviewBox.php:169
 msgid "The print file is being made again."
 msgstr "Le fichier d’impression est de nouveau en préparation."
 
@@ -6041,11 +6085,6 @@ msgstr "Montage %1$s sur %2$s : %3$s"
 msgid "Board %1$s of %2$s"
 msgstr "Planche %1$s sur %2$s"
 
-#: src/Privacy/BoardForExporter.php:56
-#: src/Privacy/BoardForExportItem.php:52
-msgid "Who ordered boards are for"
-msgstr "À qui sont destinées les planches commandées"
-
 #: src/Privacy/BoardForExportItem.php:53
 msgid "Who you said each board you ordered is for, as the order keeps it."
 msgstr "À qui vous avez dit que chaque planche commandée est destinée, comme la commande le garde."
@@ -6057,7 +6096,7 @@ msgid "Order"
 msgstr "Commande"
 
 #: src/Privacy/BoardForExportItem.php:61
-#: templates/admin/tickets.php:88
+#: templates/admin/tickets.php:89
 msgid "Board"
 msgstr "Planche"
 
@@ -6154,59 +6193,63 @@ msgstr "Un montage enregistré que ce client a supprimé récemment reste dans s
 msgid "Saved builds"
 msgstr "Montages enregistrés"
 
+#: src/Privacy/PrivacyTools.php:40
+msgid "Who ordered boards are for"
+msgstr "À qui sont destinées les planches commandées"
+
 #. translators: %s: how many seconds until the shopper can try again.
-#: src/Rest/BuildArguments.php:76
+#: src/Rest/BuildArguments.php:75
 #, php-format
 msgid "Too many requests. Try again in %s second."
 msgid_plural "Too many requests. Try again in %s seconds."
 msgstr[0] "Trop de demandes. Réessayez dans %s seconde."
 msgstr[1] "Trop de demandes. Réessayez dans %s secondes."
 
-#: src/Rest/BuildArguments.php:130
+#: src/Rest/BuildArguments.php:129
 msgid "The picks as they were before the last change, for the change list."
 msgstr "Les choix tels qu’ils étaient avant la dernière modification, pour la liste des modifications."
 
-#: src/Rest/BuildArguments.php:132
+#: src/Rest/BuildArguments.php:131
 msgid "The key of the slot whose options are listed."
 msgstr "La clé de l’emplacement dont les options sont listées."
 
-#: src/Rest/BuildArguments.php:141
+#: src/Rest/BuildArguments.php:140
 msgid "The language to answer in, when the site has it installed."
 msgstr "La langue de la réponse, lorsque le site l’a installée."
 
-#: src/Rest/BuildArguments.php:146
+#: src/Rest/BuildArguments.php:145
 msgid "A build link, as a page's address holds it. It takes the place of picks, previous, step and assembly, and the answer gains the view the page would show."
 msgstr "Un lien de montage, tel que l’adresse d’une page le contient. Il remplace picks, previous, step et assembly, et la réponse comprend en plus la vue que la page afficherait."
 
-#: src/Rest/BuildArguments.php:151
+#: src/Rest/BuildArguments.php:150
 msgid "The ID of the post the builder is on, for the view's links. A post that holds no builder for the kit is not used."
 msgstr "L’ID de la publication où se trouve le configurateur, pour les liens de la vue. Une publication qui ne contient pas de configurateur pour l’ensemble n’est pas utilisée."
 
-#: src/Rest/BuildArguments.php:166
+#: src/Rest/BuildArguments.php:165
 msgid "The deck width the shelf lists, as its widths name one: 8.25in."
 msgstr "La largeur de planche que la tablette affiche, comme ses largeurs la nomment : 8.25in."
 
-#: src/Rest/BuildArguments.php:171
+#: src/Rest/BuildArguments.php:170
 msgid "The chips chosen: each group's name to the values chosen in it."
 msgstr "Les puces choisies : le nom de chaque groupe, avec les valeurs qui y sont choisies."
 
-#: src/Rest/BuildArguments.php:187
+#: src/Rest/BuildArguments.php:186
 msgid "What the shopper searched the step for."
 msgstr "Ce que la personne a cherché dans l’étape."
 
-#: src/Rest/BuildArguments.php:192
+#: src/Rest/BuildArguments.php:191
 msgid "The order the shelf lists the step in."
 msgstr "L’ordre dans lequel la tablette affiche l’étape."
 
-#: src/Rest/BuildArguments.php:197
+#: src/Rest/BuildArguments.php:196
 msgid "Where the shelf's page starts, as the last answer's more said."
 msgstr "Où commence la page de la tablette, comme l’a indiqué le champ more de la dernière réponse."
 
-#: src/Rest/BuildArguments.php:211
+#: src/Rest/BuildArguments.php:210
 msgid "There is no such kit."
 msgstr "Cet ensemble n’existe pas."
 
-#: src/Rest/BuildArguments.php:220
+#: src/Rest/BuildArguments.php:219
 msgid "This build cannot be priced in the shop's currency settings."
 msgstr "Ce montage ne peut pas être chiffré avec les réglages de devise de la boutique."
 
@@ -6263,6 +6306,16 @@ msgstr "Cette mise à jour de Creative Skateboard Builder n’a pas pu être vé
 #: src/Updates/Updater.php:234
 msgid "The Creative Skateboard Builder update did not match its published checksum, so it was not installed. Check for updates again, then update."
 msgstr "La mise à jour de Creative Skateboard Builder ne correspondait pas à sa somme de contrôle publiée, alors elle n’a pas été installée. Vérifiez de nouveau les mises à jour, puis mettez à jour."
+
+#: src/Words/AgainWords.php:34
+msgid "A build from that order cannot be bought as it was, so none of it was added. Build it again to order it."
+msgstr "Un montage de cette commande ne peut pas être acheté tel quel, donc aucune de ses pièces n’a été ajoutée. Refaites le montage pour le commander."
+
+#. translators: %s: a kit's name, such as Build a complete.
+#: src/Words/AgainWords.php:37
+#, php-format
+msgid "%s from that order cannot be bought as it was, so none of it was added. Build it again to order it."
+msgstr "%s, de cette commande, ne peut pas être acheté tel quel, donc aucune de ses pièces n’a été ajoutée. Refaites le montage pour le commander."
 
 #: src/Words/ApprovedWords.php:38
 msgid "The shop approved it, and it goes to print."
@@ -6566,7 +6619,8 @@ msgid_plural "The site keeps %1$s graphics no order holds, of the %2$s it allows
 msgstr[0] "Le site conserve %1$s image qu’aucune commande ne retient, sur les %2$s qu’il permet."
 msgstr[1] "Le site conserve %1$s images qu’aucune commande ne retient, sur les %2$s qu’il permet."
 
-#: src/Words/CountWords.php:97
+#. translators: "Graphics the site keeps" and "Days a graphic is kept" are the settings of those names; word them, and the settings' path, as they are there.
+#: src/Words/CountWords.php:98
 msgid "Raise Graphics the site keeps, or lower Days a graphic is kept, in WooCommerce > Settings > Builder, Shoppers' own graphics."
 msgstr "Augmentez Images conservées par le site, ou baissez Jours de conservation d’une image, dans WooCommerce > Réglages > Configurateur, Images des clients."
 
@@ -6591,169 +6645,169 @@ msgid "Ask your host to turn on PHP's Imagick or GD extension. An image plugin's
 msgstr "Demandez à votre hébergeur d’activer l’extension Imagick ou GD de PHP. L’éditeur propre à une extension d’images n’est utilisé que s’il prolonge l’éditeur Imagick ou GD de WordPress."
 
 #. translators: %s: a riser's thickness, such as ⅛″.
-#: src/Words/FindingWords.php:53
+#: src/Words/FindingWords.php:58
 #, php-format
 msgid "Needs %s risers with your trucks"
 msgstr "Demande des risers de %s avec vos trucks"
 
 #. translators: 1: the wheels' diameter, such as 56 mm. 2: a riser's thickness, such as ½″.
-#: src/Words/FindingWords.php:69
+#: src/Words/FindingWords.php:74
 #, php-format
 msgid "Your %1$s wheels need %2$s risers with these trucks."
 msgstr "Vos roues de %1$s demandent des risers de %2$s avec ces trucks."
 
 #. translators: %s: a spec's name, such as Deck width.
-#: src/Words/FindingWords.php:97
+#: src/Words/FindingWords.php:102
 #, php-format
 msgid "%s is not filled in for this part, so its fit cannot be checked."
 msgstr "La caractéristique %s n’est pas remplie pour cette pièce, donc sa compatibilité ne peut pas être vérifiée."
 
 #. translators: 1: the narrowest deck the trucks take. 2: the widest. 3: the deck's width.
-#: src/Words/FindingWords.php:118
+#: src/Words/FindingWords.php:123
 #, php-format
 msgid "The trucks are made for decks from %1$s to %2$s wide. The deck is %3$s."
 msgstr "Les trucks sont faits pour des planches de %1$s à %2$s de large. La planche mesure %3$s."
 
 #. translators: 1: the narrowest deck the trucks take. 2: the deck's width.
-#: src/Words/FindingWords.php:122
+#: src/Words/FindingWords.php:127
 #, php-format
 msgid "The trucks are made for decks %1$s wide and over. The deck is %2$s."
 msgstr "Les trucks sont faits pour des planches de %1$s de large ou plus. La planche mesure %2$s."
 
 #. translators: 1: the widest deck the trucks take. 2: the deck's width.
-#: src/Words/FindingWords.php:125
+#: src/Words/FindingWords.php:130
 #, php-format
 msgid "The trucks are made for decks up to %1$s wide. The deck is %2$s."
 msgstr "Les trucks sont faits pour des planches d’au plus %1$s de large. La planche mesure %2$s."
 
 #. translators: 1: the axle's width. 2: how much narrower it is. 3: the deck's width.
-#: src/Words/FindingWords.php:128
+#: src/Words/FindingWords.php:133
 #, php-format
 msgid "The trucks' axle is %1$s, which is %2$s narrower than the %3$s deck."
 msgstr "L’essieu des trucks mesure %1$s, soit %2$s de moins que la planche de %3$s."
 
 #. translators: 1: the axle's width. 2: how much wider it is. 3: the deck's width.
-#: src/Words/FindingWords.php:131
+#: src/Words/FindingWords.php:136
 #, php-format
 msgid "The trucks' axle is %1$s, which is %2$s wider than the %3$s deck."
 msgstr "L’essieu des trucks mesure %1$s, soit %2$s de plus que la planche de %3$s."
 
 #. translators: 1: the deck's hole pattern, such as New school. 2: the baseplate's.
-#: src/Words/FindingWords.php:134
+#: src/Words/FindingWords.php:139
 #, php-format
 msgid "The deck's hole pattern is %1$s and the trucks' baseplate is %2$s."
 msgstr "Le perçage de la planche est %1$s et celui de la plaque de base des trucks est %2$s."
 
 #. translators: %s: a hole pattern, such as New school.
-#: src/Words/FindingWords.php:137
+#: src/Words/FindingWords.php:142
 #, php-format
 msgid "The deck gives no hole pattern, so the usual one is taken: %s."
 msgstr "La planche n’indique pas de perçage, donc le perçage courant est retenu : %s."
 
 #. translators: 1: the wheels' diameter. 2: how far over the trucks' limit they are. 3: the limit. 4: a riser's thickness.
-#: src/Words/FindingWords.php:151
+#: src/Words/FindingWords.php:156
 #, php-format
 msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. A riser of %4$s or thicker makes the room."
 msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3$s. Un riser de %4$s ou plus épais donne l’espace nécessaire."
 
 #. translators: 1: the wheels' diameter. 2: how far over the trucks' limit they are. 3: the limit.
-#: src/Words/FindingWords.php:154
+#: src/Words/FindingWords.php:159
 #, php-format
 msgid "Wheels of %1$s are %2$s over what the trucks clear, which is %3$s. That is more than a riser makes up for."
 msgstr "Des roues de %1$s dépassent de %2$s la limite des trucks, qui est de %3$s. C’est plus qu’un riser ne peut compenser."
 
 #. translators: %s: a riser's thickness.
-#: src/Words/FindingWords.php:159
+#: src/Words/FindingWords.php:164
 #, php-format
 msgid "Needs %s risers, and not enough are in stock."
 msgstr "Il faut des risers de %s, et il n’y en a pas assez en stock."
 
 #. translators: %s: a riser's thickness.
-#: src/Words/FindingWords.php:162
+#: src/Words/FindingWords.php:167
 #, php-format
 msgid "Needs %s risers, and no bolts here are long enough for them."
 msgstr "Il faut des risers de %s, et aucun boulon offert ici n’est assez long pour eux."
 
 #. translators: %s: a riser's thickness.
-#: src/Words/FindingWords.php:165
+#: src/Words/FindingWords.php:170
 #, php-format
 msgid "Needs %s risers, and this kit has none."
 msgstr "Il faut des risers de %s, et cet ensemble n’en a pas."
 
 #. translators: 1: the trucks' height, such as Low. 2: a wheel diameter.
-#: src/Words/FindingWords.php:168
+#: src/Words/FindingWords.php:173
 #, php-format
 msgid "The trucks give no largest wheel, so the usual one for their height (%1$s) is taken: %2$s."
 msgstr "Les trucks n’indiquent pas de diamètre de roue maximal, donc la valeur courante pour leur hauteur (%1$s) est retenue : %2$s."
 
 #. translators: 1: the bolts' length. 2: a riser's thickness. 3: the shortest bolts that reach.
-#: src/Words/FindingWords.php:183
+#: src/Words/FindingWords.php:188
 #, php-format
 msgid "Bolts of %1$s are too short with a %2$s riser. Use %3$s or longer."
 msgstr "Des boulons de %1$s sont trop courts avec un riser de %2$s. Utilisez des boulons de %3$s ou plus longs."
 
 #. translators: 1: the bolts' length. 2: the shortest bolts that reach.
-#: src/Words/FindingWords.php:186
+#: src/Words/FindingWords.php:191
 #, php-format
 msgid "Bolts of %1$s are too short. Use %2$s or longer."
 msgstr "Des boulons de %1$s sont trop courts. Utilisez des boulons de %2$s ou plus longs."
 
 #. translators: 1: the bolts' length. 2: a riser's thickness. 3: the usual length.
-#: src/Words/FindingWords.php:190
+#: src/Words/FindingWords.php:195
 #, php-format
 msgid "Bolts of %1$s are longer than a %2$s riser needs. The usual length is %3$s."
 msgstr "Des boulons de %1$s sont plus longs que ce qu’un riser de %2$s demande. La longueur courante est de %3$s."
 
 #. translators: 1: the bolts' length. 2: the usual length.
-#: src/Words/FindingWords.php:193
+#: src/Words/FindingWords.php:198
 #, php-format
 msgid "Bolts of %1$s are longer than a board with no riser needs. The usual length is %2$s."
 msgstr "Des boulons de %1$s sont plus longs que ce qu’une planche sans riser demande. La longueur courante est de %2$s."
 
 #. translators: 1: a riser's thickness. 2: the shortest bolts that reach through it.
-#: src/Words/FindingWords.php:196
+#: src/Words/FindingWords.php:201
 #, php-format
 msgid "No bolts here are long enough for a %1$s riser. It takes %2$s or longer."
 msgstr "Aucun boulon offert ici n’est assez long pour un riser de %1$s. Il faut des boulons de %2$s ou plus."
 
 #. translators: 1: the bearings' bore. 2: the axle's diameter.
-#: src/Words/FindingWords.php:210
+#: src/Words/FindingWords.php:215
 #, php-format
 msgid "The bearings' bore is %1$s and the trucks' axle is %2$s."
 msgstr "L’alésage des roulements est de %1$s et l’essieu des trucks est de %2$s."
 
 #. translators: %s: an axle's diameter.
-#: src/Words/FindingWords.php:213
+#: src/Words/FindingWords.php:218
 #, php-format
 msgid "The trucks give no axle size, so the usual one is taken: %s."
 msgstr "Les trucks n’indiquent pas de taille d’essieu, donc la taille courante est retenue : %s."
 
-#: src/Words/FindingWords.php:215
+#: src/Words/FindingWords.php:220
 msgid "The bearings have spacers built in, so they take no others."
 msgstr "Les roulements ont des entretoises intégrées, donc ils n’en prennent pas d’autres."
 
-#: src/Words/FindingWords.php:217
+#: src/Words/FindingWords.php:222
 msgid "The wheels come with their bearings, so they take no others."
 msgstr "Les roues sont vendues avec leurs roulements, donc elles n’en prennent pas d’autres."
 
 #. translators: 1: the grip's width. 2: the deck's width.
-#: src/Words/FindingWords.php:231
+#: src/Words/FindingWords.php:236
 #, php-format
 msgid "The grip is %1$s wide and the deck is %2$s."
 msgstr "Le grip mesure %1$s de large et la planche, %2$s."
 
 #. translators: 1: the grip's length. 2: the deck's length.
-#: src/Words/FindingWords.php:234
+#: src/Words/FindingWords.php:239
 #, php-format
 msgid "The grip is %1$s long and the deck is %2$s."
 msgstr "Le grip mesure %1$s de long et la planche, %2$s."
 
-#: src/Words/FindingWords.php:236
+#: src/Words/FindingWords.php:241
 msgid "The deck gives no length, so the grip's length is not checked."
 msgstr "La planche n’indique pas de longueur, donc la longueur du grip n’est pas vérifiée."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:265
+#: src/Words/FindingWords.php:270
 #, php-format
 msgid "%s part hidden: a spec its fit is checked by is not filled in."
 msgid_plural "%s parts hidden: a spec their fit is checked by is not filled in."
@@ -6761,7 +6815,7 @@ msgstr[0] "%s pièce masquée : une caractéristique qui sert à vérifier sa c
 msgstr[1] "%s pièces masquées : une caractéristique qui sert à vérifier leur compatibilité n’est pas remplie."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:269
+#: src/Words/FindingWords.php:274
 #, php-format
 msgid "%s part hidden: the trucks are made for another width of deck."
 msgid_plural "%s parts hidden: the trucks are made for another width of deck."
@@ -6769,7 +6823,7 @@ msgstr[0] "%s pièce masquée : les trucks sont faits pour une autre largeur de
 msgstr[1] "%s pièces masquées : les trucks sont faits pour une autre largeur de planche."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:272
+#: src/Words/FindingWords.php:277
 #, php-format
 msgid "%s part hidden: the trucks would be too narrow for the deck."
 msgid_plural "%s parts hidden: the trucks would be too narrow for the deck."
@@ -6777,7 +6831,7 @@ msgstr[0] "%s pièce masquée : les trucks seraient trop étroits pour la planc
 msgstr[1] "%s pièces masquées : les trucks seraient trop étroits pour la planche."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:275
+#: src/Words/FindingWords.php:280
 #, php-format
 msgid "%s part hidden: the trucks would be too wide for the deck."
 msgid_plural "%s parts hidden: the trucks would be too wide for the deck."
@@ -6785,7 +6839,7 @@ msgstr[0] "%s pièce masquée : les trucks seraient trop larges pour la planche
 msgstr[1] "%s pièces masquées : les trucks seraient trop larges pour la planche."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:278
+#: src/Words/FindingWords.php:283
 #, php-format
 msgid "%s part hidden: the mounting holes would not line up."
 msgid_plural "%s parts hidden: the mounting holes would not line up."
@@ -6793,7 +6847,7 @@ msgstr[0] "%s pièce masquée : les trous de fixation ne seraient pas alignés.
 msgstr[1] "%s pièces masquées : les trous de fixation ne seraient pas alignés."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:281
+#: src/Words/FindingWords.php:286
 #, php-format
 msgid "%s part hidden: the bolts would be too short."
 msgid_plural "%s parts hidden: the bolts would be too short."
@@ -6801,7 +6855,7 @@ msgstr[0] "%s pièce masquée : les boulons seraient trop courts."
 msgstr[1] "%s pièces masquées : les boulons seraient trop courts."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:284
+#: src/Words/FindingWords.php:289
 #, php-format
 msgid "%s part hidden: the risers it needs are not in stock."
 msgid_plural "%s parts hidden: the risers they need are not in stock."
@@ -6809,7 +6863,7 @@ msgstr[0] "%s pièce masquée : les risers qu’il lui faut ne sont pas en stoc
 msgstr[1] "%s pièces masquées : les risers qu’il leur faut ne sont pas en stock."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:287
+#: src/Words/FindingWords.php:292
 #, php-format
 msgid "%s part hidden: no bolts here are long enough for the risers it needs."
 msgid_plural "%s parts hidden: no bolts here are long enough for the risers they need."
@@ -6817,7 +6871,7 @@ msgstr[0] "%s pièce masquée : aucun boulon offert ici n’est assez long pour
 msgstr[1] "%s pièces masquées : aucun boulon offert ici n’est assez long pour les risers qu’il leur faut."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:290
+#: src/Words/FindingWords.php:295
 #, php-format
 msgid "%s part hidden: it needs risers, and this kit has none."
 msgid_plural "%s parts hidden: they need risers, and this kit has none."
@@ -6825,7 +6879,7 @@ msgstr[0] "%s pièce masquée : il lui faut des risers, et cet ensemble n’en 
 msgstr[1] "%s pièces masquées : il leur faut des risers, et cet ensemble n’en a pas."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:293
+#: src/Words/FindingWords.php:298
 #, php-format
 msgid "%s part hidden: no bolts here are long enough for it."
 msgid_plural "%s parts hidden: no bolts here are long enough for them."
@@ -6833,7 +6887,7 @@ msgstr[0] "%s pièce masquée : aucun boulon offert ici n’est assez long pour
 msgstr[1] "%s pièces masquées : aucun boulon offert ici n’est assez long pour elles."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:296
+#: src/Words/FindingWords.php:301
 #, php-format
 msgid "%s part hidden: the bearings would not fit the axle."
 msgid_plural "%s parts hidden: the bearings would not fit the axle."
@@ -6841,7 +6895,7 @@ msgstr[0] "%s pièce masquée : les roulements ne seraient pas compatibles avec
 msgstr[1] "%s pièces masquées : les roulements ne seraient pas compatibles avec l’essieu."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:299
+#: src/Words/FindingWords.php:304
 #, php-format
 msgid "%s part hidden: the bearings have spacers built in."
 msgid_plural "%s parts hidden: the bearings have spacers built in."
@@ -6849,7 +6903,7 @@ msgstr[0] "%s pièce masquée : les roulements ont des entretoises intégrées.
 msgstr[1] "%s pièces masquées : les roulements ont des entretoises intégrées."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:302
+#: src/Words/FindingWords.php:307
 #, php-format
 msgid "%s part hidden: the wheels come with their bearings."
 msgid_plural "%s parts hidden: the wheels come with their bearings."
@@ -6857,7 +6911,7 @@ msgstr[0] "%s pièce masquée : les roues sont vendues avec leurs roulements."
 msgstr[1] "%s pièces masquées : les roues sont vendues avec leurs roulements."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:305
+#: src/Words/FindingWords.php:310
 #, php-format
 msgid "%s part hidden: the grip would be narrower than the deck."
 msgid_plural "%s parts hidden: the grip would be narrower than the deck."
@@ -6865,7 +6919,7 @@ msgstr[0] "%s pièce masquée : le grip serait plus étroit que la planche."
 msgstr[1] "%s pièces masquées : le grip serait plus étroit que la planche."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:308
+#: src/Words/FindingWords.php:313
 #, php-format
 msgid "%s part hidden: the grip would be shorter than the deck."
 msgid_plural "%s parts hidden: the grip would be shorter than the deck."
@@ -6873,7 +6927,7 @@ msgstr[0] "%s pièce masquée : le grip serait plus court que la planche."
 msgstr[1] "%s pièces masquées : le grip serait plus court que la planche."
 
 #. translators: %s: a number of parts.
-#: src/Words/FindingWords.php:311
+#: src/Words/FindingWords.php:316
 #, php-format
 msgid "%s part hidden: it does not fit the rest of the build."
 msgid_plural "%s parts hidden: they do not fit the rest of the build."
@@ -6979,25 +7033,25 @@ msgid "Open the order"
 msgstr "Ouvrir la commande"
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:44
+#: src/Words/GraphicWords.php:43
 #, php-format
 msgid "Choose a %s image to upload."
 msgstr "Choisissez une image %s à téléverser."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:49
+#: src/Words/GraphicWords.php:48
 #, php-format
 msgid "This file is over %s MB. Save a smaller copy and upload that."
 msgstr "Ce fichier dépasse %s Mo. Enregistrez une copie plus petite et téléversez-la."
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:54
+#: src/Words/GraphicWords.php:53
 #, php-format
 msgid "This file isn't a %s image. Save it as one and upload it again."
 msgstr "Ce fichier n’est pas une image %s. Enregistrez-le dans ce format et téléversez-le de nouveau."
 
 #. translators: %s: the most megapixels an image may have, such as 30.
-#: src/Words/GraphicWords.php:59
+#: src/Words/GraphicWords.php:58
 #, php-format
 msgid "This image is over %s megapixel. Save a smaller copy and upload that."
 msgid_plural "This image is over %s megapixels. Save a smaller copy and upload that."
@@ -7005,103 +7059,103 @@ msgstr[0] "Cette image dépasse %s mégapixel. Enregistrez une copie plus petit
 msgstr[1] "Cette image dépasse %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
 #. translators: %s: the image types the shop takes, such as JPEG or PNG.
-#: src/Words/GraphicWords.php:64
+#: src/Words/GraphicWords.php:63
 #, php-format
 msgid "This image couldn't be read or saved. Save it again as a %s and upload it, or try another."
 msgstr "Cette image n’a pas pu être lue ou enregistrée. Enregistrez-la de nouveau en %s et téléversez-la, ou essayez-en une autre."
 
 #. translators: %s: how many graphics a shopper can keep, such as 5.
-#: src/Words/GraphicWords.php:69
+#: src/Words/GraphicWords.php:68
 #, php-format
 msgid "You can keep %s graphic at a time, and it is part of an order, so no other can be added."
 msgid_plural "You can keep %s graphics at a time, and each of yours is part of an order, so no other can be added."
 msgstr[0] "Vous pouvez garder %s image à la fois, et elle fait partie d’une commande, alors aucune autre ne peut être ajoutée."
 msgstr[1] "Vous pouvez garder %s images à la fois, et chacune des vôtres fait partie d’une commande, alors aucune autre ne peut être ajoutée."
 
-#: src/Words/GraphicWords.php:72
+#: src/Words/GraphicWords.php:71
 msgid "Your visit to the shop couldn't be kept. Allow cookies for this site and try again."
 msgstr "Votre visite de la boutique n’a pas pu être conservée. Autorisez les témoins pour ce site et réessayez."
 
-#: src/Words/GraphicWords.php:73
+#: src/Words/GraphicWords.php:72
 msgid "This shop can't take graphics right now. Try again later."
 msgstr "Cette boutique ne peut pas prendre d’images pour le moment. Réessayez plus tard."
 
-#: src/Words/GraphicWords.php:74
+#: src/Words/GraphicWords.php:73
 msgid "This build doesn't take your own graphic. Reload the page to see what this build offers."
 msgstr "Ce montage ne prend pas votre propre image. Rechargez la page pour voir ce que ce montage propose."
 
 #. translators: %s: how many graphics one visitor can upload in an hour, such as 30.
-#: src/Words/GraphicWords.php:77
+#: src/Words/GraphicWords.php:76
 #, php-format
 msgid "You can upload %s graphic an hour. Try again later."
 msgid_plural "You can upload %s graphics an hour. Try again later."
 msgstr[0] "Vous pouvez téléverser %s image par heure. Réessayez plus tard."
 msgstr[1] "Vous pouvez téléverser %s images par heure. Réessayez plus tard."
 
-#: src/Words/GraphicWords.php:80
+#: src/Words/GraphicWords.php:79
 msgid "This shop can't take more graphics right now. Try again in a few days."
 msgstr "Cette boutique ne peut pas prendre plus d’images pour le moment. Réessayez dans quelques jours."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:83
+#: src/Words/GraphicWords.php:82
 #, php-format
 msgid "Saved for print, this image comes to over %s MB. Save a smaller copy and upload that."
 msgstr "Enregistrée pour l’impression, cette image dépasse %s Mo. Enregistrez une copie plus petite et téléversez-la."
 
 #. translators: %s: the most megapixels an image may have here, such as 19.5.
-#: src/Words/GraphicWords.php:88
+#: src/Words/GraphicWords.php:87
 #, php-format
 msgid "This shop takes images of up to %s megapixel. Save a smaller copy and upload that."
 msgid_plural "This shop takes images of up to %s megapixels. Save a smaller copy and upload that."
 msgstr[0] "Cette boutique prend des images d’au plus %s mégapixel. Enregistrez une copie plus petite et téléversez-la."
 msgstr[1] "Cette boutique prend des images d’au plus %s mégapixels. Enregistrez une copie plus petite et téléversez-la."
 
-#: src/Words/GraphicWords.php:91
+#: src/Words/GraphicWords.php:90
 msgid "This shop can't take this image just now. Try again later, or upload a smaller image."
 msgstr "Cette boutique ne peut pas prendre cette image pour le moment. Réessayez plus tard, ou téléversez une image plus petite."
 
 #. translators: %s: the most megabytes a file may have, such as 10.
-#: src/Words/GraphicWords.php:107
+#: src/Words/GraphicWords.php:106
 #, php-format
 msgid "Your image didn't reach the shop. Check your connection and that the file is %s MB or less, then try again."
 msgstr "Votre image n’est pas parvenue à la boutique. Vérifiez votre connexion et que le fichier fait %s Mo ou moins, puis réessayez."
 
-#: src/Words/GraphicWords.php:119
+#: src/Words/GraphicWords.php:118
 msgid "Your change didn't reach the shop. Check your connection, then try again."
 msgstr "Votre modification n’est pas parvenue à la boutique. Vérifiez votre connexion, puis réessayez."
 
-#: src/Words/GraphicWords.php:129
+#: src/Words/GraphicWords.php:128
 msgid "Uploading your image."
 msgstr "Téléversement de votre image en cours."
 
-#: src/Words/GraphicWords.php:142
+#: src/Words/GraphicWords.php:141
 msgid "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart."
 msgstr "Cette boutique ne peut pas encore prendre de commandes pour votre propre image. Retirez l’image de la planche pour ajouter ce montage à votre panier."
 
-#: src/Words/GraphicWords.php:162
+#: src/Words/GraphicWords.php:161
 msgid "This deck doesn't take your own graphic. Your graphic is kept: choose a deck that takes one to put it back."
 msgstr "Cette planche ne prend pas votre propre image. Votre image est conservée : choisissez une planche qui l’accepte pour la remettre."
 
 #. translators: %s: the build in a sentence, such as "The build so far: Deck: Signal; Trucks: Bolt 139."
-#: src/Words/GraphicWords.php:175
+#: src/Words/GraphicWords.php:174
 #, php-format
 msgid "%s Your own graphic is on the deck."
 msgstr "%s Votre propre image est sur la planche."
 
-#: src/Words/GraphicWords.php:185
+#: src/Words/GraphicWords.php:184
 msgid "The shop no longer keeps the graphic this build was saved with, so it opens without it."
 msgstr "La boutique ne conserve plus l’image avec laquelle ce montage a été enregistré, alors il s’ouvre sans elle."
 
-#: src/Words/GraphicWords.php:194
+#: src/Words/GraphicWords.php:193
 msgid "With your own graphic"
 msgstr "Avec votre propre image"
 
-#: src/Words/GraphicWords.php:203
+#: src/Words/GraphicWords.php:202
 msgid "Upload it again on the deck step"
 msgstr "La téléverser de nouveau à l’étape de la planche"
 
 #. translators: 1: the image types the shop takes, such as JPEG or PNG. 2: the most megabytes a file may have, such as 10. 3: the most megapixels an image may have, such as 30.
-#: src/Words/GraphicWords.php:217
+#: src/Words/GraphicWords.php:216
 #, php-format
 msgid "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixel, then place it."
 msgid_plural "Print your own image on the underside of this deck. Upload a %1$s of up to %2$s MB and %3$s megapixels, then place it."
@@ -7109,26 +7163,26 @@ msgstr[0] "Imprimez votre propre image sous cette planche. Téléversez une imag
 msgstr[1] "Imprimez votre propre image sous cette planche. Téléversez une image %1$s d’au plus %2$s Mo et %3$s mégapixels, puis placez-la."
 
 #. translators: %s: a length, such as ⅛″.
-#: src/Words/GraphicWords.php:285
+#: src/Words/GraphicWords.php:284
 #, php-format
 msgid "Dashed line: the bleed, %s past the cut line. Fill to it so no edge is left blank."
 msgstr "Ligne tiretée : le fond perdu, %s au-delà de la ligne de coupe. Remplissez jusqu’à elle pour qu’aucun bord ne reste blanc."
 
 #. translators: %s: a length, such as ¼″.
-#: src/Words/GraphicWords.php:298
+#: src/Words/GraphicWords.php:297
 #, php-format
 msgid "Dotted line: the safe area, %s inside the cut line. Keep words and faces inside it."
 msgstr "Ligne pointillée : la zone sûre, %s en deçà de la ligne de coupe. Gardez-y les mots et les visages."
 
-#: src/Words/GraphicWords.php:329
+#: src/Words/GraphicWords.php:319
 msgid "This page has been open too long. Reload it and try again."
 msgstr "Cette page est ouverte depuis trop longtemps. Rechargez-la et réessayez."
 
-#: src/Words/GraphicWords.php:339
+#: src/Words/GraphicWords.php:329
 msgid "Graphic removed from the deck. You can upload another image."
 msgstr "Image retirée de la planche. Vous pouvez en téléverser une autre."
 
-#: src/Words/GraphicWords.php:349
+#: src/Words/GraphicWords.php:339
 msgid "This deck can't take your own graphic now. Choose another deck, then upload your image again."
 msgstr "Cette planche ne peut pas prendre votre propre image pour l’instant. Choisissez une autre planche, puis téléversez votre image de nouveau."
 
@@ -7322,76 +7376,70 @@ msgid "%s″"
 msgstr "%s po"
 
 #. translators: 1: a slot's label, such as Wheels. 2: a brand's name. 3: a size, such as 54 mm.
-#: src/Words/NameWords.php:36
+#: src/Words/NameWords.php:38
 #, php-format
 msgid "%1$s: %2$s, %3$s"
 msgstr "%1$s : %2$s, %3$s"
 
 #. translators: 1: a brand's name, such as Retna. 2: a size, such as 54 mm.
-#: src/Words/NameWords.php:57
+#: src/Words/NameWords.php:59
 #, php-format
 msgctxt "a brand and a size"
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
-#: src/Words/NameWords.php:73
+#: src/Words/NameWords.php:75
 msgid "A complete"
 msgstr "Une planche complète"
 
 #. translators: %s: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
-#: src/Words/NameWords.php:76
+#: src/Words/NameWords.php:78
 #, php-format
 msgid "Complete: %s"
 msgstr "Planche complète : %s"
 
 #. translators: %s: the deck's width, such as 8.25 in.
-#: src/Words/NameWords.php:80
+#: src/Words/NameWords.php:82
 #, php-format
 msgid "%s complete"
 msgstr "Planche complète %s"
 
 #. translators: 1: the deck's width, such as 8.25 in. 2: the build's parts, as "Rascals, Independent 8.5 in and Retna 54 mm".
-#: src/Words/NameWords.php:83
+#: src/Words/NameWords.php:85
 #, php-format
 msgid "%1$s complete: %2$s"
 msgstr "Planche complète %1$s : %2$s"
 
-#: src/Words/NameWords.php:96
+#: src/Words/NameWords.php:98
 msgid "Nothing is chosen yet."
 msgstr "Rien n’est encore choisi."
 
 #. translators: %s: each part of the build, by its slot, as "Deck: …; Trucks: …".
-#: src/Words/NameWords.php:99
+#: src/Words/NameWords.php:101
 #, php-format
 msgid "The build so far: %s."
 msgstr "Votre montage jusqu’ici : %s."
 
 #. translators: Between two parts of the build, as in "Deck: …; Trucks: …".
-#: src/Words/NameWords.php:117
+#: src/Words/NameWords.php:119
 msgctxt "between the parts of a build"
 msgid "; "
 msgstr " ; "
 
 #. translators: Leave as "lowercase" where a slot's label, such as Grip tape, starts with a small letter inside a sentence, as in English and French. Write anything else, such as "keep", where it keeps its capital, as in German.
-#: src/Words/NameWords.php:130
+#: src/Words/NameWords.php:132
 msgctxt "a slot label inside a sentence"
 msgid "lowercase"
 msgstr "lowercase"
 
-#: src/Words/NoGraphicDeckWords.php:30
+#. translators: "Takes your own graphic" is the box of that name in a deck's Part specs; word it as the box is.
+#: src/Words/NoGraphicDeckWords.php:31
 msgid "No deck takes a shopper's own graphic yet. Tick Takes your own graphic in a blank deck's Part specs to offer one."
 msgstr "Aucune planche n’accepte encore l’image d’un client. Cochez Accepte votre propre image dans les Caractéristiques de la pièce d’une planche vierge pour l’offrir."
 
 #: src/Words/NotRefundedWords.php:34
 msgid "WooCommerce couldn't refund the deck, so the graphic is still waiting."
 msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc toujours."
-
-#. translators: %s: what WooCommerce said.
-#: src/Words/NotRefundedWords.php:39
-#: src/Words/PaidBackWords.php:62
-#, php-format
-msgid "It said: %s"
-msgstr "Son message : %s"
 
 #. translators: %s: the day staff marked the deck paid back, as the shop writes a date.
 #: src/Words/PaidBackWords.php:35
@@ -7407,31 +7455,36 @@ msgstr "Le client a été remboursé de la planche à la main, et son remboursem
 msgid "WooCommerce couldn't record the deck's refund, so it isn't marked as paid back."
 msgstr "WooCommerce n’a pas pu enregistrer le remboursement de la planche, qui n’est donc pas marquée comme remboursée."
 
-#: src/Words/PaidBackWords.php:75
+#: src/Words/PaidBackWords.php:70
 msgid "Marked as paid back. The deck's refund is recorded in WooCommerce, and the shopper is emailed."
 msgstr "Marquée comme remboursée. Le remboursement de la planche est enregistré dans WooCommerce, et le client en est avisé par courriel."
 
-#: src/Words/PaidBackWords.php:76
+#: src/Words/PaidBackWords.php:71
 msgid "Marked as paid back. The deck's refund is recorded in WooCommerce."
 msgstr "Marquée comme remboursée. Le remboursement de la planche est enregistré dans WooCommerce."
 
-#: src/Words/PaidBackWords.php:85
+#: src/Words/PaidBackWords.php:80
 msgid "I have paid the shopper back for this deck."
 msgstr "J’ai remboursé le client pour cette planche."
 
-#: src/Words/PaidBackWords.php:97
+#: src/Words/PaidBackWords.php:92
 msgid "This deck isn't one the shop pays back by hand. Reload the order to see where it stands."
 msgstr "Cette planche n’est pas à rembourser à la main par la boutique. Rechargez la commande pour voir où elle en est."
 
-#: src/Words/PaidBackWords.php:98
+#: src/Words/PaidBackWords.php:93
 msgid "This deck was marked as paid back already. Reload the order to see when."
 msgstr "Cette planche est déjà marquée comme remboursée. Rechargez la commande pour voir quand."
 
-#: src/Words/PaidBackWords.php:99
+#: src/Words/PaidBackWords.php:94
 msgid "This deck is being marked or decided in another window. Reload the order in a moment to see how it went."
 msgstr "Cette planche est en train d’être marquée ou décidée dans une autre fenêtre. Rechargez la commande dans un instant pour voir le résultat."
 
-#: src/Words/PaidBackWords.php:101
+#: src/Words/PaidBackWords.php:95
+msgid "Check the order's notes, then try again."
+msgstr "Consultez les notes de la commande, puis réessayez."
+
+#. translators: "Mark as paid back" is the button beside this box; word it as the button is.
+#: src/Words/PaidBackWords.php:97
 msgid "Tick the box to say you have paid the shopper back, then press Mark as paid back."
 msgstr "Cochez la case pour dire que vous avez remboursé le client, puis appuyez sur Marquer comme remboursée."
 
@@ -7576,37 +7629,37 @@ msgid "When you use See it at real size, your phone shows the board through its 
 msgstr "Quand vous utilisez La voir en vraie grandeur, votre téléphone montre la planche par sa caméra. L’image de la caméra reste sur votre téléphone : ce site ne la reçoit pas, ne la garde pas et ne l’envoie pas."
 
 #. translators: %s: an amount of money, such as $12.00. The plus sign says it is added to the total.
-#: src/Words/PriceWords.php:36
+#: src/Words/PriceWords.php:38
 #, php-format
 msgctxt "added to the total"
 msgid "+%s"
 msgstr "+%s"
 
 #. translators: %s: an amount of money, such as $5.00. The minus sign says it comes off the total.
-#: src/Words/PriceWords.php:39
+#: src/Words/PriceWords.php:41
 #, php-format
 msgctxt "taken off the total"
 msgid "−%s"
 msgstr "−%s"
 
-#: src/Words/PriceWords.php:42
+#: src/Words/PriceWords.php:44
 msgctxt "a part that costs the same as the one picked"
 msgid "Same price"
 msgstr "Même prix"
 
-#: src/Words/PriceWords.php:44
+#: src/Words/PriceWords.php:46
 msgctxt "a part the total counts already"
 msgid "Included"
 msgstr "Inclus"
 
 #. translators: %s: an amount of money, such as $12.00. What a part adds to the total, against the part picked.
-#: src/Words/PriceWords.php:63
+#: src/Words/PriceWords.php:65
 #, php-format
 msgid "+%s over your pick"
 msgstr "+%s de plus que votre choix"
 
 #. translators: %s: an amount of money, such as $8.00. What a part takes off the total, against the part picked.
-#: src/Words/PriceWords.php:66
+#: src/Words/PriceWords.php:68
 #, php-format
 msgid "%s less"
 msgstr "%s de moins"
@@ -7699,86 +7752,94 @@ msgstr "%1$s à %2$s"
 msgid "Choose the parts for this build first, then add it to the cart."
 msgstr "Choisissez d’abord les pièces de ce montage, puis ajoutez-le au panier."
 
-#: src/Words/RefusalWords.php:38
+#: src/Words/RefusalWords.php:39
 msgid "This build is no longer sold. Nothing was added to the cart."
 msgstr "Ce montage n’est plus vendu. Rien n’a été ajouté au panier."
 
-#: src/Words/RefusalWords.php:40
+#: src/Words/RefusalWords.php:39
+msgid "Start another build from the shop."
+msgstr "Commencez un autre montage dans la boutique."
+
+#: src/Words/RefusalWords.php:41
 msgid "This build cannot be sold as it is. Nothing was added to the cart."
 msgstr "Ce montage ne peut pas être vendu tel quel. Rien n’a été ajouté au panier."
 
-#: src/Words/RefusalWords.php:42
+#: src/Words/RefusalWords.php:43
 msgid "This build cannot be priced at the moment. Nothing was added to the cart."
 msgstr "Le prix de ce montage ne peut pas être établi pour le moment. Rien n’a été ajouté au panier."
 
-#: src/Words/RefusalWords.php:44
+#: src/Words/RefusalWords.php:43
+msgid "Try again in a moment."
+msgstr "Réessayez dans un moment."
+
+#: src/Words/RefusalWords.php:45
 msgid "One of the parts could not be added, so nothing of the build was. Check the parts and add the build again."
 msgstr "Une des pièces n’a pas pu être ajoutée, alors aucune pièce du montage ne l’a été. Vérifiez les pièces et ajoutez le montage de nouveau."
 
-#: src/Words/RefusalWords.php:46
+#: src/Words/RefusalWords.php:47
 msgid "A part of a build comes in the quantity the build needs. Change the quantity of the build instead."
 msgstr "Une pièce d’un montage vient dans la quantité dont le montage a besoin. Modifiez plutôt la quantité du montage."
 
-#: src/Words/RefusalWords.php:48
+#: src/Words/RefusalWords.php:49
 msgid "A build in your cart had lost one of its parts and was removed. Add the build again."
 msgstr "Un montage de votre panier avait perdu une de ses pièces et a été retiré. Ajoutez le montage de nouveau."
 
 #. translators: %s: a slot's key, as the request sent it.
-#: src/Words/RefusalWords.php:65
+#: src/Words/RefusalWords.php:66
 #, php-format
 msgid "This kit has no slot called \"%s\". Start the build again."
 msgstr "Cet ensemble n’a pas d’emplacement nommé « %s ». Recommencez le montage."
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Words/RefusalWords.php:68
+#: src/Words/RefusalWords.php:69
 #, php-format
 msgid "%s: nothing is chosen yet. Choose a part."
 msgstr "%s : rien n’est encore choisi. Choisissez une pièce."
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Words/RefusalWords.php:71
+#: src/Words/RefusalWords.php:72
 #, php-format
 msgid "%s: the part chosen is not one this kit offers here. Choose another part."
 msgstr "%s : la pièce choisie ne fait pas partie de celles que cet ensemble offre ici. Choisissez une autre pièce."
 
 #. translators: %s: a slot's label, such as Wheels.
-#: src/Words/RefusalWords.php:74
+#: src/Words/RefusalWords.php:75
 #, php-format
 msgid "%s: the part chosen is sold out. Choose another part."
 msgstr "%s : la pièce choisie est en rupture de stock. Choisissez une autre pièce."
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Words/RefusalWords.php:77
+#: src/Words/RefusalWords.php:78
 #, php-format
 msgid "%s: the shop has fewer of the part chosen than a build takes. Choose another part."
 msgstr "%s : la boutique a moins d’exemplaires de la pièce choisie qu’il n’en faut pour un montage. Choisissez une autre pièce."
 
 #. translators: %s: a slot's label, such as Trucks.
-#: src/Words/RefusalWords.php:80
+#: src/Words/RefusalWords.php:81
 #, php-format
 msgid "%s: the part chosen does not fit the rest of the build. Choose another part, or change the parts it does not fit."
 msgstr "%s : la pièce choisie n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Words/RefusalWords.php:100
+#: src/Words/RefusalWords.php:101
 #, php-format
 msgid "%1$s: %2$s is sold out. Choose another part."
 msgstr "%1$s : %2$s est en rupture de stock. Choisissez une autre pièce."
 
 #. translators: 1: a slot's label, such as Wheels. 2: a part's name.
-#: src/Words/RefusalWords.php:102
+#: src/Words/RefusalWords.php:103
 #, php-format
 msgid "%1$s: the shop has fewer of %2$s than a build takes. Choose another part."
 msgstr "%1$s : la boutique a moins d’exemplaires de la pièce %2$s qu’il n’en faut pour un montage. Choisissez une autre pièce."
 
 #. translators: 1: a slot's label, such as Trucks. 2: a part's name.
-#: src/Words/RefusalWords.php:104
+#: src/Words/RefusalWords.php:105
 #, php-format
 msgid "%1$s: %2$s is no longer offered here. Choose another part."
 msgstr "%1$s : %2$s ne fait plus partie de l’offre ici. Choisissez une autre pièce."
 
 #. translators: 1: a slot's label, such as Trucks. 2: a part's name.
-#: src/Words/RefusalWords.php:106
+#: src/Words/RefusalWords.php:107
 #, php-format
 msgid "%1$s: %2$s does not fit the rest of the build. Choose another part, or change the parts it does not fit."
 msgstr "%1$s : %2$s n’est pas compatible avec le reste du montage. Choisissez une autre pièce, ou changez les pièces avec lesquelles elle n’est pas compatible."
@@ -7937,75 +7998,82 @@ msgstr "WooCommerce n’a pas pu rembourser la planche, l’image attend donc to
 msgid "Refused. Nothing was paid back, as the payment method can't send refunds. Pay the shopper back yourself, then mark it paid back."
 msgstr "Refusée. Rien n’a été remboursé, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis marquez-la comme remboursée."
 
-#: src/Words/ReviewWords.php:308
+#. translators: "Mark as paid back" is the button in the order screen's "Your own graphic box"; word both as they are there.
+#: src/Words/ReviewWords.php:309
 msgid "The deck isn't refunded yet, as the payment method can't send refunds. Pay the shopper back yourself, then press Mark as paid back in the Your own graphic box, which records the refund."
 msgstr "La planche n’est pas encore remboursée, car le mode de paiement ne peut pas envoyer de remboursement. Remboursez le client vous-même, puis appuyez sur Marquer comme remboursée dans la boîte Votre propre image, ce qui enregistre le remboursement."
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:322
+#. translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is.
+#: src/Words/ReviewWords.php:323
 #, php-format
 msgid "The print file for %s is made. Download it from the Your own graphic box."
 msgstr "Le fichier d’impression de %s est prêt. Téléchargez-le depuis la boîte Votre propre image."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:324
+#: src/Words/ReviewWords.php:325
 #, php-format
 msgid "No print file was made for %s, as its graphic isn't approved."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s, car son image n’est pas approuvée."
 
 #. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:326
+#: src/Words/ReviewWords.php:327
 #, php-format
 msgid "No print file was made for %s: the shopper's graphic is gone from the server."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : l’image du client n’est plus sur le serveur."
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:328
+#. translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is.
+#: src/Words/ReviewWords.php:329
 #, php-format
 msgid "No print file was made for %s: at this resolution it is too large to make. Lower the print resolution in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : à cette résolution, il est trop grand. Baissez la résolution d’impression dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:330
+#. translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is.
+#: src/Words/ReviewWords.php:331
 #, php-format
 msgid "No print file was made for %s: the server couldn't read the graphic or write the file. Make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas pu lire l’image ou écrire le fichier. Préparez-le de nouveau depuis la boîte Votre propre image."
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:332
+#. translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is.
+#: src/Words/ReviewWords.php:333
 #, php-format
 msgid "No print file was made for %s: the server hasn't the memory to make it. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas la mémoire nécessaire. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:334
+#. translators: %s: the deck's name. "Free space to keep" is the setting of that name, and "Your own graphic box" the order screen's box; word each as it is there.
+#: src/Words/ReviewWords.php:335
 #, php-format
 msgid "No print file was made for %s: the server hasn't the free space to keep it. Free some space on the host, ask the host for more, or lower Free space to keep in the settings, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le serveur n’a pas l’espace libre pour le garder. Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans les réglages, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:336
+#. translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is.
+#: src/Words/ReviewWords.php:337
 #, php-format
 msgid "No print file was made for %s: it is larger than ImageMagick may draw on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's width and height limits, then make it again from the Your own graphic box. Site Health says what the limits are."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : il est plus grand que ce qu’ImageMagick peut dessiner sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de largeur et de hauteur d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site donne les limites."
 
-#. translators: %s: the deck's name.
-#: src/Words/ReviewWords.php:338
+#. translators: %s: the deck's name. "Your own graphic box" is the order screen's box of that name; word it as the box is.
+#: src/Words/ReviewWords.php:339
 #, php-format
 msgid "No print file was made for %s: it takes more memory and disk space to draw than ImageMagick may use on this server. Lower the print resolution in the settings, or ask the host to raise ImageMagick's memory and disk limits, then make it again from the Your own graphic box. Site Health says more."
 msgstr "Aucun fichier d’impression n’a été préparé pour %s : le dessiner demande plus de mémoire et d’espace disque que ce qu’ImageMagick peut utiliser sur ce serveur. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur de relever les limites de mémoire et de disque d’ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image. Santé du site en dit plus."
 
-#. translators: 1: the deck's name. 2: the print file's size, such as 2,700 by 9,900 pixels. 3: the memory it needs, in megabytes.
-#: src/Words/ReviewWords.php:356
+#. translators: 1: the deck's name. 2: the print file's size, such as 2,700 by 9,900 pixels. 3: the memory it needs, in megabytes. "Your own graphic box" is the order screen's box of that name; word it as the box is.
+#: src/Words/ReviewWords.php:357
 #, php-format
 msgid "No print file was made for %1$s: at %2$s it needs about %3$s MB of memory, more than the server leaves for images. Lower the print resolution in the settings, or ask the host for more memory or ImageMagick, then make it again from the Your own graphic box."
 msgstr "Aucun fichier d’impression n’a été préparé pour %1$s : à %2$s, il demande environ %3$s Mo de mémoire, plus que ce que le serveur laisse aux images. Baissez la résolution d’impression dans les réglages, ou demandez à l’hébergeur plus de mémoire ou ImageMagick, puis préparez-le de nouveau depuis la boîte Votre propre image."
 
 #. translators: %s: the riser's thickness the wheels need, such as ¼″.
-#: src/Words/RiserWords.php:43
+#: src/Words/RiserWords.php:44
 #, php-format
 msgid "Too thin for your wheels, which need %s"
 msgstr "Trop mince pour vos roues, qui demandent %s"
+
+#. translators: %s: what WooCommerce or the payment method said.
+#: src/Words/SaidAfter.php:38
+#, php-format
+msgid "It said: %s"
+msgstr "Son message : %s"
 
 #: src/Words/SavedWords.php:30
 msgid "The shop no longer sells this kit."
@@ -8030,7 +8098,8 @@ msgstr "Aidez-moi à choisir une largeur"
 msgid "Close"
 msgstr "Fermer"
 
-#: src/Words/SpaceActionWords.php:32
+#. translators: "Free space to keep" is the setting of that name; word it, and the settings' path, as they are there.
+#: src/Words/SpaceActionWords.php:33
 msgid "Free some space on the host, ask your host for more, or lower Free space to keep in WooCommerce > Settings > Builder, Shoppers' own graphics."
 msgstr "Libérez de l’espace chez l’hébergeur, demandez-lui-en plus, ou baissez Espace libre à garder dans WooCommerce > Réglages > Configurateur, Images des clients."
 
@@ -8332,7 +8401,7 @@ msgstr "Selon la pointure"
 msgid "By height"
 msgstr "Selon la taille"
 
-#. translators: %s: a deck width, such as 8.25″.
+#. translators: %s: deck widths, such as 8″ to 8.25″.
 #: src/Words/WidthHelpWords.php:103
 #, php-format
 msgid "The shop's most common width for adults is %s, and none is in stock right now."
@@ -8394,13 +8463,13 @@ msgstr "Vos montages côte à côte, aux prix d’aujourd’hui"
 
 #. translators: %s: the saved build's name.
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:112
+#: templates/account/my-builds.php:119
 #, php-format
 msgid "Open %s"
 msgstr "Ouvrir %s"
 
 #: templates/account/compare.php:33
-#: templates/account/my-builds.php:112
+#: templates/account/my-builds.php:119
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -8409,8 +8478,8 @@ msgid "Differs"
 msgstr "Diffère"
 
 #: templates/account/compare.php:66
-#: templates/account/my-builds.php:69
-#: templates/account/my-builds.php:95
+#: templates/account/my-builds.php:76
+#: templates/account/my-builds.php:102
 msgid "Total today"
 msgstr "Total aujourd’hui"
 
@@ -8419,13 +8488,13 @@ msgid "Price difference"
 msgstr "Écart de prix"
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:44
+#: templates/account/my-builds.php:51
 #, php-format
 msgid "%s is deleted."
 msgstr "Le montage %s est supprimé."
 
 #. translators: %s: a number of minutes, such as 15.
-#: templates/account/my-builds.php:46
+#: templates/account/my-builds.php:53
 #, php-format
 msgid "You can undo this for %s minute."
 msgid_plural "You can undo this for %s minutes."
@@ -8433,65 +8502,65 @@ msgstr[0] "Vous pouvez l’annuler pendant %s minute."
 msgstr[1] "Vous pouvez l’annuler pendant %s minutes."
 
 #. translators: %s: the deleted build's name.
-#: templates/account/my-builds.php:52
+#: templates/account/my-builds.php:59
 #, php-format
 msgid "Undo deleting %s"
 msgstr "Annuler la suppression du montage %s"
 
-#: templates/account/my-builds.php:57
+#: templates/account/my-builds.php:64
 msgid "You have no saved builds yet. Save one from the review step of the builder, and it waits for you here."
 msgstr "Vous n’avez pas encore de montage enregistré. Enregistrez-en un à l’étape Récapitulatif du configurateur, et il vous attendra ici."
 
-#: templates/account/my-builds.php:59
+#: templates/account/my-builds.php:66
 msgid "Start a build"
 msgstr "Commencer un montage"
 
-#: templates/account/my-builds.php:70
-#: templates/account/my-builds.php:102
+#: templates/account/my-builds.php:77
+#: templates/account/my-builds.php:109
 msgid "Saved"
 msgstr "Enregistré"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:107
+#: templates/account/my-builds.php:114
 #, php-format
 msgid "Compare %s"
 msgstr "Comparer %s"
 
-#: templates/account/my-builds.php:108
+#: templates/account/my-builds.php:115
 msgid "Compare"
 msgstr "Comparer"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:118
+#: templates/account/my-builds.php:125
 #, php-format
 msgid "Name of %s"
 msgstr "Nom de %s"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:123
+#: templates/account/my-builds.php:127
 #, php-format
 msgid "Rename %s"
 msgstr "Renommer %s"
 
-#: templates/account/my-builds.php:123
+#: templates/account/my-builds.php:127
 msgid "Rename"
 msgstr "Renommer"
 
 #. translators: %s: the saved build's name.
-#: templates/account/my-builds.php:130
+#: templates/account/my-builds.php:131
 #, php-format
 msgid "Delete %s"
 msgstr "Supprimer %s"
 
 #. translators: %s: the most builds compared at once, such as 3.
-#: templates/account/my-builds.php:146
+#: templates/account/my-builds.php:147
 #, php-format
 msgid "Tick up to %s build, then compare them side by side at today's prices."
 msgid_plural "Tick up to %s builds, then compare them side by side at today's prices."
 msgstr[0] "Cochez jusqu’à %s montage, puis comparez-les côte à côte aux prix d’aujourd’hui."
 msgstr[1] "Cochez jusqu’à %s montages, puis comparez-les côte à côte aux prix d’aujourd’hui."
 
-#: templates/account/my-builds.php:149
+#: templates/account/my-builds.php:150
 msgid "Compare the ticked builds"
 msgstr "Comparer les montages cochés"
 
@@ -8553,50 +8622,15 @@ msgstr "Les images de la vue 3D sont sur un autre hôte, %s. La vue ne les dessi
 msgid "Every part is being read again in the background, %s at a time. Tools > Site Health shows how far it is."
 msgstr "Toutes les pièces sont relues en arrière-plan, %s à la fois. Outils > Santé du site montre où en est la relecture."
 
-#: templates/admin/check.php:104
-msgid "Parts with no layer image"
-msgstr "Pièces sans image de calque"
-
-#: templates/admin/check.php:113
-msgid "These parts leave out a size the 3D view draws, so it draws the usual one. Each is still offered, and needs no fix. Fill the size in on its Part specs to draw the part as it is."
-msgstr "Ces pièces n’indiquent pas une taille que la vue 3D dessine, donc elle dessine la valeur habituelle. Chacune est toujours offerte et n’a rien à corriger. Remplissez la taille dans ses caractéristiques pour dessiner la pièce telle qu’elle est."
-
-#: templates/admin/check.php:116
-#: templates/admin/check.php:124
-#: templates/admin/check.php:132
-#: templates/admin/check.php:140
-msgid "What it says"
-msgstr "Ce qu’il indique"
-
-#: templates/admin/check.php:120
-msgid "Variations that share a card"
-msgstr "Variations qui partagent une carte"
-
-#: templates/admin/check.php:121
-msgid "The builder shows a product's variations that share a photo and a layer image as one card, and asks for what tells them apart after the pick. Give a variation a photo of its own to give it a card of its own."
-msgstr "Le configurateur montre en une seule carte les variations d’un produit qui ont la même photo et la même image de calque, et demande ce qui les distingue après le choix. Donnez à une variation sa propre photo pour lui donner sa propre carte."
-
-#: templates/admin/check.php:128
-msgid "Parts kept out of the builder"
-msgstr "Pièces tenues hors du configurateur"
-
-#: templates/admin/check.php:129
-msgid "Not offered in the builder is ticked on these parts, or on their product, so no kit offers them. They stay in the shop. Untick it on the part's Part specs to offer it again."
-msgstr "« Non proposé dans le configurateur » est coché sur ces pièces, ou sur leur produit, donc aucun ensemble ne les propose. Elles restent en boutique. Décochez-le dans les caractéristiques de la pièce pour la proposer de nouveau."
-
-#: templates/admin/check.php:137
-msgid "The 3D view draws these wheels with plain faces: the mixed packs, because nothing they hold gives it a face for each wheel, and the wheels, because their photos give none. Each is still offered."
-msgstr "La vue 3D dessine ces roues avec des faces unies : les lots mixtes, parce que rien de ce qu’ils contiennent ne lui donne une face pour chaque roue, et les roues, parce que leurs photos n’en donnent aucune. Chacune est toujours proposée."
-
-#: templates/admin/check.php:170
+#: templates/admin/check.php:127
 msgid "Pick"
 msgstr "Choisir"
 
-#: templates/admin/check.php:172
+#: templates/admin/check.php:129
 msgid "Where"
 msgstr "Où"
 
-#: templates/admin/check.php:220
+#: templates/admin/check.php:177
 msgid "The builder keeps an index of each part's specs and updates a part whenever it is saved. Use this when the index was not rebuilt, or stopped part way. It runs in the background, and parts keep what they held until they are reached."
 msgstr "Le configurateur garde un index des caractéristiques de chaque pièce et met une pièce à jour chaque fois qu’elle est enregistrée. Utilisez ceci lorsque l’index n’a pas été reconstruit, ou s’est arrêté en cours de route. La relecture s’exécute en arrière-plan, et les pièces gardent ce qu’elles contenaient jusqu’à ce que leur tour vienne."
 
@@ -8711,51 +8745,51 @@ msgid "Print assembly ticket"
 msgstr "Imprimer la fiche d’assemblage"
 
 #: templates/admin/order-build.php:73
-#: templates/admin/order-graphic.php:76
+#: templates/admin/order-graphic.php:87
 msgid "(opens in a new tab)"
 msgstr "(s’ouvre dans un nouvel onglet)"
 
-#: templates/admin/order-graphic.php:47
+#: templates/admin/order-graphic.php:58
 msgid "Proof: the shopper's graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Épreuve : l’image du client telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/admin/order-graphic.php:59
+#: templates/admin/order-graphic.php:70
 msgid "The shopper's graphic is gone from the server."
 msgstr "L’image du client n’est plus sur le serveur."
 
-#: templates/admin/order-graphic.php:75
+#: templates/admin/order-graphic.php:86
 msgid "Open the original"
 msgstr "Ouvrir l’original"
 
-#: templates/admin/order-graphic.php:88
+#: templates/admin/order-graphic.php:99
 msgid "Reason to refuse"
 msgstr "Raison du refus"
 
-#: templates/admin/order-graphic.php:90
+#: templates/admin/order-graphic.php:101
 msgid "Choose a reason"
 msgstr "Choisir une raison"
 
-#: templates/admin/order-graphic.php:106
+#: templates/admin/order-graphic.php:117
 msgid "Mark as paid back"
 msgstr "Marquer comme remboursée"
 
-#: templates/admin/order-graphic.php:108
+#: templates/admin/order-graphic.php:119
 msgid "Press it once you have paid the shopper back for the deck. It records the deck's refund in WooCommerce. A refund you record yourself marks it only when it refunds the deck's line."
 msgstr "Appuyez une fois que vous avez remboursé la planche au client. Le remboursement de la planche est alors enregistré dans WooCommerce. Un remboursement que vous enregistrez vous-même ne la marque que s’il rembourse la ligne de la planche."
 
-#: templates/admin/order-graphic.php:113
+#: templates/admin/order-graphic.php:124
 msgid "Download the print file"
 msgstr "Télécharger le fichier d’impression"
 
-#: templates/admin/order-graphic.php:115
+#: templates/admin/order-graphic.php:126
 msgid "The print file is being made. Reload the order in a minute."
 msgstr "Le fichier d’impression est en préparation. Rechargez la commande dans une minute."
 
-#: templates/admin/order-graphic.php:117
+#: templates/admin/order-graphic.php:128
 msgid "The print file was not made. The order's notes say why where the server could say. Make it again below."
 msgstr "Le fichier d’impression n’a pas été préparé. Les notes de la commande disent pourquoi lorsque le serveur a pu le dire. Préparez-le de nouveau ci-dessous."
 
-#: templates/admin/order-graphic.php:119
+#: templates/admin/order-graphic.php:130
 msgid "Make the print file again"
 msgstr "Préparer de nouveau le fichier d’impression"
 
@@ -8821,6 +8855,10 @@ msgstr "Ouvrir la Santé du site pour chaque test"
 msgid "Show the setup list"
 msgstr "Afficher la liste de configuration"
 
+#: templates/admin/part-layer.php:41
+msgid "The image's attachment ID in the Media Library."
+msgstr "L’ID du fichier joint de l’image dans la médiathèque."
+
 #: templates/admin/part-specs.php:51
 msgid "No kit takes this product, so the builder needs nothing of it. To make it a part, put it in a category or brand that a kit's slot takes, or name it in a slot, then save. Its fields appear here."
 msgstr "Aucun ensemble ne prend ce produit, alors le configurateur n’en a besoin de rien. Pour en faire une pièce, placez-le dans une catégorie ou une marque que l’emplacement d’un ensemble prend, ou nommez-le dans un emplacement, puis enregistrez. Ses champs apparaissent alors ici."
@@ -8835,11 +8873,7 @@ msgstr "Ce que le configurateur doit savoir de cette pièce pour vérifier sa co
 msgid "A field left blank takes the parent product's value."
 msgstr "Un champ laissé vide prend la valeur du produit parent."
 
-#: templates/admin/part-specs.php:148
-msgid "The image's attachment ID in the Media Library."
-msgstr "L’ID du fichier joint de l’image dans la médiathèque."
-
-#: templates/admin/part-specs.php:255
+#: templates/admin/part-specs.php:149
 msgid "Rank"
 msgstr "Rang"
 
@@ -8926,7 +8960,7 @@ msgstr "Le tableau des tailles d’un fabricant de trucks : pour chaque taille,
 msgid "Delete the chart %s"
 msgstr "Supprimer le tableau %s"
 
-#: templates/admin/spec-tables.php:114
+#: templates/admin/spec-tables.php:115
 msgid "Add chart"
 msgstr "Ajouter le tableau"
 
@@ -8971,27 +9005,27 @@ msgid_plural "One page prints the first %1$s orders. %2$s more were picked: prin
 msgstr[0] "Une page imprime les %1$s premières commandes. %2$s autre commande a été choisie : imprimez-la à partir de la page suivante de la liste."
 msgstr[1] "Une page imprime les %1$s premières commandes. %2$s autres commandes ont été choisies : imprimez-les à partir de la page suivante de la liste."
 
-#: templates/admin/tickets.php:83
+#: templates/admin/tickets.php:84
 msgid "Customer"
 msgstr "Client"
 
-#: templates/admin/tickets.php:100
+#: templates/admin/tickets.php:101
 msgid "The order's lines no longer match this build. Check the order before you start."
 msgstr "Les lignes de la commande ne correspondent plus à ce montage. Vérifiez la commande avant de commencer."
 
-#: templates/admin/tickets.php:113
+#: templates/admin/tickets.php:114
 msgid "How many"
 msgstr "Quantité"
 
-#: templates/admin/tickets.php:114
+#: templates/admin/tickets.php:115
 msgid "Specs"
 msgstr "Caractéristiques"
 
-#: templates/admin/tickets.php:125
+#: templates/admin/tickets.php:126
 msgid "Notes"
 msgstr "Notes"
 
-#: templates/admin/tickets.php:129
+#: templates/admin/tickets.php:130
 #: templates/builder/progress.php:13
 msgid "Steps"
 msgstr "Étapes"
@@ -9020,139 +9054,139 @@ msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
 msgid "I have seen that this image may print a little soft, and I want it printed as it is."
 msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
 
-#: templates/builder/graphic.php:31
+#: templates/builder/graphic.php:32
 msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
 msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
 
-#: templates/builder/graphic.php:44
+#: templates/builder/graphic.php:45
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Votre image sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/graphic.php:67
+#: templates/builder/graphic.php:68
 msgctxt "the graphic editor's controls"
 msgid "Place your graphic"
 msgstr "Placer votre image"
 
-#: templates/builder/graphic.php:69
+#: templates/builder/graphic.php:70
 msgid "Drag your graphic to move it, and a corner to scale it. Hold Option or Alt on a corner to turn it, and Shift too to turn it by 15°. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°; with Shift, arrows move it further and [ and ] turn it 15°."
 msgstr "Faites glisser votre image pour la déplacer, et un coin pour changer sa taille. Tenez Option ou Alt sur un coin pour la tourner, et Maj aussi pour la tourner de 15°. Les flèches la déplacent, plus et moins changent sa taille, et [ et ] la tournent de 1° ; avec Maj, les flèches la déplacent plus loin et [ et ] la tournent de 15°."
 
-#: templates/builder/graphic.php:69
+#: templates/builder/graphic.php:70
 msgid "Drag your graphic to move it, and a corner or two fingers to scale it. Twist two fingers to turn it, or use the buttons."
 msgstr "Faites glisser votre image pour la déplacer, et un coin ou deux doigts pour changer sa taille. Tournez deux doigts pour la tourner, ou utilisez les boutons."
 
-#: templates/builder/graphic.php:72
+#: templates/builder/graphic.php:73
 msgid "Turn left 90°"
 msgstr "Tourner à gauche de 90°"
 
-#: templates/builder/graphic.php:73
+#: templates/builder/graphic.php:74
 msgid "Turn right 90°"
 msgstr "Tourner à droite de 90°"
 
-#: templates/builder/graphic.php:74
+#: templates/builder/graphic.php:75
 msgid "Fill to edges"
 msgstr "Remplir jusqu’aux bords"
 
-#: templates/builder/graphic.php:77
+#: templates/builder/graphic.php:78
 msgid "Preview in 3D"
 msgstr "Aperçu en 3D"
 
-#: templates/builder/graphic.php:80
+#: templates/builder/graphic.php:81
 msgctxt "the graphic editor's steppers for size and position"
 msgid "Adjust"
 msgstr "Réglages"
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:82
 msgctxt "of the shopper's graphic on the deck"
 msgid "Size"
 msgstr "Taille"
 
-#: templates/builder/graphic.php:82
+#: templates/builder/graphic.php:83
 msgid "Smaller"
 msgstr "Plus petit"
 
-#: templates/builder/graphic.php:83
+#: templates/builder/graphic.php:84
 msgid "Larger"
 msgstr "Plus grand"
 
-#: templates/builder/graphic.php:85
+#: templates/builder/graphic.php:86
 msgctxt "of the shopper's graphic on the deck"
 msgid "Position"
 msgstr "Position"
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:87
 msgid "Move graphic up"
 msgstr "Déplacer l’image vers le haut"
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:88
 msgid "Move graphic down"
 msgstr "Déplacer l’image vers le bas"
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:89
 msgid "Move graphic left"
 msgstr "Déplacer l’image à gauche"
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:90
 msgid "Move graphic right"
 msgstr "Déplacer l’image à droite"
 
-#: templates/builder/graphic.php:92
+#: templates/builder/graphic.php:93
 msgid "Fit to deck"
 msgstr "Ajuster à la planche"
 
-#: templates/builder/graphic.php:100
+#: templates/builder/graphic.php:101
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
 
-#: templates/builder/graphic.php:103
+#: templates/builder/graphic.php:104
 msgid "Rings: the truck holes"
 msgstr "Anneaux : les trous des trucks"
 
-#: templates/builder/graphic.php:110
+#: templates/builder/graphic.php:111
 msgid "Remove graphic"
 msgstr "Retirer l’image"
 
-#: templates/builder/graphic.php:113
+#: templates/builder/graphic.php:114
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier."
 
-#: templates/builder/graphic.php:118
+#: templates/builder/graphic.php:119
 msgid "Tips for a sharp print"
 msgstr "Conseils pour une impression nette"
 
-#: templates/builder/graphic.php:120
+#: templates/builder/graphic.php:121
 msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
 msgstr "Utilisez le fichier d’origine, pas une capture d’écran ni une image enregistrée depuis un site Web ou une application de messagerie, souvent bien plus petites."
 
-#: templates/builder/graphic.php:121
+#: templates/builder/graphic.php:122
 msgid "A phone photo across the deck's width prints sharp over about a third of its length."
 msgstr "Une photo de téléphone sur la largeur de la planche s’imprime nette sur environ le tiers de sa longueur."
 
-#: templates/builder/graphic.php:122
+#: templates/builder/graphic.php:123
 msgid "A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller."
 msgstr "Un fichier trop lourd à téléverser peut être enregistré de nouveau en JPEG de qualité 85 à 90, ce qui garde ses pixels et le rend bien plus léger."
 
-#: templates/builder/graphic.php:138
+#: templates/builder/graphic.php:139
 msgid "Your image"
 msgstr "Votre image"
 
-#: templates/builder/graphic.php:138
+#: templates/builder/graphic.php:139
 msgid "Use another image"
 msgstr "Utiliser une autre image"
 
-#: templates/builder/graphic.php:140
+#: templates/builder/graphic.php:141
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
 
-#: templates/builder/graphic.php:142
+#: templates/builder/graphic.php:143
 msgid "Choose a file or drop it here."
 msgstr "Choisissez un fichier ou déposez-le ici."
 
-#: templates/builder/graphic.php:147
+#: templates/builder/graphic.php:148
 msgid "Upload progress"
 msgstr "Progression du téléversement"
 
-#: templates/builder/graphic.php:150
+#: templates/builder/graphic.php:151
 msgid "Upload"
 msgstr "Téléverser"
 
@@ -9369,29 +9403,3 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
-
-#. translators: %s: a kit's name, such as Build a complete.
-#, php-format
-msgid "%s cannot be bought as it is now."
-msgstr "%s : cet article ne peut pas être acheté dans son état actuel."
-
-#. translators: %s: a kit's name, such as Build a complete.
-#, php-format
-msgid "%s is no longer sold."
-msgstr "%s : cet article n’est plus en vente."
-
-msgid "Remove it from your cart to check out."
-msgstr "Retirez-le de votre panier pour passer la commande."
-
-#. translators: "Edit build" is the cart line's link of that name; word it as the link is.
-msgid "Use Edit build to change it, or remove it to check out."
-msgstr "Utilisez Modifier le montage pour le changer, ou retirez-le pour passer la commande."
-
-msgid "Start another build from the shop."
-msgstr "Commencez un autre montage dans la boutique."
-
-msgid "Try again in a moment."
-msgstr "Réessayez dans un moment."
-
-msgid "Check the order's notes, then try again."
-msgstr "Consultez les notes de la commande, puis réessayez."
