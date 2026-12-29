@@ -84,7 +84,7 @@ final class BuildCheck {
 			}
 			$asked[ $slot ] = PostId::of( $id );
 		}
-		$read = $this->kits->isPublic( $kit ) ? $this->kits->kit( $kit ) : null;
+		$read = CartKit::of( $this->kits, $kit );
 		if ( null === $read ) {
 			return Verdict::refused( CartRefusal::KitNotFound );
 		}
@@ -120,7 +120,7 @@ final class BuildCheck {
 	 * @return Verdict|null Why it can no longer be bought, or null when it can.
 	 */
 	public function recheck( Build $build ): ?Verdict {
-		$kit = $this->kits->isPublic( $build->kit ) ? $this->kits->kit( $build->kit ) : null;
+		$kit = CartKit::of( $this->kits, $build->kit );
 		if ( null === $kit ) {
 			return Verdict::refused( CartRefusal::KitNotFound );
 		}

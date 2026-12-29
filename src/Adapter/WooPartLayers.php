@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Port\NamedLayers;
 use CreativeBranding\SkateboardBuilder\Port\PartLayers;
+use CreativeBranding\SkateboardBuilder\Support\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Support\LayerWrite;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 use WC_Product;
@@ -53,7 +54,7 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 		}
 		// The images' posts and meta, read together, so each image's file name that follows (`fileName()`, for the
 		// export's column and the import's own-image check) asks no query of its own (the 1.9.0 audit's ALL-A2-2).
-		$images = array_values( array_unique( array_filter( array_column( $owned, 'own' ), static fn( int $image ): bool => $image > 0 ) ) );
+		$images = DistinctIds::of( array_column( $owned, 'own' ) );
 		if ( array() !== $images ) {
 			Primed::posts( $images, false, true );
 		}

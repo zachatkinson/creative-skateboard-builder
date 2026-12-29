@@ -82,7 +82,7 @@ final class WooKitCache implements KitCache {
 		$wanted = array();
 		foreach ( ( $this->kits )() as $read ) {
 			foreach ( $read['kit']->slots->all() as $slot ) {
-				foreach ( array( ...WooSourceFinds::found( $slot->sources ), ...$slot->sources->products ) as $id ) {
+				foreach ( SlotTakes::ids( $slot->sources ) as $id ) {
 					if ( isset( $owners[ $id ] ) ) {
 						$wanted[ $id ] = $id;
 					}

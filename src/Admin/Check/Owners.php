@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\Check;
 
+use CreativeBranding\SkateboardBuilder\Support\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -44,7 +45,7 @@ final class Owners {
 	 * @param list<int> $ids The parts.
 	 */
 	public static function prime( array $ids ): void {
-		$ids = array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
+		$ids = DistinctIds::of( $ids );
 		if ( array() === $ids ) {
 			return;
 		}

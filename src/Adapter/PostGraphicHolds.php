@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use Closure;
-use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicToken;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\HoldingOrders;
 use CreativeBranding\SkateboardBuilder\Domain\Time\Moment;
 use CreativeBranding\SkateboardBuilder\Port\GraphicHolds;
@@ -152,10 +151,7 @@ final class PostGraphicHolds implements GraphicHolds {
 	 * @return list<int>
 	 */
 	private static function posts( string $token ): array {
-		if ( ! GraphicToken::is( $token ) ) {
-			return array();
-		}
-		return array_map( static fn( WP_Post $post ): int => $post->ID, GraphicPosts::found( array( 'name' => $token ) ) );
+		return array_map( static fn( WP_Post $post ): int => $post->ID, TokenPosts::of( $token ) );
 	}
 
 	/**

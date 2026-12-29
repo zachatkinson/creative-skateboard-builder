@@ -209,7 +209,7 @@ final class SpecIndexRepository implements SpecIndex {
 	 * @return list<int>
 	 */
 	private static function ids( array $column ): array {
-		return array_map( static fn( mixed $id ): int => is_numeric( $id ) ? (int) $id : 0, array_values( $column ) );
+		return array_map( static fn( mixed $id ): int => Cast::int( $id ), array_values( $column ) );
 	}
 
 	/**

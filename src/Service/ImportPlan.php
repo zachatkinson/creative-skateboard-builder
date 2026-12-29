@@ -205,10 +205,8 @@ final class ImportPlan {
 		$changed = array();
 		$same    = 0;
 		$refused = array();
-		$rows    = 0;
 		foreach ( $plan as $row ) {
 			if ( array() !== $row['problems'] ) {
-				++$rows;
 				foreach ( $row['problems'] as $problem ) {
 					$refused[] = array(
 						'row'  => $row['row'],
@@ -225,7 +223,7 @@ final class ImportPlan {
 			'changed' => $changed,
 			'same'    => $same,
 			'refused' => $refused,
-			'rows'    => $rows,
+			'rows'    => RefusedRows::count( $refused ),
 		);
 	}
 

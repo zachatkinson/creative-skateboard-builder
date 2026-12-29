@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Order;
 
 use Closure;
 use CreativeBranding\SkateboardBuilder\Hookable;
-use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Service\GraphicLead;
 use CreativeBranding\SkateboardBuilder\Service\GraphicPayBack;
 use CreativeBranding\SkateboardBuilder\Service\GraphicRelease;
@@ -93,7 +93,7 @@ final class GraphicOrderHooks implements Hookable {
 	 * Writes an order's flag for a graphic waiting for staff, from 1.14.0, given by the container through
 	 * `withApprove()` (#391, D-4070). Without it an order placed is not marked, and the update's migration marks it.
 	 *
-	 * @var (Closure(): GraphicsToApprove)|null
+	 * @var (Closure(): ApprovalMarks)|null
 	 */
 	private ?Closure $approve = null;
 
@@ -103,7 +103,7 @@ final class GraphicOrderHooks implements Hookable {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param Closure(): GraphicsToApprove $approve Writes the order's flag, asked only as an order is placed.
+	 * @param Closure(): ApprovalMarks $approve Writes the order's flag, asked only as an order is placed.
 	 */
 	public function withApprove( Closure $approve ): self {
 		$hooks          = clone $this;

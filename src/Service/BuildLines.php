@@ -252,7 +252,9 @@ final class BuildLines {
 		}
 		$read = $this->kits->picked( SlotPicks::asked( $slots, $build->picks ) );
 		foreach ( $build->picks as $slot => $part ) {
-			$stock = ( $read[ $slot ] ?? null )?->stock;
+			// As `Part::covers()` reads it: a part out of stock allows none, whatever its count (SRV-15).
+			$shop  = $read[ $slot ] ?? null;
+			$stock = null === $shop || $shop->inStock ? $shop?->stock : 0;
 			if ( null === $stock ) {
 				continue;
 			}

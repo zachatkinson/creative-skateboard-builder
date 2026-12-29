@@ -45,7 +45,7 @@ final readonly class CartWarnings {
 	 * @return array<string, non-empty-list<Finding>>
 	 */
 	public function of( Build $build ): array {
-		$kit = $this->kits->isPublic( $build->kit ) ? $this->kits->kit( $build->kit ) : null;
+		$kit = CartKit::of( $this->kits, $build->kit );
 		return null === $kit ? array() : BuildWarnings::of( ( new PicksValidation( $this->kits, $this->fit ) )->of( $kit, $build->picks )[1] );
 	}
 }

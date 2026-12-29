@@ -58,6 +58,7 @@ final class GraphicWiring {
 			Port\GraphicHolds::class      => Adapter\PostGraphicHolds::class,
 			Port\GraphicMetaSwap::class   => Repository\GraphicMetaRepository::class,
 			Port\GraphicReviews::class    => Adapter\WooGraphicReviews::class,
+			Port\ApprovalMarks::class     => Adapter\WooApprovalMarks::class,
 			Port\GraphicsToApprove::class => Adapter\WooGraphicsToApprove::class,
 			Port\ShopStanding::class      => Adapter\WooShopStanding::class,
 			Port\LineRefunds::class       => Adapter\WooLineRefunds::class,

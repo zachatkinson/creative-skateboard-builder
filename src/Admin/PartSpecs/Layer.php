@@ -13,7 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Labels;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\DrawnLayer;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\LayerImage;
-use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
+use CreativeBranding\SkateboardBuilder\Service\DrawnSize;
 use CreativeBranding\SkateboardBuilder\Words\ListWords;
 use CreativeBranding\SkateboardBuilder\Words\PixelWords;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
@@ -77,7 +77,7 @@ final class Layer {
 			'name'    => $name,
 			'value'   => 0 === $own ? '' : (string) $own,
 			// Open where the picture draws the part, or it has an image: the same rule as the specs' groups (issue #16).
-			'open'    => 0 !== $own || array() !== array_intersect( Layout::DRAWN, $this->part->slots( $product->get_id() ) ),
+			'open'    => 0 !== $own || null !== DrawnSize::slot( $this->part->slots( $product->get_id() ) ),
 			'note'    => $note,
 			'src'     => is_string( $src ) ? $src : '',
 			'box'     => null === $size ? null : array( (int) ceil( $size[0] / 10000 * self::PREVIEW ), (int) ceil( $size[1] / 10000 * self::PREVIEW ) ),

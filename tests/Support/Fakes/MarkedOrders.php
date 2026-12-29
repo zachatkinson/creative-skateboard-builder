@@ -9,12 +9,13 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 
 /**
  * Records each order marked, in the order asked, and answers the list from what a test sets.
  */
-final class MarkedOrders implements GraphicsToApprove {
+final class MarkedOrders implements ApprovalMarks, GraphicsToApprove {
 
 	/**
 	 * The orders marked, in the order asked.

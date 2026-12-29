@@ -124,7 +124,7 @@ final class PartRenditions {
 	 * @return list<Kit>
 	 */
 	private function kitsAll(): array {
-		return array_column( $this->kits->all(), 'kit' );
+		return EveryKit::of( $this->kits );
 	}
 
 	/**

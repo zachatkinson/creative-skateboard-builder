@@ -17,10 +17,12 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ToApprove;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\Cursor;
 use CreativeBranding\SkateboardBuilder\Install\Migrations\ToApproveMigration;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
 use CreativeBranding\SkateboardBuilder\Support\ToApproveKeys;
+use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\MarkedOrders;
 use CreativeBranding\SkateboardBuilder\Tests\Support\GraphicReviewFixture;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WC_Order;
@@ -42,6 +44,17 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 		$found = wc_get_order( $order );
 		self::assertInstanceOf( WC_Order::class, $found );
 		return (string) $found->get_meta( ToApproveKeys::META );
+	}
+
+	/**
+	 * The order's line loses its review, so the flag is one no line bears out, and the flag alone is counted.
+	 */
+	private function unborne(): void {
+		$item = $this->order->get_item( $this->item );
+		self::assertNotFalse( $item );
+		$item->delete_meta_data( GraphicLineKeys::REVIEW );
+		$item->save();
+		self::assertSame( 1, $this->port()->count(), 'the flag alone is counted' );
 	}
 
 	private function port(): GraphicsToApprove {
@@ -73,28 +86,8 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 		self::assertNotFalse( $item );
 		$review = Review::read( ReviewMeta::of( $item ) );
 		self::assertNotNull( $review );
-		$spy = new class() implements GraphicsToApprove {
-
-			/**
-			 * The orders marked.
-			 *
-			 * @var list<int>
-			 */
-			public array $marked = array();
-
-			public function mark( int $order ): void {
-				$this->marked[] = $order;
-			}
-
-			public function count(): int {
-				return 0;
-			}
-
-			public function orders( int $most ): array {
-				return array();
-			}
-		};
-		( new WooGraphicReviews() )->withApprove( static fn(): GraphicsToApprove => $spy )->decide( $this->order->get_id(), $this->item, $review );
+		$spy = new MarkedOrders();
+		( new WooGraphicReviews() )->withApprove( static fn(): ApprovalMarks => $spy )->decide( $this->order->get_id(), $this->item, $review );
 		self::assertSame( array( $this->order->get_id() ), $spy->marked );
 	}
 
@@ -123,12 +116,8 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 	}
 
 	public function test_a_flag_no_line_bears_out_is_cleared_as_the_list_is_read(): void {
-		$id   = $this->order->get_id();
-		$item = $this->order->get_item( $this->item );
-		self::assertNotFalse( $item );
-		$item->delete_meta_data( GraphicLineKeys::REVIEW );
-		$item->save();
-		self::assertSame( 1, $this->port()->count(), 'the flag alone is counted' );
+		$id = $this->order->get_id();
+		$this->unborne();
 		self::assertSame( array(), $this->port()->orders( 20 ) );
 		self::assertSame( '', self::flag( $id ), 'and cleared' );
 		self::assertSame( 0, $this->port()->count() );
@@ -137,11 +126,7 @@ final class GraphicsToApproveTest extends IntegrationTestCase {
 	// The 1.14.0 diff audit's A-9: the Overview read the count before the list cleared a flag no line bears out, so its
 	// tile said 1 above a table that said none, on the load that cleared it.
 	public function test_the_overview_counts_after_the_list_clears_a_flag_no_line_bears_out(): void {
-		$item = $this->order->get_item( $this->item );
-		self::assertNotFalse( $item );
-		$item->delete_meta_data( GraphicLineKeys::REVIEW );
-		$item->save();
-		self::assertSame( 1, $this->port()->count(), 'the flag alone is counted' );
+		$this->unborne();
 		ob_start();
 		$this->service( OverviewScreen::class )->render();
 		$html = (string) ob_get_clean();

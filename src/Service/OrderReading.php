@@ -164,7 +164,7 @@ final readonly class OrderReading {
 				unset( $loose[ $line->id ] );
 				$mismatches[] = new Mismatch( Mismatch::COPIED_WITHOUT_KEYS, $id, $slot, $line->id, 0, 0, $line->name );
 			} else {
-				self::compare( $id, $slot, $held, $sold['part'], $sold['quantity'] * $boards, $mismatches );
+				self::compare( $id, $slot, $held, $sold['part'], PartUnits::of( $sold['quantity'], $boards ), $mismatches );
 			}
 			$picks[ $slot ] = new OrderedPick( $slot, $sold['label'], $sold['name'], $sold['sku'], $sold['part'], $sold['quantity'], $sold['specs'], $line->id ?? 0 );
 		}

@@ -209,6 +209,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3967 · Deck-alone mode's "Parts from" is priced by the domain's LeastRest · 2026-12-21](decisions/D-3967.md)
 - [D-4095 · The review and the cart say the engine's warnings, once, on the part picked last · 2026-12-23](decisions/D-4095.md)
 - [D-4117 · The review and the cart say a warning in the card's words for the row it lands on, through one class · 2026-12-23](decisions/D-4117.md)
+- [D-4192 · The engine's warnings by slot live in BuildWarnings and CartWarnings, amending D-4095 · 2026-12-28](decisions/D-4192.md)
 
 ### Specs, the index and the Catalogue check
 
@@ -2520,6 +2521,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-3732 · The 1.12.0 walkthrough's eight defects: the review at 320 px, French numbers, the bar, the refusal's words and the cart note · 2026-12-18](decisions/D-3732.md)
 - [D-3901 · Check again forgets the manifest only for who may update plugins, with no nonce of its own · 2026-12-21](decisions/D-3901.md)
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](decisions/D-4064.md)
+- [D-4193 · The real trigger for Mismatch's item and OrderedPick's slot and item: 2.0.0 · 2026-12-28](decisions/D-4193.md)
 
 ## Numbers not given
 
@@ -2729,4 +2731,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4122 to D-4139
 - D-4167 to D-4169
-- D-4192 to D-4209
+- D-4194 to D-4209

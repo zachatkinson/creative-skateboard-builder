@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SizePicker;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\SlotSize;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShelfSearch;
@@ -120,17 +121,12 @@ final class StepShelf {
 	 */
 	private static function current( State $state ): array {
 		$current = null;
-		$build   = Picks::none();
 		foreach ( $state->steps as $step ) {
 			if ( $step->slot->key === $state->step ) {
 				$current = $step;
 			}
-			$counts = $step->counted();
-			if ( null !== $counts ) {
-				$build = $build->with( $step->slot->key, $counts->part );
-			}
 		}
-		return array( $current, $build );
+		return array( $current, BuildParts::picks( $state->counted() ) );
 	}
 
 	/**

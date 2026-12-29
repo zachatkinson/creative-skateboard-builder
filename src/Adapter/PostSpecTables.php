@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecTable;
 use CreativeBranding\SkateboardBuilder\Port\SpecTables;
+use CreativeBranding\SkateboardBuilder\Support\DistinctIds;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Support\Primed;
@@ -44,7 +45,7 @@ final class PostSpecTables implements SpecTables {
 	 * @return array<int, SpecTable>
 	 */
 	public function find( int ...$ids ): array {
-		$ids = array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
+		$ids = DistinctIds::of( $ids );
 		// One query for the posts and one for their meta, however many tables a batch of parts names.
 		Primed::posts( $ids, false, true );
 		$tables = array();

@@ -27,8 +27,8 @@ use CreativeBranding\SkateboardBuilder\Admin\SpecTablesScreen;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicSwitch;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Health\SiteHealth;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\CheckRuns;
-use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Scope;
@@ -153,7 +153,7 @@ final class OverviewScreenTest extends IntegrationTestCase {
 	public function test_each_tile_counts_the_shops_state_with_its_line(): void {
 		$deck = DeckOrder::deck();
 		foreach ( array( 1, 2 ) as $n ) {
-			DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( (string) $n, 32 ), $this->service( GraphicsToApprove::class ) );
+			DeckOrder::waiting( $deck, 'shopper+' . $n . '@example.com', str_repeat( (string) $n, 32 ), $this->service( ApprovalMarks::class ) );
 		}
 		foreach ( array( $deck->get_id(), self::factory()->post->create( array( 'post_type' => 'product' ) ), self::factory()->post->create( array( 'post_type' => 'product' ) ) ) as $taking ) {
 			wp_set_object_terms( $taking, 'simple', 'product_type' );

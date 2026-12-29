@@ -55,7 +55,7 @@ final class PartPhotos {
 	 * @param int ...$parts Parts' IDs.
 	 */
 	public function warm( int ...$parts ): void {
-		$kits = array_column( $this->kits->all(), 'kit' );
+		$kits = EveryKit::of( $this->kits );
 		// Every part's slots in one product read where the kits can, not a read a part (the 1.9.0 audit's ALL-A2-3,
 		// D-1774).
 		$each = array() === $parts ? array() : PartSlotsOf::each( $this->kits, $parts, $kits );

@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
+use CreativeBranding\SkateboardBuilder\Service\TypedDigits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -155,7 +156,7 @@ final class SlotsDocument {
 			'key'      => $key,
 			'label'    => $label,
 			'required' => SentFields::on( $row, 'required' ),
-			'units'    => 1 === preg_match( '/\A\d{1,9}\z/', $units ) ? (int) $units : $units,
+			'units'    => TypedDigits::are( $units, 9 ) ? (int) $units : $units,
 		);
 		$help  = SentFields::text( $row, 'help' );
 		if ( '' !== $help ) {

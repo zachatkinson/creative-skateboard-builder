@@ -52,7 +52,7 @@ final class LayerNeeds {
 	 */
 	public function of( int ...$parts ): array {
 		// Read on each call, not kept: one process runs many queued jobs, and a kit may change between them.
-		$kits = array_column( $this->kits->all(), 'kit' );
+		$kits = EveryKit::of( $this->kits );
 		// Every part's slots in one product read where the kits can (PERF-12, D-1774).
 		$slots = PartSlotsOf::each( $this->kits, $parts, $kits );
 		$drawn = array();

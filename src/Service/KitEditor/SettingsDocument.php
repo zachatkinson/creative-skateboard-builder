@@ -19,7 +19,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\LeadDays;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsDocumentKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SettingsKeys;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewControls;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ViewOpens;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
@@ -40,7 +39,8 @@ final class SettingsDocument {
 	/**
 	 * The boxes that send 0 unticked: smart swaps (#135, D-397), Help me choose, the cards' picks and ratings (1.3.0,
 	 * D-409), the 3D view and its tricks (1.4.0, D-474), See it at real size (1.6.0, D-909), and Save build and the
-	 * build's link (1.5.0, D-650). From 1.8.0 each of the 3D view's controls, `ViewControls`' keys (D-1904).
+	 * build's link (1.5.0, D-650). From 1.8.0 each of the 3D view's controls sends 0 unticked too: `ViewControlKeys`
+	 * lists them, beside this list (D-1904).
 	 */
 	private const array BOXES = array( ...SettingsKeys::BOXES, GraphicSwitch::KEY );
 
@@ -74,7 +74,7 @@ final class SettingsDocument {
 			$document[ SettingsDocumentKeys::WHEEL_GUIDE ] = WheelGuideSection::from( $sent['wheel_guide'], $separator );
 		}
 		// A switch sent as Shop default keeps the kit's value here: the kit's documents are written with the shop's (D-2492).
-		foreach ( array( ...self::BOXES, ...array_values( ViewControls::TRICKS ), ViewControls::ZOOM, ViewControls::PAN, ...array_values( ViewControls::VIEWS ) ) as $key ) {
+		foreach ( array( ...self::BOXES, ...ViewControlKeys::all() ) as $key ) {
 			$document = self::field( $document, $sent, $stored, $key, static fn( string $box ): ?bool => ShopSwitches::SHOP === $box ? null : self::ticked( $box ), true );
 		}
 		$document = self::follows( $document, $sent, $stored );

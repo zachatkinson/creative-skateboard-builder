@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin\BuildTab;
 
+use CreativeBranding\SkateboardBuilder\Support\DistinctIds;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -35,6 +37,6 @@ final class PresetPhotos {
 		foreach ( Cards::rows( $presets, 'presets' ) as $preset ) {
 			$ids[] = (int) Cards::text( $preset, 'image' );
 		}
-		return array_values( array_unique( array_filter( $ids, static fn( int $id ): bool => $id > 0 ) ) );
+		return DistinctIds::of( $ids );
 	}
 }

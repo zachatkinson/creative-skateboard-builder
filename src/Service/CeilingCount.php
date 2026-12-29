@@ -45,6 +45,6 @@ final class CeilingCount {
 	 * @param string $who What the sender is counted as.
 	 */
 	public function wait( string $who ): int {
-		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), $this->prefix, $who, RateLimit::WINDOW, PlacementCeiling::of( $this->settings ), 2 * RateLimit::WINDOW );
+		return MinuteWindow::wait( $this->tally, $this->clock->now()->getTimestamp(), $this->prefix, $who, PlacementCeiling::of( $this->settings ) );
 	}
 }

@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicLine;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Review;
+use CreativeBranding\SkateboardBuilder\Port\ApprovalMarks;
 use CreativeBranding\SkateboardBuilder\Port\GraphicReviews;
-use CreativeBranding\SkateboardBuilder\Port\GraphicsToApprove;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\ReviewMeta;
@@ -38,7 +38,7 @@ final class WooGraphicReviews implements GraphicReviews {
 	 * own request. Then a decision leaves the flag as it was, and the Overview's read of the list clears one no line
 	 * bears out.
 	 *
-	 * @var (Closure(): GraphicsToApprove)|null
+	 * @var (Closure(): ApprovalMarks)|null
 	 */
 	private ?Closure $approve = null;
 
@@ -47,7 +47,7 @@ final class WooGraphicReviews implements GraphicReviews {
 	 *
 	 * @since 1.14.0
 	 *
-	 * @param Closure(): GraphicsToApprove $approve Writes the order's flag, asked only as a decision is written.
+	 * @param Closure(): ApprovalMarks $approve Writes the order's flag, asked only as a decision is written.
 	 */
 	public function withApprove( Closure $approve ): self {
 		$reviews          = clone $this;

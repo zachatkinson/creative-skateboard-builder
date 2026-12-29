@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Assembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\CommonWidth;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\DocumentError;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Fields;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidDocument;
@@ -168,8 +169,8 @@ final class DocumentProblems {
 			Codes::SLOTS === $key && Codes::SLOTS === $refused->path => Codes::SLOTS_COUNT,
 			Codes::PRESETS === $key && Codes::PRESETS === $refused->path => Codes::PRESETS_COUNT,
 			Codes::SLOTS === $key && 1 === preg_match( '/\Aslots\[\d+\]\.units\z/', $refused->path ) => Codes::UNITS_RANGE,
-			(bool) preg_match( '/\A(width_guide\.rows\[\d+\]\.(from|to)|common_width)\z/', $refused->path ) => Codes::GUIDE_WIDTH,
-			(bool) preg_match( '/\Awheel_guide\.rows\[\d+\]\.(from|to)\z/', $refused->path ) => Codes::WHEEL_SIZE,
+			(bool) preg_match( '/\A(' . preg_quote( SettingsDocumentKeys::WIDTH_GUIDE, '/' ) . '\.rows\[\d+\]\.(from|to)|' . preg_quote( CommonWidth::KEY, '/' ) . ')\z/', $refused->path ) => Codes::GUIDE_WIDTH,
+			(bool) preg_match( '/\A' . preg_quote( SettingsDocumentKeys::WHEEL_GUIDE, '/' ) . '\.rows\[\d+\]\.(from|to)\z/', $refused->path ) => Codes::WHEEL_SIZE,
 			default => $refused->reason->value,
 		};
 	}
@@ -184,11 +185,11 @@ final class DocumentProblems {
 	 * @param string               $path     A problem's path in them.
 	 */
 	private static function styled( array $document, string $path ): string {
-		if ( 1 !== preg_match( '/\Awheel_guide\.rows\[(\d+)\](.*)\z/', $path, $found ) ) {
+		if ( 1 !== preg_match( '/\A' . preg_quote( SettingsDocumentKeys::WHEEL_GUIDE, '/' ) . '\.rows\[(\d+)\](.*)\z/', $path, $found ) ) {
 			return $path;
 		}
 		$rows  = SentFields::map( SentFields::map( $document[ SettingsDocumentKeys::WHEEL_GUIDE ] ?? null )['rows'] ?? null );
 		$style = SentFields::map( $rows[ $found[1] ] ?? null )['style'] ?? null;
-		return is_string( $style ) ? 'wheel_guide.' . $style . $found[2] : $path;
+		return is_string( $style ) ? SettingsDocumentKeys::WHEEL_GUIDE . '.' . $style . $found[2] : $path;
 	}
 }

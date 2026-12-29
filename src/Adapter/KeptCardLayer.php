@@ -32,10 +32,7 @@ final class KeptCardLayer {
 	 * @param string $stamp The part's stamp now (`PartPosts::stamp()`).
 	 */
 	public static function of( mixed $entry, string $stamp ): ?int {
-		if ( ! is_array( $entry ) || ( $entry['stamp'] ?? null ) !== $stamp || ! is_array( $entry['cards'] ?? null ) ) {
-			return null;
-		}
-		foreach ( $entry['cards'] as $card ) {
+		foreach ( StampedEntry::held( $entry, $stamp, 'card' ) as $card ) {
 			if ( is_array( $card ) && is_int( $card['layer'] ?? null ) ) {
 				return $card['layer'];
 			}

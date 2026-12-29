@@ -220,8 +220,7 @@ final class WooKitOffers implements KitOffers {
 	 * @param int $kit The kit product's ID.
 	 */
 	private function reading( int $kit ): ?Kit {
-		$product = $this->products->load( $kit )[ $kit ] ?? null;
-		return null === $product ? null : WooKitReading::of( $product, $this->schemas );
+		return LoadedKit::of( $this->products, $this->schemas, $kit );
 	}
 
 	/**

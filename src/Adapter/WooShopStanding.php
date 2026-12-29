@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\OwnDifferences;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
-use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\SetupKeys;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,7 +39,7 @@ final class WooShopStanding implements ShopStanding {
 				'return'   => 'ids',
 			) + DeckFilter::query()
 		);
-		return is_object( $found ) && isset( $found->total ) && is_numeric( $found->total ) ? (int) $found->total : 0;
+		return PagedTotal::of( $found );
 	}
 
 	/**
@@ -49,8 +48,7 @@ final class WooShopStanding implements ShopStanding {
 	 * @since 1.14.0
 	 */
 	public function lead(): bool {
-		$stored = get_option( Options::SETTINGS, array() );
-		return is_array( $stored ) && isset( $stored[ PrintSettings::LEAD_KEY ] );
+		return isset( StoredSettings::read()[ PrintSettings::LEAD_KEY ] );
 	}
 
 	/**

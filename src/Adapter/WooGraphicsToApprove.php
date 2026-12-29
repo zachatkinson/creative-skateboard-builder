@@ -35,20 +35,6 @@ final class WooGraphicsToApprove implements GraphicsToApprove {
 	 * {@inheritDoc}
 	 *
 	 * @since 1.14.0
-	 *
-	 * @param int $order The order's ID.
-	 */
-	public function mark( int $order ): void {
-		$found = wc_get_order( $order );
-		if ( $found instanceof WC_Order ) {
-			WooWaitingMark::write( $found );
-		}
-	}
-
-	/**
-	 * {@inheritDoc}
-	 *
-	 * @since 1.14.0
 	 */
 	public function count(): int {
 		$found = wc_get_orders(
@@ -60,7 +46,7 @@ final class WooGraphicsToApprove implements GraphicsToApprove {
 				)
 			)
 		);
-		return is_object( $found ) && isset( $found->total ) && is_numeric( $found->total ) ? (int) $found->total : 0;
+		return PagedTotal::of( $found );
 	}
 
 	/**

@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
 use CreativeBranding\SkateboardBuilder\Adapter\OwnOrParent;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\KeptOut;
+use CreativeBranding\SkateboardBuilder\Domain\Picture\DrawnLayer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -72,5 +74,32 @@ final class OwnOrParentTest extends TestCase {
 			)
 		);
 		self::assertSame( array( array() ), $primed );
+	}
+
+	// The 1.14.0 whole read's SRV-40: the batch read restates the domain's "own, else its product's; below 1 is none"
+	// on purpose (D-3907), so it is held equal to `DrawnLayer::inUse()` and `KeptOut::of()` for every case.
+	public function test_the_batch_read_chooses_as_the_domain_does(): void {
+		foreach ( array( -1, 0, 5 ) as $own ) {
+			foreach ( array( null, -2, 0, 7 ) as $parent ) {
+				$read = OwnOrParent::of(
+					array( 1 ),
+					static fn( int $part ): array => array( $own, null === $parent ? 0 : 9 ),
+					static function ( array $products ): void {},
+					static fn( int $product ): int => (int) $parent
+				);
+				self::assertSame( DrawnLayer::inUse( $own, $parent ), $read[1][0] ?? 0, "own {$own}, parent " . var_export( $parent, true ) );
+			}
+		}
+		foreach ( array( true, false ) as $own ) {
+			foreach ( array( true, false ) as $product ) {
+				$read = OwnOrParent::of(
+					array( 1 ),
+					static fn( int $part ): array => array( (int) $own, 9 ),
+					static function ( array $products ): void {},
+					static fn( int $id ): int => (int) $product
+				);
+				self::assertSame( KeptOut::of( $own, $product ), isset( $read[1] ) );
+			}
+		}
 	}
 }

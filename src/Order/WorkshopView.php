@@ -10,8 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Order;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildAssembly;
+use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildParts;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\Layout;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
@@ -263,13 +263,11 @@ final class WorkshopView {
 	 * @return Board|null
 	 */
 	private function board( OrderedBuild $build, ?PictureSettings $settings ): ?array {
-		$picks = Picks::none();
 		$parts = array();
 		foreach ( $build->picks as $slot => $pick ) {
 			$parts[ $slot ] = new Part( $pick->part, '', Specs::fromIndex( $pick->specs ), 0, true );
-			$picks          = $picks->with( $slot, $parts[ $slot ] );
 		}
-		$layout = Layout::of( $picks, $settings );
+		$layout = Layout::of( BuildParts::picks( $parts ), $settings );
 		return OrderBoard::placed( $this->renderer->render( $layout, $this->artwork->of( $layout, $parts ) ) );
 	}
 }

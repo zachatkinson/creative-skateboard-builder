@@ -32,6 +32,6 @@ final class PartLineQuantity {
 	 * @param int    $builds How many of the build the kit's line holds.
 	 */
 	public static function of( Build $build, string $slot, int $builds ): int {
-		return $build->quantities[ $slot ] * $builds;
+		return PartUnits::of( $build->quantities[ $slot ], $builds );
 	}
 }

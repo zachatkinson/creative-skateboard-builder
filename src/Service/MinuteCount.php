@@ -46,6 +46,6 @@ final class MinuteCount {
 	 * @param string $who What the sender is counted as.
 	 */
 	public function of( string $who ): int {
-		return WindowCount::wait( $this->tally, $this->clock->now()->getTimestamp(), '', $who, RateLimit::WINDOW, RouteTerms::read( $this->settings->terms()->toArray() )->rateLimit, 2 * RateLimit::WINDOW );
+		return MinuteWindow::wait( $this->tally, $this->clock->now()->getTimestamp(), '', $who, MinuteWindow::rate( $this->settings ) );
 	}
 }

@@ -242,7 +242,7 @@ final class ComposedPictures {
 	 * @param State $state The state answered.
 	 */
 	public function offered( State $state ): void {
-		if ( State::REVIEW !== $state->step || ! $state->ready() || array() !== $state->refused ) {
+		if ( State::REVIEW !== $state->step || ! DrawnState::is( $state ) ) {
 			return;
 		}
 		$counted = $state->counted();
