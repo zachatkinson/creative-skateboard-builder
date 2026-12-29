@@ -7,14 +7,15 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
+namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Measure;
 
-use CreativeBranding\SkateboardBuilder\Service\TypedDigits;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\TypedDigits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The 1.14.0 whole read's SRV-33: the settings, the slots and the settings' cards each wrote the pattern.
+ * The 1.14.0 whole read's SRV-33: the settings, the slots, the settings' cards and the graphics' whole numbers each
+ * wrote the pattern.
  */
 final class TypedDigitsTest extends TestCase {
 
@@ -28,7 +29,7 @@ final class TypedDigitsTest extends TestCase {
 		self::assertFalse( TypedDigits::are( '-1', 3 ) );
 	}
 
-	public function test_no_reader_outside_the_domain_writes_the_pattern(): void {
-		self::assertSame( array( 'Domain/Graphic/TypedWhole.php', 'Service/TypedDigits.php' ), SourceCode::matching( '/\\\\A\\\\d\{1,/' ) );
+	public function test_no_other_reader_writes_the_pattern(): void {
+		self::assertSame( array( 'Domain/Measure/TypedDigits.php' ), SourceCode::matching( '/\\\\A\\\\d\{1,/' ) );
 	}
 }

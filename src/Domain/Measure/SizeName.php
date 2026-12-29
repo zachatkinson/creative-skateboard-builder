@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Domain\Measure;
 
 use function explode;
 use function preg_match;
-use function rtrim;
 
 /**
  * A size as the chips, the build link and the state route name it, `8.25in` or `54mm`, and back. The name is written
@@ -37,7 +36,7 @@ final class SizeName {
 	 * @param Measure $size The size.
 	 */
 	public static function of( Measure $size ): string {
-		return rtrim( rtrim( $size->decimal(), '0' ), '.' ) . $size->unit->value;
+		return PlainDecimal::of( $size->decimal() ) . $size->unit->value;
 	}
 
 	/**

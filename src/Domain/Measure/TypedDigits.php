@@ -7,17 +7,15 @@
 
 declare( strict_types=1 );
 
-namespace CreativeBranding\SkateboardBuilder\Service;
+namespace CreativeBranding\SkateboardBuilder\Domain\Measure;
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+use function preg_match;
 
 /**
  * A whole number as typed: digits alone, one at least and no more than the field's cap, so a number too long to be
- * one is never read as one. `SettingsEditor`, `KitEditor\SlotsDocument` and `Admin\Settings\CardSummaries` each wrote
- * the pattern with a cap of its own (the 1.14.0 whole read's SRV-33); `Domain\Graphic\TypedWhole` keeps its own, as
- * the domain reaches no service. A class of its own, as those are earlier releases' (D-1351).
+ * one is never read as one. `SettingsEditor`, `KitEditor\SlotsDocument`, `Admin\Settings\CardSummaries` and
+ * `Domain\Graphic\TypedWhole` each wrote the pattern with a cap of its own (the 1.14.0 whole read's SRV-33). In the
+ * domain, so every layer reaches it; a class of its own, as those are earlier releases' (D-1351).
  *
  * @since 1.14.0
  */

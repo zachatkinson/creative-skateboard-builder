@@ -189,6 +189,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4177 · An edited list says its moves through WordPress's announcer itself · 2026-12-28](decisions/D-4177.md)
 - [D-4178 · The builder's upload fills its percentage itself · 2026-12-28](decisions/D-4178.md)
 - [D-4195 · EveryKit beside the Kits port, DistinctIds in the domain, so no layer keeps its own copy · 2026-12-28](decisions/D-4195.md)
+- [D-4200 · A plain decimal and a case change each get one home, and the layers that may not reach it keep a copy held equal · 2026-12-29](decisions/D-4200.md)
 
 ### Fit rules and pricing in the domain
 
@@ -2754,4 +2755,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4167 to D-4169
 - D-4198
-- D-4200 to D-4229
+- D-4201 to D-4229

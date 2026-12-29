@@ -57,7 +57,8 @@ final class LayerPlace {
 	}
 
 	/**
-	 * A number with at most four decimals, a point whatever the locale, for a style or a size.
+	 * A number with at most four decimals, a point whatever the locale, for a style or a size. Trimmed as
+	 * `Domain\Measure\PlainDecimal` trims, which this layer may not reach; its test holds the two equal (D-4200).
 	 *
 	 * @since 1.7.0
 	 *

@@ -12,8 +12,8 @@ namespace CreativeBranding\SkateboardBuilder\Service\KitEditor;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KeyPattern;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\KitSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Domain\Measure\TypedDigits;
 use CreativeBranding\SkateboardBuilder\Service\SentFields;
-use CreativeBranding\SkateboardBuilder\Service\TypedDigits;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

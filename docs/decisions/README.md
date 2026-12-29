@@ -119,6 +119,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4196 · ShareCardTest's no-cache headers line stays as it is, and DONOTCACHEPAGE holds the page · 2026-12-28](D-4196.md)
 - [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](D-4197.md)
 - [D-4199 · GuidedBuilds' kits go in 2.0.0, as Mismatch's item and OrderedPick's slot and item do · 2026-12-29](D-4199.md)
+- [D-4200 · A plain decimal and a case change each get one home, and the layers that may not reach it keep a copy held equal · 2026-12-29](D-4200.md)
 
 ## 1.13.0
 
