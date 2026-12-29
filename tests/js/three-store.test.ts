@@ -157,6 +157,29 @@ describe( 'View in 3D', () => {
 		expect( button.ownerDocument.activeElement ).toBe( button );
 	} );
 
+	// The 1.14.0 rotation's ROT-F-505: focus came back to View in 3D once the chunk was in, from wherever the shopper
+	// had taken it while it loaded.
+	it( 'gives View in 3D focus at its press, and leaves it where the shopper has taken it while the view loads', async () => {
+		page();
+		const button =
+			document.querySelector< HTMLElement >( '.cbuild-3d__open' )!;
+		const other = document.createElement( 'button' );
+		document.body.append( other );
+		setElement( button );
+		const pressed = actions.three();
+		expect( button.ownerDocument.activeElement ).toBe( button );
+		other.focus();
+		await pressed;
+		expect( state.three.open ).toBe( true );
+		expect( button.ownerDocument.activeElement ).toBe( other );
+		// Dropped by the drawing, it comes back.
+		await actions.three();
+		const opening = actions.three();
+		button.blur();
+		await opening;
+		expect( button.ownerDocument.activeElement ).toBe( button );
+	} );
+
 	it( 'opens the view when no element is pressed, as a call from the store itself', async () => {
 		page();
 		setElement( null );

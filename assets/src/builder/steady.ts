@@ -103,7 +103,9 @@ function hold(
 		if ( Math.abs( moved ) < 1 ) {
 			return;
 		}
-		window.scrollBy( 0, moved );
+		// At once, whatever scroll-behavior the theme gives the page: a smooth one would still be at its start when the
+		// pass measures again, and the scroll would not keep the control in place (ROT-F-504, D-185).
+		window.scrollBy( { top: moved, behavior: 'instant' } );
 	}
 }
 
