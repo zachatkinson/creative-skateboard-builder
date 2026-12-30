@@ -20,6 +20,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4244 · An answer awaited is dropped once the page is asked to unload, so a failed request's fallback never takes a Back's place · 2026-12-30](D-4244.md)
 - [D-4246 · Fill to edges is said in its words, not drawn with the full-screen icon · 2026-12-30](D-4246.md)
 - [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](D-4252.md)
+- [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](D-4253.md)
 
 ## 1.14.0
 

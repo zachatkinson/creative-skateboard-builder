@@ -119,12 +119,16 @@ export async function ask(
 			headers: signed( to.rest, { Accept: 'application/json' } ),
 		};
 		// A request the network failed is asked once again: WebKit fails it before the page is asked to unload, and the
-		// second is still awaited when it is, so a Back is not lost to the fallback (#436, D-4252). One aborted is not.
+		// second is still awaited when it is, so a Back is not lost to the fallback (#436, D-4252). One aborted is not,
+		// nor one asked ahead, the one given a limit: nothing waits on it, and a request asked as the page moves away is
+		// refused aloud in WebKit (D-4253).
 		let response: Response;
 		try {
 			response = await to.fetch( url, init );
-		} catch {
-			signal.throwIfAborted();
+		} catch ( error ) {
+			if ( limit || signal.aborted ) {
+				throw error;
+			}
 			response = await to.fetch( url, init );
 		}
 		if ( 429 === response.status ) {
