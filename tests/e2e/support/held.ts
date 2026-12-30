@@ -1,3 +1,4 @@
+import { DROPPED } from './cli';
 import { STATE } from './state';
 import type { Page, Route } from '@playwright/test';
 import { shiftsOf, recordShifts } from './shifts';
@@ -51,7 +52,7 @@ const TEST_ENDED =
 /**
  * A held route's answer from the site, or null once its test has ended (#357): a test that lets a held answer go as
  * its last line can end with the fetch still in flight, and an unguarded fetch then fails it with "Test ended". The
- * route is left aborted, so the page waits on nothing.
+ * route is left aborted, so the page waits on nothing. A GET whose connection the site dropped is asked once again.
  *
  * @param  route   The route held.
  * @param  options What `route.fetch()` takes.
@@ -63,12 +64,24 @@ export async function fetchHeld(
 	route: Route,
 	options?: Parameters< Route[ 'fetch' ] >[ 0 ]
 ): Promise< Awaited< ReturnType< Route[ 'fetch' ] > > | null > {
-	const answer = await route.fetch( options ).catch( ( error: unknown ) => {
-		if ( ! TEST_ENDED.test( String( error ) ) ) {
+	const asked = () => route.fetch( options );
+	const answer = await asked()
+		.catch( ( error: unknown ) => {
+			// A connection the site dropped, as the lane's site does under a whole browser run, is asked once again
+			// where the request is a GET, which asks nothing done (D-575's rule, as cli.ts keeps it). A POST is
+			// raised, as the site may have acted on it.
+			const method = options?.method ?? route.request().method();
+			if ( DROPPED.test( String( error ) ) && 'GET' === method ) {
+				return asked();
+			}
 			throw error;
-		}
-		return null;
-	} );
+		} )
+		.catch( ( error: unknown ) => {
+			if ( ! TEST_ENDED.test( String( error ) ) ) {
+				throw error;
+			}
+			return null;
+		} );
 	if ( ! answer ) {
 		await route.abort( 'failed' ).catch( () => null );
 	}

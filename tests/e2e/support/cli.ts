@@ -21,7 +21,7 @@ export const lockOf = ( site: Site = siteOf() ): string =>
  * every `wp-env run` asks there for the latest WordPress version, pinned versions or not (@wordpress/env 12,
  * lib/wordpress.js, getLatestWordPressVersion()). CI run 46120019654 lost one test to it (D-575).
  */
-const DROPPED =
+export const DROPPED =
 	/ERR_SOCKET_CLOSED_BEFORE_CONNECTION|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up/;
 
 /**
