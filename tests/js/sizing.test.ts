@@ -316,4 +316,39 @@ describe( 'the sizing chart', () => {
 		);
 		expect( navigator.go ).not.toHaveBeenCalled();
 	} );
+
+	// #426 (D-4232): on a phone the answer landed below the chart's fold, and nothing in view changed.
+	it( 'brings the answer into view inside the chart once it is in, on the frame after, and nothing before', () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( frame: FrameRequestCallback ) => frames.push( frame )
+		);
+		view( true, true );
+		const element = opened();
+		const said = document.createElement( 'div' );
+		said.className = 'cbuild-width__said';
+		const scrolled = vi.fn();
+		said.scrollIntoView = scrolled;
+		element.append( said );
+		expect( frames, 'no answer yet' ).toHaveLength( 0 );
+		view( true, true, CLOSE, 'Try 8″.' );
+		sizingCallbacks.sizing();
+		expect( scrolled, 'drawn first' ).not.toHaveBeenCalled();
+		frames.forEach( ( frame ) => frame( 0 ) );
+		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( {
+			block: 'nearest',
+		} );
+		vi.unstubAllGlobals();
+	} );
+
+	it( 'brings nothing into view where the chart has no answer drawn', () => {
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( frame: FrameRequestCallback ) => frame( 0 )
+		);
+		view( true, true, CLOSE, 'Try 8″.' );
+		expect( () => opened() ).not.toThrow();
+		vi.unstubAllGlobals();
+	} );
 } );

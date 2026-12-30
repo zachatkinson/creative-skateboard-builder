@@ -54,6 +54,16 @@ export const sizingCallbacks = {
 			dialog.showModal();
 			modal = true;
 		}
+		// The answer, once it is in, in view inside the chart with its widths: below a phone's fold it changed nothing in
+		// sight (#426, D-4232). Read here, so each new answer scrolls; drawn by the frame after.
+		// Stryker disable next-line OptionalChaining: equivalent, as the chart shown is the shelf's width's.
+		if ( state.view.step.shelf?.width?.guide.help.said.text ) {
+			requestAnimationFrame( () =>
+				dialog
+					.querySelector( '.cbuild-width__said' )
+					?.scrollIntoView( { block: 'nearest' } )
+			);
+		}
 	},
 };
 

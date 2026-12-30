@@ -342,6 +342,40 @@ test.describe( 'Help me pick a width (#381)', () => {
 		).toBeVisible();
 	} );
 
+	// #426: on a phone the answer landed below the chart's fold, and nothing in view changed but the chip pressed.
+	test( 'brings the answer and its widths into view in the chart on a phone, as at 320 px with the text at 200 %', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		// Without the script the answer is a page of its own, which focuses it, and so shows it.
+		test.skip( ! javaScriptEnabled, 'the store’s scroll' );
+		for ( const [ width, height, zoom ] of [
+			[ 375, 667, '' ],
+			[ 320, 700, '200%' ],
+		] as const ) {
+			await page.setViewportSize( { width, height } );
+			await deck( page );
+			if ( '' !== zoom ) {
+				await page.addStyleTag( {
+					content: `html { font-size: ${ zoom } }`,
+				} );
+			}
+			await press( page, 'shoe-2' );
+			const said = page.locator( '.cbuild-width__said' );
+			await expect(
+				said.locator( '.cbuild-chip' ).first()
+			).toBeVisible();
+			await expect(
+				said.locator( '.cbuild-width__why' ),
+				`${ width } px`
+			).toBeInViewport();
+			await expect(
+				said.locator( '.cbuild-chip' ).first(),
+				`${ width } px`
+			).toBeInViewport();
+		}
+	} );
+
 	// #434 (D-4231): the chart was asked for at every open. The page asks for it ahead, and the browser keeps it.
 	test( 'is asked for ahead and kept: no open of the chart waits on the shop', async ( {
 		browser,
