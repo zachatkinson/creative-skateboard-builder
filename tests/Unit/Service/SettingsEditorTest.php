@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
+use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\ShopRoute;
@@ -396,6 +397,15 @@ final class SettingsEditorTest extends TestCase {
 		self::assertTrue( $draft->saved() );
 		self::assertSame( BuildTerms::read( null )->toArray(), $this->settings->terms()->toArray() );
 		self::assertSame( array( 120, '' ), array( ShopRoute::of( $this->settings )->rateLimit, ShopRoute::of( $this->settings )->proxyHeader ) );
+	}
+
+	// D-4240: settings that cannot answer for the route, 1.14.0's object in the request that replaces the files, save
+	// the rest of the terms, and the route's two are left as they are.
+	public function test_settings_that_cannot_answer_for_the_route_save_the_rest(): void {
+		$settings = $this->createMock( ShopSettings::class );
+		$settings->method( 'terms' )->willReturn( BuildTerms::read( null ) );
+		$settings->expects( self::once() )->method( 'save' );
+		self::assertTrue( ( new SettingsEditor( $settings ) )->submit( array(), self::ORDER, self::TERMS, ',' )->saved() );
 	}
 
 	public function test_a_submission_without_terms_leaves_the_terms_as_they_are(): void {
