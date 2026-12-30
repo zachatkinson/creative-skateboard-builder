@@ -41,6 +41,7 @@ final class ChartAheadTest extends IntegrationTestCase {
 
 
 	public function test_the_answer_for_the_chart_open_is_kept_by_the_browser_and_every_other_is_not(): void {
+		wp_set_current_user( 0 );
 		$say = static function ( array $fields, int $status = 200 ): ?string {
 			$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/12/state' );
 			$request->set_param( 'cbuild', $fields );
@@ -60,6 +61,26 @@ final class ChartAheadTest extends IntegrationTestCase {
 		foreach ( array( 'deck' => '12', '_saved' => 'abc', '_undo' => 'x', '_width' => '8', '_q' => 'pro' ) as $key => $value ) {
 			self::assertSame( 'no-store', $say( array( 'step' => 'deck', '_fit' => 'open', $key => $value ) ), $key );
 		}
+	}
+
+	/**
+	 * The 1.15.0 audit's X-1: a signed-in customer's answer at the chart's address carries the width remembered from
+	 * their saved builds (Builder::remembering()), so it is theirs, and a browser that kept it would give it to the next
+	 * person at a shared computer once they had signed out.
+	 */
+	public function test_a_signed_in_shoppers_answer_for_the_chart_is_not_kept(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/12/state' );
+		$request->set_param(
+			'cbuild',
+			array(
+				'step' => 'deck',
+				'_fit' => 'open',
+			)
+		);
+		$answer = PrivateAnswers::headers( new WP_REST_Response( null, 200 ), rest_get_server(), $request );
+		self::assertInstanceOf( WP_REST_Response::class, $answer );
+		self::assertSame( 'no-store', $answer->get_headers()['Cache-Control'] ?? null );
 	}
 
 	public function test_the_page_asks_ahead_only_where_the_step_offers_the_chart_closed_to_a_visitor(): void {

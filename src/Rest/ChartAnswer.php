@@ -27,7 +27,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * without its address is the shop's, stock and prices, which a page cache already serves the builder's first view
  * with, and which the cart and checkout check again. So the chart opens from the browser's cache at a second
  * "I don't know", and at the first where the page asked for it ahead (`Front\ChartAhead`). Only an answer that is a
- * view: a refusal, or the rate limit's, is kept by no one.
+ * view: a refusal, or the rate limit's, is kept by no one. Only a visitor's: a signed-in customer's answer carries the
+ * width remembered from their saved builds (`Builder::remembering()`), which is theirs, and a browser that kept it
+ * would give it to the next person at a shared computer once they had signed out (the 1.15.0 audit's X-1, D-4254).
  *
  * @since 1.15.0
  */
@@ -42,7 +44,7 @@ final class ChartAnswer {
 	public const string CACHE = 'private, max-age=60';
 
 	/**
-	 * Whether an answer is a view of the chart open, for a build with no part picked.
+	 * Whether an answer is a visitor's view of the chart open, for a build with no part picked.
 	 *
 	 * @since 1.15.0
 	 *
@@ -50,6 +52,6 @@ final class ChartAnswer {
 	 * @param WP_REST_Request<array<string, mixed>> $request  What it answers.
 	 */
 	public static function ours( WP_HTTP_Response $response, WP_REST_Request $request ): bool {
-		return ChartRoute::kept( $response->get_status(), $request->get_param( BuildLink::PARAM ) );
+		return ! is_user_logged_in() && ChartRoute::kept( $response->get_status(), $request->get_param( BuildLink::PARAM ) );
 	}
 }
