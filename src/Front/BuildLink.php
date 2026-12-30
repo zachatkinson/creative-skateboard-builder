@@ -113,6 +113,9 @@ final readonly class BuildLink {
 	 *                                          D-3812). Every link made from this one carries it but the shared link.
 	 * @param string                  $fit      What "Help me pick a width" was asked, a `WidthHelp` value, `_fit`, or
 	 *                                          empty (from 1.13.0, #381, D-3885). No link made from this one carries it.
+	 * @param int                     $board    The variable deck deck-alone mode was opened for with no width chosen,
+	 *                                          `_board`, or 0 (from 1.15.0, D-4247). Every link made from this one
+	 *                                          carries it but the shared link; read through `AloneBoard::of()`.
 	 */
 	public function __construct(
 		public array $picks = array(),
@@ -134,7 +137,8 @@ final readonly class BuildLink {
 		public int $choose = 0,
 		public bool $cart = false,
 		public bool $alone = false,
-		public string $fit = ''
+		public string $fit = '',
+		public int $board = 0
 	) {}
 
 	/**
@@ -267,6 +271,7 @@ final readonly class BuildLink {
 			FromCart::KEY     => $this->cart ? '1' : '',
 			AloneMode::KEY    => $this->alone ? '1' : '',
 			WidthHelp::KEY    => $this->fit,
+			AloneBoard::KEY   => 0 === $this->board ? '' : (string) $this->board,
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}
@@ -424,7 +429,8 @@ final readonly class BuildLink {
 			$changes['shelf'] ?? $this->shelf,
 			guide: $changes['guide'] ?? new GuideAnswers(),
 			undo: $changes['undo'] ?? array(),
-			alone: $this->alone
+			alone: $this->alone,
+			board: $this->board
 		);
 	}
 
