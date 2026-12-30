@@ -28,6 +28,7 @@ use WC_Product_Attribute;
 use WC_Product_Variable;
 use WC_Product_Variation;
 use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * #373, Zach's calls of 20 Dec (D-3808): a deck that takes the shopper's graphic, in a kit that offers one, is sold
@@ -303,7 +304,9 @@ final class ArtRequiredCartTest extends CartTestCase {
 		$printed = array_filter( WC()->cart->get_cart(), static fn( array $item ): bool => isset( $item[ GraphicLineKeys::CART ] ) );
 		self::assertCount( 1, $printed, 'one printed deck, the complete\'s' );
 		self::assertSame( 'deck', array_values( $printed )[0][ Options::CART_SLOT ] ?? null );
-		self::assertSame( array( 'The deck already in your cart is now part of this build.' ), self::notices(), 'the cart\'s notice, once' );
+		// #432 (D-4238): the builder said it; the Store API's add leaves no notice in the session, which any page that
+		// prints the shop's notices showed next, wherever the shopper went.
+		self::assertSame( array(), self::notices(), 'nothing left for the next page' );
 		self::assertSame( 'The build is in your cart.', $this->review()['review']['added'], 'nothing left to take over' );
 	}
 
@@ -379,6 +382,26 @@ final class ArtRequiredCartTest extends CartTestCase {
 			remove_filter( 'woocommerce_add_to_cart_validation', $refused, 50 );
 		}
 		self::assertSame( array( 1 ), array_values( array_column( WC()->cart->get_cart(), 'quantity' ) ), 'one deck' );
+	}
+
+	/**
+	 * Add through the Store API, at the address the builder's script asks, as WooCommerce tells a Store API request by
+	 * it (`WooCommerce::is_store_api_request()`, includes/class-woocommerce.php:720, #432).
+	 *
+	 * @param array<string, mixed> $body The request's body.
+	 */
+	protected function store( array $body ): WP_REST_Response {
+		$was                    = $_SERVER['REQUEST_URI'] ?? null;
+		$_SERVER['REQUEST_URI'] = '/wp-json/wc/store/v1/cart/add-item';
+		try {
+			return parent::store( $body );
+		} finally {
+			if ( null === $was ) {
+				unset( $_SERVER['REQUEST_URI'] );
+			} else {
+				$_SERVER['REQUEST_URI'] = $was;
+			}
+		}
 	}
 
 	/**
