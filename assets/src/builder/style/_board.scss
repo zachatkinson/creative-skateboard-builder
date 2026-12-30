@@ -14,14 +14,11 @@
  * as a share of the board, so the board sets one size: at most 36rem tall, and 60% of the window below that, which
  * the layers' `sizes` assume. A board is the same board in either direction, so its templates give it `dir="ltr"`
  * whatever the page's, and its layers' logical edges are its left and top. The direction is in the markup, not here:
- * the right-to-left stylesheet wp-scripts makes with rtlcss would turn `direction: ltr` into `rtl` (D-203). The
- * outline shown before a deck is picked takes the same height (S6-8).
+ * the right-to-left stylesheet wp-scripts makes with rtlcss would turn `direction: ltr` into `rtl` (D-203).
  */
-:where(.cbuild-board, .cbuild-picture__empty) {
-	--cbuild-board-size: min(60vh, 36rem);
-}
-
 :where(.cbuild-board) {
+	--cbuild-board-size: min(60vh, 36rem);
+
 	position: relative;
 	display: block;
 	block-size: var(--cbuild-board-size);
@@ -155,21 +152,25 @@
 	font-size: var(--cbuild-small);
 }
 
-/* Until a part is picked: an outline where the board will be, with what to do in it. */
+/* Until a part is picked: what to do. Stacked it is a line of text under the heading, a paragraph as the builder's
+   others are (#429, D-4242); on the desktop's two columns an outline where the board will be, with the words in it,
+   its height the stage's less a gap above and below, centred in its row. The outline is drawn there alone, where a stacked width's rule had taken
+   each of its lines away again (D-4250). */
 :where(.cbuild-picture__empty) {
-	display: grid;
-	place-items: center;
-	box-sizing: border-box;
-	block-size: var(--cbuild-board-size);
-	aspect-ratio: 1 / 4;
-	margin-inline: auto;
-	padding: var(--cbuild-gap-small);
-	border: 2px dashed var(--cbuild-line);
-	border-radius: 999px;
 	color: var(--cbuild-muted);
-	text-align: center;
 }
 
-.cbuild.cbuild :where(.cbuild-picture__empty) {
-	margin-block: var(--cbuild-gap);
+@include cbuild-at(wide) {
+	:where(.cbuild-picture__empty) {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		block-size: calc(100% - 2 * var(--cbuild-gap));
+		aspect-ratio: 1 / 4;
+		margin-inline: auto;
+		padding: var(--cbuild-gap-small);
+		border: 2px dashed var(--cbuild-line);
+		border-radius: 999px;
+		text-align: center;
+	}
 }

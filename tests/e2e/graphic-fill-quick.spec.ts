@@ -5,6 +5,7 @@
  */
 import { expect, test } from './support/test';
 import {
+	adjust as openAdjust,
 	axeInView,
 	clearUploads,
 	editorHooks,
@@ -66,5 +67,39 @@ test.describe( 'Fill to edges, a quick button (#421)', () => {
 		);
 		await expect( bare ).toBeHidden();
 		await expect( adjust ).not.toHaveAttribute( 'open', '' );
+	} );
+} );
+
+// W3 of the 1.15.0 walkthrough (D-4251): Adjust's rows of chips touched, Smaller and Larger on Move graphic up, and the
+// moves on Fit to deck, where the chips inside a row wrap apart by its gap.
+test.describe( 'Adjust', () => {
+	editorHooks();
+
+	test( 'keeps its rows of chips as far apart as a row keeps its own', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip(
+			! javaScriptEnabled,
+			"The editor's controls are drawn with the script (D-3821)."
+		);
+		await upload( page );
+		await openAdjust( page );
+		const rows = page.locator(
+			'#cbuild-graphic .cbuild-graphic__adjust > .cbuild-graphic__row'
+		);
+		await expect( rows ).toHaveCount( 3 );
+		const spaces = await rows.evaluateAll( ( found ) =>
+			found.slice( 1 ).map( ( row, at ) => ( {
+				row: row.textContent?.replace( /\s+/g, ' ' ).trim(),
+				space:
+					row.getBoundingClientRect().top -
+					( found[ at ]?.getBoundingClientRect().bottom ?? 0 ),
+				gap: parseFloat( getComputedStyle( row ).rowGap ),
+			} ) )
+		);
+		expect(
+			spaces.filter( ( { space, gap } ) => space < gap - 0.5 )
+		).toEqual( [] );
 	} );
 } );

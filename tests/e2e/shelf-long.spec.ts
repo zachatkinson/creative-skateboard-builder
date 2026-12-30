@@ -6,6 +6,7 @@ import { test, expect, Page, inLocale } from './support/test';
 import { axe } from './support/axe';
 import { stateAnswered, STATE } from './support/state';
 import { at, cards } from './support/shelf';
+import { uncovered } from './support/covers';
 
 const field = ( page: Page, name: string ): string | null =>
 	new URL( page.url() ).searchParams.get( `cbuild[${ name }]` );
@@ -26,6 +27,9 @@ test.describe( 'A long step', () => {
 		).toHaveCount( 1 );
 		// axe runs as a script in the page, so not in the no-js project.
 		if ( javaScriptEnabled ) {
+			// Stacked, the bar sticks at the window's foot, and a control the load leaves under its edge is brought clear, as a
+			// shopper scrolls to it; one the bar covers wherever the page stands still fails (D-527, D-4249).
+			await uncovered( page );
 			await axe( page, 'a long step', '.cbuild' );
 		}
 		await page.locator( '.cbuild-step__show' ).click();
@@ -92,6 +96,8 @@ test.describe( 'A long step', () => {
 		await expect( page.locator( '.cbuild-sort' ) ).toBeHidden();
 		await expect( page.locator( '.cbuild-step__count' ) ).toBeHidden();
 		if ( javaScriptEnabled ) {
+			// As above (D-4249).
+			await uncovered( page );
 			await axe( page, 'a search that finds nothing here', '.cbuild' );
 		}
 		await asked( () =>
