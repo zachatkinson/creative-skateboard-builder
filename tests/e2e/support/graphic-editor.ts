@@ -81,8 +81,15 @@ export const choosing = (): string => {
  * @param page     The page.
  * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
  * @param image    The image's file.
+ * @param drawn    Whether to wait for the view the store asks once the upload is placed to be drawn: with the script,
+ *                 unless the test holds that view itself (D-4253).
  */
-export async function upload( page: Page, scripted = true, image = IMAGE ) {
+export async function upload(
+	page: Page,
+	scripted = true,
+	image = IMAGE,
+	drawn = scripted
+) {
 	const editor = page.locator( '#cbuild-graphic' );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
 	const fitted = scripted
@@ -100,7 +107,7 @@ export async function upload( page: Page, scripted = true, image = IMAGE ) {
 		await choose( page, image, scripted );
 		await fitted;
 	};
-	await ( scripted ? answerDrawn( page, placing ) : placing() );
+	await ( drawn ? answerDrawn( page, placing ) : placing() );
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
 }
 

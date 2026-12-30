@@ -9,6 +9,7 @@ import { twoFrames } from './support/shifts';
 import { expect, test } from './support/test';
 import {
 	BLACK,
+	IMAGE,
 	adjust,
 	clearUploads,
 	editorHooks,
@@ -313,7 +314,8 @@ test.describe( 'the graphic editor’s round trips', () => {
 		page,
 	} ) => {
 		const view = await holdingView( page );
-		await upload( page );
+		// The view is held here, so the upload is not waited on to draw it.
+		await upload( page, true, IMAGE, false );
 		await view.seen;
 		const editor = page.locator( '#cbuild-graphic' );
 		await unrouted( page, 'No route was found.' );
@@ -339,7 +341,8 @@ test.describe( 'the graphic editor’s round trips', () => {
 		page,
 	} ) => {
 		const view = await holdingView( page );
-		await upload( page );
+		// The view is held here, so the upload is not waited on to draw it.
+		await upload( page, true, IMAGE, false );
 		await view.seen;
 		const editor = page.locator( '#cbuild-graphic' );
 		const art = editor.locator( '.cbuild-graphic__art' );
@@ -385,7 +388,8 @@ test.describe( 'the graphic editor’s round trips', () => {
 		page,
 	} ) => {
 		const view = await holdingView( page );
-		await upload( page );
+		// The view is held here, so the upload is not waited on to draw it.
+		await upload( page, true, IMAGE, false );
 		await view.seen;
 		// A slow line: the refusal's body comes after its status, once the test lets it.
 		await page.evaluate( () => {
