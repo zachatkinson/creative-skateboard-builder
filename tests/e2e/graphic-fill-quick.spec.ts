@@ -1,7 +1,7 @@
 /**
- * Fill to edges as a quick button (#421, D-4123): in the graphic editor it is an icon button in the turns' row, in view
- * without opening Adjust, named and with its tooltip, and it covers the deck. The bare deck's note names it without
- * sending the shopper into Adjust.
+ * Fill to edges as a quick button (#421, D-4123): in the graphic editor it is in view without opening Adjust, and it
+ * covers the deck. The bare deck's note names it without sending the shopper into Adjust. From 1.15.0 its name is its
+ * visible words, not an icon a shopper reads as full screen, so the note's words are found on screen (#427, D-4246).
  */
 import { expect, test } from './support/test';
 import {
@@ -33,22 +33,19 @@ test.describe( 'Fill to edges, a quick button (#421)', () => {
 		} );
 		await expect( fill, 'one Fill to edges' ).toHaveCount( 1 );
 		await expect( fill, 'in view, Adjust closed' ).toBeVisible();
-		await expect( fill ).toHaveAttribute(
-			'title',
+		// #427: the words are on the button, as the note says them, and no icon stands for them.
+		await expect( fill ).toHaveText(
 			/^(Fill to edges|Remplir jusqu’aux bords)$/
 		);
 		expect(
 			await fill.evaluate( ( button ) => ( {
-				quick: button.matches( '.cbuild-chip.cbuild-graphic__turn' ),
-				row: button.parentElement?.contains(
-					button.ownerDocument.querySelector(
-						'.cbuild-graphic [data-move="right90"]'
-					)
-				),
+				chip: button.matches( '.cbuild-chip' ),
+				icon: null !== button.querySelector( 'svg' ),
+				named: button.hasAttribute( 'aria-label' ),
 				inAdjust: null !== button.closest( '.cbuild-graphic__adjust' ),
 			} ) ),
-			"the turns' look, in their row, not in Adjust"
-		).toEqual( { quick: true, row: true, inAdjust: false } );
+			'a worded chip, its name its words, not in Adjust'
+		).toEqual( { chip: true, icon: false, named: false, inAdjust: false } );
 		// The bare deck's note, as uploaded at Fit to deck, no longer sends the shopper into Adjust.
 		const bare = editor.locator( '.cbuild-graphic__bare' );
 		await expect( bare ).toBeVisible();
