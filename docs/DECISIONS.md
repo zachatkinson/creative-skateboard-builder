@@ -664,6 +664,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](decisions/D-4254.md)
 - [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
+- [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
 
 ### Accessibility
 
@@ -2813,4 +2814,3 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4245
 - D-4248
 - D-4256 to D-4262
-- D-4269

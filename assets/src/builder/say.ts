@@ -4,7 +4,7 @@
  */
 import { type Config, type Shown, type State } from './shape';
 import { type Move } from './navigate';
-import { root } from './root';
+import { EDITOR, root } from './root';
 
 /**
  * The control of the last smart swap pressed, by its ID (#135, D-397): after its Undo, focus goes back to it.
@@ -35,9 +35,6 @@ function first( view: Shown ): string {
 	// The deck step's artwork state: its one task is the editor on the stage, a phone's first block (#375, D-3881).
 	return view.step.artwork ? EDITOR : '.cbuild__heading';
 }
-
-/** The editor on the stage, by its block's class, which only its section carries: the server writes its anchor once (FRT-301). */
-const EDITOR = '.cbuild-graphic';
 
 /**
  * Focus what the template's selector finds once the page shows the new view, as the Interactivity API renders it
