@@ -2,6 +2,11 @@
  * The builder's moments: each moment on a CPU slowed four times.
  */
 import { now as pageNow, painted } from './support/held';
+import {
+	interactionsOf,
+	pointerIn,
+	watchInteractions,
+} from './support/interactions';
 import { shiftsOf, recordShifts } from './support/shifts';
 import { test, expect, emojiDone } from './support/test';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -52,29 +57,21 @@ test.describe( 'Motion', () => {
 				await expect( builder ).toHaveAttribute( 'data-ready', '' );
 				// Each moment is timed, not core's emoji polyfill reading the page as it loads (#49).
 				await emojiDone( page );
+				// The pointer in the page first, as a shopper's is: the first pointer input held a frame (support/interactions.ts).
+				await pointerIn( page );
 				await devtools.send( 'Emulation.setCPUThrottlingRate', {
 					rate: 4,
 				} );
 				// The shifts with no recent input, and what moved, from here (support/shifts.ts, D-3434).
 				await page.evaluate( recordShifts, [ '.cbuild' ] );
 				const since = await pageNow( page );
+				// Each interaction once, by its ID (support/interactions.ts).
+				await watchInteractions( page );
 				await page.evaluate( () => {
 					const recorded = window as unknown as {
-						interactions: number[];
 						frames: number[];
 					};
-					recorded.interactions = [];
 					recorded.frames = [];
-					new PerformanceObserver( ( list ) => {
-						for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
-							if ( entry.interactionId ) {
-								recorded.interactions.push( entry.duration );
-							}
-						}
-					} ).observe( {
-						type: 'event',
-						durationThreshold: 16,
-					} as PerformanceObserverInit );
 					// Recorded, not held: the frames over 50 ms, the page's work and WooCommerce's as well as the builder's.
 					new PerformanceObserver( ( list ) => {
 						for ( const entry of list.getEntries() ) {
@@ -121,16 +118,10 @@ test.describe( 'Motion', () => {
 				// report (TEST-3, D-3007).
 				await painted( page );
 				await browser.stopTracing();
-				const { interactions, frames } = await page.evaluate( () => {
-					const recorded = window as unknown as {
-						interactions: number[];
-						frames: number[];
-					};
-					return {
-						interactions: recorded.interactions,
-						frames: recorded.frames,
-					};
-				} );
+				const interactions = await interactionsOf( page );
+				const frames = await page.evaluate(
+					() => ( window as unknown as { frames: number[] } ).frames
+				);
 				const ours = await shiftsOf( page, { since } );
 				const shifts = ours.map( ( shift ) => shift.value );
 				const moved = ours.flatMap( ( shift ) => shift.moved );

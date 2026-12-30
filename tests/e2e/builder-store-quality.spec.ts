@@ -4,6 +4,11 @@
 import { axe } from './support/axe';
 import { uncovered } from './support/covers';
 import * as runnerSpeed from './support/runner-speed';
+import {
+	interactionsOf,
+	pointerIn,
+	watchInteractions,
+} from './support/interactions';
 import { answerDrawn } from './support/state';
 import { test, expect, emojiDone, inLocale } from './support/test';
 import {
@@ -49,27 +54,17 @@ test.describe( 'The builder with JavaScript', () => {
 				100,
 				await runnerSpeed.timeRunner( page )
 			);
+			// The pointer in the page before the picks, as a shopper's is: the page's first pointer input held Chromium's
+			// next frame, and that frame was the first pick's paint (support/interactions.ts, #437, D-4236).
+			await pointerIn( page );
 			const devtools = await page.context().newCDPSession( page );
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 4,
 			} );
 			// From the input to the next paint, as the browser measures an interaction (Event Timing): the handlers, the
-			// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all.
-			await page.evaluate( () => {
-				const seen = window as unknown as { interactions: number[] };
-				seen.interactions = [];
-				new PerformanceObserver( ( list ) => {
-					for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
-						if ( entry.interactionId ) {
-							seen.interactions.push( entry.duration );
-						}
-					}
-				} ).observe( {
-					type: 'event',
-					durationThreshold: 16,
-					buffered: true,
-				} as PerformanceObserverInit );
-			} );
+			// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all; each is read once
+			// (support/interactions.ts).
+			await watchInteractions( page );
 			for ( const name of [
 				'Choose Builder test wheels 52',
 				'Choose Builder test wheels 54',
@@ -94,11 +89,7 @@ test.describe( 'The builder with JavaScript', () => {
 						)
 					)
 			);
-			const durations = await page.evaluate(
-				() =>
-					( window as unknown as { interactions: number[] } )
-						.interactions
-			);
+			const durations = await interactionsOf( page );
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 1,
 			} );
