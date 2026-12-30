@@ -30,10 +30,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * view: a refusal, or the rate limit's, is kept by no one. Only a visitor's: a signed-in customer's answer carries the
  * width remembered from their saved builds (`Builder::remembering()`), which is theirs, and a browser that kept it
  * would give it to the next person at a shared computer once they had signed out (the 1.15.0 audit's X-1, D-4254).
+ * Named for its job, not `ChartAnswer`, the name the spec tables' class has had since before it (the 1.15.0 audit's
+ * A-6, D-4259).
  *
  * @since 1.15.0
  */
-final class ChartAnswer {
+final class ChartCache {
 
 	/**
 	 * What the answer says of caches: the shopper's own browser, a minute, as long as an answer the store asks ahead

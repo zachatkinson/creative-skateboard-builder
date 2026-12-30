@@ -266,7 +266,7 @@ final class Builder {
 		$fit   = LinkAdded::fit( $link );
 		$gone  = $this->fromCart( $kit, $link );
 		$link  = $this->remembering( $kit, $link );
-		$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+		$state = $this->read( $kit, $link );
 		if ( null === $state ) {
 			return null;
 		}
@@ -276,7 +276,7 @@ final class Builder {
 		$board = AloneBoard::picked( $state, $link, $this->shelf );
 		if ( null !== $board ) {
 			$link  = $board;
-			$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+			$state = $this->read( $kit, $link );
 			if ( null === $state ) {
 				return null;
 			}
@@ -286,7 +286,7 @@ final class Builder {
 			// A new width moves the picked deck to its look in that width, or clears it where its look is not made in it
 			// (D-4032), and what no longer fits is explained (#81).
 			$link  = $link->pick( SlotKey::DECK, $moved['part'] )->after( $link->was ?? $link->picks );
-			$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+			$state = $this->read( $kit, $link );
 			if ( null === $state ) {
 				return null;
 			}
@@ -363,6 +363,17 @@ final class Builder {
 		}
 		$line = $carts->of( $kit, $link->replace );
 		return null === $line ? '' : $graphic->reopened( $kit, $line['art'] );
+	}
+
+	/**
+	 * The build's state for an address, read as `show()` reads it each time the address changes (the 1.15.0 audit's
+	 * A-7), or null where the kit is not there.
+	 *
+	 * @param int       $kit  The kit product's ID.
+	 * @param BuildLink $link The address.
+	 */
+	private function read( int $kit, BuildLink $link ): ?State {
+		return $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 	}
 
 	/**

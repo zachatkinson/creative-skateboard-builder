@@ -54,7 +54,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - **The limit comes first** in the callback, so a request over it costs a count and nothing else.
  * - **The language asked for** is switched to once the limit is passed and switched back whatever follows, so a
  *   refusal is in it too. WordPress switches only to a language the site has installed.
- * - **Never kept by a cache:** every answer of the route, a refusal included, says `no-store`.
+ * - **Kept by no shared cache:** every answer of the route, a refusal included, says `no-store`, but one: a visitor's
+ *   view of the sizing chart open, with nothing picked, which their own browser may keep for a minute (`private,
+ *   max-age=60`, `ChartCache`; D-4231, D-4254).
  * - **A failure it did not expect** is answered `cbuild_unavailable`, a 500 in the language asked for, and logged
  *   once an hour for each kit (S12-9, D-1120). A build the shop's currency cannot price keeps its own answer.
  *

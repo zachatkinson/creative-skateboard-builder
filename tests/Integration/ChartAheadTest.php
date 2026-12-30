@@ -11,7 +11,8 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\ChartAhead;
 use CreativeBranding\SkateboardBuilder\Front\ChartRoute;
-use CreativeBranding\SkateboardBuilder\Rest\ChartAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StoreRoute;
+use CreativeBranding\SkateboardBuilder\Rest\ChartCache;
 use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChartViews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -42,25 +43,17 @@ final class ChartAheadTest extends IntegrationTestCase {
 
 	public function test_the_answer_for_the_chart_open_is_kept_by_the_browser_and_every_other_is_not(): void {
 		wp_set_current_user( 0 );
-		$say = static function ( array $fields, int $status = 200 ): ?string {
+		$say = static function ( array $fields ): ?string {
 			$request = new WP_REST_Request( 'GET', '/cbuild/v1/kits/12/state' );
 			$request->set_param( 'cbuild', $fields );
-			$answer = PrivateAnswers::headers( new WP_REST_Response( null, $status ), rest_get_server(), $request );
+			$answer = PrivateAnswers::headers( new WP_REST_Response( null, 200 ), rest_get_server(), $request );
 			self::assertInstanceOf( WP_REST_Response::class, $answer );
 			return $answer->get_headers()['Cache-Control'] ?? null;
 		};
-		self::assertSame( 'private, max-age=60', ChartAnswer::CACHE );
-		self::assertSame( ChartAnswer::CACHE, $say( array( 'step' => 'deck', '_fit' => 'open' ) ) );
-		self::assertSame( 'no-store', $say( array( 'step' => 'deck', '_fit' => 'open' ), 429 ), 'the rate limit' );
-		self::assertSame( 'no-store', $say( array( 'step' => 'deck', '_fit' => 'shoe-2' ) ), 'a size asked' );
-		self::assertSame( 'no-store', $say( array( 'step' => 'deck' ) ), 'the chart closed' );
-		self::assertSame( 'no-store', $say( array() ), 'no build' );
-		self::assertSame( ChartAnswer::CACHE, $say( array( 'step' => 'deck', '_fit' => 'open', '_on' => 'deck' ) ), 'the step it was on' );
-		// Anything the address holds past the step and the chart open may draw what the shopper has: a deck picked shows
-		// its picture and any graphic placed in the session, a saved build or an undo brings picks back.
-		foreach ( array( 'deck' => '12', '_saved' => 'abc', '_undo' => 'x', '_width' => '8', '_q' => 'pro' ) as $key => $value ) {
-			self::assertSame( 'no-store', $say( array( 'step' => 'deck', '_fit' => 'open', $key => $value ) ), $key );
-		}
+		// The table of what is kept and what not is ChartRouteTest's: here one of each, through the route's own filter.
+		self::assertSame( 'private, max-age=60', ChartCache::CACHE );
+		self::assertSame( ChartCache::CACHE, $say( array( 'step' => 'deck', '_fit' => 'open' ) ) );
+		self::assertSame( 'no-store', $say( array( 'step' => 'deck', '_fit' => 'open', 'deck' => '12' ) ), 'a deck picked' );
 	}
 
 	/**
@@ -103,7 +96,7 @@ final class ChartAheadTest extends IntegrationTestCase {
 				'page'     => 0,
 				'locale'   => determine_locale(),
 			),
-			ChartAhead::where( 7 )
+			StoreRoute::of( 7 )
 		);
 	}
 }
