@@ -39,6 +39,11 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	 */
 	private string $classes = '';
 
+	/**
+	 * The start button's own link, which a variable deck's page keeps where no variation is chosen (#430).
+	 */
+	private string $own = '';
+
 	private int $trucks;
 
 	public function set_up(): void {
@@ -220,6 +225,22 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		}
 	}
 
+	// #430 (D-4231): with no width chosen in the form, the button opened the builder on the first variation, so a shopper
+	// who did not notice carried on with that width. With none chosen it opens the deck step with no deck picked, where
+	// the builder asks for the width, as WooCommerce's Add to cart waits for an option; a width chosen takes its link.
+	public function test_a_variable_deck_sold_only_with_artwork_asks_for_the_width_where_none_is_chosen(): void {
+		[ $parent, $variations ] = $this->variableDeck( 'Variable blank', true );
+
+		$starts = $this->starts( $parent );
+
+		$own = rawurldecode( $this->own );
+		self::assertStringNotContainsString( 'cbuild[deck]', $own, 'no width picked for the shopper' );
+		self::assertStringContainsString( 'cbuild[step]=deck', $own, 'on the deck step, which asks for the width' );
+		self::assertStringContainsString( 'cbuild[_alone]=1', $own, 'in deck-alone mode (#374)' );
+		self::assertStringStartsWith( (string) get_permalink( $this->kit ), $own, 'the kit that offers a graphic' );
+		self::assertStringContainsString( 'cbuild[deck]=' . $variations[1], rawurldecode( $starts[ $variations[1] ] ), 'a width chosen keeps its own link' );
+	}
+
 	public function test_a_plain_variable_blank_keeps_its_add_to_cart_and_its_links_open_no_deck_alone_mode(): void {
 		[ $parent ] = $this->variableDeck( 'Variable plain', false );
 
@@ -299,8 +320,9 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		do_action( 'woocommerce_after_add_to_cart_form' );
 		$html = (string) ob_get_clean();
 		self::assertSame( 1, preg_match( '/data-cbuild-starts="([^"]*)"/', $html, $found ), $html );
-		self::assertSame( 1, preg_match( '/<a class="([^"]*)"/', $html, $drawn ) );
+		self::assertSame( 1, preg_match( '/<a class="([^"]*)" href="([^"]*)"/', $html, $drawn ) );
 		$this->classes = $drawn[1];
+		$this->own     = html_entity_decode( $drawn[2] );
 		$starts = json_decode( html_entity_decode( $found[1] ), true );
 		self::assertIsArray( $starts );
 		return array_map( 'strval', $starts );
