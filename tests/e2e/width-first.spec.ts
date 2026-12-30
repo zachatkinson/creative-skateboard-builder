@@ -274,3 +274,57 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 		}
 	} );
 } );
+
+/**
+ * #429 (D-4242): on a phone the deck step's first screen shows its question. Until a part is picked the stage is a
+ * short strip, its heading and "Pick a deck to start" with no outline of a board, and the guided start follows the
+ * question (#428). The builder is placed where the demo's theme puts it, under a 126 px header, as Cowork measured.
+ */
+test.describe( 'A phone’s first screen holds the deck step’s question (#429)', () => {
+	for ( const { width, height, reads } of [
+		{
+			width: 390,
+			height: 664,
+			reads: '.cbuild-width > .cbuild-width__legend',
+		},
+		{ width: 375, height: 548, reads: '#cbuild-heading' },
+	] ) {
+		test( `at ${ width } by ${ height }`, async ( { page } ) => {
+			await page.setViewportSize( { width, height } );
+			await start( page );
+			await page.evaluate( () => {
+				const builder = document.querySelector( '.cbuild' );
+				window.scrollBy(
+					0,
+					( builder?.getBoundingClientRect().top ?? 0 ) - 126
+				);
+			} );
+			const stage = page.locator( '.cbuild__stage' );
+			await expect(
+				stage.locator( '.cbuild-picture__empty' )
+			).toBeVisible();
+			const box = async ( selector: string ) => {
+				const found = await page.locator( selector ).boundingBox();
+				expect( found, selector ).not.toBeNull();
+				return found ?? { y: 0, height: 0 };
+			};
+			const strip = await box( '.cbuild__stage' );
+			const heading = await box( '.cbuild-picture__heading' );
+			const empty = await box( '.cbuild-picture__empty' );
+			// The strip holds its two lines and its padding, no more.
+			expect( strip.height ).toBeLessThan(
+				heading.height + empty.height + 40
+			);
+			const bar = await box( '.cbuild-bar' );
+			const read = await box( reads );
+			expect(
+				read.y + read.height,
+				`${ reads } above the bar`
+			).toBeLessThanOrEqual( Math.min( bar.y, height ) );
+			// No side to see on a board that is not there yet.
+			await expect(
+				stage.locator( '.cbuild-picture__side' )
+			).toBeHidden();
+		} );
+	}
+} );

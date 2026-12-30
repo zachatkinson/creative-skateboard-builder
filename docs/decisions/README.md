@@ -16,6 +16,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4238 · A takeover by the Store API's add leaves no notice for the next page; the plain form's add still says it · 2026-12-30](D-4238.md)
 - [D-4240 · The route reads its own settings through a port of its own, and the build terms' copies of them go · 2026-12-30](D-4240.md)
 - [D-4241 · The guided start follows the deck step's question and the ready builds, named "Find a build for you" · 2026-12-30](D-4241.md)
+- [D-4242 · Until a part is picked, a stacked stage is a line saying so, and a phone's first screen holds the deck step's question · 2026-12-30](D-4242.md)
 
 ## 1.14.0
 
