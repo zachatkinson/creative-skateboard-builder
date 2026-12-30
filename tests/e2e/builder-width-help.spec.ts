@@ -437,6 +437,46 @@ test.describe( 'Help me pick a width (#381)', () => {
 		}
 	} );
 
+	// W3 of the 1.15.0 walkthrough (D-4251): one group's chips touched the next group's, where a group's own rows are
+	// apart by its gap. Each group, and each group's heading, is as far from what comes before it.
+	test( 'keeps each group of chips as far from the one before as its own rows are', async ( {
+		page,
+	} ) => {
+		await deck( page );
+		const spaces = await page
+			.locator( '.cbuild-width__guide' )
+			.evaluate( ( chart ) => {
+				const gap = parseFloat(
+					getComputedStyle(
+						chart.querySelector( '.cbuild-width__fits' ) as Element
+					).rowGap
+				);
+				return [
+					...chart.querySelectorAll(
+						':scope > .cbuild-width__help, :scope > .cbuild-width__fits'
+					),
+				].map( ( group ) => {
+					let before = group.previousElementSibling;
+					while (
+						before &&
+						0 === before.getBoundingClientRect().height
+					) {
+						before = before.previousElementSibling;
+					}
+					return {
+						group: group.textContent?.replace( /\s+/g, ' ' ).trim(),
+						apart:
+							group.getBoundingClientRect().top -
+								( before?.getBoundingClientRect().bottom ??
+									0 ) >=
+							gap - 0.5,
+					};
+				} );
+			} );
+		expect( spaces.length ).toBeGreaterThan( 2 );
+		expect( spaces.filter( ( space ) => ! space.apart ) ).toEqual( [] );
+	} );
+
 	test( 'fits 320 px with an answer and the nearest widths shown', async ( {
 		page,
 	} ) => {
