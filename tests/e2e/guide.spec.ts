@@ -95,7 +95,7 @@ test.describe( 'Help me choose', () => {
 		await page.goto( fixture().page );
 		const guide = page.locator( '.cbuild-guide' );
 		const summary = guide.locator( 'summary' );
-		await expect( summary ).toHaveText( 'Help me choose' );
+		await expect( summary ).toHaveText( 'Find a build for you' );
 		// Closed until asked: a shopper who knows their width sees the deck step as before.
 		await expect(
 			guide.getByRole( 'group', { name: 'Where do you skate?' } )
@@ -291,7 +291,7 @@ test.describe( 'Help me choose', () => {
 		await start();
 		expect( answers( page ) ).toEqual( {} );
 		await expect( guide.locator( 'summary' ) ).toHaveText(
-			'Help me choose'
+			'Find a build for you'
 		);
 		// The questions shut, as the page that answers without JavaScript has them, and with it focus goes to the
 		// step's heading, as a step's does (F35, #158).
@@ -440,7 +440,7 @@ test( 'Help me choose is a text link for everyone (#420)', async ( {
 			url.searchParams.set( 'cbuild[_for]', answer );
 		}
 		await page.goto( url.toString() );
-		await expect( summary, answer ).toHaveText( 'Help me choose' );
+		await expect( summary, answer ).toHaveText( 'Find a build for you' );
 		await expect( summary, answer ).not.toHaveClass( /\bcbuild-button\b/ );
 		await expect( summary, answer ).toHaveCSS(
 			'text-decoration-line',
@@ -512,8 +512,10 @@ test.describe( 'Help me choose turned off', () => {
 		await page.goto( fixture().page );
 		await expect( page.locator( '.cbuild-guide' ) ).toBeVisible();
 		const on = await after();
-		expect( on.next, 'on, the guide follows the lead' ).toBe(
-			'cbuild-guide'
+		// From 1.15.0 the guide follows the step's question and the ready builds, so the step follows the lead with it
+		// on as with it off (#428, D-4241).
+		expect( on.next, 'on, the step follows the lead' ).toBe(
+			'cbuild-step'
 		);
 		const decks = await whole();
 		expect(
@@ -534,7 +536,7 @@ test.describe( 'Help me choose turned off', () => {
 			).toHaveCount( 0 );
 			await expect(
 				page.getByText(
-					/Help me choose|Builds for you|Change your answers/
+					/Find a build for you|Builds for you|Change your answers/
 				)
 			).toHaveCount( 0 );
 			await expect(

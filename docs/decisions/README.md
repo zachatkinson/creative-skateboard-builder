@@ -15,6 +15,8 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](D-4237.md)
 - [D-4238 · A takeover by the Store API's add leaves no notice for the next page; the plain form's add still says it · 2026-12-30](D-4238.md)
 - [D-4240 · The route reads its own settings through a port of its own, and the build terms' copies of them go · 2026-12-30](D-4240.md)
+- [D-4241 · The guided start follows the deck step's question and the ready builds, named "Find a build for you" · 2026-12-30](D-4241.md)
+- [D-4242 · Until a part is picked, a stacked stage is a line saying so, and a phone's first screen holds the deck step's question · 2026-12-30](D-4242.md)
 - [D-4244 · An answer awaited is dropped once the page is asked to unload, so a failed request's fallback never takes a Back's place · 2026-12-30](D-4244.md)
 - [D-4246 · Fill to edges is said in its words, not drawn with the full-screen icon · 2026-12-30](D-4246.md)
 

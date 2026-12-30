@@ -428,6 +428,7 @@ A pick never leaves the shopper guessing whether it fits. The research behind th
 - Up to six tiles at the start (street, park, cruiser; value and pro; a team rider's setup), four to six once the shop's parts are in. Each shows its picture, its total and a line on who it's for.
 - A preset fills every slot, and the shopper can change any part after (P3).
 - A preset holding a sold-out part says so on its tile.
+- From 1.15.0 the guided start sits after the deck step's question and the ready builds, as another way in to a build, and its disclosure is named for what it finds, "Find a build for you". Between the step's heading and its question, "Help me choose" read as help with the width, which "I don't know" gives (#428, D-4241). The Build tab's switch keeps its name.
 
 ### A step
 
@@ -487,6 +488,7 @@ The board as it's built (P6). It heads every step and the review, and is redrawn
 - **The largest paint.** The deck layer is the page's largest paint: an explicit size, `fetchpriority="high"`, and AVIF or WebP at the size shown. A pick swaps one layer in place.
 - **Ready for 3D.** Both renderers sit behind one interface, so a 3D view that loads on a tap can be added after 1.0. It came in 1.4.0 (milestone 14), drawn with three.js from the sizes the domain gives each part, with no model files (`docs/research/plan-after-1-2.md`).
 - **At real size, from 1.6.0 (milestone 16, #140).** In the open 3D view, See it at real size shows the shopper's own build in the room at its real size. The model is built on the phone from the 3D view's own scene, with no model file hosted or downloaded: a USDZ made in the page for Apple's AR Quick Look, and a WebXR session on Android (D-900). The inline view stays the three.js view in every browser (D-901). The button shows only where a feature test says AR works (D-903), and on a desktop with no AR it shows the build's link as a QR code to open on a phone (D-1046).
+- **Before a part is picked, from 1.15.0.** On a phone or a tablet the stage is a short strip, "Your board" and "Pick a deck to start" as text with no outline of a board, so a phone's first screen holds the deck step's question (#429, D-4242). The desktop keeps the outline in its own column.
 
 ### Review and add to cart
 

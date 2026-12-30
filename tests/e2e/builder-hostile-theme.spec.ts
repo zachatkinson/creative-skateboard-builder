@@ -250,7 +250,7 @@ test.describe( 'A hostile theme', () => {
 	}
 
 	// The wide sweep (D-419): every text block the builder draws, measured with the fixture off and then on, on the
-	// start with "Help me choose" open and with its answers sent, a deck step after a width, a hardware step, the review
+	// start with the guided start open and with its answers sent, a deck step after a width, a hardware step, the review
 	// and the review with an error, the change panel, and My builds' compare; at the project's width and, on a desktop
 	// project, a phone's too. Each block's top within its screen and its height may differ by no more than LIMIT px: a
 	// theme's margins for its paragraphs, headings and lists are its content's, not the builder's.
@@ -279,7 +279,7 @@ test.describe( 'A hostile theme', () => {
 		( page: Page, js: boolean ) => Promise< void >,
 	][] = [
 		[
-			'the start with Help me choose open',
+			'the start with the guided start open',
 			'.cbuild',
 			async ( page ) => {
 				await page.goto( fixture().page );
