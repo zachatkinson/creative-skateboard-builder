@@ -187,15 +187,16 @@ export async function frame( state: State, which: string ): Promise< void > {
 		return;
 	}
 	// Sent with where the editor shows the graphic, and framed from it, a move waiting for the shopper's pause too
-	// (#423, D-4229). A new image's Fit to deck (`files.ts`) is sent alone: it starts from nothing of the last one's.
-	await sendNow( state, { frame: which, at: editing( state )?.art.at } );
+	// (#423, D-4229): `placed()` sends the editor's `at` with it. A new image's Fit to deck (`files.ts`) sends none.
+	await sendNow( state, { frame: which } );
 }
 
 /**
  * Send a placement or a framing, and show the server's answer.
  *
  * @param state      The store's state.
- * @param sent       The framing, as `frame`, and where it starts from, as `at`; with none, the placement the view has now.
+ * @param sent       The framing, as `frame`, from the placement the view has now, unless `at` says another or none
+ *                   (`undefined`, which JSON leaves out); with no framing, that placement.
  * @param sent.frame
  * @param sent.at
  * @return Whether the server kept the placement: drawn, or answered after a move made since.
@@ -221,7 +222,8 @@ export async function placed(
 		JSON.stringify( {
 			kit: graphic.kit,
 			deck: graphic.deck,
-			...( sent ?? { at: graphic.art.at } ),
+			at: graphic.art.at,
+			...sent,
 		} ),
 		{ 'Content-Type': 'application/json' }
 	);

@@ -224,7 +224,8 @@ async function fitting(
 	if ( alone ) {
 		toPanel();
 	}
-	const fitted = await placed( state, { frame: 'fit' } );
+	// Framed from nothing of the last image's: no `at` (#423, D-4229).
+	const fitted = await placed( state, { frame: 'fit', at: undefined } );
 	shown( graphic, null );
 	// In a complete's flow the view is asked again, as deck-alone mode's is after any placement (#374): the bar's
 	// arrival counts the graphic's days, and the status no longer asks for an upload, as the server draws them (#405).
