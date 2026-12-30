@@ -25,7 +25,9 @@
  * 16 B. In 1.14.0 the styles kept 10,512 B (D-4105): the 10,520 B Zach allowed for #406 (D-4093) was not needed once
  * #408 took 13 B away. Then W3 of the M24 walkthrough, the stage at 200 % text, took them to 10,520 B, by Zach's call
  * on 23 Dec (D-4108), and the release audit's dead rules, taken out, brought them back under 10,512 B, the line again
- * (D-4121). Every other stylesheet keeps 10 kB, and every other script 15 kB.
+ * (D-4121). In 1.15.0 the script has 15,620 B, Zach's call on 29 Dec (D-4233): the sizing chart's own history entry
+ * and its answer brought into view (#425, #426) took it to 15,611 B. Every other stylesheet keeps 10 kB, and every
+ * other script 15 kB.
  *
  * DataViews' parts that no screen draws as it loads are chunks of their own, loaded once drawn (tools/admin-chunks.cjs,
  * D-680): the date controls, the layouts but the table, and a filter's search. Each is held to the screens' line on
@@ -57,7 +59,7 @@ const BUILDER = {
 			10512,
 		] )
 	),
-	[ join( 'build', 'builder', 'view.js' ) ]: 15584,
+	[ join( 'build', 'builder', 'view.js' ) ]: 15620,
 };
 
 /** The screens' line (D-553). */

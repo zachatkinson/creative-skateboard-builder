@@ -83,7 +83,11 @@ describe( 'reset()', () => {
 		page.innerHTML =
 			'<span class="cbuild-width__ask"><a href="/">I don’t know</a></span>';
 		document.body.append( page );
-		const guide = { open: true, close: { text: 'Close', url: '/deck/' } };
+		const guide = {
+			open: true,
+			close: { text: 'Close', url: '/deck/' },
+			help: { said: { text: '' } },
+		};
 		const shown = {
 			view: { step: { shelf: { width: { asking: true, guide } } } },
 		} as unknown as State;

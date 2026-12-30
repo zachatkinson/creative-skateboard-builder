@@ -7,6 +7,7 @@
 import { type Locator, type Page } from '@playwright/test';
 import { axe } from './support/axe';
 import { overflows } from './support/builder-layout';
+import { isRoute } from './support/builder';
 import { builderReady, expect, test } from './support/test';
 import { shelf } from './support/shelf';
 
@@ -94,8 +95,7 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 			chart.getByRole( 'link', { name: WORDS.close } )
 		).toBeVisible();
 		if ( ! javaScriptEnabled ) {
-			// The page the link loads; with the script, the address is the step's own, as only the request that sent
-			// `_fit` holds it (D-3885).
+			// The page the link loads; with the script, the chart's own entry, at the same address (#425, D-4230).
 			await expect( page ).toHaveURL( /cbuild(%5B|\[)_fit(%5D|\])=open/ );
 			// Without the script it is drawn open in the page, in place, and Close is a link back.
 			expect(
@@ -193,5 +193,84 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 		await expect(
 			page.locator( '.cbuild-cards > li' ).first()
 		).toBeVisible();
+	} );
+
+	// #425 (D-4230): opening the chart made an entry at the step's address, and closing it another, so Back after it
+	// changed nothing. The chart has its own entry now, which Close and Escape go Back from.
+	test( 'has its own entry: Back closes it, Forward opens it again, and one Back after it is closed leaves the step', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'the store’s history alone' );
+		await page.goto( new URL( '/', shelf().page ).toString() );
+		const before = page.url();
+		const url = new URL( shelf().page );
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		await page.goto( url.toString() );
+		await builderReady( page );
+		const chart = page.locator( 'dialog.cbuild-width__guide' );
+		const entries = () => page.evaluate( () => window.history.length );
+		await unsure( page ).click();
+		await expect( chart ).toBeVisible();
+		await expect( page ).toHaveURL( /cbuild(%5B|\[)_fit(%5D|\])=open/ );
+		const open = await entries();
+		await chart.locator( 'button[value="shoe-2"]' ).click();
+		await expect(
+			chart.locator( '.cbuild-width__said .cbuild-chip' ).first()
+		).toBeVisible();
+		expect( await entries(), 'a size asked makes no entry' ).toBe( open );
+		await page.goBack();
+		await expect( chart, 'Back closes it' ).toBeHidden();
+		await expect( page ).not.toHaveURL( /_fit/ );
+		await page.goForward();
+		await expect( chart, 'Forward opens it again' ).toBeVisible();
+		await chart.getByRole( 'link', { name: WORDS.close } ).click();
+		await expect( chart ).toBeHidden();
+		await expect( page ).not.toHaveURL( /_fit/ );
+		await expect( unsure( page ) ).toBeFocused();
+		await unsure( page ).click();
+		await expect( chart ).toBeVisible();
+		// The close goes Back to the step, whose view the store asks for again: the test's own Back waits for that
+		// answer, as a test that reads the page waits for its answer (D-3206). Made at once, in Firefox and WebKit it
+		// left the page on the step (CI run 52647566148).
+		const back = page.waitForResponse( ( r ) => isRoute( r.url() ) );
+		await page.keyboard.press( 'Escape' );
+		await expect( chart ).toBeHidden();
+		await expect( page ).not.toHaveURL( /_fit/ );
+		await back;
+		await page.goBack();
+		await expect( page, 'one Back leaves the step' ).toHaveURL( before );
+	} );
+
+	// A page drawn with the chart open, as a shared link or a page without the script left it: its close makes no entry
+	// with the chart open behind it, even with "I don't know" pressed again before the shop has answered the close.
+	test( 'drawn open, is closed for good: one Back after it leaves the step, however soon it is opened again', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'the store’s history alone' );
+		const chart = page.locator( 'dialog.cbuild-width__guide' );
+		for ( const soon of [ false, true ] ) {
+			await page.goto( new URL( '/', shelf().page ).toString() );
+			const before = page.url();
+			const url = new URL( shelf().page );
+			url.searchParams.set( 'cbuild[step]', 'deck' );
+			url.searchParams.set( 'cbuild[_fit]', 'open' );
+			await page.goto( url.toString() );
+			await builderReady( page );
+			await expect( chart ).toBeVisible();
+			await page.keyboard.press( 'Escape' );
+			await expect( chart ).toBeHidden();
+			if ( soon ) {
+				// Before the close's answer is in.
+				await unsure( page ).click();
+				await expect( chart ).toBeVisible();
+				await page.keyboard.press( 'Escape' );
+				await expect( chart ).toBeHidden();
+			}
+			await expect( page ).not.toHaveURL( /_fit/ );
+			await page.goBack();
+			await expect( page, `soon: ${ soon }` ).toHaveURL( before );
+		}
 	} );
 } );

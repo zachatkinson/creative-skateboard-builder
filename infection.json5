@@ -151,6 +151,9 @@
 			// The one no-store filter on WordPress's REST response (WP_HTTP_Response, rest_post_dispatch):
 			// PrivateAnswersTest proves each route's headers and that no one else's answer is touched (D-2287).
 			"Rest/PrivateAnswers.php",
+			// The sizing chart's answer kept (#434, D-4231): WP_HTTP_Response and WP_REST_Request alone; ChartAheadTest proves
+			// the headers. What it decides is ChartRoute::kept(), mutated.
+			"Rest/ChartAnswer.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			// The account an address names: get_user_by() and WP_User alone (W1-4, D-3926); GraphicKeepingTest.
 			"Privacy/PrivacyAccount.php",
@@ -534,6 +537,9 @@
 			// BuilderPageTest and BuilderFailureTest, the block and the redirect by BuilderKitPageTest.
 			// What the builder shows is decided in Front\Builder and BuilderView, which are mutated.
 			"Front/BuilderPage.php",
+			// The chart asked for ahead (#434, D-4231): rest_url(), is_singular(), determine_locale(), is_user_logged_in()
+			// and esc_url() alone; ChartAheadTest proves them. What it decides is ChartRoute's, mutated.
+			"Front/ChartAhead.php",
 			"Front/PageHooks.php",
 			// From 1.11.0 PageHooks' module order and title are ModuleOrder's (wp_script_modules()) and StepTitle's
 			// (is_singular(), the queried WP_Post, get_permalink()), moved unchanged (the release audit's D-15, D-3547).

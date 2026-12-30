@@ -643,6 +643,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 - [D-4224 · The graphic editor's held room is timed by a delay, which a reduced-motion reset leaves · 2026-12-29](decisions/D-4224.md)
 - [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](decisions/D-4229.md)
+- [D-4230 · The sizing chart has its own history entry, and closing it goes Back from it · 2026-12-29](decisions/D-4230.md)
+- [D-4231 · The sizing chart is asked for ahead by the page and kept by the shopper's browser · 2026-12-29](decisions/D-4231.md)
+- [D-4232 · The sizing chart's answer is scrolled into view inside the chart · 2026-12-29](decisions/D-4232.md)
+- [D-4233 · The builder's script held to 15,620 B, for the sizing chart's history entry and its answer in view · 2026-12-29](decisions/D-4233.md)
 
 ### Accessibility
 

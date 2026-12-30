@@ -5,6 +5,10 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.15.0
 
 - [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](D-4229.md)
+- [D-4230 · The sizing chart has its own history entry, and closing it goes Back from it · 2026-12-29](D-4230.md)
+- [D-4231 · The sizing chart is asked for ahead by the page and kept by the shopper's browser · 2026-12-29](D-4231.md)
+- [D-4232 · The sizing chart's answer is scrolled into view inside the chart · 2026-12-29](D-4232.md)
+- [D-4233 · The builder's script held to 15,620 B, for the sizing chart's history entry and its answer in view · 2026-12-29](D-4233.md)
 
 ## 1.14.0
 

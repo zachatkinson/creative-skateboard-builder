@@ -964,7 +964,9 @@ What the answer holds beside the schema's own descriptions:
 - **A step lists 24 options,** those the shop can supply first, and always the part the step counts. `steps[].offered` and `steps[].hidden` say how many there are in all.
 - **Fields are added** in minor versions, and none is renamed or removed within a major one.
 
-Every answer of the route, a refusal included, carries `Cache-Control: no-store` and `X-Robots-Tag: noindex`.
+Every answer of the route, a refusal included, carries `Cache-Control: no-store` and `X-Robots-Tag: noindex`, but one.
+
+The one, since 1.15.0: a view of the deck step for a build with no part picked and the sizing chart open, nothing asked in it, carries `Cache-Control: private, max-age=60`, so the shopper's own browser keeps it for a minute. Its build fields are the step and `_fit` set to `open`, with `_on` at most (#434, D-4231).
 
 The `Server-Timing` header, for a shop manager:
 

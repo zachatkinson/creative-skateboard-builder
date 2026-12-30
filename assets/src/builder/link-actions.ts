@@ -59,6 +59,13 @@ export const linkActions = {
 			return;
 		}
 		event.preventDefault();
+		// The sizing chart's Close, the one link the store follows in a dialog, closes it, as Escape does, which goes
+		// where the chart's entry says (#425, D-4230).
+		const dialog = link.closest( 'dialog' );
+		if ( dialog ) {
+			dialog.close();
+			return;
+		}
 		narrows( false );
 		// Choose a different deck or a step's link ends the artwork first (#375, D-3881).
 		ending( () =>

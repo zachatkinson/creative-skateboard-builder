@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Cart\CartAssets;
 use CreativeBranding\SkateboardBuilder\Port\GraphicDecks;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
-use CreativeBranding\SkateboardBuilder\Rest\RestNamespace;
 use CreativeBranding\SkateboardBuilder\Service\SavedBuilds;
 use CreativeBranding\SkateboardBuilder\Service\ThrownContext;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -177,6 +176,8 @@ final class BuilderPage {
 			ob_start();
 			require CBUILD_PATH . 'templates/builder/builder.php';
 			$html = (string) ob_get_clean();
+			// The sizing chart asked for ahead, where the step offers it (#434, D-4231).
+			$html .= ChartAhead::link( $shown['view'], ChartAhead::where( $kit ) );
 			return $process ? wp_interactivity_process_directives( $html ) : $html;
 		} catch ( Throwable $failure ) {
 			// A template that threw leaves its buffer open, holding half a builder.
@@ -239,17 +240,15 @@ final class BuilderPage {
 			self::STORE,
 			array(
 				// Where Add to cart sends the build with JavaScript: the Store API's cart (D-155).
-				'cart'     => rest_url( 'wc/store/v1/cart' ),
-				'endpoint' => rest_url( RestNamespace::NAME . '/kits/' . $kit . '/state' ),
-				'page'     => is_singular() ? get_queried_object_id() : 0,
-				'locale'   => determine_locale(),
+				'cart'  => rest_url( 'wc/store/v1/cart' ),
+				...ChartAhead::where( $kit ),
 				// What goes around each step in the page's title (D-149).
-				'title'    => PageTitle::around( ( $this->own ??= new OwnTitle() )->read() ),
+				'title' => PageTitle::around( ( $this->own ??= new OwnTitle() )->read() ),
 				// What the step says when the route has not answered within the store's limit (D-364).
-				'late'     => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
+				'late'  => __( 'The shop did not answer in time. Try again in a moment.', 'creative-skateboard-builder' ),
 				// A signed-in shopper's REST nonce, without which WordPress reads every REST request from the page as a
 				// visitor's; none for a visitor, whose page may be cached and whom the routes read by the session (D-2158).
-				'rest'     => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+				'rest'  => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 			)
 		);
 		// The block's own render enqueues it; the kit's page has no block.
