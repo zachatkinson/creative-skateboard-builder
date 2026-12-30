@@ -273,6 +273,22 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertSame( array( 'deck' ), array_column( $chosen['progress'], 'key' ) );
 	}
 
+	// The 1.15.0 audit's X-3 (D-4256): a product with no deck on the kit's shelf, here one deleted after its link was
+	// made, left the question with no width and no search, and a width chosen was cleared.
+	public function test_a_product_gone_from_the_kits_shelf_opens_the_kits_own_width_question(): void {
+		[ $parent ] = $this->variableDeck( 'Variable blank', true );
+		$this->starts( $parent );
+		wc_get_product( $parent )->delete( true );
+
+		$asked = $this->opened( $this->own );
+		self::assertContains( 'all', array_column( $asked['step']['shelf']['width']['options'], 'value' ), 'the kit\'s question' );
+		self::assertNotContains( 'cbuild[_board]', array_column( $asked['step']['tail'], 'name' ), 'the product left behind' );
+
+		$chosen = $this->opened( $this->own . '&' . rawurlencode( 'cbuild[_width]' ) . '=8.5in' );
+		self::assertFalse( $chosen['step']['shelf']['width']['asking'], 'the width kept, its decks listed' );
+		self::assertStringContainsString( rawurlencode( 'cbuild[_width]' ) . '=8.5in', $chosen['url'] );
+	}
+
 	public function test_a_plain_variable_blank_keeps_its_add_to_cart_and_its_links_open_no_deck_alone_mode(): void {
 		[ $parent ] = $this->variableDeck( 'Variable plain', false );
 

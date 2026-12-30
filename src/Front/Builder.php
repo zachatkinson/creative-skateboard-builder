@@ -272,6 +272,7 @@ final class Builder {
 		}
 		// A variable deck's page opened the mode for its product with no width chosen: the width asked picks its deck at
 		// it (the M25 walkthrough's W1, D-4247).
+		$link  = AloneBoard::shelved( $state, $link, $this->shelf );
 		$board = AloneBoard::picked( $state, $link, $this->shelf );
 		if ( null !== $board ) {
 			$link  = $board;

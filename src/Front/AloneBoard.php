@@ -81,6 +81,25 @@ final class AloneBoard {
 	}
 
 	/**
+	 * The link with no product where the product has no deck on the kit's shelf, removed since or never there: the
+	 * builder as without `_board`, so the kit's widths are asked and a width chosen lists its decks (the 1.15.0 audit's
+	 * X-3, D-4256). The link as it is where the product has a deck there, a deck is picked, whose width the shelf then
+	 * holds, or the builder has no shelf.
+	 *
+	 * @since 1.15.0
+	 *
+	 * @param State          $state The build's state.
+	 * @param BuildLink      $link  The address.
+	 * @param StepShelf|null $shelf The step's shelf, or null where the builder has none.
+	 */
+	public static function shelved( State $state, BuildLink $link, ?StepShelf $shelf ): BuildLink {
+		if ( null === $shelf || ! self::asking( $state->at( SlotKey::DECK ), $link ) || array() !== self::parts( $state, self::of( $link ), $shelf ) ) {
+			return $link;
+		}
+		return new BuildLink( $link->picks, $link->was, $link->step, $link->assembly, $link->preset, $link->brand, $link->size, $link->shown, $link->replace, $link->none, $link->shelf, $link->asked, $link->saved, $link->guide, $link->undo, choose: $link->choose, cart: $link->cart, alone: $link->alone, fit: $link->fit );
+	}
+
+	/**
 	 * Whether the deck step asks the product's width: the mode for a product, at the deck step, with no deck picked.
 	 *
 	 * @since 1.15.0

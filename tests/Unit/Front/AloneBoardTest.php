@@ -167,6 +167,18 @@ final class AloneBoardTest extends TestCase {
 		self::assertArrayNotHasKey( 'cbuild[_board]', self::tail( $this->at( array_map( 'strval', Shop::STREET ) + array( 'step' => 'review' ) ) ), 'the review has no step\'s form' );
 	}
 
+	// The 1.15.0 audit's X-3 (D-4256): a product with no deck on the kit's shelf, removed since or a crafted link, left
+	// the question with no width and search hidden, and a width chosen was cleared: no way on. It is no product.
+	public function test_a_product_with_no_deck_on_the_kits_shelf_is_as_none(): void {
+		$view = $this->at();
+		self::assertSame( array( '8in', '8.25in', '8.5in', 'all' ), array_column( $view['step']['shelf']['width']['options'], 'value' ), 'the kit\'s widths' );
+		self::assertArrayNotHasKey( 'cbuild[_board]', self::tail( $view ), 'the form leaves it behind' );
+		self::assertStringNotContainsString( '_board', $view['url'] );
+		$view = $this->at( array( '_width' => '8.5in' ) );
+		self::assertFalse( $view['step']['shelf']['width']['asking'], 'the width chosen kept, its decks listed' );
+		self::assertStringContainsString( 'cbuild%5B_width%5D=8.5in', $view['url'] );
+	}
+
 	public function test_a_builder_with_no_shelf_asks_as_before(): void {
 		$this->board();
 		$settings = new InMemoryShopSettings();
