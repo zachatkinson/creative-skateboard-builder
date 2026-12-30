@@ -49,19 +49,44 @@ test.describe( 'The builder with JavaScript', () => {
 				100,
 				await runnerSpeed.timeRunner( page )
 			);
+			// The pointer in the page before the picks, as a shopper's is: the page's first pointer input held Chromium's
+			// next frame some 35 to 44 ms with nothing on the page's thread, at any CPU rate, and that frame was the first
+			// pick's paint (#437, D-4236). It rests at the page's corner, outside the builder, so the pointer still enters
+			// the builder and its card with the press, and their hover is timed with the pick.
+			await page.mouse.move( 1, 1 );
+			await page.evaluate(
+				() =>
+					new Promise( ( done ) =>
+						requestAnimationFrame( () =>
+							requestAnimationFrame( done )
+						)
+					)
+			);
 			const devtools = await page.context().newCDPSession( page );
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 4,
 			} );
 			// From the input to the next paint, as the browser measures an interaction (Event Timing): the handlers, the
-			// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all.
+			// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all. A click's
+			// pointerdown, pointerup and click each carry the interaction's ID and its duration, so each interaction is read
+			// once, by its ID, at the longest of its entries (#437).
 			await page.evaluate( () => {
-				const seen = window as unknown as { interactions: number[] };
-				seen.interactions = [];
+				const seen = window as unknown as {
+					interactions: Map< number, number >;
+				};
+				seen.interactions = new Map();
 				new PerformanceObserver( ( list ) => {
 					for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
 						if ( entry.interactionId ) {
-							seen.interactions.push( entry.duration );
+							seen.interactions.set(
+								entry.interactionId,
+								Math.max(
+									entry.duration,
+									seen.interactions.get(
+										entry.interactionId
+									) ?? 0
+								)
+							);
 						}
 					}
 				} ).observe( {
@@ -94,11 +119,13 @@ test.describe( 'The builder with JavaScript', () => {
 						)
 					)
 			);
-			const durations = await page.evaluate(
-				() =>
-					( window as unknown as { interactions: number[] } )
-						.interactions
-			);
+			const durations = await page.evaluate( () => [
+				...(
+					window as unknown as {
+						interactions: Map< number, number >;
+					}
+				 ).interactions.values(),
+			] );
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 1,
 			} );
