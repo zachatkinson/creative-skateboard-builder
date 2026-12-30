@@ -40,12 +40,15 @@ async function still( on: Page, width: number, height: number ) {
 		'false'
 	);
 	// The stage and the layout are sized by the screen's height (spec: The layout), so before the screen grows to the
-	// page's height they keep, in pixels, the heights they have on the screen the test is about.
+	// page's height they keep, in pixels, the heights they have on the screen the test is about. The heights an earlier
+	// shot of the same page kept go first: the start's bare stage, a line from 1.15.0 (#429, D-4242), was kept for the
+	// review's stage, which then showed its words and not its board.
 	await on.setViewportSize( { width, height } );
 	await on.evaluate( () => {
 		for ( const piece of document.querySelectorAll< HTMLElement >(
 			'.cbuild__stage, .cbuild__layout'
 		) ) {
+			piece.style.removeProperty( 'block-size' );
 			piece.style.blockSize = `${
 				piece.getBoundingClientRect().height
 			}px`;
