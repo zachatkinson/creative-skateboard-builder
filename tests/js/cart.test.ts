@@ -184,13 +184,14 @@ describe( 'adding', () => {
 		expect( asked ).toHaveLength( 2 );
 		expect( asked[ 0 ]!.url ).toBe( CART );
 		expect( asked[ 0 ]!.init ).toMatchObject( {
-			credentials: 'same-origin',
 			headers: { Accept: 'application/json' },
 		} );
+		// Unset, fetch's own default: same-origin, the cookie sent to the shop alone (D-4252).
+		expect( asked[ 0 ]!.init?.credentials ).toBeUndefined();
+		expect( asked[ 1 ]!.init?.credentials ).toBeUndefined();
 		expect( asked[ 1 ]!.url ).toBe( CART + '/add-item' );
 		expect( asked[ 1 ]!.init ).toMatchObject( {
 			method: 'POST',
-			credentials: 'same-origin',
 			headers: {
 				Accept: 'application/json',
 				'Content-Type': 'application/json',

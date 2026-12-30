@@ -113,11 +113,20 @@ export async function ask(
 ): Promise< View | Limited | null > {
 	let body: unknown;
 	try {
-		const response = await to.fetch( route( to, fields ), {
+		const url = route( to, fields );
+		const init = {
 			signal,
 			headers: signed( to.rest, { Accept: 'application/json' } ),
-			credentials: 'same-origin',
-		} );
+		};
+		// A request the network failed is asked once again: WebKit fails it before the page is asked to unload, and the
+		// second is still awaited when it is, so a Back is not lost to the fallback (#436, D-4252). One aborted is not.
+		let response: Response;
+		try {
+			response = await to.fetch( url, init );
+		} catch {
+			signal.throwIfAborted();
+			response = await to.fetch( url, init );
+		}
 		if ( 429 === response.status ) {
 			// Whatever the answer is, null or text included, as an object: its message, if it has one.
 			const { message } = Object( await response.json() ) as {
