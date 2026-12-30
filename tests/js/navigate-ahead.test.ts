@@ -155,6 +155,24 @@ describe( 'Navigator, asked ahead', () => {
 		}
 	} );
 
+	// WebKit fails what was asked ahead as the page moves away, and a request asked again then is refused aloud, an error
+	// in the page's console (CI run 52746913223, webkit). Nothing waits on it: the move that takes its failure asks
+	// again itself, once more where that fails (#436, D-4253).
+	it( 'asks nothing again where what it asked ahead failed, and the move that takes it asks for itself', async () => {
+		const h = harness();
+		const navigator = new Navigator( h.deps );
+		navigator.prefetch( NEXT_STEP );
+		h.reply( new TypeError( 'Load failed' ) );
+		await settle();
+		expect( h.asked, 'not asked again' ).toHaveLength( 1 );
+		navigator.go( move( h ) );
+		await settle();
+		expect( h.asked, 'the move asks' ).toHaveLength( 2 );
+		h.reply( new TypeError( 'Load failed' ) );
+		await settle();
+		expect( h.asked, 'and once more' ).toHaveLength( 3 );
+	} );
+
 	it( 'lets no later move abort what it asked ahead', () => {
 		const h = harness();
 		const navigator = new Navigator( h.deps );

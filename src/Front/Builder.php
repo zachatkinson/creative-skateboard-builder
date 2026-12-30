@@ -270,6 +270,16 @@ final class Builder {
 		if ( null === $state ) {
 			return null;
 		}
+		// A variable deck's page opened the mode for its product with no width chosen: the width asked picks its deck at
+		// it (the M25 walkthrough's W1, D-4247).
+		$board = AloneBoard::picked( $state, $link, $this->shelf );
+		if ( null !== $board ) {
+			$link  = $board;
+			$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+			if ( null === $state ) {
+				return null;
+			}
+		}
 		$moved = $this->moved( $state, $link );
 		if ( null !== $moved ) {
 			// A new width moves the picked deck to its look in that width, or clears it where its look is not made in it
@@ -288,6 +298,8 @@ final class Builder {
 		$view               = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '', $fit );
 		// The view's parts the container gives this builder, each where its release's container gave it (D-208).
 		$view = ( new BuilderExtras( $this->guided, $this->scene, $this->graphic, $this->proof ) )->onto( $view, $state, $answer, $link, $base, $choosing, $this->alone );
+		// The variable deck deck-alone mode was opened for: its own widths asked (D-4247).
+		$view = AloneBoard::onto( $view, $state, $link, $this->shelf );
 		return array(
 			'state'  => $state,
 			'answer' => $answer,

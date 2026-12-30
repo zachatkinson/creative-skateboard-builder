@@ -73,7 +73,9 @@ final class BuildLinkReader {
 			PostId::of( $sent[ ArtworkState::KEY ] ?? null ),
 			true === self::onOff( $sent[ FromCart::KEY ] ?? null ),
 			true === self::onOff( $sent[ AloneMode::KEY ] ?? null ),
-			WidthHelp::read( $sent[ WidthHelp::KEY ] ?? null )
+			WidthHelp::read( $sent[ WidthHelp::KEY ] ?? null ),
+			// The variable deck deck-alone mode was opened for (D-4247), checked against the kit where it is read.
+			PostId::of( $sent[ AloneBoard::KEY ] ?? null )
 		);
 	}
 

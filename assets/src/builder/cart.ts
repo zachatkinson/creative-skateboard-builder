@@ -118,7 +118,6 @@ export async function add(
 	try {
 		return await inTime( async ( signal ) => {
 			const cart = await deps.fetch( deps.cart, {
-				credentials: 'same-origin',
 				headers: { Accept: 'application/json' },
 				signal,
 			} );
@@ -128,7 +127,6 @@ export async function add(
 			}
 			const added = await deps.fetch( under( deps.cart, '/add-item' ), {
 				method: 'POST',
-				credentials: 'same-origin',
 				headers: {
 					Accept: 'application/json',
 					'Content-Type': 'application/json',

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { axe } from './axe';
 import { uncovered } from './covers';
 import { graphicsRemoved, uploadsCleared } from './uploads';
+import { answerDrawn } from './state';
 import { expect, test, Page } from './test';
 
 export const fixture = builderFixture;
@@ -93,8 +94,13 @@ export async function upload( page: Page, scripted = true, image = IMAGE ) {
 					)
 			)
 		: null;
-	await choose( page, image, scripted );
-	await fitted;
+	// Once placed, the store asks the route again and draws its answer over the editor: a stroke begun before then was
+	// lost to the drawing (CI run 52746913223, rtl), so the upload is done once that answer is drawn (D-4253).
+	const placing = async () => {
+		await choose( page, image, scripted );
+		await fitted;
+	};
+	await ( scripted ? answerDrawn( page, placing ) : placing() );
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
 }
 

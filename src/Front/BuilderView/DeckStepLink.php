@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\AloneBoard;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
@@ -41,6 +42,6 @@ final class DeckStepLink {
 	 */
 	public static function of( BuildLink $link, string $boardFor, int $choose ): BuildLink {
 		unset( $boardFor );
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), choose: $choose, alone: LinkAdded::alone( $link ) );
+		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), choose: $choose, alone: LinkAdded::alone( $link ), board: AloneBoard::of( $link ) );
 	}
 }
