@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Front\ChartAhead;
 use CreativeBranding\SkateboardBuilder\Front\ChartRoute;
 use CreativeBranding\SkateboardBuilder\Rest\ChartAnswer;
 use CreativeBranding\SkateboardBuilder\Rest\PrivateAnswers;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChartViews;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -23,8 +24,6 @@ use WP_REST_Response;
  * the store will ask.
  */
 final class ChartAheadTest extends IntegrationTestCase {
-
-	private const OPEN = 'https://shop.example/build/?cbuild%5Bstep%5D=deck&page_id=9&cbuild%5B_fit%5D=open';
 
 	/**
 	 * Where a page's store asks, with pretty permalinks.
@@ -40,28 +39,6 @@ final class ChartAheadTest extends IntegrationTestCase {
 		);
 	}
 
-	/**
-	 * The deck step's view, the chart offered closed or open.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function view( bool $shown = true, bool $open = false, string $url = self::OPEN ): array {
-		return array(
-			'step' => array(
-				'shelf' => array(
-					'width' => array(
-						'guide' => array(
-							'open' => $open,
-							'ask'  => array(
-								'shown' => $shown,
-								'url'   => $url,
-							),
-						),
-					),
-				),
-			),
-		);
-	}
 
 	public function test_the_answer_for_the_chart_open_is_kept_by_the_browser_and_every_other_is_not(): void {
 		$say = static function ( array $fields, int $status = 200 ): ?string {
@@ -87,15 +64,15 @@ final class ChartAheadTest extends IntegrationTestCase {
 
 	public function test_the_page_asks_ahead_only_where_the_step_offers_the_chart_closed_to_a_visitor(): void {
 		wp_set_current_user( 0 );
-		$route = ChartRoute::of( 'https://shop.example/wp-json/cbuild/v1/kits/7/state', 25, 'fr_CA', self::OPEN );
-		self::assertSame( '<link rel="prefetch" href="' . esc_url( $route ) . '">', ChartAhead::link( self::view(), self::where() ) );
-		self::assertSame( '', ChartAhead::link( self::view( false ), self::where() ), 'not offered' );
-		self::assertSame( '', ChartAhead::link( self::view( true, true ), self::where() ), 'already open' );
-		self::assertSame( '', ChartAhead::link( self::view( true, false, '' ), self::where() ), 'no address' );
+		$route = ChartRoute::of( 'https://shop.example/wp-json/cbuild/v1/kits/7/state', 25, 'fr_CA', ChartViews::OPEN );
+		self::assertSame( '<link rel="prefetch" href="' . esc_url( $route ) . '">', ChartAhead::link( ChartViews::view(), self::where() ) );
+		self::assertSame( '', ChartAhead::link( ChartViews::view( false ), self::where() ), 'not offered' );
+		self::assertSame( '', ChartAhead::link( ChartViews::view( true, true ), self::where() ), 'already open' );
+		self::assertSame( '', ChartAhead::link( ChartViews::view( true, false, '' ), self::where() ), 'no address' );
 		self::assertSame( '', ChartAhead::link( array(), self::where() ), 'no step' );
-		self::assertSame( '', ChartAhead::link( self::view( true, false, self::OPEN . '&cbuild%5Bdeck%5D=12' ), self::where() ), 'a deck picked' );
+		self::assertSame( '', ChartAhead::link( ChartViews::view( true, false, ChartViews::OPEN . '&cbuild%5Bdeck%5D=12' ), self::where() ), 'a deck picked' );
 		wp_set_current_user( self::factory()->user->create() );
-		self::assertSame( '', ChartAhead::link( self::view(), self::where() ), 'signed in: the store asks with a nonce' );
+		self::assertSame( '', ChartAhead::link( ChartViews::view(), self::where() ), 'signed in: the store asks with a nonce' );
 	}
 
 	public function test_where_the_store_asks_is_the_kits_route_for_the_page_in_its_language(): void {

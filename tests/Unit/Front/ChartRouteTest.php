@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 
 use CreativeBranding\SkateboardBuilder\Front\ChartRoute;
+use CreativeBranding\SkateboardBuilder\Tests\Support\ChartViews;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,8 +20,6 @@ use PHPUnit\Framework\TestCase;
 final class ChartRouteTest extends TestCase {
 
 	private const ENDPOINT = 'https://shop.example/wp-json/cbuild/v1/kits/7/state';
-
-	private const OPEN = 'https://shop.example/build/?cbuild%5Bstep%5D=deck&page_id=9&cbuild%5B_fit%5D=open';
 
 	public function test_only_a_view_of_the_chart_open_with_the_step_alone_is_kept(): void {
 		self::assertTrue( ChartRoute::kept( 200, array( 'step' => 'deck', '_fit' => 'open' ) ) );
@@ -40,23 +39,23 @@ final class ChartRouteTest extends TestCase {
 	}
 
 	public function test_the_chart_is_offered_where_the_view_shows_its_ask_and_not_the_chart(): void {
-		self::assertSame( self::OPEN, ChartRoute::offered( self::view() ) );
-		self::assertSame( '', ChartRoute::offered( self::view( false ) ), 'not offered' );
-		self::assertSame( '', ChartRoute::offered( self::view( 1 ) ), 'shown is true alone' );
-		self::assertSame( '', ChartRoute::offered( self::view( true, true ) ), 'already open' );
-		self::assertSame( self::OPEN, ChartRoute::offered( self::view( true, 1 ) ), 'open is true alone' );
-		self::assertSame( '', ChartRoute::offered( self::view( true, false, null ) ), 'no address' );
+		self::assertSame( ChartViews::OPEN, ChartRoute::offered( ChartViews::view() ) );
+		self::assertSame( '', ChartRoute::offered( ChartViews::view( false ) ), 'not offered' );
+		self::assertSame( '', ChartRoute::offered( ChartViews::view( 1 ) ), 'shown is true alone' );
+		self::assertSame( '', ChartRoute::offered( ChartViews::view( true, true ) ), 'already open' );
+		self::assertSame( ChartViews::OPEN, ChartRoute::offered( ChartViews::view( true, 1 ) ), 'open is true alone' );
+		self::assertSame( '', ChartRoute::offered( ChartViews::view( true, false, null ) ), 'no address' );
 		self::assertSame( '', ChartRoute::offered( array() ), 'no step' );
 	}
 
 	public function test_a_link_is_kept_with_the_step_the_chart_and_the_step_it_was_on_alone(): void {
-		self::assertTrue( ChartRoute::keeps( self::OPEN ) );
-		self::assertTrue( ChartRoute::keeps( self::OPEN . '&cbuild%5B_on%5D=deck#top' ), 'the step it was on, and a fragment' );
+		self::assertTrue( ChartRoute::keeps( ChartViews::OPEN ) );
+		self::assertTrue( ChartRoute::keeps( ChartViews::OPEN . '&cbuild%5B_on%5D=deck#top' ), 'the step it was on, and a fragment' );
 		self::assertTrue( ChartRoute::keeps( 'https://shop.example/build/' ), 'no query' );
 		self::assertTrue( ChartRoute::keeps( 'https://shop.example/build/?cbuildx=1&page_id=9' ), 'no build field' );
-		self::assertFalse( ChartRoute::keeps( self::OPEN . '&cbuild%5Bdeck%5D=12' ), 'a deck picked' );
-		self::assertFalse( ChartRoute::keeps( self::OPEN . '&cbuild[_saved]=abc' ), 'a saved build' );
-		self::assertTrue( ChartRoute::keeps( self::OPEN . '#&cbuild%5Bdeck%5D=12' ), 'the fragment is no field' );
+		self::assertFalse( ChartRoute::keeps( ChartViews::OPEN . '&cbuild%5Bdeck%5D=12' ), 'a deck picked' );
+		self::assertFalse( ChartRoute::keeps( ChartViews::OPEN . '&cbuild[_saved]=abc' ), 'a saved build' );
+		self::assertTrue( ChartRoute::keeps( ChartViews::OPEN . '#&cbuild%5Bdeck%5D=12' ), 'the fragment is no field' );
 	}
 
 	public function test_the_address_is_the_one_the_store_asks(): void {
@@ -64,7 +63,7 @@ final class ChartRouteTest extends TestCase {
 		// as URLSearchParams writes them.
 		self::assertSame(
 			self::ENDPOINT . '?cbuild%5Bstep%5D=deck&cbuild%5B_fit%5D=open&page=25&locale=fr_CA&_fields=view',
-			ChartRoute::of( self::ENDPOINT, 25, 'fr_CA', self::OPEN )
+			ChartRoute::of( self::ENDPOINT, 25, 'fr_CA', ChartViews::OPEN )
 		);
 		// Plain permalinks: the endpoint's own query first, written again as the store's URL writes it; a space, a
 		// tilde, a star and a plus as URLSearchParams writes them; a value holding `=` whole; an empty part skipped.
@@ -88,29 +87,4 @@ final class ChartRouteTest extends TestCase {
 		);
 	}
 
-	/**
-	 * The deck step's view, the chart offered closed or open.
-	 *
-	 * @param mixed $shown Whether its ask is shown.
-	 * @param mixed $open  Whether the chart is open.
-	 * @param mixed $url   The ask's address.
-	 * @return array<string, mixed>
-	 */
-	private static function view( mixed $shown = true, mixed $open = false, mixed $url = self::OPEN ): array {
-		return array(
-			'step' => array(
-				'shelf' => array(
-					'width' => array(
-						'guide' => array(
-							'open' => $open,
-							'ask'  => array(
-								'shown' => $shown,
-								'url'   => $url,
-							),
-						),
-					),
-				),
-			),
-		);
-	}
 }
