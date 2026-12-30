@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Service\OwnGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KeptGraphics;
+use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -103,6 +104,16 @@ final class OwnGraphicsTest extends TestCase {
 	public function test_one_an_order_holds_is_not_deleted(): void {
 		$this->keep( self::graphic( 'user:1', 7 ) );
 		self::assertFalse( $this->own->delete( self::TOKEN ) );
+		self::assertCount( 1, $this->graphics->files );
+	}
+
+	// #431 (D-4096): a graphic an order let go of, by its end or a refusal, stays on the shop's clock; the shopper's
+	// Remove graphic or Use another image does not cut it short.
+	public function test_one_an_order_let_go_of_is_not_deleted(): void {
+		$held = self::graphic( 'user:1', 0 );
+		$this->keep( new Graphic( $held->token, $held->owner, $held->type, $held->width, $held->height, $held->bytes, $held->uploaded, 0, array(), new DateTimeImmutable( '@1800086400' ) ) );
+		self::assertFalse( $this->own->delete( self::TOKEN ) );
+		self::assertCount( 1, $this->graphics->records );
 		self::assertCount( 1, $this->graphics->files );
 	}
 

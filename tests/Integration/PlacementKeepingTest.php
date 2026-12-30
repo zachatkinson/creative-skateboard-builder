@@ -116,6 +116,24 @@ final class PlacementKeepingTest extends CartTestCase {
 		WC()->cart->empty_cart();
 	}
 
+	// #431 (D-4096): after checkout the builder's session still shows the ordered graphic placed. Refused, its order
+	// let it go and the shop keeps it its unordered days; "Use another image" deleted it at once, as Remove graphic
+	// deletes one no order holds. It stays on the shop's clock.
+	public function test_another_image_placed_keeps_the_one_it_replaces_where_an_order_let_it_go(): void {
+		$second = 'bebebebebebebebebebebebebebebebe';
+		$this->graphic( $second, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$store = $this->service( GraphicStore::class );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status() );
+		$order = wc_create_order();
+		$holds = $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class );
+		$holds->hold( self::TOKEN, $order->get_id() );
+		$holds->release( self::TOKEN, $order->get_id(), new \DateTimeImmutable( '2026-12-29 12:00:00', new \DateTimeZone( 'UTC' ) ) );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), $second )->get_status() );
+		self::assertNotNull( $store->find( self::TOKEN ), 'refused, it is kept the shop\'s days' );
+		$this->removed( $second );
+		self::assertNull( $store->find( $second ), 'one no order held is still deleted' );
+	}
+
 	// The lane audit's blocker (D-2740): WooCommerce loads no cart on a REST request (class-woocommerce.php:1033, 734),
 	// so the route's Remove must read the shopper's cart from their session: a deleted graphic would stop the carted
 	// line at checkout.
