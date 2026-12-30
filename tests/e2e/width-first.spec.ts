@@ -298,14 +298,36 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 			await page.goto( url.toString() );
 			await builderReady( page );
 			await expect( chart ).toBeVisible();
+			// The close's answer is held until "I don't know" is pressed and the chart closed again, so the race the
+			// pass is named for is run on any site, however fast (the 1.15.0 audit's T-1, D-4265). Only the close's:
+			// what "I don't know" asks is answered.
+			const held: Array< () => Promise< void > > = [];
+			const asked = new Promise< void >( ( resolve ) => {
+				if ( ! soon ) {
+					resolve();
+					return;
+				}
+				void page.route( isRoute, ( route ) => {
+					if ( held.length > 0 ) {
+						return route.continue().catch( () => undefined );
+					}
+					held.push( () =>
+						route.continue().catch( () => undefined )
+					);
+					resolve();
+				} );
+			} );
 			await page.keyboard.press( 'Escape' );
 			await expect( chart ).toBeHidden();
 			if ( soon ) {
+				await asked;
 				// Before the close's answer is in.
 				await unsure( page ).click();
 				await expect( chart ).toBeVisible();
 				await page.keyboard.press( 'Escape' );
 				await expect( chart ).toBeHidden();
+				await Promise.all( held.map( ( release ) => release() ) );
+				await page.unroute( isRoute );
 			}
 			await expect( page ).not.toHaveURL( /_fit/ );
 			await page.goBack();

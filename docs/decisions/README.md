@@ -29,6 +29,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](D-4255.md)
 - [D-4263 · An address with a lone % is compared as written · 2026-12-30](D-4263.md)
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](D-4264.md)
+- [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](D-4265.md)
 
 ## 1.14.0
 
