@@ -94,12 +94,12 @@ export const sizingActions = {
 		if ( ! guide || ! shown() || ! guide.close.url ) {
 			return;
 		}
-		const url = new URL( guide.close.url, window.location.href );
+		const url = new URL( guide.close.url, location.href );
 		// Closed now, as the answer will have it, so nothing opens it again while the answer is awaited.
 		guide.open = false;
 		// Closed on its own entry, made here: Back to the step's, as it was before the chart opened (#425, D-4230).
 		if ( onChart() ) {
-			window.history.back();
+			history.back();
 			return;
 		}
 		// Closed on the page's own entry, the page drawn with the chart open: the entry becomes the step's with it closed,

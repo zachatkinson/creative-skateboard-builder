@@ -15,7 +15,7 @@ let fitting = 0;
  * Forget the fit waiting for its frame: for a test, which gives each its own page (FRT-609, D-2023).
  */
 export function forgetFitting(): void {
-	window.cancelAnimationFrame( fitting );
+	cancelAnimationFrame( fitting );
 	fitting = 0;
 }
 
@@ -33,8 +33,8 @@ export const phoneActions = {
 	 * scrolls, and each fit reads the theme's styles and hit-tests the page (F3-6).
 	 */
 	fit(): void {
-		window.cancelAnimationFrame( fitting );
-		fitting = window.requestAnimationFrame( () => {
+		cancelAnimationFrame( fitting );
+		fitting = requestAnimationFrame( () => {
 			if ( root ) {
 				fit( root );
 				size( root );

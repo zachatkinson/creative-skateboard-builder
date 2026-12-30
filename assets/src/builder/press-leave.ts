@@ -46,7 +46,7 @@ export function leave( view: Shown ): void {
 	const was = photoBoxes();
 	stage.picture.items = stage.items.filter( ( item ) => item.key !== slot );
 	// The Interactivity API draws the change on a microtask, so the next frame finds the photos in their new places.
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		if ( was ) {
 			close( was, calm( root ) );
 		}

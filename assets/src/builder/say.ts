@@ -48,7 +48,7 @@ const EDITOR = '.cbuild-graphic';
  * @param target The selector.
  */
 function focusOn( target: string ): void {
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		const found = root?.querySelector< HTMLElement >( target );
 		if ( EDITOR !== target ) {
 			found?.focus();
@@ -151,7 +151,7 @@ function guide( state: State, view: Shown, guided: 'show' | 'skip' ): void {
 function swap( state: State, view: Shown, undo: boolean ): void {
 	state.status = view.status;
 	const undone = undo && ! view.swapped.shown;
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		const control = undone
 			? root?.querySelector< HTMLElement >(
 					`[id="${ CSS.escape( swappedFrom ) }"]`
@@ -231,7 +231,7 @@ export function told( state: State, page: Document ): void {
 	const announce = (): void => {
 		state.status = state.view.review.added;
 	};
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		if ( elsewhere( page.activeElement ) ) {
 			announce();
 			return;

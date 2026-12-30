@@ -55,7 +55,7 @@ export function turnTo( state: State, toTop: boolean ): void {
 	top = toTop;
 	state.turning = true;
 	picture.turned = toTop;
-	window.requestAnimationFrame( () => turnOver( toTop ) );
+	requestAnimationFrame( () => turnOver( toTop ) );
 }
 
 /**

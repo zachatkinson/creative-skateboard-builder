@@ -47,11 +47,11 @@ export function steady( change: () => void ): void {
 	// Read before the change, since the press's own fold sets it.
 	const refold = refolds( builder );
 	change();
-	window.requestAnimationFrame( refold );
+	requestAnimationFrame( refold );
 	if ( ! anchor ) {
 		return;
 	}
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		// Focus the view moved to something new was brought into view as it came, and stays where that put it: the
 		// deck-alone panel's heading, given focus as the upload's view shows it, was scrolled back under the phone bar
 		// (WCAG 2.4.11, 2.4.3; D-4056).
@@ -105,7 +105,7 @@ function hold(
 		}
 		// At once, whatever scroll-behavior the theme gives the page: a smooth one would still be at its start when the
 		// pass measures again, and the scroll would not keep the control in place (ROT-F-504, D-185).
-		window.scrollBy( { top: moved, behavior: 'instant' } );
+		scrollBy( { top: moved, behavior: 'instant' } );
 	}
 }
 

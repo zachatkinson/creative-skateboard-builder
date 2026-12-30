@@ -44,7 +44,7 @@ export function swap( view: Shown, value: string ): void {
 			const before = layers.map( ( layer ) => ( { ...layer } ) );
 			paint( deck, preload );
 			root?.setAttribute( 'data-swapped', '' );
-			window.requestAnimationFrame( () => {
+			requestAnimationFrame( () => {
 				build( board( false ), before, layers, calm( root ) );
 				outline( board( false ), before, layers, calm( root ) );
 			} );

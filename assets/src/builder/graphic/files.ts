@@ -246,7 +246,7 @@ async function fitting(
  * @param form The upload's form, in the editor's region.
  */
 function inView( form: HTMLFormElement ): void {
-	window.requestAnimationFrame( () =>
+	requestAnimationFrame( () =>
 		form
 			.closest( '.cbuild-graphic' )
 			?.querySelector( '.cbuild-graphic__deck' )
@@ -308,7 +308,7 @@ function shown( graphic: Graphic, file: File | null ): void {
  * @param form The upload's form.
  */
 function clear( form: HTMLFormElement ): void {
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		const focused = form.ownerDocument.activeElement;
 		if ( focused instanceof HTMLElement && form.contains( focused ) ) {
 			focused.scrollIntoView( { block: 'nearest' } );

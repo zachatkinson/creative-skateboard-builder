@@ -91,7 +91,7 @@ function refolding(
 		if ( notice ) {
 			notice.shown = noticed;
 		}
-		window.requestAnimationFrame( () => button.focus() );
+		requestAnimationFrame( () => button.focus() );
 	};
 }
 

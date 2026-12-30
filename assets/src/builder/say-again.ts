@@ -21,7 +21,7 @@ export function sayAgain< K extends string >(
 		return;
 	}
 	on[ key ] = '';
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		if ( '' === on[ key ] ) {
 			on[ key ] = words;
 		}

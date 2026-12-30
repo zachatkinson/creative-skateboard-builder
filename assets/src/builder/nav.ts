@@ -70,8 +70,8 @@ let shownAt: { page: string; fragment: string } | undefined;
  */
 export function noteAddress(): { page: string; fragment: string } {
 	shownAt = {
-		page: window.location.pathname + window.location.search,
-		fragment: window.location.hash,
+		page: location.pathname + location.search,
+		fragment: location.hash,
 	};
 	return shownAt;
 }

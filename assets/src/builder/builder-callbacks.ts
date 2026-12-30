@@ -72,8 +72,7 @@ export const builderCallbacks = {
 		// The builder's pieces are regions of their own, each hydrated in its own task (D-296), so the root
 		// is the builder around the one this runs in.
 		rooted( getElement().ref?.closest< HTMLElement >( '.cbuild' ) ?? null );
-		state.canCopy =
-			'function' === typeof window.navigator.clipboard?.writeText;
+		state.canCopy = 'function' === typeof navigator.clipboard?.writeText;
 		// The button turns the board in the page; without the script the step's own side is shown.
 		state.canTurn = true;
 		state.live = true;

@@ -237,7 +237,7 @@ export function measure(
 	// Kept at once, for the first focus: the hydration's autofocus can come before the observer's first delivery.
 	const bar = keepBar( element, barRoom( element ) );
 	const foot = stage( element );
-	if ( 'function' === typeof window.ResizeObserver ) {
+	if ( 'function' === typeof ResizeObserver ) {
 		observe( element, covered, sizes( bar, foot ) );
 	}
 }
@@ -256,9 +256,7 @@ function observe(
 ): void {
 	const bar = barOf( element );
 	const shown = stageOf( element );
-	const sized = new window.ResizeObserver(
-		heard( element, shown, covered, kept )
-	);
+	const sized = new ResizeObserver( heard( element, shown, covered, kept ) );
 	if ( bar ) {
 		sized.observe( bar );
 		// What a press of the dimmed Next says, and the limit's line, sit over the bar, outside its box: their
@@ -334,7 +332,7 @@ function heard(
 		if ( ! waiting ) {
 			waiting = true;
 			keepNow = keep;
-			window.requestAnimationFrame( keep );
+			requestAnimationFrame( keep );
 		}
 	};
 }

@@ -735,6 +735,45 @@ describe( 'Navigator', () => {
 		expect( h.replaced ).toEqual( [] );
 	} );
 
+	// #436 (D-4244): Firefox fails a request the page is leaving once it is asked to unload, and the fallback, a load of
+	// its own, took the place of the shopper's Back to another page.
+	it( 'drops the answer awaited, falling back to nothing, once the page is asked to unload', async () => {
+		const h = harness();
+		new Navigator( h.deps ).go( {
+			fields: STEP,
+			fallback: () => h.fallbacks.push( 'reload' ),
+		} );
+		window.dispatchEvent( new Event( 'beforeunload' ) );
+		expect( h.inits[ 0 ]?.signal?.aborted ).toBe( true );
+		h.reply( new TypeError( 'NetworkError' ) );
+		await settle();
+		expect( h.fallbacks ).toEqual( [] );
+		expect( h.shown ).toEqual( [] );
+		expect( h.pending ).toEqual( [ false ] );
+	} );
+
+	it( 'listens for the page unloading only while an answer is awaited', async () => {
+		const h = harness();
+		const nav = new Navigator( h.deps );
+		nav.go( { fields: STEP, history: 'push', fallback: () => undefined } );
+		nav.go( { fields: STEP, history: 'push', fallback: () => undefined } );
+		await settle();
+		// The first request, overtaken, stops listening; the second still does.
+		window.dispatchEvent( new Event( 'beforeunload' ) );
+		expect( h.inits[ 1 ]?.signal?.aborted ).toBe( true );
+		expect( h.pending ).toEqual( [ false ] );
+		nav.go( { fields: STEP, history: 'push', fallback: () => undefined } );
+		// The two aborted requests are behind it.
+		h.reply( new TypeError( 'Aborted' ) );
+		h.reply( new TypeError( 'Aborted' ) );
+		h.reply( answer( { view: view( 'https://shop.example/?x' ) } ) );
+		await settle();
+		expect( h.shown ).toHaveLength( 1 );
+		const pending = [ ...h.pending ];
+		window.dispatchEvent( new Event( 'beforeunload' ) );
+		expect( h.pending, 'nothing heard once answered' ).toEqual( pending );
+	} );
+
 	it( 'asks for the clean page when the address holds no build', () => {
 		const h = harness();
 		new Navigator( h.deps ).go( {
