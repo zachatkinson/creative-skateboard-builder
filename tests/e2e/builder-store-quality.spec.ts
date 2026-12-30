@@ -4,6 +4,11 @@
 import { axe } from './support/axe';
 import { uncovered } from './support/covers';
 import * as runnerSpeed from './support/runner-speed';
+import {
+	interactionsOf,
+	pointerIn,
+	watchInteractions,
+} from './support/interactions';
 import { answerDrawn } from './support/state';
 import { test, expect, emojiDone, inLocale } from './support/test';
 import {
@@ -50,51 +55,16 @@ test.describe( 'The builder with JavaScript', () => {
 				await runnerSpeed.timeRunner( page )
 			);
 			// The pointer in the page before the picks, as a shopper's is: the page's first pointer input held Chromium's
-			// next frame some 35 to 44 ms with nothing on the page's thread, at any CPU rate, and that frame was the first
-			// pick's paint (#437, D-4236). It rests at the page's corner, outside the builder, so the pointer still enters
-			// the builder and its card with the press, and their hover is timed with the pick.
-			await page.mouse.move( 1, 1 );
-			await page.evaluate(
-				() =>
-					new Promise( ( done ) =>
-						requestAnimationFrame( () =>
-							requestAnimationFrame( done )
-						)
-					)
-			);
+			// next frame, and that frame was the first pick's paint (support/interactions.ts, #437, D-4236).
+			await pointerIn( page );
 			const devtools = await page.context().newCDPSession( page );
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 4,
 			} );
 			// From the input to the next paint, as the browser measures an interaction (Event Timing): the handlers, the
-			// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all. A click's
-			// pointerdown, pointerup and click each carry the interaction's ID and its duration, so each interaction is read
-			// once, by its ID, at the longest of its entries (#437).
-			await page.evaluate( () => {
-				const seen = window as unknown as {
-					interactions: Map< number, number >;
-				};
-				seen.interactions = new Map();
-				new PerformanceObserver( ( list ) => {
-					for ( const entry of list.getEntries() as PerformanceEventTiming[] ) {
-						if ( entry.interactionId ) {
-							seen.interactions.set(
-								entry.interactionId,
-								Math.max(
-									entry.duration,
-									seen.interactions.get(
-										entry.interactionId
-									) ?? 0
-								)
-							);
-						}
-					}
-				} ).observe( {
-					type: 'event',
-					durationThreshold: 16,
-					buffered: true,
-				} as PerformanceObserverInit );
-			} );
+			// store's pick and the chosen card painted. An interaction under 16 ms is not reported at all; each is read once
+			// (support/interactions.ts).
+			await watchInteractions( page );
 			for ( const name of [
 				'Choose Builder test wheels 52',
 				'Choose Builder test wheels 54',
@@ -119,13 +89,7 @@ test.describe( 'The builder with JavaScript', () => {
 						)
 					)
 			);
-			const durations = await page.evaluate( () => [
-				...(
-					window as unknown as {
-						interactions: Map< number, number >;
-					}
-				 ).interactions.values(),
-			] );
+			const durations = await interactionsOf( page );
 			await devtools.send( 'Emulation.setCPUThrottlingRate', {
 				rate: 1,
 			} );
