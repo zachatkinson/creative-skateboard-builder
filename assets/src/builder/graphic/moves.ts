@@ -233,11 +233,11 @@ export async function placed(
 	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no graphic, as null is.
 	const body = answer?.ok ? await answer.json().catch( () => null ) : null;
 	const art = artOf( body );
+	if ( null === art ) {
+		return unkept( state, graphic, answer );
+	}
 	// The editor the page shows now: a view asked since, as the one after an upload (#405), replaced the one asked with.
 	const now = editing( state ) ?? graphic;
-	if ( null === art ) {
-		return unkept( now, answer );
-	}
 	kept = null;
 	last = null;
 	now.said = '';
@@ -255,21 +255,25 @@ export async function placed(
 /**
  * Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server last
  * kept it, which the picture, the 3D view and the cart still hold (D-2253). Said again where the alert holds the same
- * words, as a second placement refused (ROT-F-703, D-4131).
+ * words, as a second placement refused (ROT-F-703, D-4131). They go to the editor the page shows once they are read: a
+ * view shown while they were on their way, as the one asked after an upload, has replaced the one asked with (#438,
+ * D-4236).
  *
- * @param now    The editor the page shows now.
- * @param answer The server's answer, or none.
+ * @param state   The store's state.
+ * @param graphic The editor the placement was asked from.
+ * @param answer  The server's answer, or none.
  * @return That the placement was not kept.
  */
 async function unkept(
-	now: Graphic,
+	state: State,
+	graphic: Graphic,
 	answer: Response | null
 ): Promise< false > {
-	sayAgain(
-		now,
-		'said',
-		answer?.ok ? now.unsaved : await refusal( now, answer )
-	);
+	const words = answer?.ok
+		? graphic.unsaved
+		: await refusal( graphic, answer );
+	const now = editing( state ) ?? graphic;
+	sayAgain( now, 'said', words );
 	if ( null !== kept ) {
 		const back = kept;
 		drawn( now.art, back );
