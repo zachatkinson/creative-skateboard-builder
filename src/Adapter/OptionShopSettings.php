@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
+use CreativeBranding\SkateboardBuilder\Port\RouteSettings;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
@@ -23,11 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Reads `cbuild_settings`. Whatever the option holds, the answer is a valid setting: a key that is missing or
  * malformed reads as its default, and a line of the mapping that is not one is left out. The settings screen checks
- * what a person saves; this guards what another plugin, an import or an older version left there.
+ * what a person saves; this guards what another plugin, an import or an older version left there. From 1.15.0 it
+ * answers for the state route's own two settings too, which the build terms no longer hold (D-4240).
  *
  * @since 0.3.0
+ * @since 1.15.0 The route's settings.
  */
-final class OptionShopSettings implements ShopSettings {
+final class OptionShopSettings implements ShopSettings, RouteSettings {
 
 	/**
 	 * Which source wins where two disagree.
@@ -56,6 +59,30 @@ final class OptionShopSettings implements ShopSettings {
 	 */
 	public function terms(): BuildTerms {
 		return BuildTerms::read( StoredSettings::read() );
+	}
+
+	/**
+	 * The settings as stored, of which `Service\RouteTerms` reads the route's own.
+	 *
+	 * @since 1.15.0
+	 *
+	 * @return array<mixed>
+	 */
+	public function route(): array {
+		return StoredSettings::read();
+	}
+
+	/**
+	 * Store the route's settings over the option's others, which stay as they are: each in its place, as `save()`
+	 * sets its own, so the option keeps the order of its keys.
+	 *
+	 * @since 1.15.0
+	 *
+	 * @param array<string, mixed> $route The route's settings, by key.
+	 * @throws PluginException When the schema refuses the settings.
+	 */
+	public function saveRoute( array $route ): void {
+		SettingsOption::write( array_replace( StoredSettings::read(), $route ) );
 	}
 
 	/**

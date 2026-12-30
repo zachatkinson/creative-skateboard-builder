@@ -11,12 +11,13 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Support\Fakes;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
+use CreativeBranding\SkateboardBuilder\Port\RouteSettings;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
 /**
  * Settings a test sets.
  */
-final class InMemoryShopSettings implements ShopSettings {
+final class InMemoryShopSettings implements ShopSettings, RouteSettings {
 
 	public ?SourceOrder $order = null;
 
@@ -48,6 +49,21 @@ final class InMemoryShopSettings implements ShopSettings {
 		$this->order   = $order;
 		$this->terms   = $terms ?? $this->terms;
 		++$this->saves;
+	}
+
+	/**
+	 * The route's settings, as the option would hold them.
+	 *
+	 * @var array<mixed>
+	 */
+	public array $route = array();
+
+	public function route(): array {
+		return $this->route;
+	}
+
+	public function saveRoute( array $route ): void {
+		$this->route = $route + $this->route;
 	}
 
 	public function indexedFrom( mixed $stored ): array {

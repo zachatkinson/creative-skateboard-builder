@@ -43,9 +43,9 @@ use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Port\ShopStanding;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCount;
-use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
+use CreativeBranding\SkateboardBuilder\Service\ShopRoute;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\StaffCapability;
 use CreativeBranding\SkateboardBuilder\Words\NoGraphicDeckWords;
@@ -527,7 +527,7 @@ final class SettingsPage extends WC_Settings_Page {
 	 */
 	private function shown( BuildTerms $terms ): array {
 		$stored   = $terms->toArray();
-		$route    = RouteTerms::read( $stored );
+		$route    = ShopRoute::of( $this->settings );
 		$assembly = $terms->assembly;
 		$text     = static fn( mixed $value ): string => is_string( $value ) ? $value : '';
 		return array(

@@ -26,6 +26,7 @@ use CreativeBranding\SkateboardBuilder\Service\ComposedPictures;
 use CreativeBranding\SkateboardBuilder\Service\ImportState;
 use CreativeBranding\SkateboardBuilder\Service\PackWheels;
 use CreativeBranding\SkateboardBuilder\Service\ReindexState;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SpecImport;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
@@ -165,7 +166,7 @@ final class CountsInWordsTest extends TestCase {
 
 	/**
 	 * The 1.9.0 release audit's COH-B2-3 (D-2339): the Settings tab's discount and proxy header fields take as many
-	 * characters as `BuildTerms`' patterns read, its whole digits, a point and its places, and the header's run.
+	 * characters as `BuildTerms`' pattern reads, its whole digits, a point and its places, and `RouteTerms`' header's run.
 	 */
 	public function test_the_settings_fields_lengths_are_what_the_terms_read(): void {
 		self::assertSame( self::percentRun( 'whole' ) + 1 + self::percentPlaces(), self::held( Terms::class, 'DISCOUNT_LENGTH' ), 'the discount, "99.99"' );
@@ -209,7 +210,7 @@ final class CountsInWordsTest extends TestCase {
 	 * The longest proxy header's name the settings take: the pattern's first letter and its run after.
 	 */
 	private static function headerLength(): int {
-		$pattern = ( new \ReflectionClassConstant( BuildTerms::class, 'HEADER' ) )->getValue();
+		$pattern = ( new \ReflectionClassConstant( RouteTerms::class, 'HEADER' ) )->getValue();
 		self::assertIsString( $pattern );
 		self::assertSame( 1, preg_match( '/\{0,(\d+)\}/', $pattern, $run ) );
 		return 1 + (int) $run[1];

@@ -9,8 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\PlacementCeiling;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,8 +25,8 @@ final class PlacementCeilingTest extends TestCase {
 
 	public function test_the_ceiling_is_five_times_the_shops_limit_and_never_under_600(): void {
 		$settings = new InMemoryShopSettings();
-		foreach ( array( BuildTerms::RATE_MIN => 600, 120 => 600, 121 => 605, BuildTerms::RATE_MAX => 5 * BuildTerms::RATE_MAX ) as $limit => $most ) {
-			$settings->terms = BuildTerms::read( array( BuildTerms::RATE => $limit ) );
+		foreach ( array( RouteTerms::RATE_MIN => 600, 120 => 600, 121 => 605, RouteTerms::RATE_MAX => 5 * RouteTerms::RATE_MAX ) as $limit => $most ) {
+			$settings->route = array( RouteTerms::RATE => $limit );
 			self::assertSame( $most, PlacementCeiling::of( $settings ), 'at ' . $limit );
 		}
 	}

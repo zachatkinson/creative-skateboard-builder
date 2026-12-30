@@ -42,8 +42,9 @@ interface ShopSettings {
 	public function attributeMapping(): array;
 
 	/**
-	 * The terms every build is sold on: the build discount, where a fixed-product coupon lands, the state route's
-	 * rate limit and proxy header, and what a new kit's assembly starts from.
+	 * The terms every build is sold on: the build discount, where a fixed-product coupon lands, what a new kit's
+	 * assembly starts from and the Recommended order. From 1.15.0 the state route's settings are `RouteSettings`'
+	 * (D-4240).
 	 *
 	 * @since 0.4.0
 	 */
