@@ -7,6 +7,7 @@
 import { type Locator, type Page } from '@playwright/test';
 import { axe } from './support/axe';
 import { overflows } from './support/builder-layout';
+import { isRoute } from './support/builder';
 import { builderReady, expect, test } from './support/test';
 import { shelf } from './support/shelf';
 
@@ -229,9 +230,14 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 		await expect( unsure( page ) ).toBeFocused();
 		await unsure( page ).click();
 		await expect( chart ).toBeVisible();
+		// The close goes Back to the step, whose view the store asks for again: the test's own Back waits for that
+		// answer, as a test that reads the page waits for its answer (D-3206). Made at once, in Firefox and WebKit it
+		// left the page on the step (CI run 52647566148).
+		const back = page.waitForResponse( ( r ) => isRoute( r.url() ) );
 		await page.keyboard.press( 'Escape' );
 		await expect( chart ).toBeHidden();
 		await expect( page ).not.toHaveURL( /_fit/ );
+		await back;
 		await page.goBack();
 		await expect( page, 'one Back leaves the step' ).toHaveURL( before );
 	} );

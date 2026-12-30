@@ -10,9 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Rest;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
-use CreativeBranding\SkateboardBuilder\Front\WidthHelp;
-use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Front\ChartRoute;
 use WP_HTTP_Response;
 use WP_REST_Request;
 
@@ -44,13 +42,6 @@ final class ChartAnswer {
 	public const string CACHE = 'private, max-age=60';
 
 	/**
-	 * The build's fields the answer's address may hold: the step, the chart open, and the step it was on.
-	 *
-	 * @since 1.15.0
-	 */
-	public const array FIELDS = array( 'step', WidthHelp::KEY, LinkKeys::ON );
-
-	/**
 	 * Whether an answer is a view of the chart open, for a build with no part picked.
 	 *
 	 * @since 1.15.0
@@ -59,7 +50,6 @@ final class ChartAnswer {
 	 * @param WP_REST_Request<array<string, mixed>> $request  What it answers.
 	 */
 	public static function ours( WP_HTTP_Response $response, WP_REST_Request $request ): bool {
-		$build = Cast::map( $request->get_param( BuildLink::PARAM ) );
-		return 200 === $response->get_status() && WidthHelp::OPEN === ( $build[ WidthHelp::KEY ] ?? null ) && array() === array_diff( array_keys( $build ), self::FIELDS );
+		return ChartRoute::kept( $response->get_status(), $request->get_param( BuildLink::PARAM ) );
 	}
 }
