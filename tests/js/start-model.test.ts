@@ -1,6 +1,6 @@
 /**
  * Add artwork to this board, drawn as the page's Add to cart from its hidden model (assets/src/inline/start-model.ts,
- * #424, D-4230): the model's look at rest, then every rule of the page's stylesheets that styles the model, its states
+ * #424, D-4234): the model's look at rest, then every rule of the page's stylesheets that styles the model, its states
  * too, written again for the button at one specificity in the cascade's order. jsdom's CSSOM reads the stylesheets; the
  * computed style is a double.
  */

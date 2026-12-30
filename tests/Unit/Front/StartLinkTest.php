@@ -95,7 +95,7 @@ final class StartLinkTest extends TestCase {
 		self::assertStringNotContainsString( AloneMode::KEY, $placed['url'] . ' ' . implode( ' ', $placed['starts'] ), 'not asked: none marked' );
 	}
 
-	// #430 (D-4231): in deck-alone mode on a variable deck's page, the button's own link, kept while no width is chosen,
+	// #430 (D-4235): in deck-alone mode on a variable deck's page, the button's own link, kept while no width is chosen,
 	// picked the first variation, so the builder opened on a width the shopper never chose. It picks none, on the step
 	// named, or on the builder's first where none is; a simple deck's, and a page not in the mode, keep the pick.
 	public function test_deck_alone_mode_on_a_variable_decks_page_picks_no_deck_until_a_width_is_chosen(): void {

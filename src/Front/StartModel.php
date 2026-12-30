@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * On a deck's page that draws no Add to cart, the start button is the page's main action, drawn as Add to cart (#419,
  * D-4122). A theme or a template's block may style Add to cart through a rule that names WooCommerce's
  * `single_add_to_cart_button` inside its `form.cart`, as Kadence Shop Kit's Add to cart block does, and the button may
- * not carry that class, which WooCommerce's scripts and others bind to (#424, D-4230). So a model of Add to cart is
+ * not carry that class, which WooCommerce's scripts and others bind to (#424, D-4234). So a model of Add to cart is
  * printed before the button, as WooCommerce's form would hold it: hidden, inert, out of the accessibility tree, a
  * `type="button"` in a form with nothing to submit. The script printed after the button (assets/src/inline/
  * start-model.ts) gives the button the model's look and the rules that style it, its hover too.

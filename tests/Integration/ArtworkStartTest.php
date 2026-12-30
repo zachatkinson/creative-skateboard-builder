@@ -113,7 +113,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		$alone = $this->form( $this->taking );
 		self::assertStringContainsString( '<a class="button alt wp-element-button cbuild-start__link--main cbuild-start__link"', $alone );
 		self::assertStringNotContainsString( 'single_add_to_cart_button', self::withoutModel( $alone ) );
-		// #424 (D-4230): a model of Add to cart before it, which nothing reaches, and the script that draws it as one.
+		// #424 (D-4234): a model of Add to cart before it, which nothing reaches, and the script that draws it as one.
 		self::assertSame( 1, preg_match( '/<div class="cbuild-start__model" hidden><form class="cart" inert aria-hidden="true"><button type="button" class="single_add_to_cart_button button alt wp-element-button" tabindex="-1">Add artwork to this board<\/button><\/form><\/div><p class="cbuild-start">/', $alone ), 'hidden, inert, out of the accessibility tree, submitting nothing, just before the button' );
 		self::assertSame( 1, substr_count( $alone, '<script' ), 'the script that draws it as its model' );
 		self::assertStringContainsString( 'cbuild-start__model', (string) preg_replace( '/\A.*<script[^>]*>/s', '', $alone ), 'and not the match script' );
@@ -225,7 +225,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		}
 	}
 
-	// #430 (D-4231): with no width chosen in the form, the button opened the builder on the first variation, so a shopper
+	// #430 (D-4235): with no width chosen in the form, the button opened the builder on the first variation, so a shopper
 	// who did not notice carried on with that width. With none chosen it opens the deck step with no deck picked, where
 	// the builder asks for the width, as WooCommerce's Add to cart waits for an option; a width chosen takes its link.
 	public function test_a_variable_deck_sold_only_with_artwork_asks_for_the_width_where_none_is_chosen(): void {

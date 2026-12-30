@@ -1,5 +1,5 @@
 /**
- * Add artwork to this board, where it stands in for Add to cart (#419, #424, D-4122, D-4230), drawn as the page would
+ * Add artwork to this board, where it stands in for Add to cart (#419, #424, D-4122, D-4234), drawn as the page would
  * draw its Add to cart, printed inline after the button (Front\StartPrint). The build step (tools/inline-assets.cjs,
  * L1-15) writes it as one line with no comments.
  *

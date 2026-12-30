@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * `single_add_to_cart_button`, which WooCommerce's scripts bind to, with no match script, so it keeps the theme's main
  * action's words and hover (#419, D-4122). From 1.15.0 a model of Add to cart is printed before it, and a script after
  * it gives it the model's look and the rules that style it, as a template's block may style Add to cart alone (#424,
- * D-4230). Beside Add to cart it stays the
+ * D-4234). Beside Add to cart it stays the
  * theme's second button (D-377).
  *
  * @since 1.11.0
@@ -61,7 +61,7 @@ final class StartPrint {
 	 */
 	public function button(): void {
 		// The theme's button classes, ahead of the plugin's own, which the markup names; standing in for Add to cart, the
-		// model it is drawn from before it, and the class its rules name (#424, D-4230).
+		// model it is drawn from before it, and the class its rules name (#424, D-4234).
 		$classes = $this->main ? 'button alt wp-element-button cbuild-start__link--main' : 'button wp-element-button';
 		if ( $this->main ) {
 			echo StartModel::markup( $this->text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped as it is built.

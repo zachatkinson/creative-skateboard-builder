@@ -642,8 +642,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4217 · A brand with no name has one rule, and is no filter · 2026-12-29](decisions/D-4217.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 - [D-4224 · The graphic editor's held room is timed by a delay, which a reduced-motion reset leaves · 2026-12-29](decisions/D-4224.md)
-- [D-4230 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](decisions/D-4230.md)
-- [D-4231 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](decisions/D-4231.md)
+- [D-4234 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](decisions/D-4234.md)
+- [D-4235 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](decisions/D-4235.md)
 
 ### Accessibility
 
@@ -2781,4 +2781,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4169
 - D-4203 to D-4209
-- D-4229
+- D-4229 to D-4233

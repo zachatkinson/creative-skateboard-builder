@@ -4,8 +4,8 @@ Each decision under the release it first shipped in, newest first, and in number
 
 ## 1.15.0
 
-- [D-4230 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](D-4230.md)
-- [D-4231 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](D-4231.md)
+- [D-4234 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](D-4234.md)
+- [D-4235 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](D-4235.md)
 
 ## 1.14.0
 

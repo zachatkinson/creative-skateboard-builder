@@ -61,7 +61,7 @@ final class StartPrintTest extends TestCase {
 
 	// #419 (D-4122): standing in for Add to cart, it is drawn as WooCommerce draws Add to cart, never with its
 	// `single_add_to_cart_button`, and prints no script to match it to an Add to cart the page does not have. #424
-	// (D-4230): a hidden, inert model of Add to cart before it, which the script after it draws it from.
+	// (D-4234): a hidden, inert model of Add to cart before it, which the script after it draws it from.
 	public function test_standing_in_for_add_to_cart_it_is_the_pages_main_action_drawn_from_a_model(): void {
 		$model  = '<div class="cbuild-start__model" hidden><form class="cart" inert aria-hidden="true"><button type="button" class="single_add_to_cart_button button alt wp-element-button" tabindex="-1">Add &quot;artwork&quot;</button></form></div>';
 		$script = '<script>modelled();</script>';
