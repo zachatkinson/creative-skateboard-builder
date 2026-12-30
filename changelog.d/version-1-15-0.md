@@ -5,4 +5,4 @@
 
 ### Deprecated
 
-- What 1.14.0's code still reaches, or its container still lists, waits for 1.16.0, each noted where it is (D-3686).
+- What 1.14.0's code still reaches, or its container still lists, waits for 1.16.0, each noted where it is (D-3686): the classes `Cart\BoardForHooks`, `Front\Words` and `Support\NotOffered`; `Front\BuilderPage::sent()`, `Front\PageTitle::asking()` and `::base()`, `Cart\ShowHooks::styles()` and `::schema()`, `Order\TicketPage::pages()`, `Words\GraphicWords::held()`, `Service\Health::since()`, `Service\ArtPlacing::holds()`, `Front\BuildLink::isClean()`, `Adapter\WooPartLooks::key()`, `Adapter\WooPartCards::byAddress()`, `Adapter\WooPartLayers::allNamed()`, and `Port\Kits::forget()` and `::warm()`; and the `$boardFor` parameter of `Front\BuildLink`'s constructor and of `Front\BuilderView\DeckStepLink::of()`, which 1.14.0's code still passes (the 1.15.0 audit's U-5).

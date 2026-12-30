@@ -645,9 +645,9 @@ final class SiteHealthTest extends IntegrationTestCase {
 		$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'];
 		self::assertSame( array( 12, 400, 'saved-boards' ), array( $fields['graphic_megabytes']['value'], $fields['graphic_ordered_days']['value'], $fields['myBuilds']['value'] ), 'the shop\'s own' );
 		// Issue #29: the five settings of 0.4.0, at their defaults.
-		self::assertSame( '0', $section['fields']['discount']['value'] );
+		self::assertSame( array( '0', '0' ), array( $section['fields']['discount']['value'], $section['fields']['discount']['debug'] ) );
 		self::assertSame( array( 'The kit alone', 'kit' ), array( $section['fields']['coupons']['value'], $section['fields']['coupons']['debug'] ) );
-		self::assertSame( 120, $section['fields']['rate']['value'] );
+		self::assertSame( array( '120', 120 ), array( $section['fields']['rate']['value'], $section['fields']['rate']['debug'] ) );
 		self::assertSame( array( 'None', '' ), array( $section['fields']['proxy']['value'], $section['fields']['proxy']['debug'] ) );
 		self::assertSame( array( 'No', false ), array( $section['fields']['assembly']['value'], $section['fields']['assembly']['debug'] ) );
 		self::assertSame( CBUILD_VERSION, $section['fields']['version']['value'] );
@@ -657,6 +657,28 @@ final class SiteHealthTest extends IntegrationTestCase {
 		self::assertSame( 'Up to date', $section['fields']['index']['value'], 'words on the page' );
 		self::assertSame( 'index_current', $section['fields']['index']['debug'], 'the code in what is copied' );
 		self::assertSame( 0, $section['fields']['failedJobs']['value'] );
+	}
+
+	// The 1.15.0 audit's U-2 and U-3: the source order was joined with an English comma, and the discount and rate limit
+	// were shown as stored, not as the shop's language writes a number.
+	public function test_the_info_tab_writes_its_list_and_numbers_as_the_shops_language_does(): void {
+		$this->service( SiteHealth::class )->register();
+		update_option( Options::SETTINGS, array( 'build_discount' => '7.5', 'rate_limit' => 1500 ) );
+		$between = static fn( string $text, string $original, string $context ): string => 'between values in a list' === $context ? ' ; ' : $text;
+		add_filter( 'gettext_with_context', $between, 10, 3 );
+		global $wp_locale;
+		$was                                       = $wp_locale->number_format;
+		$wp_locale->number_format['decimal_point'] = ',';
+		$wp_locale->number_format['thousands_sep'] = ' ';
+		try {
+			$fields = ( (array) apply_filters( 'debug_information', array() ) )['creative-skateboard-builder']['fields'];
+		} finally {
+			remove_filter( 'gettext_with_context', $between, 10 );
+			$wp_locale->number_format = $was;
+		}
+		self::assertStringContainsString( ' ; ', $fields['order']['value'], 'the list joined as the language joins one' );
+		self::assertSame( array( '7,5', '7.5' ), array( $fields['discount']['value'], $fields['discount']['debug'] ) );
+		self::assertSame( array( '1 500', 1500 ), array( $fields['rate']['value'], $fields['rate']['debug'] ) );
 	}
 
 	// ALL-G-5 (D-2929, after D-2279): the tab says what the shop set, so every key of the settings has a row: the

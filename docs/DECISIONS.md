@@ -196,6 +196,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4218 · The takeover notice's rule with its words, and a refused save's way back in a class of its own · 2026-12-29](decisions/D-4218.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
+- [D-4259 · The 1.15.0 audit's one-home findings: each rule, string and address written once · 2026-12-30](decisions/D-4259.md)
 - [D-4267 · What the 1.15.0 audit found written twice, each given one home · 2026-12-30](decisions/D-4267.md)
 
 ### Fit rules and pricing in the domain
@@ -662,6 +663,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](decisions/D-4252.md)
 - [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](decisions/D-4253.md)
 - [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](decisions/D-4254.md)
+- [D-4256 · A deck-alone link whose product has no deck on the kit's shelf is a link with no product · 2026-12-30](decisions/D-4256.md)
+- [D-4258 · The turned frame's clamp has one home, `TurnedReach::held()` · 2026-12-30](decisions/D-4258.md)
+- [D-4260 · A width's button has one home, `WidthButton`, and deck-alone mode reads stock at a width once · 2026-12-30](decisions/D-4260.md)
 - [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
 - [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
@@ -1021,6 +1025,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
 - [D-4179 · The eraser reads the session through the shop's own session handler · 2026-12-28](decisions/D-4179.md)
 - [D-4190 · A sign-in keeps the session's token while a graphic is left with it · 2026-12-28](decisions/D-4190.md)
+- [D-4257 · The suggested privacy text says who a board was for in the past tense · 2026-12-30](decisions/D-4257.md)
 
 ### SEO and sharing
 

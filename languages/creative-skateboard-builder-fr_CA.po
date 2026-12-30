@@ -7613,9 +7613,9 @@ msgstr "Lorsque nous effaçons vos montages enregistrés à votre demande, nous 
 msgid "A link to a build holds only the parts picked, and nothing about you. A picture of a build holds only the parts' images."
 msgstr "Un lien vers un montage contient seulement les pièces choisies, et rien sur vous. Une image d’un montage contient seulement les images des pièces."
 
-#: src/Words/PolicyWords.php:65
-msgid "Where you tell the builder who a board is for (a skater, a first board or a gift), we keep that answer with the board on your order, so the shop can wrap a gift or leave the prices out. It is included when you ask us for a copy of your personal data, and goes when the order is deleted."
-msgstr "Si vous indiquez au configurateur à qui la planche est destinée (un planchiste, une première planche ou un cadeau), nous gardons cette réponse avec la planche dans votre commande, pour que la boutique puisse emballer un cadeau ou omettre les prix. Elle figure dans la copie de vos données personnelles que vous pouvez demander, et disparaît quand la commande est supprimée."
+#: src/Words/PolicyWords.php:66
+msgid "The builder used to ask who a board is for (a skater, a first board or a gift), and no longer does. Where you answered it, the answer stays with the board on that order as the shop's record, and nothing reads or shows it. It is included when you ask us for a copy of your personal data, and goes when the order is deleted."
+msgstr "Le configurateur demandait à qui la planche est destinée (un planchiste, une première planche ou un cadeau), et ne le demande plus. Si vous y avez répondu, la réponse reste avec la planche dans cette commande, comme dossier de la boutique, et rien ne la lit ni ne l’affiche. Elle figure dans la copie de vos données personnelles que vous pouvez demander, et disparaît quand la commande est supprimée."
 
 #: src/Words/PolicyWords.php:67
 msgid "Where the shop lets you put a graphic of your own on a deck, we keep each image you upload, saved again without its metadata, with the time you uploaded it and its size. It is not in the site's Media Library, and the shop shows it only to you and its staff. Its file is named by a long random code that is never published. If you are not signed in, it is kept with your visit to the shop, through the shop's cart cookie, and it becomes your account's if you sign in during that visit."

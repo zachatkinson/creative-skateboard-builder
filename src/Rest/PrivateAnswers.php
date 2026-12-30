@@ -51,7 +51,7 @@ final class PrivateAnswers implements Hookable {
 			return $response;
 		}
 		$cache = match ( true ) {
-			1 === preg_match( '#^/' . RestNamespace::NAME . '/kits/[^/]+/state$#', $request->get_route() ) => ChartAnswer::ours( $response, $request ) ? ChartAnswer::CACHE : 'no-store',
+			1 === preg_match( '#^/' . RestNamespace::NAME . '/kits/[^/]+/state$#', $request->get_route() ) => ChartCache::ours( $response, $request ) ? ChartCache::CACHE : 'no-store',
 			GraphicAnswers::ours( $request ) => 'private, no-store',
 			default                          => null,
 		};

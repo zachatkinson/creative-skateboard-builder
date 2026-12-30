@@ -57,16 +57,13 @@ final class Covering {
 		[ $side, $down ] = TurnedReach::sides( $held->turn );
 		// Along each of its sides, its middle may be as far from the deck's as the deck reaches that way and half the
 		// side, less the floor: there the part on the deck is the floor.
-		$wide  = TurnedReach::reach( $cut, $side ) + $width / 2 - $floor;
-		$high  = TurnedReach::reach( $cut, $down ) + $art->height( $width ) / 2 - $floor;
-		$along = $held->x * $side[0] + $held->y * $side[1];
-		$below = $held->x * $down[0] + $held->y * $down[1];
-		if ( abs( $along ) <= $wide + TurnedReach::SLACK && abs( $below ) <= $high + TurnedReach::SLACK ) {
+		$wide = TurnedReach::reach( $cut, $side ) + $width / 2 - $floor;
+		$high = TurnedReach::reach( $cut, $down ) + $art->height( $width ) / 2 - $floor;
+		$back = TurnedReach::held( $held->x, $held->y, $side, $down, $wide, $high );
+		if ( null === $back ) {
 			return new Placement( $held->x, $held->y, $width, $held->turn );
 		}
-		$along     = max( -$wide, min( $wide, $along ) );
-		$below     = max( -$high, min( $high, $below ) );
-		[ $x, $y ] = self::capped( $along * $side[0] + $below * $down[0], $along * $side[1] + $below * $down[1] );
+		[ $x, $y ] = self::capped( ...$back );
 		return new Placement( WrittenOffset::of( $x ), WrittenOffset::of( $y ), $width, $held->turn );
 	}
 

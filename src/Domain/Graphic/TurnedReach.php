@@ -50,6 +50,33 @@ final class TurnedReach {
 	}
 
 	/**
+	 * A middle held in a box about the deck's middle whose sides run along the graphic's own: null where it is in the
+	 * box, with the slack, so the caller keeps it as it is; else brought back along each side alone, as far as it was
+	 * past it. The one clamp of the overlap rule (`Covering::kept()`) and Fill to edges (`Filling::from()`; the 1.15.0
+	 * audit's P-3, D-4258).
+	 *
+	 * @since 1.15.0
+	 *
+	 * @param float                     $x    The middle across.
+	 * @param float                     $y    The middle along.
+	 * @param array{0: float, 1: float} $side The graphic's side across its width, as `sides()` gives it.
+	 * @param array{0: float, 1: float} $down The graphic's side down its height.
+	 * @param float                     $wide How far the middle may be from the deck's along `$side`.
+	 * @param float                     $high How far it may be along `$down`.
+	 * @return array{0: float, 1: float}|null Across then along, or null where it is held.
+	 */
+	public static function held( float $x, float $y, array $side, array $down, float $wide, float $high ): ?array {
+		$along = $x * $side[0] + $y * $side[1];
+		$below = $x * $down[0] + $y * $down[1];
+		if ( abs( $along ) <= $wide + self::SLACK && abs( $below ) <= $high + self::SLACK ) {
+			return null;
+		}
+		$along = max( -$wide, min( $wide, $along ) );
+		$below = max( -$high, min( $high, $below ) );
+		return array( $along * $side[0] + $below * $down[0], $along * $side[1] + $below * $down[1] );
+	}
+
+	/**
 	 * How far an outline reaches from the deck's middle along a direction: the farthest of its edges.
 	 *
 	 * @since 1.15.0

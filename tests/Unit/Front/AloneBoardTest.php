@@ -23,6 +23,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\VanishingKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ShelvedKit;
+use CreativeBranding\SkateboardBuilder\Tests\Support\SourceCode;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,6 +84,7 @@ final class AloneBoardTest extends TestCase {
 		self::assertSame( array( '', '' ), array_column( $width['options'], 'count' ), 'one deck, so no count' );
 		self::assertSame( array( '8″', '8.5″' ), array_column( $width['options'], 'said' ) );
 		self::assertSame( array( false, false ), array_column( $width['options'], 'disabled' ) );
+		self::assertSame( array( 'false', 'false' ), array_column( $width['options'], 'pressed' ), 'none asked yet' );
 		self::assertSame(
 			array(
 				'shown' => false,
@@ -167,6 +169,18 @@ final class AloneBoardTest extends TestCase {
 		self::assertArrayNotHasKey( 'cbuild[_board]', self::tail( $this->at( array_map( 'strval', Shop::STREET ) + array( 'step' => 'review' ) ) ), 'the review has no step\'s form' );
 	}
 
+	// The 1.15.0 audit's X-3 (D-4256): a product with no deck on the kit's shelf, removed since or a crafted link, left
+	// the question with no width and search hidden, and a width chosen was cleared: no way on. It is no product.
+	public function test_a_product_with_no_deck_on_the_kits_shelf_is_as_none(): void {
+		$view = $this->at();
+		self::assertSame( array( '8in', '8.25in', '8.5in', 'all' ), array_column( $view['step']['shelf']['width']['options'], 'value' ), 'the kit\'s widths' );
+		self::assertArrayNotHasKey( 'cbuild[_board]', self::tail( $view ), 'the form leaves it behind' );
+		self::assertStringNotContainsString( '_board', $view['url'] );
+		$view = $this->at( array( '_width' => '8.5in' ) );
+		self::assertFalse( $view['step']['shelf']['width']['asking'], 'the width chosen kept, its decks listed' );
+		self::assertStringContainsString( 'cbuild%5B_width%5D=8.5in', $view['url'] );
+	}
+
 	public function test_a_builder_with_no_shelf_asks_as_before(): void {
 		$this->board();
 		$settings = new InMemoryShopSettings();
@@ -220,6 +234,23 @@ final class AloneBoardTest extends TestCase {
 		self::assertSame( 0, AloneBoard::of( new BuildLink( board: 900 ) ), 'out of the mode, none' );
 		self::assertSame( 0, AloneBoard::of( (object) array( 'alone' => true ) ), 'the previous release\'s link has none' );
 		self::assertSame( 900, BuildLink::read( array( '_board' => '900' ) )->board );
+	}
+
+	// The 1.15.0 audit's P-1 (D-4260): the mode wrote each width's button again after the kit's question had, its words
+	// and its rule, and read a deck in stock at a width twice; and P-2 (D-4259): it read a shelf's cards, in stock then
+	// sold out, as `NamedParts::looks()` and `NewWidth` did too.
+	public function test_a_widths_button_and_a_shelfs_cards_each_have_one_home(): void {
+		$alone = SourceCode::code( 'src/Front/AloneBoard.php' );
+		foreach ( array( 'None in stock', 'none in stock', "'disabled'", "'said'" ) as $own ) {
+			self::assertStringNotContainsString( $own, $alone, 'WidthButton words it' );
+		}
+		foreach ( array( 'None in stock', 'none in stock', '0 === $stock' ) as $own ) {
+			self::assertStringNotContainsString( $own, SourceCode::code( 'src/Front/BuilderView/WidthQuestion.php' ), 'WidthButton words it' );
+		}
+		self::assertSame( 1, substr_count( $alone, '->inStock' ), 'a deck in stock at a width, read once' );
+		foreach ( array( 'src/Front/AloneBoard.php', 'src/Front/NewWidth.php' ) as $file ) {
+			self::assertStringNotContainsString( '->listing->soldOut', SourceCode::code( $file ), $file . ' reads NamedParts::looks()' );
+		}
 	}
 
 	/**

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * What `ChartAhead` and `Rest\ChartAnswer` decide, from plain values (#434, D-4231, D-2141): the state route's address
+ * What `ChartAhead` and `Rest\ChartCache` decide, from plain values (#434, D-4231, D-2141): the state route's address
  * for the chart's link, written as the store writes it, and whether a build's fields leave its answer nothing of the
  * shopper's that its address does not hold, so the shopper's browser may keep it.
  *
@@ -41,7 +41,7 @@ final class ChartRoute {
 	 */
 	public static function kept( int $status, mixed $build ): bool {
 		$build = Cast::map( $build );
-		return 200 === $status && WidthHelp::OPEN === ( $build[ WidthHelp::KEY ] ?? null ) && array() === array_diff( array_keys( $build ), self::FIELDS );
+		return 200 === $status && WidthHelp::OPEN === ( $build[ WidthHelp::KEY ] ?? null ) && self::only( array_keys( $build ) );
 	}
 
 	/**
@@ -65,8 +65,19 @@ final class ChartRoute {
 	 * @param string $url The link's address.
 	 */
 	public static function keeps( string $url ): bool {
-		$fields = array_map( static fn( array $pair ): string => $pair[0], self::build( $url ) );
-		return array() === array_diff( $fields, array_map( array( LinkKeys::class, 'field' ), self::FIELDS ) );
+		// Each field's key, `step` of `cbuild[step]`: what is past the build's parameter and its bracket, less the last.
+		$from = strlen( LinkKeys::field( '' ) ) - 1;
+		return self::only( array_map( static fn( array $pair ): string => substr( $pair[0], $from, -1 ), self::build( $url ) ) );
+	}
+
+	/**
+	 * Whether a build's keys are among `FIELDS` alone: the one rule `kept()` and `keeps()` read (the 1.15.0 audit's P-7,
+	 * D-4259).
+	 *
+	 * @param array<int|string> $keys The build's keys.
+	 */
+	private static function only( array $keys ): bool {
+		return array() === array_diff( $keys, self::FIELDS );
 	}
 
 	/**
