@@ -87,12 +87,28 @@ final class StartLinkTest extends TestCase {
 		[ $kits, $chosen ] = self::chosen( SlotKey::DECK, true );
 		$slots             = $chosen['read']->slots;
 		$placed            = StartLink::placed( $chosen, $kits, array( 103, 101 ), self::BASE );
-		self::assertSame( AloneMode::onto( StartLink::of( SlotKey::DECK, 102, SlotKey::DECK, self::BASE, $slots ) ), $placed['url'] );
+		self::assertSame( AloneMode::onto( ( new BuildLink() )->at( SlotKey::DECK )->address( self::BASE, $slots ) ), $placed['url'], 'with no width chosen, no deck picked (#430)' );
 		self::assertSame( array( 103 => AloneMode::onto( StartLink::of( SlotKey::DECK, 103, SlotKey::DECK, self::BASE, $slots ) ) ), $placed['starts'], 'each variation the slot offers, marked too' );
 		self::assertStringContainsString( AloneMode::KEY, $placed['url'] );
 		[ $kits, $chosen ] = self::chosen( SlotKey::DECK );
 		$placed            = StartLink::placed( $chosen, $kits, array( 103 ), self::BASE );
 		self::assertStringNotContainsString( AloneMode::KEY, $placed['url'] . ' ' . implode( ' ', $placed['starts'] ), 'not asked: none marked' );
+	}
+
+	// #430 (D-4235): in deck-alone mode on a variable deck's page, the button's own link, kept while no width is chosen,
+	// picked the first variation, so the builder opened on a width the shopper never chose. It picks none, on the step
+	// named, or on the builder's first where none is; a simple deck's, and a page not in the mode, keep the pick.
+	public function test_deck_alone_mode_on_a_variable_decks_page_picks_no_deck_until_a_width_is_chosen(): void {
+		[ $kits, $chosen ] = self::chosen( SlotKey::DECK, true );
+		$slots             = $chosen['read']->slots;
+		$own               = StartLink::placed( $chosen, $kits, array( 103 ), self::BASE )['url'];
+		self::assertSame( AloneMode::onto( ( new BuildLink() )->at( SlotKey::DECK )->address( self::BASE, $slots ) ), $own );
+		self::assertStringNotContainsString( 'deck%5D=', $own );
+		self::assertSame( AloneMode::onto( StartLink::of( SlotKey::DECK, 102, SlotKey::DECK, self::BASE, $slots ) ), StartLink::placed( $chosen, $kits, null, self::BASE )['url'], 'a simple deck keeps its pick' );
+		[ $kits, $chosen ] = self::chosen( '', true );
+		self::assertSame( AloneMode::onto( ( new BuildLink() )->address( self::BASE, $slots ) ), StartLink::placed( $chosen, $kits, array( 103 ), self::BASE )['url'], 'no step named: the builder\'s first' );
+		[ $kits, $chosen ] = self::chosen( SlotKey::DECK );
+		self::assertSame( StartLink::of( SlotKey::DECK, 102, SlotKey::DECK, self::BASE, $slots ), StartLink::placed( $chosen, $kits, array( 103 ), self::BASE )['url'], 'not in the mode: the pick kept, beside Add to cart' );
 	}
 
 	public function test_the_hook_builds_no_address_and_no_link_is_written_twice(): void {

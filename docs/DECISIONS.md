@@ -647,6 +647,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4231 · The sizing chart is asked for ahead by the page and kept by the shopper's browser · 2026-12-29](decisions/D-4231.md)
 - [D-4232 · The sizing chart's answer is scrolled into view inside the chart · 2026-12-29](decisions/D-4232.md)
 - [D-4233 · The builder's script held to 15,620 B, for the sizing chart's history entry and its answer in view · 2026-12-29](decisions/D-4233.md)
+- [D-4234 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](decisions/D-4234.md)
+- [D-4235 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](decisions/D-4235.md)
 - [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](decisions/D-4237.md)
 
 ### Accessibility
@@ -2786,4 +2788,3 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4169
 - D-4203 to D-4209
-- D-4230 to D-4236

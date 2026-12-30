@@ -42,7 +42,12 @@ test.describe( 'Artwork required (#373)', () => {
 		const start = page.locator( '.cbuild-start__link' );
 		await expect( start ).toHaveText( /\S/ );
 		expect(
-			await page.locator( '.single_add_to_cart_button' ).count(),
+			// The hidden, inert model the button is drawn from is none (#424).
+			await page
+				.locator(
+					'.single_add_to_cart_button:not(.cbuild-start__model *)'
+				)
+				.count(),
 			'no Add to cart'
 		).toBe( 0 );
 		expect(

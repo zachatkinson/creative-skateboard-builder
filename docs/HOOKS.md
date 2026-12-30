@@ -1688,6 +1688,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
   On a deck that takes the shopper's own graphic, in a kit that offers one, the button starts as `Add artwork to this board`, on that kit (the first by menu order that offers one), with `step` the deck's slot.
 - From 1.13.0 (`@since 1.13.0`, #374, D-3812) it may take `alone`: `true` opens the builder in deck-alone mode (`cbuild[_alone]=1`, each variation's link too), the deck step alone, then the deck on its own or a complete built with it.
   Anything but `true` is off. The button on a deck that takes the shopper's own graphic starts with `alone` true.
+  From 1.15.0 (#430, D-4235), with `alone` on a variable product's page, the button's own link, which the page keeps while no variation is chosen, picks no part, so the builder asks for the width on that step; each variation's link keeps its pick.
 - The filter answers last: from 1.2.0 it may still name a kit whose `start_button` is off.
 - Return an array to choose the kit or the part, word the button or move it to another action; return false to leave it out.
 - A kit a visitor may not see shows no button, and the builder checks the part as it checks any link.
