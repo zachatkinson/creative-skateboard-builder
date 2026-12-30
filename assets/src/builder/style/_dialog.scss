@@ -1,0 +1,19 @@
+/**
+ * The look the builder's dialogs share, the sizing chart's and the QR code's, as a mixin, which emits nothing until a
+ * dialog's rule includes it (the 1.15.0 audit's F-6, D-4267). Not in _tokens.scss: the QR dialog's own stylesheet
+ * would take the tokens' rules with it, and set them again on `.cbuild` over a theme's as its chunk loads.
+ *
+ * @see ../style.scss
+ */
+
+// A dialog on the builder's ground, inside its line and corners, with the page dimmed behind it while it is modal.
+@mixin cbuild-dialog-look {
+	border: 1px solid var(--cbuild-line);
+	border-radius: var(--cbuild-radius);
+	background: var(--cbuild-ground);
+	color: inherit;
+
+	&::backdrop {
+		background: rgb(0 0 0 / 50%);
+	}
+}

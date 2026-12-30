@@ -4,6 +4,7 @@
  * @see ../style.scss
  */
 
+@use "dialog" as *;
 @use "tokens" as *;
 
 /* The sizing chart "I don't know" opens (#420, D-4124): a modal dialog with the script, at a phone's width less a margin
@@ -16,19 +17,12 @@
 	inset-inline-end: calc(100% - 100vw);
 	max-inline-size: min(36rem, 90vw);
 	padding: min(var(--cbuild-gap), 3vw);
-	border: 1px solid var(--cbuild-line);
-	border-radius: var(--cbuild-radius);
-	background: var(--cbuild-ground);
-	color: inherit;
 	font-size: var(--cbuild-small);
+	@include cbuild-dialog-look;
 }
 
 :where(.cbuild-width__guide:not(:modal)) {
 	position: static;
-}
-
-:where(.cbuild-width__guide)::backdrop {
-	background: rgb(0 0 0 / 50%);
 }
 
 /* At a class's weight, as a theme's heading margins come at an element's. */

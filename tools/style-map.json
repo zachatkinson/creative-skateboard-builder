@@ -2,6 +2,7 @@
 	"about": "Which block classes each piece partial of the builder's styles owns, read by tools/stylelint-block-scope.js (the gate) and tools/style-map.mjs (the browser specs a partial's change picks, D-3746). A partial in neither list fails tools/style-map.mjs --check.",
 	"shared": [
 		"tokens",
+		"dialog",
 		"base",
 		"frame",
 		"buttons",

@@ -31,6 +31,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](D-4264.md)
 - [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](D-4265.md)
 - [D-4266 · What uncovered() and axe hold of a control under the stacked bar, said as it is · 2026-12-30](D-4266.md)
+- [D-4267 · What the 1.15.0 audit found written twice, each given one home · 2026-12-30](D-4267.md)
 
 ## 1.14.0
 

@@ -196,6 +196,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4218 · The takeover notice's rule with its words, and a refused save's way back in a class of its own · 2026-12-29](decisions/D-4218.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
+- [D-4267 · What the 1.15.0 audit found written twice, each given one home · 2026-12-30](decisions/D-4267.md)
 
 ### Fit rules and pricing in the domain
 
