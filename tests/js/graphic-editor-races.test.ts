@@ -356,6 +356,36 @@ describe( 'a move, a turn or a framing', () => {
 		expect( editor( shop ).said ).toBe( 'Stale.' );
 	} );
 
+	// #438: the view may come in after a refusal's status and before its words: they, and the graphic put back, go to
+	// the editor the page shows once they are read.
+	it( 'refused, its words read after a view replaced the editor, is said and put back on the editor the page shows', async () => {
+		const shop = state();
+		const refusal = answer( 403, {
+			code: 'cbuild_graphic_nonce',
+			message: 'Stale.',
+		} );
+		let words: ( read: unknown ) => void = () => undefined;
+		refusal.json = () =>
+			new Promise( ( done ) => {
+				words = done;
+			} );
+		sent.mockResolvedValueOnce( refusal );
+		const was = editor( shop ).art.at;
+		move( shop, 'up' );
+		await vi.advanceTimersByTimeAsync( PAUSE );
+		const before = editor( shop );
+		shop.view = {
+			...shop.view,
+			graphic: { ...before, said: '', art: { ...before.art } },
+		};
+		words( { code: 'cbuild_graphic_nonce', message: 'Stale.' } );
+		await vi.advanceTimersByTimeAsync( 0 );
+		expect( editor( shop ) ).not.toBe( before );
+		expect( editor( shop ).said ).toBe( 'Stale.' );
+		expect( editor( shop ).art.at ).toBe( was );
+		expect( before.said ).toBe( '' );
+	} );
+
 	// #405: the view an upload asks for may come in between a move and its pause; the move is sent all the same.
 	it( 'drawn before a view replaced the editor, is drawn on the new one and sent', async () => {
 		const shop = state();

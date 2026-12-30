@@ -10,6 +10,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4232 · The sizing chart's answer is scrolled into view inside the chart · 2026-12-29](D-4232.md)
 - [D-4233 · The builder's script held to 15,620 B, for the sizing chart's history entry and its answer in view · 2026-12-29](D-4233.md)
 - [D-4236 · The pick's paint is timed with the pointer already in the page, each interaction read once (#437) · 2026-12-30](D-4236.md)
+- [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](D-4237.md)
 
 ## 1.14.0
 
