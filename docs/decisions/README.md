@@ -30,6 +30,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4263 · An address with a lone % is compared as written · 2026-12-30](D-4263.md)
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](D-4264.md)
 - [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](D-4265.md)
+- [D-4266 · What uncovered() and axe hold of a control under the stacked bar, said as it is · 2026-12-30](D-4266.md)
 
 ## 1.14.0
 

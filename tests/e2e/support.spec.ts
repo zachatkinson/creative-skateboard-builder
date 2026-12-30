@@ -15,6 +15,7 @@ import { answerDrawn, STATE } from './support/state';
 import { fixture, pickDeck, ride } from './support/builder';
 import { fetchHeld } from './support/held';
 import { login } from './support/login';
+import { uncovered } from './support/covers';
 
 /**
  * The suites' own support, tested where a test leans on it to be right.
@@ -26,6 +27,7 @@ import { login } from './support/login';
  * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
  * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing, and a GET
  *   whose connection the site dropped is asked again (D-575's rule, as `cli.ts` keeps it).
+ * - `uncovered` (support/covers.ts, D-4266): a control the stacked bar's edge cuts is brought clear of it.
  * - The scripts' build (D-3769): CBUILD_E2E_SCRIPT_DEBUG says what the run's site serves, `on` (wp-env's SCRIPT_DEBUG,
  *   the default), `off`, or `admin`, the development scripts for the administrator alone, by login()'s cookie.
  */
@@ -500,5 +502,43 @@ test.describe( 'The scripts the site serves (D-3769)', () => {
 		expect( module ).toMatch(
 			'on' === asked ? /\/index\.js/ : /\/index\.min\.js/
 		);
+	} );
+} );
+
+test.describe( 'Bringing controls clear of the stacked bar (D-4266)', () => {
+	/**
+	 * A page of the builder's stacked layout: a sticky bar at the foot, a long panel, and a control in it.
+	 *
+	 * @param page The page.
+	 */
+	const stacked = ( page: Page ) =>
+		page.setContent(
+			`<style>html { scroll-padding-block-end: 80px; }</style>
+			<div class="cbuild">
+				<div style="height: 150vh"></div>
+				<button type="button" style="height: 40px">Next</button>
+				<div style="height: 150vh"></div>
+				<div class="cbuild-bar" style="position: sticky; bottom: 0; height: 80px; background: #fff; z-index: 1"></div>
+			</div>`
+		);
+
+	test( 'scrolls a control the bar’s edge cuts clear of it', async ( {
+		page,
+	} ) => {
+		await stacked( page );
+		const button = page.getByRole( 'button', { name: 'Next' } );
+		await page.evaluate( () => {
+			const box = document
+				.querySelector( 'button' )!
+				.getBoundingClientRect();
+			// Its foot 70 px above the window's, across the 80 px bar's edge.
+			window.scrollBy( 0, box.bottom - window.innerHeight + 70 );
+		} );
+		await uncovered( page );
+		const [ control, bar ] = await Promise.all( [
+			button.boundingBox(),
+			page.locator( '.cbuild-bar' ).boundingBox(),
+		] );
+		expect( control!.y + control!.height ).toBeLessThanOrEqual( bar!.y );
 	} );
 } );

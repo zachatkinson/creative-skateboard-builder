@@ -207,7 +207,8 @@ test.describe( 'The builder with JavaScript', () => {
 		// control can be cut by one's edge, and axe counts a target it covers in part as too small: "Not sure of your
 		// width?" on a tablet (D-288, and at the blank start since D-519's shorter header, D-527). Before each state, a
 		// control cut by either edge is brought into view as a shopper scrolls to it, clear of both by the page's scroll
-		// padding, until none is. One that stays cut, as one the bar covers wherever the page stands would, still fails.
+		// padding, until none is. One the bar covers whole fails neither uncovered() nor axe, which passes it as obscured
+		// (D-4266).
 		const check = async ( state: string ) => {
 			await uncovered( page );
 			await axe( page, `${ info.project.name }: ${ state }`, region );

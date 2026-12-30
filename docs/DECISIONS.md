@@ -1740,6 +1740,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4236 · The pick's paint is timed with the pointer already in the page, each interaction read once (#437) · 2026-12-30](decisions/D-4236.md)
 - [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](decisions/D-4255.md)
 - [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](decisions/D-4265.md)
+- [D-4266 · What uncovered() and axe hold of a control under the stacked bar, said as it is · 2026-12-30](decisions/D-4266.md)
 
 ### Releases and the repository
 
