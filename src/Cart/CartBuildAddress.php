@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The address a cart's link opens a build at: its picks and assembly at a step, taking that build's place in the cart
  * as the add there is made (D-157, D-1217). Edit build opens the review and Choose risers the risers step; each wrote
- * the link itself (the 1.14.0 whole read's SRV-5). A class of its own, as `KitLineEntries` is an earlier release's
+ * the link itself (the 1.14.0 whole read's SRV-5). A class of its own, as `KitLineEntries` was an earlier release's
  * (D-1351).
  *
  * @since 1.14.0

@@ -9,7 +9,7 @@ msgstr ""
 "PO-Revision-Date: 2026-12-29T16:55:18+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"Project-Id-Version: Creative Skateboard Builder 1.14.0\n"
+"Project-Id-Version: Creative Skateboard Builder 1.15.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 
@@ -53,6 +53,14 @@ msgstr "Le configurateur de planches à roulettes : ce qui en écarte une pièc
 #: src/Admin/Overview/SetupRows.php:45
 msgid "Run the Catalogue check"
 msgstr "Lancer la vérification du catalogue"
+
+#: src/Admin/Overview/SetupRows.php:52
+msgid "Run the Catalogue check again"
+msgstr "Relancer la vérification du catalogue"
+
+#: src/Admin/Overview/SetupRows.php:53
+msgid "The shop has changed since its last run."
+msgstr "La boutique a changé depuis son dernier passage."
 
 #: src/Abilities/CatalogueCheckAbility.php:70
 msgid "Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing."
@@ -2265,7 +2273,7 @@ msgstr[1] "%1$s étapes sur %2$s faites"
 
 #: src/Admin/Overview/SetupTask.php:66
 msgid "Set up the skateboard builder"
-msgstr "Configurer le configurateur de planches"
+msgstr "Mettre en place le configurateur de planches"
 
 #: src/Admin/Overview/SetupTask.php:75
 msgid "Make a kit, give each slot its parts and put the builder on a page. The builder's Overview ticks off each step as the shop does it."
@@ -8803,7 +8811,7 @@ msgstr "Ajouter un ensemble"
 
 #: templates/admin/overview.php:47
 msgid "Set up the builder"
-msgstr "Configurer le configurateur"
+msgstr "Mettre en place le configurateur"
 
 #: templates/admin/overview.php:56
 msgid "Not done yet"

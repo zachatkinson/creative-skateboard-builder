@@ -13,7 +13,6 @@ use CreativeBranding\SkateboardBuilder\Cli\CheckCommand;
 use CreativeBranding\SkateboardBuilder\Cli\ReindexCommand;
 use CreativeBranding\SkateboardBuilder\Cli\SpecsCommand;
 use CreativeBranding\SkateboardBuilder\Hooks\CliCommands;
-use CreativeBranding\SkateboardBuilder\Hooks\CliHooks;
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\ImportStore;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
@@ -140,17 +139,11 @@ final class CliTest extends IntegrationTestCase {
 				self::assertSame( array( 'cbuild specs', 'cbuild check', 'cbuild reindex' ), array_keys( WP_CLI::$commands ), implode( ' ', $call ) );
 			}
 			self::assertInstanceOf( SpecsCommand::class, WP_CLI::$commands['cbuild specs'] );
+			self::assertInstanceOf( CheckCommand::class, WP_CLI::$commands['cbuild check'] );
+			self::assertInstanceOf( ReindexCommand::class, WP_CLI::$commands['cbuild reindex'] );
 		} finally {
 			WP_CLI::reset();
 		}
-	}
-
-	public function test_wp_cli_is_given_the_three_commands(): void {
-		$this->service( CliHooks::class )->register();
-		self::assertSame( array( 'cbuild specs', 'cbuild check', 'cbuild reindex' ), array_keys( WP_CLI::$commands ) );
-		self::assertInstanceOf( SpecsCommand::class, WP_CLI::$commands['cbuild specs'] );
-		self::assertInstanceOf( CheckCommand::class, WP_CLI::$commands['cbuild check'] );
-		self::assertInstanceOf( ReindexCommand::class, WP_CLI::$commands['cbuild reindex'] );
 	}
 
 	public function test_export_prints_the_sheet_or_writes_it_to_a_csv_file_on_the_disk(): void {

@@ -33,7 +33,7 @@ interface Reindex {
 	 * its part's copies as a save's does. A job already waiting is not queued twice (D-214).
 	 *
 	 * @since 0.8.0
-	 * @api 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`,
+	 * @api 1.14.0's container lists it (`tests/Fixtures/previous-release/services.json`,
 	 *      PreviousContainerTest, D-1271); 1.6.0's `RenditionsMigration` called it on the next release's index.
 	 *
 	 * @return int How many parts' jobs were asked for.

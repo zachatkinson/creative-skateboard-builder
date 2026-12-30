@@ -31,7 +31,6 @@ final class CartCopiesTest extends TestCase {
 		$code = SourceCode::code( 'src/Cart/KitLineData.php' );
 		self::assertSame( 1, substr_count( $code, 'LineRoles::build(' ) );
 		self::assertSame( 1, substr_count( $code, '->kit(' ) );
-		self::assertStringNotContainsString( 'KitLineEntries::of(', $code );
 	}
 
 	// SRV-64: the classic cart and the Store API each built what the carts show of a line.

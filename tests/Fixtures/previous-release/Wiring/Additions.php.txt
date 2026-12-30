@@ -18,6 +18,7 @@ use CreativeBranding\SkateboardBuilder\Container;
 use CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Health;
 use CreativeBranding\SkateboardBuilder\Hooks;
+use CreativeBranding\SkateboardBuilder\Install\Migrations\ToApproveMigration;
 use CreativeBranding\SkateboardBuilder\Order;
 use CreativeBranding\SkateboardBuilder\Port;
 use CreativeBranding\SkateboardBuilder\Privacy;
@@ -58,7 +59,7 @@ final class Additions {
 			self::saved(),
 			self::health(),
 			self::graphics(),
-			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
+			self::adds( Abilities\BuildAbility::class, static fn( Abilities\BuildAbility $ability, Container $c ): object => $ability->withLimit( $c->lazy( Service\UserRateLimit::class ) )->withLogger( $c->lazy( Port\Logger::class ) ), Abilities\CheckBuildAbility::class, Abilities\PriceBuildAbility::class ),
 		);
 	}
 
@@ -97,7 +98,7 @@ final class Additions {
 			self::adds( Front\BuilderPage::class, static fn( Front\BuilderPage $page, Container $c ): object => $page->withSaved( $c->get( Service\SavedBuilds::class ) )->withDecks( $c->get( Port\GraphicDecks::class ) ) ),
 			// 1.5.0: the wheels' faces, from their photos (M15).
 			self::adds( Front\SceneView::class, static fn( Front\SceneView $view, Container $c ): object => $view->withFaces( $c->get( Port\WheelFaces::class ) )->withColours( $c->get( Port\PartColours::class ) )->withPacks( $c->get( Port\WheelPackFaces::class ) )->withBushings( $c->get( Port\BushingColours::class ) ) ),
-			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) )->withProof( $c->get( Front\BuilderView\ProofView::class ) )->withCarts( $c->get( Port\CartArts::class ) ) ),
+			self::adds( Front\Builder::class, static fn( Front\Builder $builder, Container $c ): object => $builder->withSaved( $c->get( Front\RememberedWidth::class ), $c->get( Service\SavedBuilds::class ) )->withShelf( $c->get( Service\StepShelf::class ) )->withGuide( $c->get( Front\GuidedStart::class ) )->withScene( $c->get( Front\SceneView::class ) )->withGraphic( $c->get( Front\BuilderView\GraphicView::class ) )->withProof( $c->get( Front\BuilderView\ProofView::class ) )->withCarts( $c->get( Port\CartArts::class ) )->withAlone( Cart\AloneInCart::of( ... ) ) ),
 			// 1.2.0: the Builder page each kit's Build tab chose (#113, D-348).
 			self::adds( Front\PageHooks::class, static fn( Front\PageHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
 			self::adds( Front\StartButton::class, static fn( Front\StartButton $button, Container $c ): object => $button->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
@@ -109,14 +110,18 @@ final class Additions {
 	}
 
 	/**
-	 * What later releases add to the services of the cart and the order.
+	 * What later releases add to the services of the cart and the order, and to the install step that marks the orders
+	 * waiting for staff, as it writes through the orders' port (D-4070).
 	 *
 	 * @return array<class-string, callable(object, Container): object>
 	 */
 	private static function cart(): array {
 		return array_merge(
-			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) ) ),
+			// 1.14.0: a kit's line says the engine's warnings (#410, D-4095).
+			self::adds( Cart\ShowHooks::class, static fn( Cart\ShowHooks $hooks, Container $c ): object => $hooks->withAddress( $c->get( Front\BuilderAddress::class ) )->withBuilds( $c->lazy( Service\CartWarnings::class ) ) ),
 			self::adds( Cart\GraphicCartHooks::class, static fn( Cart\GraphicCartHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) ) ),
+			// 1.14.0: a refused line says when its graphic is deleted, and once it is gone, why (#409, D-4096).
+			self::adds( Order\GraphicReviewView::class, static fn( Order\GraphicReviewView $view, Container $c ): object => $view->withRetention( $c->lazy( Port\GraphicTerms::class ) ) ),
 			// 1.11.0: Mark as paid back on a refusal the shop pays back by hand (#330, #331, D-3252).
 			self::adds( Order\GraphicReviewActions::class, static fn( Order\GraphicReviewActions $actions, Container $c ): object => $actions->withPayBack( $c->lazy( Service\GraphicPayBack::class ) ) ),
 			// 1.11.0: a refusal puts the blank deck back in stock (#345, D-3251). 1.13.0: a deck refused on an order not
@@ -124,7 +129,12 @@ final class Additions {
 			self::adds( Service\GraphicApproval::class, static fn( Service\GraphicApproval $approval, Container $c ): object => $approval->withStock( $c->get( Port\LineStock::class ) )->withTakeOff( $c->get( Port\LineTakeOff::class ) ) ),
 			// 1.11.0: the deck's order line keeps the days its graphic adds (#344, D-3250), and a refund that settles a
 			// refused deck owed by hand marks it paid back (#330, D-3252).
-			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) )->withPayBack( $c->lazy( Service\GraphicPayBack::class ) ) ),
+			// 1.14.0: an order placed with a graphic is marked as waiting for staff (#391, D-4070).
+			self::adds( Order\GraphicOrderHooks::class, static fn( Order\GraphicOrderHooks $hooks, Container $c ): object => $hooks->withLead( $c->lazy( Service\GraphicLead::class ) )->withPayBack( $c->lazy( Service\GraphicPayBack::class ) )->withApprove( $c->lazy( Port\ApprovalMarks::class ) ) ),
+			// 1.14.0: a decision writes the order's flag through the port, not a writer the reviews built (A-10, D-4070).
+			self::adds( Adapter\WooGraphicReviews::class, static fn( Adapter\WooGraphicReviews $reviews, Container $c ): object => $reviews->withApprove( $c->lazy( Port\ApprovalMarks::class ) ) ),
+			// 1.14.0: the step that marks the orders placed before it, built from MigrationRegistry::CLASSES (#391, D-4070).
+			self::adds( ToApproveMigration::class, static fn( ToApproveMigration $step, Container $c ): object => $step->withApprove( $c->get( Port\ApprovalMarks::class ) ) ),
 		);
 	}
 
@@ -136,7 +146,7 @@ final class Additions {
 	private static function admin(): array {
 		return array_merge(
 			self::adds( Admin\PartSpecsPanel::class, static fn( Admin\PartSpecsPanel $panel, Container $c ): object => $panel->withImages( $c->get( Port\LayerImages::class ) )->withPacks( $c->get( Port\WheelPacks::class ) ) ),
-			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) )->withCount( $c->get( Service\GraphicCount::class ) )->withUsed( $c->get( Port\GraphicsUsed::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) ) ),
+			self::adds( Admin\SettingsPage::class, static fn( Admin\SettingsPage $page, Container $c ): object => $page->withGraphics( $c->get( Port\GraphicTerms::class ) )->withSwitches( $c->get( Port\ShopDefaults::class ) )->withCount( $c->get( Service\GraphicCount::class ) )->withUsed( $c->get( Port\GraphicsUsed::class ) )->withPrinting( $c->get( Port\PrintTerms::class ) )->withStanding( $c->get( Port\ShopStanding::class ) ) ),
 			// 1.10.0: beside Your own graphic, where no image editor of the site saves a type (#294, D-2731).
 			self::adds( Admin\BuildTab::class, static fn( Admin\BuildTab $tab, Container $c ): object => $tab->withPlace( $c->get( Front\BuilderPlace::class ) )->withEditors( $c->get( Service\UnsavedTypes::class ) ) ),
 			// 1.5.0: how many parts name each chart, said before one is deleted (D-654, D-710).
@@ -182,6 +192,8 @@ final class Additions {
 			self::adds( Service\BilledGraphics::class, static fn( Service\BilledGraphics $billed, Container $c ): object => $billed->withLogger( $c->get( Port\Logger::class ) ) ),
 			self::adds( Privacy\GraphicPrivacyHooks::class, static fn( Privacy\GraphicPrivacyHooks $hooks, Container $c ): object => $hooks->withBilled( $c->lazy( Service\BilledGraphics::class ) ) ),
 			self::adds( Hooks\GraphicHooks::class, static fn( Hooks\GraphicHooks $hooks, Container $c ): object => $hooks->withSignIn( $c->lazy( Service\SignInGraphics::class ) ) ),
+			// 1.14.0: a graphic the site would not move keeps the session's token, and is logged (ROT-S-7).
+			self::adds( Service\SignInGraphics::class, static fn( Service\SignInGraphics $sign_in, Container $c ): object => $sign_in->withLeft( $c->get( Port\GraphicsLeft::class ), $c->get( Port\Logger::class ) ) ),
 			// 1.10.0: a build with the shopper's own graphic shows the graphic, never the stock deck, on the order's page, in
 			// its emails, in the Build box and on the assembly ticket (#288, D-2815, D-2816), and the order's deck line and its
 			// emails' notes say the graphic, its returns notice and the days it adds (D-2817).

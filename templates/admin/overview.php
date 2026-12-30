@@ -54,6 +54,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<span class="cbuild-overview__mark" aria-hidden="true"><?php echo $cbuild_step['done'] ? '&#10003;' : '&#9675;'; ?></span>
 								<?php echo esc_html( $cbuild_step['label'] ); ?>
 								<span class="screen-reader-text"><?php echo $cbuild_step['done'] ? esc_html__( 'Done', 'creative-skateboard-builder' ) : esc_html__( 'Not done yet', 'creative-skateboard-builder' ); ?></span>
+								<?php if ( '' !== $cbuild_step['note'] ) : ?>
+									<span class="cbuild-overview__why"><?php echo esc_html( $cbuild_step['note'] ); ?></span>
+								<?php endif; ?>
 							</span>
 							<?php if ( ! $cbuild_step['done'] ) : ?>
 								<a href="<?php echo esc_url( $cbuild_step['link'] ); ?>"><?php echo esc_html( $cbuild_step['action'] ); ?></a>
