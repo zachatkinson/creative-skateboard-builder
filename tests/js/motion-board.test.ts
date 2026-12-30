@@ -77,6 +77,12 @@ describe( 'outline', () => {
 	it( 'outlines each part new to the board or swapped for 600 ms, on its layer’s ::after, by transform and opacity alone', () => {
 		const played: Played[] = [];
 		const { board, layers } = drawnBoard( 4, played );
+		// The builder's easing, as _tokens.scss sets it on the builder (the 1.15.0 audit's F-1).
+		board.style.setProperty(
+			'--cbuild-ease',
+			'cubic-bezier(0.2, 0, 0, 1)'
+		);
+		document.body.append( board );
 		outline(
 			board,
 			[

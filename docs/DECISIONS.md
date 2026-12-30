@@ -661,6 +661,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](decisions/D-4252.md)
 - [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](decisions/D-4253.md)
 - [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](decisions/D-4254.md)
+- [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
+- [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
 
 ### Accessibility
 
@@ -2806,3 +2808,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4243
 - D-4245
 - D-4248
+- D-4256 to D-4262

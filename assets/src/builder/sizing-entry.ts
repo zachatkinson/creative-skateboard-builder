@@ -36,6 +36,20 @@ export function shown(): boolean {
 }
 
 /**
+ * An address with its escapes read, to compare: one with a lone % that escapes nothing, which decodeURI throws on
+ * (`?utm=50%off`), as written (the 1.15.0 audit's A-1).
+ *
+ * @param url The address.
+ */
+function plain( url: string ): string {
+	try {
+		return decodeURI( url );
+	} catch {
+		return url;
+	}
+}
+
+/**
  * Give the view shown its entry: its own address, or the chart's, the step's with it open, while the chart is open. A
  * new one where the move makes one and the address is not the one shown, or the one shown, kept as it is, otherwise.
  *
@@ -43,13 +57,12 @@ export function shown(): boolean {
  * @param push Whether the move makes an entry.
  */
 export function enter( url: string, push: boolean ): void {
-	const { history, location } = window;
 	const open = shown();
 	// Each address is the server's, whole; one the shopper loaded may write a bracket of a field's name escaped, which
 	// is the same address.
 	// Stryker disable next-line OptionalChaining: equivalent, as an open chart is the shelf's width's.
 	const at = ( open && state.view.step.shelf?.width?.guide.ask.url ) || url;
-	if ( push && decodeURI( at ) !== decodeURI( location.href ) ) {
+	if ( push && plain( at ) !== plain( location.href ) ) {
 		history.pushState( open ? { ...held, [ CHART ]: true } : null, '', at );
 	} else {
 		history.replaceState( history.state, '', at );
