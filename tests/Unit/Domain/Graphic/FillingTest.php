@@ -11,9 +11,11 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Domain\Graphic;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Covering;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\DeckSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Filling;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Framing;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\TurnedReach;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Decks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -83,8 +85,11 @@ final class FillingTest extends TestCase {
 
 	/**
 	 * Fill to edges from anywhere covers, and leaves a filled graphic where it is (#423): a seeded walk (Mt19937, seed
-	 * 23) over art 1 to 9,000 px a side, every turn and any middle, on the usual deck. In the group `invariant` (D-059);
-	 * the cases above are the ones the domain's path coverage and Infection read.
+	 * 23) over art 1 to 9,000 px a side, every turn and any middle, on the usual deck. A graphic it moves lands on the
+	 * edge of where it may be, so 5 µm further the way it came it no longer covers, and one that already covers, its
+	 * middle anywhere in its range, is kept as it is: a fill that always centred passes neither (the 1.15.0 audit's
+	 * T-5, D-4268). In the group `invariant` (D-059); the cases above are the ones the domain's path coverage and
+	 * Infection read.
 	 */
 	#[Group( 'invariant' )]
 	public function test_fill_from_anywhere_covers_and_is_kept_again_as_it_is(): void {
@@ -94,10 +99,48 @@ final class FillingTest extends TestCase {
 			$art    = new ArtSize( $random->getInt( 1, 9000 ), $random->getInt( 1, 9000 ) );
 			$turn   = $random->getInt( 0, 359 );
 			$width  = Framing::fill( $deck, $art, $turn )->width;
-			$filled = Filling::from( $deck, $art, new Placement( $random->getInt( -2000000, 2000000 ), $random->getInt( -2000000, 2000000 ), $width, $turn ) );
+			$was    = new Placement( $random->getInt( -2000000, 2000000 ), $random->getInt( -2000000, 2000000 ), $width, $turn );
+			$filled = Filling::from( $deck, $art, $was );
 			$said   = "seed 23, walk {$walk}: {$art->width} by {$art->height}, turned {$turn}, at {$filled->written()}";
 			self::assertSame( array(), Covering::bare( $deck, $art, $filled ), $said . ': covers' );
 			self::assertEquals( $filled, Filling::from( $deck, $art, $filled ), $said . ': kept again' );
+			if ( $filled->written() !== $was->written() ) {
+				self::assertNotSame( array(), Covering::bare( $deck, $art, self::past( $filled, $was ) ), $said . ': on its edge' );
+			}
+			$covers = self::within( $deck, $art, $width, $turn, $random );
+			self::assertSame( $covers, Filling::from( $deck, $art, $covers ), "{$said}: from {$covers->written()}, which covers, kept" );
 		}
+	}
+
+	/**
+	 * A filled graphic moved 5 µm further the way it was brought back from, on whole micrometres.
+	 *
+	 * @param Placement $filled Where Fill to edges put it.
+	 * @param Placement $was    Where it was.
+	 */
+	private static function past( Placement $filled, Placement $was ): Placement {
+		$x    = $was->x - $filled->x;
+		$y    = $was->y - $filled->y;
+		$away = hypot( $x, $y );
+		return new Placement( $filled->x + (int) round( 5 * $x / $away ), $filled->y + (int) round( 5 * $y / $away ), $filled->width, $filled->turn );
+	}
+
+	/**
+	 * A placement at the width that fills that already covers: its middle anywhere along each of its own sides within
+	 * how far that side reaches past the bleed, on whole micrometres.
+	 *
+	 * @param DeckSize   $deck   The deck.
+	 * @param ArtSize    $art    The graphic.
+	 * @param int        $width  The width that fills.
+	 * @param int        $turn   Degrees.
+	 * @param Randomizer $random The walk's.
+	 */
+	private static function within( DeckSize $deck, ArtSize $art, int $width, int $turn, Randomizer $random ): Placement {
+		[ $side, $down ] = TurnedReach::sides( $turn );
+		$wide            = max( 0.0, $width / 2 - TurnedReach::reach( $deck->bleed(), $side ) );
+		$high            = max( 0.0, $art->height( $width ) / 2 - TurnedReach::reach( $deck->bleed(), $down ) );
+		$along           = $wide > 0 ? $random->getFloat( -$wide, $wide ) : 0.0;
+		$below           = $high > 0 ? $random->getFloat( -$high, $high ) : 0.0;
+		return new Placement( (int) round( $along * $side[0] + $below * $down[0] ), (int) round( $along * $side[1] + $below * $down[1] ), $width, $turn );
 	}
 }

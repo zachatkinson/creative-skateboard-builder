@@ -163,4 +163,14 @@ describe( 'the sizing chart’s entry (#425)', () => {
 		expect( window.location.href, 'the move after' ).toBe( OPEN );
 		expect( window.history.length ).toBe( entries + 2 );
 	} );
+
+	// A-1's other side: two addresses that each hold one are compared as written, so a move between them is an entry.
+	it( 'moves between two addresses that each hold a lone %', async () => {
+		window.history.replaceState( null, '', STEP + '&utm=50%off' );
+		const entries = window.history.length;
+		route.reply = () => answer( { ...START, url: OPEN + '&utm=50%off' } );
+		await follow( OPEN + '&utm=50%off' );
+		expect( window.location.href ).toBe( OPEN + '&utm=50%off' );
+		expect( window.history.length ).toBe( entries + 1 );
+	} );
 } );
