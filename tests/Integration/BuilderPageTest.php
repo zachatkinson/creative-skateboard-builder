@@ -56,9 +56,10 @@ final class BuilderPageTest extends IntegrationTestCase {
 		// the shopper's own graphic follows the step (D-2154), after the line that says a graphic waits for a deck that
 		// takes one (D-2267), and the line a saved build opens with where its graphic is gone sits after the errors (D-2268).
 		// From 1.13.0 the editor is in the stage, and the kept line stays after the step (#375, D-3880); the ready builds
-		// are drawn only where they show, and this kit has none (D-4002).
+		// are drawn only where they show, and this kit has none (D-4002). From 1.15.0 the guided start follows the step and
+		// the ready builds, named for what it gives (#428, D-4241).
 		self::assertSame(
-			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild-graphic-gone', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-guide', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic-kept', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
+			array( 'cbuild__status', 'cbuild-progress', 'cbuild__stage', 'cbuild-errors', 'cbuild-graphic-gone', 'cbuild__heading', 'cbuild-step__lead', 'cbuild-swapped', 'cbuild-step', 'cbuild-graphic-kept', 'cbuild-guide', 'cbuild-changes', 'cbuild-review', 'cbuild-bar' ),
 			$regions
 		);
 		// No directive is left outside a region, where nothing would run it.
