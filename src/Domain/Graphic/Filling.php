@@ -9,9 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Domain\Graphic;
 
-use function abs;
 use function max;
-use function min;
 
 /**
  * Fill to edges from where the graphic was (#423, D-4229; spec: The editor (A2)): at a width that covers the bleed, its
@@ -36,16 +34,13 @@ final class Filling {
 		$bleed           = $deck->bleed();
 		[ $side, $down ] = TurnedReach::sides( $was->turn );
 		// Along each side, its middle may be as far from the deck's as half the side reaches past the bleed.
-		$wide  = max( 0, $was->width / 2 - TurnedReach::reach( $bleed, $side ) );
-		$high  = max( 0, $art->height( $was->width ) / 2 - TurnedReach::reach( $bleed, $down ) );
-		$along = $was->x * $side[0] + $was->y * $side[1];
-		$below = $was->x * $down[0] + $was->y * $down[1];
+		$wide = max( 0, $was->width / 2 - TurnedReach::reach( $bleed, $side ) );
+		$high = max( 0, $art->height( $was->width ) / 2 - TurnedReach::reach( $bleed, $down ) );
+		$held = TurnedReach::held( $was->x, $was->y, $side, $down, $wide, $high );
 		// Within the slack it is kept as it is, so a filled graphic filled again stays put, as `Covering::kept()` keeps one.
-		if ( abs( $along ) <= $wide + TurnedReach::SLACK && abs( $below ) <= $high + TurnedReach::SLACK ) {
+		if ( null === $held ) {
 			return $was;
 		}
-		$along = max( -$wide, min( $wide, $along ) );
-		$below = max( -$high, min( $high, $below ) );
-		return new Placement( WrittenOffset::of( $along * $side[0] + $below * $down[0] ), WrittenOffset::of( $along * $side[1] + $below * $down[1] ), $was->width, $was->turn );
+		return new Placement( WrittenOffset::of( $held[0] ), WrittenOffset::of( $held[1] ), $was->width, $was->turn );
 	}
 }
