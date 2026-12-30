@@ -1022,6 +1022,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
 - [D-4179 · The eraser reads the session through the shop's own session handler · 2026-12-28](decisions/D-4179.md)
 - [D-4190 · A sign-in keeps the session's token while a graphic is left with it · 2026-12-28](decisions/D-4190.md)
+- [D-4257 · The suggested privacy text says who a board was for in the past tense · 2026-12-30](decisions/D-4257.md)
 
 ### SEO and sharing
 
