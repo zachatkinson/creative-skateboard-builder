@@ -31,6 +31,8 @@ use CreativeBranding\SkateboardBuilder\Service\ShopRoute;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\Options;
+use CreativeBranding\SkateboardBuilder\Words\Listed;
+use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -188,7 +190,7 @@ final class SiteInfo {
 		return array(
 			'order'                     => array(
 				'label' => SourceOrderWords::label(),
-				'value' => implode( ', ', $order ),
+				'value' => Listed::of( $order ),
 				'debug' => implode( ', ', array_column( $settings->sourceOrder()->origins, 'value' ) ),
 			),
 			'mapping'                   => array(
@@ -197,7 +199,8 @@ final class SiteInfo {
 			),
 			SettingsFields::DISCOUNT    => array(
 				'label' => $words[ SettingsFields::DISCOUNT ]['label'],
-				'value' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
+				'value' => self::percent( Cast::str( $written[ BuildTerms::DISCOUNT ] ) ),
+				'debug' => Cast::str( $written[ BuildTerms::DISCOUNT ] ),
 			),
 			SettingsFields::COUPONS     => array(
 				'label' => $words[ SettingsFields::COUPONS ]['label'],
@@ -206,7 +209,8 @@ final class SiteInfo {
 			),
 			SettingsFields::RATE        => array(
 				'label' => $words[ SettingsFields::RATE ]['label'],
-				'value' => $route->rateLimit,
+				'value' => PlainNumber::of( $route->rateLimit ),
+				'debug' => $route->rateLimit,
 			),
 			// A header's name, never an address.
 			'proxy'                     => array(
@@ -226,6 +230,17 @@ final class SiteInfo {
 				'debug' => $terms->recommendedOrder,
 			),
 		);
+	}
+
+	/**
+	 * The build discount as the shop's language writes a number, with the decimals it was written with: `7.5` is
+	 * "7,5" in French. The label already says it is a percent (the 1.15.0 audit's U-3).
+	 *
+	 * @param string $written The discount as the settings write it, a percentage with a point.
+	 */
+	private static function percent( string $written ): string {
+		$point = strpos( $written, '.' );
+		return PlainNumber::of( (float) $written, false === $point ? 0 : strlen( $written ) - $point - 1 );
 	}
 
 	/**
