@@ -51,15 +51,18 @@ final class StartLink {
 	 *
 	 * @since 1.14.0
 	 * @since 1.15.0 In deck-alone mode on a variable deck's page, the button's own address, which the page keeps while
-	 *               no variation is chosen, picks no deck, so the builder asks for the width (#430, D-4235).
+	 *               no variation is chosen, picks no deck, so the builder asks for the width (#430, D-4235), and
+	 *               names the product, so the builder asks its widths alone and picks its deck at the one chosen
+	 *               (D-4247).
 	 *
 	 * @param array{kit: int, read: Kit, slot: Slot, part: int, text: string, hook: string, priority: int, step: string, alone: bool} $chosen     The button, as `StartChoice::chosen()` reads it.
 	 * @param Kits                                                                                                                    $kits       The kits.
 	 * @param array<int>|null                                                                                                         $variations A variable deck's variations' IDs, or null for any other product.
 	 * @param string                                                                                                                  $base       The builder's address for the kit.
+	 * @param int                                                                                                                     $product    From 1.15.0, the product the page is of, or 0.
 	 * @return array{url: string, starts: array<int, string>}
 	 */
-	public static function placed( array $chosen, Kits $kits, ?array $variations, string $base ): array {
+	public static function placed( array $chosen, Kits $kits, ?array $variations, string $base, int $product = 0 ): array {
 		$url    = self::of( $chosen['slot']->key, $chosen['part'], $chosen['step'], $base, $chosen['read']->slots );
 		$starts = null === $variations ? array() : StartChoice::variations( $kits, $variations, $chosen['kit'], $chosen['slot'], $chosen['read'], $base, $chosen['step'] );
 		if ( ! $chosen['alone'] ) {
@@ -70,8 +73,9 @@ final class StartLink {
 		}
 		if ( null !== $variations ) {
 			// With no width chosen in the form, the deck step with no deck picked, which asks for the width, as Add to cart
-			// waits for an option (#430, D-4235); a width chosen takes its variation's link.
-			$link = new BuildLink();
+			// waits for an option (#430, D-4235); a width chosen takes its variation's link. The product goes with it, so
+			// the builder stays on its deck (D-4247).
+			$link = new BuildLink( board: $product );
 			$url  = ( '' === $chosen['step'] ? $link : $link->at( $chosen['step'] ) )->address( $base, $chosen['read']->slots );
 		}
 		return array(

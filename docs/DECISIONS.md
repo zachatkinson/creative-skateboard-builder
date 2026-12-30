@@ -654,6 +654,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4242 · Until a part is picked, a stacked stage is a line saying so, and a phone's first screen holds the deck step's question · 2026-12-30](decisions/D-4242.md)
 - [D-4244 · An answer awaited is dropped once the page is asked to unload, so a failed request's fallback never takes a Back's place · 2026-12-30](decisions/D-4244.md)
 - [D-4246 · Fill to edges is said in its words, not drawn with the full-screen icon · 2026-12-30](decisions/D-4246.md)
+- [D-4247 · Add artwork to this board with no width chosen stays on its deck · 2026-12-30](decisions/D-4247.md)
 
 ### Accessibility
 

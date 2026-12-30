@@ -1386,6 +1386,7 @@ Keys that start with an underscore are the builder's own forms' and are not part
 - from 1.13.0, `_alone` (`1`: deck-alone mode, from a deck's page's Add artwork to this board; the deck step alone, then the deck on its own or a complete built with it. Every link the page makes keeps it but Build a complete with it, #374, D-3812).
 - in 1.13.0 alone, `_for` (who the board is for, as "Who's this board for?" was answered, #380, D-3803, D-4010). From 1.14.0 the question is gone: no link carries it, and a link that does is read as one that says nothing (#420, D-4124).
 - from 1.13.0, `_choose` (the picked deck's ID, from Choose a different deck: the deck step shows its cards in place of the deck's artwork summary. Its cards' form keeps it, #375, D-3804).
+- from 1.15.0, `_board` (the variable deck's product ID, in deck-alone mode from its page's Add artwork to this board with no width chosen: the deck step asks that deck's widths alone, and a width chosen picks its deck at that width. Every link the page makes keeps it as it keeps `_alone`, D-4247).
 - from 1.13.0, `_fit` (the help asked of the width guide: `open`, its link, from 1.14.0 "I don't know", which opens the sizing chart (D-4000, D-4124), or `shoe-<row>`, `height-<row>` or `common`. Only the request that sent it holds it, #381, D-3885).
 
 A slot's key starts with a letter, so none can be one.

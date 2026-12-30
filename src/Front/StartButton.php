@@ -127,7 +127,7 @@ final class StartButton implements Hookable {
 		}
 		$base = KitAddress::of( $this->address, $chosen['kit'], $chosen['read'] );
 		// The step it opens on and deck-alone mode, where the filter asks (#373, #374), each variation's link too.
-		[ 'url' => $url, 'starts' => $starts ] = StartLink::placed( $chosen, $kits, $found instanceof \WC_Product_Variable ? ( $children ?? array() ) : null, $base );
+		[ 'url' => $url, 'starts' => $starts ] = StartLink::placed( $chosen, $kits, $found instanceof \WC_Product_Variable ? ( $children ?? array() ) : null, $base, $product );
 		// From 1.14.0 drawn as the page's main action where it stands in for Add to cart (#419, D-4122).
 		$drawn = new StartPrint( $url, $chosen['text'], $starts, $found instanceof \WC_Product && ! CartShown::on( $found ) );
 		self::print( $chosen['hook'], $chosen['priority'], $drawn, array() !== $starts );

@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\ArtworkStart;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuildLinkReader;
 use CreativeBranding\SkateboardBuilder\Front\StartButton;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -241,6 +243,36 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertStringContainsString( 'cbuild[deck]=' . $variations[1], rawurldecode( $starts[ $variations[1] ] ), 'a width chosen keeps its own link' );
 	}
 
+	// The M25 walkthrough's W1 (D-4247): the link with no width chosen opened the whole complete builder, its rail of
+	// seven, Next: Trucks, every width the kit sells and after one every deck of it, none picked. Deck-alone mode only
+	// switched on with a deck picked. The link carries the product: the builder asks for its widths alone, and a width
+	// chosen picks its deck at that width, with the editor, in the mode.
+	public function test_with_no_width_chosen_the_builder_asks_the_decks_own_widths_and_picks_it_at_the_one_chosen(): void {
+		[ $parent, $variations ] = $this->variableDeck( 'Variable blank', true );
+		$this->starts( $parent );
+
+		$asked = $this->opened( $this->own );
+		self::assertSame( array( 'deck' ), array_column( $asked['progress'], 'key' ), 'the deck step alone, no rail of a complete' );
+		self::assertSame( 'Add artwork to this board', $asked['bar']['next']['text'], 'no Next: Trucks' );
+		self::assertTrue( $asked['step']['shelf']['width']['asking'], 'the width asked' );
+		self::assertSame( array( '8in', '8.5in' ), array_column( $asked['step']['shelf']['width']['options'], 'value' ), 'its own widths: not the kit\'s 8.25, nor All widths' );
+		self::assertFalse( $asked['step']['shelf']['width']['search']['shown'], 'no way to every deck' );
+		self::assertContains(
+			array(
+				'name'  => 'cbuild[_board]',
+				'value' => (string) $parent,
+			),
+			$asked['step']['tail'],
+			'the step\'s form keeps the product'
+		);
+
+		$chosen = $this->opened( $this->own . '&' . rawurlencode( 'cbuild[_width]' ) . '=8.5in' );
+		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=' . $variations[1], $chosen['url'], 'its deck at 8.5, not the kit\'s other 8.5' );
+		self::assertTrue( $chosen['graphic']['shown'], 'with the editor' );
+		self::assertTrue( $chosen['alone']['on'], 'in deck-alone mode' );
+		self::assertSame( array( 'deck' ), array_column( $chosen['progress'], 'key' ) );
+	}
+
 	public function test_a_plain_variable_blank_keeps_its_add_to_cart_and_its_links_open_no_deck_alone_mode(): void {
 		[ $parent ] = $this->variableDeck( 'Variable plain', false );
 
@@ -301,6 +333,19 @@ final class ArtworkStartTest extends IntegrationTestCase {
 			$this->service( SpecIndexer::class )->index( $id );
 		}
 		return array( $parent, $variations );
+	}
+
+	/**
+	 * The builder's view at an address the page links to.
+	 *
+	 * @param string $url The address.
+	 * @return array<string, mixed>
+	 */
+	private function opened( string $url ): array {
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		$shown = $this->service( Builder::class )->show( $this->kit, BuildLinkReader::read( $query['cbuild'] ?? null ), (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $shown );
+		return $shown['view'];
 	}
 
 	/**

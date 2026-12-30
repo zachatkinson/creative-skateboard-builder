@@ -6,11 +6,42 @@
  * script, and in every language the projects run.
  */
 import { builderFixture } from './support/fixture';
-import { expect, test } from './support/test';
+import { phpIndexed, php } from './support/php';
+import { builderReady, expect, test } from './support/test';
 
 const fixture = builderFixture;
 
 const DECK = 'builder-test-deck-8-0';
+
+/** A variable deck's own kit, as `board()` makes it. */
+interface Board {
+	product: number;
+	variations: Record< string, number >;
+	kit: number;
+}
+
+/**
+ * The PHP that takes away what `board()` made under a name.
+ *
+ * @param sku The name.
+ */
+const boardGone = ( sku: string ): string =>
+	`foreach ( array( '${ sku }', '${ sku }-8', '${ sku }-8-5' ) as $s ) { $i = wc_get_product_id_by_sku( $s ); if ( $i ) { wc_get_product( $i )->delete( true ); } } $k = get_page_by_path( '${ sku }-kit', OBJECT, 'product' ); if ( $k ) { wp_delete_post( $k->ID, true ); } $t = get_term_by( 'slug', '${ sku }', 'product_cat' ); if ( $t ) { wp_delete_term( $t->term_id, 'product_cat' ); }`;
+
+/**
+ * A variable deck in 8″ and 8.5″ that takes a graphic, sold only in a kit of its own, the graphic kit's copy with its
+ * decks from the deck's own category, so no other test's kit lists it (each project its own, as they run side by side).
+ *
+ * @param sku The deck's SKU, and the name of its category and kit.
+ */
+function board( sku: string ): Board {
+	const { graphic } = fixture();
+	return JSON.parse(
+		phpIndexed(
+			`${ boardGone( sku ) } require_once CBUILD_PATH . 'tests/e2e/fixtures/kit.php'; $cat = (int) wp_insert_term( 'Alone board ${ sku }', 'product_cat', array( 'slug' => '${ sku }' ) )['term_id']; $like = wc_get_product( wc_get_product_id_by_sku( '${ DECK }' ) ); $a = new WC_Product_Attribute(); $a->set_name( 'Deck width' ); $a->set_options( array( '8', '8.5' ) ); $a->set_visible( true ); $a->set_variation( true ); $p = new WC_Product_Variable(); $p->set_name( 'Alone board deck' ); $p->set_sku( '${ sku }' ); $p->set_status( 'publish' ); $p->set_attributes( array( $a ) ); $p->set_category_ids( array( $cat ) ); $p->set_image_id( $like->get_image_id() ); $p->update_meta_data( '_cbuild_layer', $like->get_meta( '_cbuild_layer' ) ); $p->update_meta_data( CreativeBranding\\SkateboardBuilder\\Support\\GraphicKeys::DECK, 'yes' ); $p->save(); $ids = array(); foreach ( array( '8' => '8.0000', '8.5' => '8.5000' ) as $o => $w ) { $v = new WC_Product_Variation(); $v->set_parent_id( $p->get_id() ); $v->set_sku( '${ sku }-' . str_replace( '.', '-', $o ) ); $v->set_attributes( array( 'deck-width' => $o ) ); $v->set_regular_price( '60' ); $v->set_stock_status( 'instock' ); $v->update_meta_data( '_cbuild_layer', $like->get_meta( '_cbuild_layer' ) ); $v->update_meta_data( '_cbuild_specs', array( 'deck_width' => $w, 'deck_length' => '32.0000', 'hole_pattern' => 'new_school' ) ); $cbuild_index( $v ); $ids[ $o ] = $v->get_id(); } WC_Product_Variable::sync( $p->get_id() ); $cbuild_index( wc_get_product( $p->get_id() ) ); $docs = array_filter( wc_get_product( ${ graphic.kit } )->documents() ); $docs['_cbuild_slots']['slots'][0]['sources'] = array( 'categories' => array( $cat ) ); $k = cbuild_e2e_kit( '${ sku }-kit', 'Alone board kit ${ sku }', $docs ); echo wp_json_encode( array( 'product' => $p->get_id(), 'variations' => $ids, 'kit' => $k->get_id() ) );`
+		)
+	) as Board;
+}
 
 /**
  * The kit that offers a graphic, a whole build picked on the 8.0 in deck, which takes one, at a step.
@@ -96,6 +127,56 @@ test.describe( 'Artwork required (#373)', () => {
 				),
 			'nothing of the editor cut off where the stage does not scroll'
 		).toBeLessThanOrEqual( 1 );
+	} );
+
+	// The M25 walkthrough's W1 (D-4247): on a variable deck's page with no width chosen, the button opened the deck step
+	// with no deck, which was the whole complete builder: its rail of seven, Next: Trucks, every width of the kit and
+	// after one every deck of it. It stays on the deck it came from: its widths, then its deck at the one chosen, with
+	// the editor, in deck-alone mode. With and without the script.
+	test( "a variable deck's page with no width chosen opens its own widths, then its deck at the one chosen", async ( {
+		page,
+	}, info ) => {
+		const sku = `alone-board-${ info.project.name }`;
+		const made = board( sku );
+		try {
+			await page.goto( `/?p=${ made.product }` );
+			const start = page.locator( '.cbuild-start__link--main' );
+			const href = new URL(
+				( await start.getAttribute( 'href' ) ) ?? ''
+			);
+			expect(
+				href.searchParams.get( 'cbuild[deck]' ),
+				'no width picked for the shopper'
+			).toBeNull();
+			await start.click();
+			await builderReady( page );
+			await expect(
+				page.locator( '.cbuild-progress__step' ),
+				'the deck step alone'
+			).toHaveCount( 1 );
+			const widths = page.locator( '.cbuild-width__option:visible' );
+			await expect( widths ).toHaveCount( 2 );
+			expect(
+				await widths.evaluateAll( ( shown ) =>
+					shown.map( ( width ) => width.getAttribute( 'value' ) )
+				),
+				'its own widths, and not All widths'
+			).toEqual( [ '8in', '8.5in' ] );
+			await widths.nth( 1 ).click();
+			// Its deck at 8.5″, not another of that width, with the editor, still alone.
+			await expect(
+				page.locator( '#cbuild-graphic-file' ),
+				'its editor'
+			).toBeVisible();
+			await expect(
+				page.locator( 'input.cbuild-card__control:checked' )
+			).toHaveValue( String( made.variations[ '8.5' ] ) );
+			await expect(
+				page.locator( '.cbuild-progress__step' )
+			).toHaveCount( 1 );
+		} finally {
+			php( boardGone( sku ) );
+		}
 	} );
 
 	test( 'the review names the artwork as missing, linked to the deck step, and holds Add to cart', async ( {
