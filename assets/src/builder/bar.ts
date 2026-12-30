@@ -11,7 +11,7 @@
  *   above it: its height is `--cbuild-bar-offset` on the page's root, which the bar's place and the page's scroll
  *   padding read.
  */
-import { barOf } from './root';
+import { barOf, onScreen } from './root';
 
 /**
  * Give each ancestor of the builder that is a scroll container only by `overflow: hidden` the clip it meant.
@@ -106,7 +106,7 @@ function pinned( node: Element, view: Window ): Element | null {
 export function fit( root: Element ): void {
 	const bar = barOf( root );
 	const page = root.ownerDocument.documentElement;
-	if ( ! bar || 0 === bar.getClientRects().length ) {
+	if ( ! onScreen( bar ) ) {
 		page.style.removeProperty( '--cbuild-bar-offset' );
 		return;
 	}
