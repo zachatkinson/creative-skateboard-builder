@@ -655,6 +655,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4244 · An answer awaited is dropped once the page is asked to unload, so a failed request's fallback never takes a Back's place · 2026-12-30](decisions/D-4244.md)
 - [D-4246 · Fill to edges is said in its words, not drawn with the full-screen icon · 2026-12-30](decisions/D-4246.md)
 - [D-4247 · Add artwork to this board with no width chosen stays on its deck · 2026-12-30](decisions/D-4247.md)
+- [D-4249 · The long step's accessibility checks bring a control under the phone's bar clear first, as the builder's other specs do · 2026-12-30](decisions/D-4249.md)
+- [D-4250 · A stacked stage's "Pick a deck to start" is in the side line's size, and the outline is drawn on the desktop alone · 2026-12-30](decisions/D-4250.md)
+- [D-4251 · A group of chips that follows another is as far from it as the group's own rows are · 2026-12-30](decisions/D-4251.md)
 - [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](decisions/D-4252.md)
 - [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](decisions/D-4253.md)
 
@@ -2800,4 +2803,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4239
 - D-4243
 - D-4245
-- D-4248 to D-4251
+- D-4248
