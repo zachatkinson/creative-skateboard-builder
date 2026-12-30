@@ -7,6 +7,9 @@
  */
 export let root: HTMLElement | null = null;
 
+/** The graphic editor on the stage, by its block's class, which only its section carries: the server writes its anchor once (FRT-301); its one home (D-4269). */
+export const EDITOR = '.cbuild-graphic';
+
 /**
  * Note the builder's element: its init callback's, or none, for a test's new page.
  *
@@ -60,6 +63,28 @@ export function barOf( within: ParentNode ): HTMLElement | null {
  */
 export function stageOf( within: ParentNode ): HTMLElement | null {
 	return within.querySelector< HTMLElement >( '.cbuild__stage' );
+}
+
+/**
+ * Whether an element is there and drawn: not hidden, nor in a hidden part, as the bar is on a desktop (the 1.15.0
+ * audit's F-5).
+ *
+ * @param element The element, the bar or the stage, where the builder has one.
+ */
+export function onScreen(
+	element: HTMLElement | null
+): element is HTMLElement {
+	return !! element && 0 !== element.getClientRects().length;
+}
+
+/**
+ * Whether an element sticks where the screen meets it, as the stage at the top and the bar at the foot do on a phone
+ * (the 1.15.0 audit's F-5).
+ *
+ * @param element The element, the stage or the bar.
+ */
+export function sticky( element: Element ): boolean {
+	return 'sticky' === getComputedStyle( element ).position;
 }
 
 /**

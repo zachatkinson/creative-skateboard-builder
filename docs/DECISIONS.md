@@ -196,6 +196,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4218 · The takeover notice's rule with its words, and a refused save's way back in a class of its own · 2026-12-29](decisions/D-4218.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
+- [D-4267 · What the 1.15.0 audit found written twice, each given one home · 2026-12-30](decisions/D-4267.md)
 
 ### Fit rules and pricing in the domain
 
@@ -661,6 +662,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](decisions/D-4252.md)
 - [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](decisions/D-4253.md)
 - [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](decisions/D-4254.md)
+- [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
+- [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
+- [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
 
 ### Accessibility
 
@@ -1737,6 +1741,9 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](decisions/D-4226.md)
 - [D-4236 · The pick's paint is timed with the pointer already in the page, each interaction read once (#437) · 2026-12-30](decisions/D-4236.md)
 - [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](decisions/D-4255.md)
+- [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](decisions/D-4265.md)
+- [D-4266 · What uncovered() and axe hold of a control under the stacked bar, said as it is · 2026-12-30](decisions/D-4266.md)
+- [D-4268 · Tests that could pass on nothing are made to read something · 2026-12-30](decisions/D-4268.md)
 
 ### Releases and the repository
 
@@ -2806,3 +2813,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4243
 - D-4245
 - D-4248
+- D-4256 to D-4262

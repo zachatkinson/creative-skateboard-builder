@@ -38,7 +38,6 @@ describe( 'the moments, from the spec’s table', () => {
 			grip: 300,
 			turn: 400,
 			total: 300,
-			step: 200,
 			cart: 400,
 			outline: 600,
 		} );
@@ -74,6 +73,12 @@ describe( 'play', () => {
 			{ opacity: 0, transform: 'translateY(-4%)' },
 			{ opacity: 1, transform: 'none' },
 		];
+		// The builder's easing, as _tokens.scss sets it on the builder (the 1.15.0 audit's F-1).
+		element.style.setProperty(
+			'--cbuild-ease',
+			'cubic-bezier(0.2, 0, 0, 1)'
+		);
+		document.body.append( element );
 		const animation = play( element, 'trucks', frames, false, 60 );
 		expect( played[ 0 ]!.frames ).toBe( frames );
 		expect( played[ 0 ]!.options ).toEqual( {
@@ -83,6 +88,21 @@ describe( 'play', () => {
 			fill: 'backwards',
 		} );
 		expect( animation?.id ).toBe( 'cbuild-trucks' );
+	} );
+
+	// The 1.15.0 audit's F-1: the curve is the public --cbuild-ease's, so a theme's sets the board's moves too.
+	it( 'eases by the theme’s --cbuild-ease where it sets one, and evenly with none', () => {
+		const played: Played[] = [];
+		const theme = document.createElement( 'div' );
+		const element = animated( document.createElement( 'span' ), played );
+		theme.append( element );
+		document.body.append( theme );
+		theme.style.setProperty( '--cbuild-ease', 'ease-in-out' );
+		play( element, 'trucks', [], false );
+		expect( played[ 0 ]!.options.easing ).toBe( 'ease-in-out' );
+		theme.style.removeProperty( '--cbuild-ease' );
+		play( element, 'trucks', [], false );
+		expect( played[ 1 ]!.options.easing, 'with none' ).toBe( 'linear' );
 	} );
 
 	it( 'fades in, or out, in 150 ms with no delay where it is calm, and an only-moving moment changes at once', () => {

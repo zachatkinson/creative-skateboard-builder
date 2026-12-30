@@ -105,6 +105,9 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await expect( page.locator( '.cbuild-progress__step' ) ).toHaveCount(
 			1
 		);
+		// Both of the bar's Next, the step's and the review's, so the loop below has them to read (the 1.15.0 audit's
+		// T-4): with none it would pass on nothing.
+		await expect( page.locator( '.cbuild-bar__next' ) ).toHaveCount( 2 );
 		for ( const next of await page.locator( '.cbuild-bar__next' ).all() ) {
 			await expect( next ).toBeHidden();
 		}

@@ -45,5 +45,8 @@ export default defineConfig( {
 		restoreMocks: true,
 		unstubGlobals: true,
 		unstubEnvs: true,
+		// A test that ends with no expect() fails, so none passes by asserting nothing (the 1.15.0 audit's T-6,
+		// D-4268).
+		expect: { requireAssertions: true },
 	},
 } );

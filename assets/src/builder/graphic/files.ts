@@ -4,6 +4,7 @@
  */
 import { nav } from '../nav';
 import { pageConfig } from '../name';
+import { EDITOR } from '../root';
 import type { State } from '../shape';
 import { asked, ours, refusal, sent, type Graphic } from './client';
 import { editing, placed, superseded, taken, taking } from './moves';
@@ -249,7 +250,7 @@ async function fitting(
 function inView( form: HTMLFormElement ): void {
 	requestAnimationFrame( () =>
 		form
-			.closest( '.cbuild-graphic' )
+			.closest( EDITOR )
 			?.querySelector( '.cbuild-graphic__deck' )
 			?.scrollIntoView( { block: 'nearest' } )
 	);

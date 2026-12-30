@@ -27,6 +27,13 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](D-4253.md)
 - [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](D-4254.md)
 - [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](D-4255.md)
+- [D-4263 · An address with a lone % is compared as written · 2026-12-30](D-4263.md)
+- [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](D-4264.md)
+- [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](D-4265.md)
+- [D-4266 · What uncovered() and axe hold of a control under the stacked bar, said as it is · 2026-12-30](D-4266.md)
+- [D-4267 · What the 1.15.0 audit found written twice, each given one home · 2026-12-30](D-4267.md)
+- [D-4268 · Tests that could pass on nothing are made to read something · 2026-12-30](D-4268.md)
+- [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](D-4269.md)
 
 ## 1.14.0
 
