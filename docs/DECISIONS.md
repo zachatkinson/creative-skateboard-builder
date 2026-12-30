@@ -954,6 +954,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4077 · A complete that takes over the deck bought alone says so, in the cart's notices and the builder's status · 2026-12-22](decisions/D-4077.md)
 - [D-4188 · A build in the cart is priced again when it is checked again · 2026-12-28](decisions/D-4188.md)
 - [D-4189 · An email another mailer may send carries no picture of the shopper's graphic · 2026-12-28](decisions/D-4189.md)
+- [D-4238 · A takeover by the Store API's add leaves no notice for the next page; the plain form's add still says it · 2026-12-30](decisions/D-4238.md)
 
 ### Saved builds and privacy
 
@@ -2788,3 +2789,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4169
 - D-4203 to D-4209
+- D-4230 to D-4237

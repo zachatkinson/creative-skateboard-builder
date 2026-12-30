@@ -15,7 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * #415 (D-4077): a complete added with the graphic of a deck already in the cart on its own takes that deck's line
- * over (D-3810), and says so: in the cart's notices, and with the script in the builder's status as the add is done.
+ * over (D-3810), and says so: with the script in the builder's status as the add is done, without it in the shop's
+ * notices by the plain form's add (#432, D-4238).
  *
  * @since 1.14.0
  */

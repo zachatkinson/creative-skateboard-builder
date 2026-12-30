@@ -188,10 +188,12 @@ final class DeckAloneHooks implements Hookable {
 	/**
 	 * A line just added with a graphic takes over the lines of decks bought alone with the same graphic: a complete's
 	 * deck line, or the plain form's deck alone again, which a line WooCommerce added to holds once, one deck (the M23
-	 * audit's F7, D-4016). From 1.14.0 a complete's says so in the shop's notices (#415, D-4077).
+	 * audit's F7, D-4016). From 1.14.0 a complete's says so in the shop's notices (#415, D-4077); from 1.15.0 by the plain
+	 * form's add alone, as the builder says it for the Store API's, which prints nothing (#432, D-4238).
 	 *
 	 * @since 1.13.0
 	 * @since 1.14.0 A complete's takeover adds a notice.
+	 * @since 1.15.0 Not by the Store API's add.
 	 *
 	 * @param mixed $key       The line's cart key.
 	 * @param mixed $product   The product's ID.
@@ -208,7 +210,9 @@ final class DeckAloneHooks implements Hookable {
 		}
 		$alone = AloneLine::graphic( $item );
 		$said  = TakeOverWords::said( $over, null !== $alone );
-		if ( null !== $said ) {
+		// The Store API's request prints nothing, so a notice left in the session showed on whatever page came next; the
+		// builder says it as the add is done (#432, D-4238). includes/class-woocommerce.php:720.
+		if ( null !== $said && ! WC()->is_store_api_request() ) {
 			wc_add_notice( esc_html( $said ), 'notice' );
 		}
 		if ( null !== $alone ) {
