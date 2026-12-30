@@ -150,7 +150,8 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 
 = 1.15.0 =
 * In the artwork editor, Fill to edges keeps the graphic where the shopper put it, moving it only as far as it must to cover the deck's edges.
-* For developers: what only 1.13.0's code reached is removed, with nine classes 1.14.0's code names nowhere, each listed in CHANGELOG.md; what 1.14.0's code still reaches, or its container still lists, stays until 1.16.0.
+* Fixes from the 1.14.0 review, listed in CHANGELOG.md.
+* For developers: what only 1.13.0's code reached is removed, with nine classes 1.14.0's code names nowhere and the state route's own copies of the route's terms, each listed in CHANGELOG.md; what 1.14.0's code still reaches, or its container still lists, stays until 1.16.0.
 
 = 1.14.0 =
 * The deck step starts on "What width do you ride?" alone, and "I don't know" opens a sizing chart. "Who's this board for?" is gone.
