@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-29T16:55:18+00:00\n"
+"PO-Revision-Date: 2026-12-30T07:58:51+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.15.0\n"
@@ -50,17 +50,9 @@ msgid "The skateboard builder: what keeps a part out of it, and what a build fit
 msgstr "Le configurateur de planches à roulettes : ce qui en écarte une pièce, et la compatibilité et le coût d’un montage."
 
 #: src/Abilities/CatalogueCheckAbility.php:69
-#: src/Admin/Overview/SetupRows.php:45
+#: src/Admin/Overview/SetupRows.php:47
 msgid "Run the Catalogue check"
 msgstr "Lancer la vérification du catalogue"
-
-#: src/Admin/Overview/SetupRows.php:52
-msgid "Run the Catalogue check again"
-msgstr "Relancer la vérification du catalogue"
-
-#: src/Admin/Overview/SetupRows.php:53
-msgid "The shop has changed since its last run."
-msgstr "La boutique a changé depuis son dernier passage."
 
 #: src/Abilities/CatalogueCheckAbility.php:70
 msgid "Lists what keeps a part out of the builder: sources that disagree about a part, values that cannot be read, background work that failed and, for each kit, parts that lack a spec, presets that no longer fit and slots with nothing in stock. It reads every part and changes nothing."
@@ -2219,52 +2211,60 @@ msgstr "Images à approuver"
 msgid "Decks that take a graphic"
 msgstr "Planches qui acceptent une image"
 
-#: src/Admin/Overview/SetupRows.php:40
+#: src/Admin/Overview/SetupRows.php:42
 msgid "Make a kit"
 msgstr "Créer un ensemble"
 
-#: src/Admin/Overview/SetupRows.php:40
+#: src/Admin/Overview/SetupRows.php:42
 msgid "Add a product"
 msgstr "Ajouter un produit"
 
-#: src/Admin/Overview/SetupRows.php:41
+#: src/Admin/Overview/SetupRows.php:43
 msgid "Give each slot its parts"
 msgstr "Donner ses pièces à chaque emplacement"
 
-#: src/Admin/Overview/SetupRows.php:41
+#: src/Admin/Overview/SetupRows.php:43
 msgid "See what the check found"
 msgstr "Voir ce que la vérification a trouvé"
 
-#: src/Admin/Overview/SetupRows.php:42
+#: src/Admin/Overview/SetupRows.php:44
 msgid "Choose the decks that take a shopper's graphic"
 msgstr "Choisir les planches qui acceptent l’image d’un client"
 
-#: src/Admin/Overview/SetupRows.php:42
+#: src/Admin/Overview/SetupRows.php:44
 msgid "Open the products"
 msgstr "Ouvrir les produits"
 
-#: src/Admin/Overview/SetupRows.php:43
+#: src/Admin/Overview/SetupRows.php:45
 msgid "Set the print lead time"
 msgstr "Régler le délai d’impression"
 
-#: src/Admin/Overview/SetupRows.php:43
+#: src/Admin/Overview/SetupRows.php:45
 msgid "Open the setting"
 msgstr "Ouvrir le réglage"
 
-#: src/Admin/Overview/SetupRows.php:44
+#: src/Admin/Overview/SetupRows.php:46
 msgid "Put the builder on a page"
 msgstr "Mettre le configurateur sur une page"
 
-#: src/Admin/Overview/SetupRows.php:44
+#: src/Admin/Overview/SetupRows.php:46
 msgid "Open the kits"
 msgstr "Ouvrir les ensembles"
 
-#: src/Admin/Overview/SetupRows.php:45
+#: src/Admin/Overview/SetupRows.php:47
 msgid "Open the check"
 msgstr "Ouvrir la vérification"
 
+#: src/Admin/Overview/SetupRows.php:50
+msgid "Run the Catalogue check again"
+msgstr "Relancer la vérification du catalogue"
+
+#: src/Admin/Overview/SetupRows.php:51
+msgid "The shop has changed since its last run."
+msgstr "La boutique a changé depuis son dernier passage."
+
 #. translators: 1: how many steps are done, such as 3. 2: how many there are, such as 6.
-#: src/Admin/Overview/SetupRows.php:71
+#: src/Admin/Overview/SetupRows.php:78
 #, php-format
 msgid "%1$s of %2$s steps done"
 msgid_plural "%1$s of %2$s steps done"
@@ -4180,16 +4180,16 @@ msgstr "%s n’est pas un fichier .csv."
 msgid "The file has no %s column. Add one, or match parts by the other with --key."
 msgstr "Le fichier n’a pas de colonne %s. Ajoutez-en une, ou associez les pièces par l’autre colonne avec --key."
 
-#: src/Front/BuilderPage.php:249
+#: src/Front/BuilderPage.php:248
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr "La boutique n’a pas répondu à temps. Réessayez dans un instant."
 
-#: src/Front/BuilderPage.php:289
+#: src/Front/BuilderPage.php:288
 msgid "This builder isn't available right now."
 msgstr "Ce configurateur n’est pas disponible pour le moment."
 
 #. translators: %s: why the builder could not be shown, as the error said it.
-#: src/Front/BuilderPage.php:293
+#: src/Front/BuilderPage.php:292
 #, php-format
 msgid "Shown to shop managers only: %s"
 msgstr "Affiché aux gestionnaires de la boutique seulement : %s"
@@ -6099,7 +6099,7 @@ msgstr "À qui vous avez dit que chaque planche commandée est destinée, comme 
 
 #: src/Privacy/BoardForExportItem.php:57
 #: src/Privacy/GraphicExportItem.php:69
-#: templates/admin/overview.php:94
+#: templates/admin/overview.php:97
 msgid "Order"
 msgstr "Commande"
 
@@ -8817,49 +8817,49 @@ msgstr "Mettre en place le configurateur"
 msgid "Not done yet"
 msgstr "Pas encore fait"
 
-#: templates/admin/overview.php:67
+#: templates/admin/overview.php:70
 msgid "Hide this list"
 msgstr "Masquer cette liste"
 
-#: templates/admin/overview.php:86
+#: templates/admin/overview.php:89
 msgid "Graphics waiting for your review"
 msgstr "Images qui attendent votre examen"
 
-#: templates/admin/overview.php:88
+#: templates/admin/overview.php:91
 msgid "No graphic is waiting. An order with a shopper's own graphic shows here until staff approve or refuse it."
 msgstr "Aucune image n’attend. Une commande avec l’image d’un client s’affiche ici jusqu’à ce que le personnel l’approuve ou la refuse."
 
-#: templates/admin/overview.php:95
+#: templates/admin/overview.php:98
 msgid "Decks"
 msgstr "Planches"
 
-#: templates/admin/overview.php:96
+#: templates/admin/overview.php:99
 msgid "Placed"
 msgstr "Passée"
 
 #. translators: %s: an order's number, such as 1042.
-#: templates/admin/overview.php:106
+#: templates/admin/overview.php:109
 #: templates/admin/tickets.php:80
 #, php-format
 msgid "Order #%s"
 msgstr "Commande nº %s"
 
-#: templates/admin/overview.php:125
+#: templates/admin/overview.php:128
 msgid "Site Health"
 msgstr "Santé du site"
 
 #. translators: 1: a Site Health result, such as Good. 2: what the test says, such as The spec index is up to date.
-#: templates/admin/overview.php:133
+#: templates/admin/overview.php:136
 #, php-format
 msgctxt "a Site Health result and its label"
 msgid "%1$s: %2$s"
 msgstr "%1$s : %2$s"
 
-#: templates/admin/overview.php:142
+#: templates/admin/overview.php:145
 msgid "Open Site Health for every test"
 msgstr "Ouvrir la Santé du site pour chaque test"
 
-#: templates/admin/overview.php:150
+#: templates/admin/overview.php:153
 msgid "Show the setup list"
 msgstr "Afficher la liste de configuration"
 

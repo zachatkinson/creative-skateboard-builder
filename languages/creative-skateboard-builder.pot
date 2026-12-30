@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T16:55:12+00:00\n"
-"Project-Id-Version: Creative Skateboard Builder 1.14.0\n"
+"POT-Creation-Date: 2026-12-30T07:58:44+00:00\n"
+"Project-Id-Version: Creative Skateboard Builder 1.15.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -51,7 +51,7 @@ msgid "The skateboard builder: what keeps a part out of it, and what a build fit
 msgstr ""
 
 #: src/Abilities/CatalogueCheckAbility.php:69
-#: src/Admin/Overview/SetupRows.php:45
+#: src/Admin/Overview/SetupRows.php:47
 msgid "Run the Catalogue check"
 msgstr ""
 
@@ -2212,52 +2212,60 @@ msgstr ""
 msgid "Decks that take a graphic"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:40
+#: src/Admin/Overview/SetupRows.php:42
 msgid "Make a kit"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:40
+#: src/Admin/Overview/SetupRows.php:42
 msgid "Add a product"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:41
+#: src/Admin/Overview/SetupRows.php:43
 msgid "Give each slot its parts"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:41
+#: src/Admin/Overview/SetupRows.php:43
 msgid "See what the check found"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:42
+#: src/Admin/Overview/SetupRows.php:44
 msgid "Choose the decks that take a shopper's graphic"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:42
+#: src/Admin/Overview/SetupRows.php:44
 msgid "Open the products"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:43
+#: src/Admin/Overview/SetupRows.php:45
 msgid "Set the print lead time"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:43
+#: src/Admin/Overview/SetupRows.php:45
 msgid "Open the setting"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:44
+#: src/Admin/Overview/SetupRows.php:46
 msgid "Put the builder on a page"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:44
+#: src/Admin/Overview/SetupRows.php:46
 msgid "Open the kits"
 msgstr ""
 
-#: src/Admin/Overview/SetupRows.php:45
+#: src/Admin/Overview/SetupRows.php:47
 msgid "Open the check"
 msgstr ""
 
+#: src/Admin/Overview/SetupRows.php:50
+msgid "Run the Catalogue check again"
+msgstr ""
+
+#: src/Admin/Overview/SetupRows.php:51
+msgid "The shop has changed since its last run."
+msgstr ""
+
 #. translators: 1: how many steps are done, such as 3. 2: how many there are, such as 6.
-#: src/Admin/Overview/SetupRows.php:71
+#: src/Admin/Overview/SetupRows.php:78
 #, php-format
 msgid "%1$s of %2$s steps done"
 msgid_plural "%1$s of %2$s steps done"
@@ -4173,16 +4181,16 @@ msgstr ""
 msgid "The file has no %s column. Add one, or match parts by the other with --key."
 msgstr ""
 
-#: src/Front/BuilderPage.php:249
+#: src/Front/BuilderPage.php:248
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr ""
 
-#: src/Front/BuilderPage.php:289
+#: src/Front/BuilderPage.php:288
 msgid "This builder isn't available right now."
 msgstr ""
 
 #. translators: %s: why the builder could not be shown, as the error said it.
-#: src/Front/BuilderPage.php:293
+#: src/Front/BuilderPage.php:292
 #, php-format
 msgid "Shown to shop managers only: %s"
 msgstr ""
@@ -6092,7 +6100,7 @@ msgstr ""
 
 #: src/Privacy/BoardForExportItem.php:57
 #: src/Privacy/GraphicExportItem.php:69
-#: templates/admin/overview.php:94
+#: templates/admin/overview.php:97
 msgid "Order"
 msgstr ""
 
@@ -8810,49 +8818,49 @@ msgstr ""
 msgid "Not done yet"
 msgstr ""
 
-#: templates/admin/overview.php:67
+#: templates/admin/overview.php:70
 msgid "Hide this list"
 msgstr ""
 
-#: templates/admin/overview.php:86
+#: templates/admin/overview.php:89
 msgid "Graphics waiting for your review"
 msgstr ""
 
-#: templates/admin/overview.php:88
+#: templates/admin/overview.php:91
 msgid "No graphic is waiting. An order with a shopper's own graphic shows here until staff approve or refuse it."
 msgstr ""
 
-#: templates/admin/overview.php:95
+#: templates/admin/overview.php:98
 msgid "Decks"
 msgstr ""
 
-#: templates/admin/overview.php:96
+#: templates/admin/overview.php:99
 msgid "Placed"
 msgstr ""
 
 #. translators: %s: an order's number, such as 1042.
-#: templates/admin/overview.php:106
+#: templates/admin/overview.php:109
 #: templates/admin/tickets.php:80
 #, php-format
 msgid "Order #%s"
 msgstr ""
 
-#: templates/admin/overview.php:125
+#: templates/admin/overview.php:128
 msgid "Site Health"
 msgstr ""
 
 #. translators: 1: a Site Health result, such as Good. 2: what the test says, such as The spec index is up to date.
-#: templates/admin/overview.php:133
+#: templates/admin/overview.php:136
 #, php-format
 msgctxt "a Site Health result and its label"
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: templates/admin/overview.php:142
+#: templates/admin/overview.php:145
 msgid "Open Site Health for every test"
 msgstr ""
 
-#: templates/admin/overview.php:150
+#: templates/admin/overview.php:153
 msgid "Show the setup list"
 msgstr ""
 
