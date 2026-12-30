@@ -643,7 +643,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 - [D-4224 · The graphic editor's held room is timed by a delay, which a reduced-motion reset leaves · 2026-12-29](decisions/D-4224.md)
 - [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](decisions/D-4229.md)
-- [D-4236 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](decisions/D-4236.md)
+- [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](decisions/D-4237.md)
 
 ### Accessibility
 
@@ -2781,4 +2781,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4169
 - D-4203 to D-4209
-- D-4230 to D-4235
+- D-4230 to D-4236

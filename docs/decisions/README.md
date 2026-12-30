@@ -5,7 +5,7 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.15.0
 
 - [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](D-4229.md)
-- [D-4236 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](D-4236.md)
+- [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](D-4237.md)
 
 ## 1.14.0
 

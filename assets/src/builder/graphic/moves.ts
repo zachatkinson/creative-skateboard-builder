@@ -257,7 +257,7 @@ export async function placed(
  * kept it, which the picture, the 3D view and the cart still hold (D-2253). Said again where the alert holds the same
  * words, as a second placement refused (ROT-F-703, D-4131). They go to the editor the page shows once they are read: a
  * view shown while they were on their way, as the one asked after an upload, has replaced the one asked with (#438,
- * D-4236).
+ * D-4237).
  *
  * @param state   The store's state.
  * @param graphic The editor the placement was asked from.
