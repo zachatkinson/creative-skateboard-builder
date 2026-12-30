@@ -269,7 +269,11 @@ final class PlacedArtTest extends TestCase {
 		self::assertSame( array( 'fit', 'fill', 'reset' ), array_map( static fn( Frame $frame ): string => $frame->value, Frame::cases() ) );
 		$turned = new Placement( 1000, 2000, 50800, 90 );
 		self::assertEquals( Framing::fit( Decks::usual(), self::art(), 90 ), Frame::Fit->placed( Decks::usual(), self::art(), $turned ) );
-		self::assertEquals( Framing::fill( Decks::usual(), self::art(), 90 ), Frame::Fill->placed( Decks::usual(), self::art(), $turned ) );
+		self::assertEquals( new Placement( 1000, 0, 819150, 90 ), Frame::Fill->placed( Decks::usual(), self::art(), $turned ), 'kept where it was across, where it has room (#423)' );
+		// A graphic five times as tall as wide fills the deck's width and is longer than the deck, so it has room along
+		// it too: kept where it was along, and brought back to the end of that room past it (#423).
+		self::assertEquals( new Placement( 0, -50000, 215900, 0 ), Frame::Fill->placed( Decks::usual(), new ArtSize( 1000, 5000 ), new Placement( 0, -50000, 50800, 0 ) ), 'kept where it was along' );
+		self::assertEquals( new Placement( 0, 130175, 215900, 0 ), Frame::Fill->placed( Decks::usual(), new ArtSize( 1000, 5000 ), new Placement( 0, 900000, 50800, 0 ) ), 'brought back along' );
 		self::assertEquals( Framing::reset( Decks::usual(), self::art() ), Frame::Reset->placed( Decks::usual(), self::art(), $turned ) );
 		self::assertEquals( Framing::fit( Decks::usual(), self::art(), 0 ), Frame::Fit->placed( Decks::usual(), self::art(), null ), 'a first placing is unturned' );
 		self::assertEquals( Framing::fill( Decks::usual(), self::art(), 0 ), Frame::Fill->placed( Decks::usual(), self::art(), null ), 'a first fill is unturned' );

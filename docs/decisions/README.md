@@ -2,6 +2,10 @@
 
 Each decision under the release it first shipped in, newest first, and in number order within it. `php tools/gate-decisions.php --fix docs/decisions` writes this page from each decision's `release`, and gate 44 holds it to them; [DECISIONS.md](../DECISIONS.md) is the index by area, and says how to add a decision.
 
+## 1.15.0
+
+- [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](D-4229.md)
+
 ## 1.14.0
 
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](D-4064.md)

@@ -474,7 +474,9 @@ test.describe( 'the graphic editor', () => {
 			( answer ) =>
 				answer.url().includes( '/placement' ) &&
 				'PUT' === answer.request().method() &&
-				( answer.request().postData() ?? '' ).includes( '"at"' )
+				( answer.request().postData() ?? '' ).includes( '"at"' ) &&
+				// A framing is sent from where the editor shows the graphic too (#423): not one of these.
+				! ( answer.request().postData() ?? '' ).includes( '"frame"' )
 		);
 
 	/**
@@ -852,6 +854,43 @@ test.describe( 'the graphic editor', () => {
 			onDeck( dragged.answer.place, 0.5, 0.1 ),
 			'its top on the deck'
 		).toBe( true );
+	} );
+
+	// #423 (D-4229): Fill to edges recentred the graphic, and the shopper dragged it back. It keeps its place where it
+	// still covers: the 40 by 30 image fills by the deck's length, far wider than the deck, and keeps where it was
+	// dragged across; along, where it only just covers, it is the deck's middle.
+	test( 'keeps the graphic where it was dragged across when it fills to the edges', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( false === javaScriptEnabled, 'Drag needs the script.' );
+		await upload( page );
+		const fill = page.getByRole( 'button', {
+			name: /^(Fill to edges|Remplir jusqu’aux bords)$/,
+		} );
+		const filled = () =>
+			page.waitForResponse(
+				( answer ) =>
+					answer.url().includes( '/placement' ) &&
+					( answer.request().postData() ?? '' ).includes(
+						'"frame":"fill"'
+					)
+			);
+		let answered = filled();
+		await fill.click();
+		const first = ( await ( await answered ).json() ) as Answered;
+		const dragged = await dragBy( page, { x: 100000, y: 0 }, first.box );
+		expect( dragged.answer.place.x ).toBeGreaterThan( 50000 );
+		answered = filled();
+		await fill.click();
+		const again = ( await ( await answered ).json() ) as Answered;
+		expect( again.place.x, 'kept where it was dragged across' ).toBe(
+			dragged.answer.place.x
+		);
+		expect( again.place.y, 'the middle along' ).toBe( 0 );
+		expect( again.place.width, 'filled as before' ).toBe(
+			first.place.width
+		);
 	} );
 
 	// #411 (D-4101): a move, a scale, a turn or a fit changed the graphic with nothing said. Each placed change says where

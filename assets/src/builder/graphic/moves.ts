@@ -157,14 +157,18 @@ export function later( state: State ): void {
 }
 
 /**
- * Send now: the placement the view has, or a framing, in place of one waiting for the shopper's pause (FRT-810).
+ * Send now: the placement the view has, or a framing from it, in place of one waiting for the shopper's pause (FRT-810).
  *
  * @param state      The store's state.
- * @param sent       The framing, as `frame`; with none, the placement the view has now.
+ * @param sent       The framing, as `frame`, and where it starts from, as `at`; with none, the placement the view has now.
  * @param sent.frame
+ * @param sent.at
  * @return The answer's wait, as `placed()` gives it.
  */
-function sendNow( state: State, sent?: { frame: string } ): Promise< boolean > {
+function sendNow(
+	state: State,
+	sent?: { frame: string; at?: string | undefined }
+): Promise< boolean > {
 	clearTimeout( sending );
 	due = false;
 	const answered = placed( state, sent );
@@ -182,20 +186,23 @@ export async function frame( state: State, which: string ): Promise< void > {
 	if ( removing ) {
 		return;
 	}
-	await sendNow( state, { frame: which } );
+	// Sent with where the editor shows the graphic, and framed from it, a move waiting for the shopper's pause too
+	// (#423, D-4229). A new image's Fit to deck (`files.ts`) is sent alone: it starts from nothing of the last one's.
+	await sendNow( state, { frame: which, at: editing( state )?.art.at } );
 }
 
 /**
  * Send a placement or a framing, and show the server's answer.
  *
  * @param state      The store's state.
- * @param sent       The framing, as `frame`; with none, the placement the view has now.
+ * @param sent       The framing, as `frame`, and where it starts from, as `at`; with none, the placement the view has now.
  * @param sent.frame
+ * @param sent.at
  * @return Whether the server kept the placement: drawn, or answered after a move made since.
  */
 export async function placed(
 	state: State,
-	sent?: { frame: string }
+	sent?: { frame: string; at?: string | undefined }
 ): Promise< boolean > {
 	const graphic = editing( state );
 	// A graphic with no token is none the server can place: nothing is sent for it (#402, D-4079).

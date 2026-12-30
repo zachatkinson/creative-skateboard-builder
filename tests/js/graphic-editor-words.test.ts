@@ -82,6 +82,7 @@ describe( 'what the editor says', () => {
 		).toEqual( {
 			kit: 7,
 			deck: 9,
+			at: '0,0,215900,0',
 			frame: 'fill',
 		} );
 		await vi.advanceTimersByTimeAsync( 0 );

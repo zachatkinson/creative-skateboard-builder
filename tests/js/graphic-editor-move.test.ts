@@ -76,11 +76,13 @@ describe( 'a move', () => {
 		expect( sent ).toHaveBeenCalledTimes( 1 );
 	} );
 
-	it( 'sends a framing alone, the move before it dropped', async () => {
+	it( 'sends a framing with the placement the editor shows, the move before it sent with it, not alone (#423)', async () => {
 		const shop = state();
 		sent.mockResolvedValue( answer( 200, art() ) );
 		move( shop, 'left' );
-		await frame( shop, 'reset' );
+		const shown = editor( shop ).art.at;
+		expect( shown, 'the move is drawn' ).not.toBe( '0,0,215900,0' );
+		await frame( shop, 'fill' );
 		await vi.advanceTimersByTimeAsync( PAUSE );
 		expect( sent ).toHaveBeenCalledTimes( 1 );
 		expect(
@@ -88,7 +90,8 @@ describe( 'a move', () => {
 		).toEqual( {
 			kit: 7,
 			deck: 9,
-			frame: 'reset',
+			at: shown,
+			frame: 'fill',
 		} );
 	} );
 

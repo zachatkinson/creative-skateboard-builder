@@ -129,10 +129,12 @@ final class PlacementRoute implements Hookable {
 		if ( null !== $refused ) {
 			return $refused;
 		}
-		// An `at` the schema let through reads; with none, or a frame sent, the frame decides, Fit to deck by default.
+		// An `at` the schema let through reads; with none, or a frame sent, the frame decides, Fit to deck by default. A
+		// frame sent with an `at` frames from it, where the editor shows the graphic (#423, D-4229).
 		$frame  = Frame::tryFrom( Cast::str( $request['frame'] ) );
-		$how    = null === $frame ? Placement::read( $request['at'] ) ?? Frame::Fit : $frame;
-		$placed = ( $this->placing )()->place( Cast::int( $request['kit'] ), Cast::int( $request['deck'] ), Cast::str( $request['token'] ), $how );
+		$at     = Placement::read( $request['at'] );
+		$how    = null === $frame ? $at ?? Frame::Fit : $frame;
+		$placed = ( $this->placing )()->place( Cast::int( $request['kit'] ), Cast::int( $request['deck'] ), Cast::str( $request['token'] ), $how, $at );
 		return null === $placed ? GraphicAnswers::missing() : new WP_REST_Response( ArtView::of( $placed ) );
 	}
 
