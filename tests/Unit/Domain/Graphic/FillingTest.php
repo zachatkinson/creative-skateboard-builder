@@ -68,6 +68,20 @@ final class FillingTest extends TestCase {
 	}
 
 	/**
+	 * Pinned for CI's mutation run, which leaves the seeded walk out (`--exclude-group=invariant`): a graphic turned
+	 * 241° and brought back along both its turned sides, and the slack reached on each side, kept, where the limit is
+	 * half a micrometre past a whole one, so a middle 1.5 µm past it is on whole micrometres.
+	 */
+	public function test_a_turned_graphic_is_brought_back_along_its_sides_and_the_slack_is_a_bound_reached(): void {
+		self::assertEquals( new Placement( -41126, 67160, 821116, 241 ), Filling::from( Decks::usual(), new ArtSize( 1800, 3460 ), new Placement( 171862, 451401, 821116, 241 ) ), 'turned, brought back' );
+		$tall = new ArtSize( 1000, 5000 );
+		$across = new Placement( 7052, 0, 230001, 0 );
+		$along  = new Placement( 0, 165429, 230001, 0 );
+		self::assertSame( $across, Filling::from( Decks::usual(), $tall, $across ), 'across, at the slack' );
+		self::assertSame( $along, Filling::from( Decks::usual(), $tall, $along ), 'along, at the slack' );
+	}
+
+	/**
 	 * Fill to edges from anywhere covers, and leaves a filled graphic where it is (#423): a seeded walk (Mt19937, seed
 	 * 23) over art 1 to 9,000 px a side, every turn and any middle, on the usual deck. In the group `invariant` (D-059);
 	 * the cases above are the ones the domain's path coverage and Infection read.
