@@ -19,7 +19,7 @@ let frame = 0;
  * Forget the row waiting for its frame: for a test, which gives each its own page (TEST-3, D-2023).
  */
 export function forgetRow(): void {
-	window.cancelAnimationFrame( frame );
+	cancelAnimationFrame( frame );
 	frame = 0;
 }
 
@@ -60,8 +60,8 @@ export function lay(
 	least = 0,
 	passes = ROW_PASSES
 ): void {
-	window.cancelAnimationFrame( frame );
-	frame = window.requestAnimationFrame( () => {
+	cancelAnimationFrame( frame );
+	frame = requestAnimationFrame( () => {
 		// A row not drawn, as the width's stage hides it, is no width: measured, every chip would be shut. It is laid
 		// out once its watcher sees it drawn (#381, D-3806).
 		if ( 0 === options.clientWidth ) {
@@ -107,10 +107,10 @@ export function watchRow(
 ): void {
 	// Read here, so a view that changes the chips runs the row's callback again.
 	const marks = marked( group );
-	if ( 'function' === typeof window.ResizeObserver ) {
+	if ( 'function' === typeof ResizeObserver ) {
 		let watcher = rowWatchers.get( options );
 		if ( ! watcher ) {
-			watcher = new window.ResizeObserver( () => lay( state, options ) );
+			watcher = new ResizeObserver( () => lay( state, options ) );
 			rowWatchers.set( options, watcher );
 			watcher.observe( options );
 		}

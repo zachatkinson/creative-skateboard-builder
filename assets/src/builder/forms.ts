@@ -10,8 +10,8 @@ export let leaving = false;
  * What the builder does without JavaScript's help, named so that a test can see it done.
  */
 export const browser = {
-	assign: ( url: string ): void => window.location.assign( url ),
-	reload: window.location.reload.bind( window.location ),
+	assign: ( url: string ): void => location.assign( url ),
+	reload: location.reload.bind( location ),
 	/**
 	 * Send a form as the browser would without JavaScript, the button pressed among its fields: the browser's own
 	 * submit, which the store's handlers stand aside for, so no field is made to carry the button (no markup is

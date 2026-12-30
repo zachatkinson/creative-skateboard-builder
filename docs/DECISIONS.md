@@ -650,6 +650,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4234 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](decisions/D-4234.md)
 - [D-4235 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](decisions/D-4235.md)
 - [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](decisions/D-4237.md)
+- [D-4244 · An answer awaited is dropped once the page is asked to unload, so a failed request's fallback never takes a Back's place · 2026-12-30](decisions/D-4244.md)
 - [D-4246 · Fill to edges is said in its words, not drawn with the full-screen icon · 2026-12-30](decisions/D-4246.md)
 
 ### Accessibility

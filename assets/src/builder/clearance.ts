@@ -45,7 +45,7 @@ function offScreen( target: EventTarget | null ): target is HTMLElement {
 	if ( ! place.width && ! place.height ) {
 		return false;
 	}
-	return place.bottom <= 0 || place.top >= window.innerHeight;
+	return place.bottom <= 0 || place.top >= innerHeight;
 }
 
 /**
@@ -72,7 +72,7 @@ export function covered( target: EventTarget | null ): target is HTMLElement {
 	const behind =
 		!! shown &&
 		! shown.contains( target ) &&
-		'sticky' === window.getComputedStyle( shown ).position &&
+		'sticky' === getComputedStyle( shown ).position &&
 		place.top < shown.getBoundingClientRect().bottom;
 	return under || behind;
 }

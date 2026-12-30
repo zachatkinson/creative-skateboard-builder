@@ -35,6 +35,21 @@ async function start( page: Page, who = '' ) {
 }
 
 /**
+ * The deck step, reached from another page: the address Back from the step goes to.
+ *
+ * @param page The page.
+ */
+async function fromAnotherPage( page: Page ): Promise< string > {
+	await page.goto( new URL( '/', shelf().page ).toString() );
+	const before = page.url();
+	const url = new URL( shelf().page );
+	url.searchParams.set( 'cbuild[step]', 'deck' );
+	await page.goto( url.toString() );
+	await builderReady( page );
+	return before;
+}
+
+/**
  * "I don't know", among the widths.
  *
  * @param page The page.
@@ -202,12 +217,7 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 		javaScriptEnabled,
 	} ) => {
 		test.skip( ! javaScriptEnabled, 'the store’s history alone' );
-		await page.goto( new URL( '/', shelf().page ).toString() );
-		const before = page.url();
-		const url = new URL( shelf().page );
-		url.searchParams.set( 'cbuild[step]', 'deck' );
-		await page.goto( url.toString() );
-		await builderReady( page );
+		const before = await fromAnotherPage( page );
 		const chart = page.locator( 'dialog.cbuild-width__guide' );
 		const entries = () => page.evaluate( () => window.history.length );
 		await unsure( page ).click();
@@ -240,6 +250,35 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 		await back;
 		await page.goBack();
 		await expect( page, 'one Back leaves the step' ).toHaveURL( before );
+	} );
+
+	// The shopper's side of the test above: a Back pressed while the step's view, asked at the chart's close, is still
+	// on its way leaves the step all the same, on every engine (#436).
+	test( 'closed, one Back leaves the step before the shop has answered the close', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		test.skip( ! javaScriptEnabled, 'the store’s history alone' );
+		const before = await fromAnotherPage( page );
+		const chart = page.locator( 'dialog.cbuild-width__guide' );
+		await unsure( page ).click();
+		await expect( chart ).toBeVisible();
+		await expect( page ).toHaveURL( /_fit/ );
+		// The close's answer is held until the shopper's Back is made.
+		const held: Array< () => Promise< void > > = [];
+		const asked = new Promise< void >( ( resolve ) => {
+			void page.route( isRoute, ( route ) => {
+				held.push( () => route.continue().catch( () => undefined ) );
+				resolve();
+			} );
+		} );
+		await page.keyboard.press( 'Escape' );
+		await expect( chart ).toBeHidden();
+		await expect( page ).not.toHaveURL( /_fit/ );
+		await asked;
+		await page.goBack();
+		await expect( page, 'one Back leaves the step' ).toHaveURL( before );
+		await Promise.all( held.map( ( release ) => release() ) );
 	} );
 
 	// A page drawn with the chart open, as a shared link or a page without the script left it: its close makes no entry

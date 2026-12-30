@@ -14,6 +14,8 @@
  *   for it, rather than asking again. Any other move forgets it.
  * - **Anything but a view is a failure,** and the form or link does what it does without JavaScript, save the rate
  *   limit's refusal (spec: Search) and an answer past LIMIT (D-364), below.
+ * - **A page being left waits for nothing.** Asked to unload, it drops the answer it awaits, and nothing falls back
+ *   (D-4244).
  * - **An answer has LIMIT ms.** Past it the request is given up, and the step keeps what it shows and says so, as past
  *   the rate limit (D-364).
  * - **History.** A step change is a new entry, a pick replaces the current one, and going back makes none. The address
@@ -175,11 +177,9 @@ export class Navigator {
 	 */
 	drop(): void {
 		clearTimeout( this.timer );
-		clearTimeout( this.slow );
-		this.slow = undefined;
 		this.asking?.abort();
 		this.asking = undefined;
-		this.deps.pending( false );
+		this.done();
 	}
 
 	/**
@@ -247,8 +247,12 @@ export class Navigator {
 		this.waiting();
 		// A request that hangs would keep the builder busy until the browser gives up (D-364).
 		const limit = setTimeout( () => asking.abort(), LIMIT );
+		// Heard while the answer is awaited alone, as Firefox keeps no page listening for it for Back (#436, D-4244).
+		const leave = () => this.drop();
+		addEventListener( 'beforeunload', leave );
 		void this.answer( move, asking.signal ).then( async ( answer ) => {
 			clearTimeout( limit );
+			removeEventListener( 'beforeunload', leave );
 			if ( asking !== this.asking ) {
 				return;
 			}
@@ -267,9 +271,7 @@ export class Navigator {
 					return;
 				}
 			}
-			clearTimeout( this.slow );
-			this.slow = undefined;
-			this.deps.pending( false );
+			this.done();
 			if ( null === view ) {
 				move.fallback();
 				return;
@@ -312,6 +314,15 @@ export class Navigator {
 			} ),
 		] );
 		clearTimeout( cap );
+	}
+
+	/**
+	 * The shopper waits no longer: the pending state goes, or never shows.
+	 */
+	private done(): void {
+		clearTimeout( this.slow );
+		this.slow = undefined;
+		this.deps.pending( false );
 	}
 
 	/**

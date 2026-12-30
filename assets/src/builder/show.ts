@@ -171,7 +171,7 @@ function changing(
 				// The estimate as drawn, for the next press to keep without a layout of its own (D-2782).
 				measureEstimate();
 			} );
-		window.requestAnimationFrame( () => {
+		requestAnimationFrame( () => {
 			moments( state, before, shown, was );
 			ahead?.();
 		} );

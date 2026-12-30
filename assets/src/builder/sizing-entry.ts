@@ -18,13 +18,13 @@ const CHART = 'cbuildChart';
  * from WordPress 7.2, reloads the page at a Back or Forward to an entry with a state of another (or none of its own,
  * `wp-includes/js/dist/script-modules/interactivity/index.js`). The chart's entry carries it too.
  */
-const held: object = { ...window.history.state };
+const held: object = { ...history.state };
 
 /**
  * Whether the entry shown is the chart's own, made here.
  */
 export function onChart(): boolean {
-	return true === window.history.state?.[ CHART ];
+	return true === history.state?.[ CHART ];
 }
 
 /**

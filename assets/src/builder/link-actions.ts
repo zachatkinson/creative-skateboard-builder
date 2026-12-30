@@ -35,7 +35,7 @@ function pressed( link: HTMLAnchorElement ): Pick< Move, 'press' > {
 function own( href: string ): URL | null {
 	try {
 		const url = new URL( href );
-		return url.origin === window.location.origin ? url : null;
+		return url.origin === location.origin ? url : null;
 	} catch {
 		return null;
 	}
@@ -84,7 +84,7 @@ export const linkActions = {
 		}
 		narrows( false );
 		// The address is read now: the browser's Back has already moved it.
-		const fields = [ ...new URLSearchParams( window.location.search ) ];
+		const fields = [ ...new URLSearchParams( location.search ) ];
 		ending( () =>
 			nav( state ).go( {
 				fields,

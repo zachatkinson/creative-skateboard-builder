@@ -58,7 +58,7 @@ export const chipActions = {
 			);
 		state.opened = state.view.step.slot;
 		// The chip shows once the Interactivity API has rendered the open row, before the next frame.
-		window.requestAnimationFrame( () => shown?.focus() );
+		requestAnimationFrame( () => shown?.focus() );
 	},
 };
 

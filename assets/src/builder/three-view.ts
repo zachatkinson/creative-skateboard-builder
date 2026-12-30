@@ -107,7 +107,7 @@ function fell( state: State, reason: Fall, why: unknown ): void {
 		why,
 		told: () => tell( 'cbuild:3d-failed', { kit: state.view.kit, reason } ),
 		back: () =>
-			window.requestAnimationFrame( () => {
+			requestAnimationFrame( () => {
 				// Where the board opens in 3D there is no View in 3D: the picture takes it (D-690).
 				(
 					root?.querySelector< HTMLElement >( '.cbuild-3d__open' ) ??
@@ -145,8 +145,8 @@ export function soon( state: State ): void {
 			void rise( state, false );
 		}
 	};
-	if ( 'function' === typeof window.requestIdleCallback ) {
-		window.requestIdleCallback( go, { timeout: 2000 } );
+	if ( 'function' === typeof requestIdleCallback ) {
+		requestIdleCallback( go, { timeout: 2000 } );
 	} else {
 		window.setTimeout( go, 1 );
 	}
@@ -193,7 +193,7 @@ export async function rise( state: State, asked = true ): Promise< void > {
 	// walkthrough, D-523). Once the open view is laid out, its canvas comes on to the screen by the least scroll, its
 	// top first where it is above, and nothing moves where it is already shown. A view that opens itself, in the
 	// picture's own place, scrolls nothing (D-690).
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		if ( asked && ticket === opening ) {
 			canvas.scrollIntoView( { block: 'nearest' } );
 		}
