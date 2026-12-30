@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Creative Branding\n"
 "Last-Translator: Creative Branding\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-30T08:31:46+00:00\n"
+"PO-Revision-Date: 2026-12-30T11:01:20+00:00\n"
 "POT-Creation-Date: 2026-12-01T17:24:37+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "Project-Id-Version: Creative Skateboard Builder 1.15.0\n"
@@ -9094,110 +9094,110 @@ msgstr "Tourner à gauche de 90°"
 msgid "Turn right 90°"
 msgstr "Tourner à droite de 90°"
 
-#: templates/builder/graphic.php:75
+#: templates/builder/graphic.php:77
 msgid "Fill to edges"
 msgstr "Remplir jusqu’aux bords"
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:79
 msgid "Preview in 3D"
 msgstr "Aperçu en 3D"
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:82
 msgctxt "the graphic editor's steppers for size and position"
 msgid "Adjust"
 msgstr "Réglages"
 
-#: templates/builder/graphic.php:82
+#: templates/builder/graphic.php:83
 msgctxt "of the shopper's graphic on the deck"
 msgid "Size"
 msgstr "Taille"
 
-#: templates/builder/graphic.php:83
+#: templates/builder/graphic.php:84
 msgid "Smaller"
 msgstr "Plus petit"
 
-#: templates/builder/graphic.php:84
+#: templates/builder/graphic.php:85
 msgid "Larger"
 msgstr "Plus grand"
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:87
 msgctxt "of the shopper's graphic on the deck"
 msgid "Position"
 msgstr "Position"
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:88
 msgid "Move graphic up"
 msgstr "Déplacer l’image vers le haut"
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:89
 msgid "Move graphic down"
 msgstr "Déplacer l’image vers le bas"
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:90
 msgid "Move graphic left"
 msgstr "Déplacer l’image à gauche"
 
-#: templates/builder/graphic.php:90
+#: templates/builder/graphic.php:91
 msgid "Move graphic right"
 msgstr "Déplacer l’image à droite"
 
-#: templates/builder/graphic.php:93
+#: templates/builder/graphic.php:94
 msgid "Fit to deck"
 msgstr "Ajuster à la planche"
 
-#: templates/builder/graphic.php:101
+#: templates/builder/graphic.php:102
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr "Ligne pleine : la ligne de coupe, où la planche est découpée"
 
-#: templates/builder/graphic.php:104
+#: templates/builder/graphic.php:105
 msgid "Rings: the truck holes"
 msgstr "Anneaux : les trous des trucks"
 
-#: templates/builder/graphic.php:111
+#: templates/builder/graphic.php:112
 msgid "Remove graphic"
 msgstr "Retirer l’image"
 
-#: templates/builder/graphic.php:114
+#: templates/builder/graphic.php:115
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr "Vous vérifiez l’épreuve et la confirmez au récapitulatif, avant d’ajouter le montage à votre panier."
 
-#: templates/builder/graphic.php:119
+#: templates/builder/graphic.php:120
 msgid "Tips for a sharp print"
 msgstr "Conseils pour une impression nette"
 
-#: templates/builder/graphic.php:121
+#: templates/builder/graphic.php:122
 msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
 msgstr "Utilisez le fichier d’origine, pas une capture d’écran ni une image enregistrée depuis un site Web ou une application de messagerie, souvent bien plus petites."
 
-#: templates/builder/graphic.php:122
+#: templates/builder/graphic.php:123
 msgid "A phone photo across the deck's width prints sharp over about a third of its length."
 msgstr "Une photo de téléphone sur la largeur de la planche s’imprime nette sur environ le tiers de sa longueur."
 
-#: templates/builder/graphic.php:123
+#: templates/builder/graphic.php:124
 msgid "A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller."
 msgstr "Un fichier trop lourd à téléverser peut être enregistré de nouveau en JPEG de qualité 85 à 90, ce qui garde ses pixels et le rend bien plus léger."
 
-#: templates/builder/graphic.php:139
+#: templates/builder/graphic.php:140
 msgid "Your image"
 msgstr "Votre image"
 
-#: templates/builder/graphic.php:139
+#: templates/builder/graphic.php:140
 msgid "Use another image"
 msgstr "Utiliser une autre image"
 
-#: templates/builder/graphic.php:141
+#: templates/builder/graphic.php:142
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr "Téléversez seulement une image qui vous appartient ou que vous avez la permission d’imprimer. La boutique peut refuser n’importe quelle image."
 
-#: templates/builder/graphic.php:143
+#: templates/builder/graphic.php:144
 msgid "Choose a file or drop it here."
 msgstr "Choisissez un fichier ou déposez-le ici."
 
-#: templates/builder/graphic.php:148
+#: templates/builder/graphic.php:149
 msgid "Upload progress"
 msgstr "Progression du téléversement"
 
-#: templates/builder/graphic.php:151
+#: templates/builder/graphic.php:152
 msgid "Upload"
 msgstr "Téléverser"
 

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T08:31:40+00:00\n"
+"POT-Creation-Date: 2026-12-30T11:01:14+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.15.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -313,7 +313,7 @@ msgid "Beside the widths of the deck step's question \"%1$s\", \"%2$s\" opens a 
 msgstr ""
 
 #: src/Admin/BuildTab/CardIntros.php:47
-msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
+msgid "After the deck step's question, \"Find a build for you\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
 msgstr ""
 
 #: src/Admin/BuildTab/CardTitles.php:36
@@ -1067,7 +1067,6 @@ msgid "Search for a value"
 msgstr ""
 
 #: src/Admin/BuildTab/Switches.php:136
-#: src/Front/BuilderView/GuideView.php:68
 msgid "Help me choose"
 msgstr ""
 
@@ -4509,6 +4508,10 @@ msgstr ""
 #: src/Front/BuilderView/GraphicView.php:302
 #, php-format
 msgid "Uploading your image: %s sent."
+msgstr ""
+
+#: src/Front/BuilderView/GuideView.php:68
+msgid "Find a build for you"
 msgstr ""
 
 #: src/Front/BuilderView/GuideView.php:68
@@ -9092,110 +9095,110 @@ msgstr ""
 msgid "Turn right 90°"
 msgstr ""
 
-#: templates/builder/graphic.php:75
+#: templates/builder/graphic.php:77
 msgid "Fill to edges"
 msgstr ""
 
-#: templates/builder/graphic.php:78
+#: templates/builder/graphic.php:79
 msgid "Preview in 3D"
 msgstr ""
 
-#: templates/builder/graphic.php:81
+#: templates/builder/graphic.php:82
 msgctxt "the graphic editor's steppers for size and position"
 msgid "Adjust"
 msgstr ""
 
-#: templates/builder/graphic.php:82
+#: templates/builder/graphic.php:83
 msgctxt "of the shopper's graphic on the deck"
 msgid "Size"
 msgstr ""
 
-#: templates/builder/graphic.php:83
+#: templates/builder/graphic.php:84
 msgid "Smaller"
 msgstr ""
 
-#: templates/builder/graphic.php:84
+#: templates/builder/graphic.php:85
 msgid "Larger"
 msgstr ""
 
-#: templates/builder/graphic.php:86
+#: templates/builder/graphic.php:87
 msgctxt "of the shopper's graphic on the deck"
 msgid "Position"
 msgstr ""
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:88
 msgid "Move graphic up"
 msgstr ""
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:89
 msgid "Move graphic down"
 msgstr ""
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:90
 msgid "Move graphic left"
 msgstr ""
 
-#: templates/builder/graphic.php:90
+#: templates/builder/graphic.php:91
 msgid "Move graphic right"
 msgstr ""
 
-#: templates/builder/graphic.php:93
+#: templates/builder/graphic.php:94
 msgid "Fit to deck"
 msgstr ""
 
-#: templates/builder/graphic.php:101
+#: templates/builder/graphic.php:102
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr ""
 
-#: templates/builder/graphic.php:104
+#: templates/builder/graphic.php:105
 msgid "Rings: the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:111
+#: templates/builder/graphic.php:112
 msgid "Remove graphic"
 msgstr ""
 
-#: templates/builder/graphic.php:114
+#: templates/builder/graphic.php:115
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr ""
 
-#: templates/builder/graphic.php:119
+#: templates/builder/graphic.php:120
 msgid "Tips for a sharp print"
 msgstr ""
 
-#: templates/builder/graphic.php:121
+#: templates/builder/graphic.php:122
 msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
 msgstr ""
 
-#: templates/builder/graphic.php:122
+#: templates/builder/graphic.php:123
 msgid "A phone photo across the deck's width prints sharp over about a third of its length."
 msgstr ""
 
-#: templates/builder/graphic.php:123
+#: templates/builder/graphic.php:124
 msgid "A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller."
 msgstr ""
 
-#: templates/builder/graphic.php:139
+#: templates/builder/graphic.php:140
 msgid "Your image"
 msgstr ""
 
-#: templates/builder/graphic.php:139
+#: templates/builder/graphic.php:140
 msgid "Use another image"
 msgstr ""
 
-#: templates/builder/graphic.php:141
+#: templates/builder/graphic.php:142
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr ""
 
-#: templates/builder/graphic.php:143
+#: templates/builder/graphic.php:144
 msgid "Choose a file or drop it here."
 msgstr ""
 
-#: templates/builder/graphic.php:148
+#: templates/builder/graphic.php:149
 msgid "Upload progress"
 msgstr ""
 
-#: templates/builder/graphic.php:151
+#: templates/builder/graphic.php:152
 msgid "Upload"
 msgstr ""
 
