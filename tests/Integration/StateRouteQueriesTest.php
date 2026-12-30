@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KitDocuments as StoredDocuments;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
@@ -69,7 +69,7 @@ final class StateRouteQueriesTest extends StateRouteCase {
 	 */
 	public function test_the_route_asks_the_same_number_of_queries_however_many_parts_a_step_has( bool $three ): void {
 		// The most requests a minute the shop may allow: past it, the setting falls back to the default, 120.
-		$this->terms( BuildTerms::RATE_MAX );
+		$this->terms( RouteTerms::RATE_MAX );
 		$settings = $three ? array(
 			'schema_version' => 1,
 			'view_3d'        => true,
@@ -462,7 +462,7 @@ final class StateRouteQueriesTest extends StateRouteCase {
 	// 30 days, as a wheel's face is kept, so the route reads only what was kept.
 	public function test_a_saved_photo_is_read_by_the_index_job_and_the_route_decodes_nothing(): void {
 		// The most requests a minute the shop may allow: past it, the setting falls back to the default, 120.
-		$this->terms( BuildTerms::RATE_MAX );
+		$this->terms( RouteTerms::RATE_MAX );
 		$whole     = $this->whole(
 			null,
 			null,

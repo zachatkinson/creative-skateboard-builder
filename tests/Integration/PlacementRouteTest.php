@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Rest\GraphicAnswers;
 use CreativeBranding\SkateboardBuilder\Rest\Sender;
 use CreativeBranding\SkateboardBuilder\Service\PlacementRate;
@@ -140,7 +140,7 @@ final class PlacementRouteTest extends CartTestCase {
 	// The DRY/SOLID audit's COH-B-7 (D-2275): Remove graphic counts against the builder's rate limit by either path, the
 	// plain form's and the route's; past it the route answers 429 with when to try again, and the placement stays.
 	public function test_a_remove_past_the_builders_rate_limit_is_refused_and_the_placement_kept(): void {
-		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		update_option( Options::SETTINGS, array( 'rate_limit' => RouteTerms::RATE_MIN ) );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.31';
 		// The 1.13.0 whole-tests audit's T3-2: the ten counts and the DELETE in one minute, by a clock held there, so
 		// a minute that turns between them can't answer 204 (#271, D-2285).
@@ -150,7 +150,7 @@ final class PlacementRouteTest extends CartTestCase {
 		$request->set_param( 'kit', $this->kit );
 		$request->set_header( 'X-CBuild-Nonce', wp_create_nonce( GraphicAnswers::NONCE ) );
 		$limit = $this->service( RateLimit::class );
-		for ( $sent = 1; $sent <= BuildTerms::RATE_MIN; ++$sent ) {
+		for ( $sent = 1; $sent <= RouteTerms::RATE_MIN; ++$sent ) {
 			self::assertSame( 0, $limit->wait( ...Sender::of( '' ) ) );
 		}
 		$refused = self::dispatched( $request );

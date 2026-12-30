@@ -42,7 +42,7 @@ tests/Unit/Adapter/PixelCapTest.php:Adapter\WpWheelFaces::libraries D-3588 no pu
 # A private constant read for its value, which no other class may reach (D-1612): the words and checks built from it.
 # Each is the limit a sentence or a list must agree with; behaviour shows the limit only at its edge, case by case.
 tests/Unit/CountsInWordsTest.php:$owner::$name D-3588 no public path: a private constant's value, D-1612's helper, compared with the number the words say
-tests/Unit/CountsInWordsTest.php:Domain\Kit\BuildTerms::HEADER D-3588 no public path: the terms' header pattern's length, private to the domain, compared with the words
+tests/Unit/CountsInWordsTest.php:Service\RouteTerms::HEADER D-3588 no public path: the route's header pattern's length, private to its class, compared with the words
 tests/Unit/CountsInWordsTest.php:Domain\Kit\BuildTerms::PERCENT D-3588 no public path: the terms' per cent pattern's runs, private to the domain, compared with the words
 tests/Unit/Admin/BuildTabNoticesTest.php:Service\KitEditor\SettingsAcceptance::OWN_FIELDS D-3588 no public path: the fields the editor refuses alone, each needing a save refused for it, which only the integration suite can make
 tests/Unit/Admin/DomainValuesTest.php:Admin\PartSpecs\Groups::SLOTS D-3588 no public path: the screen's slots, held to the domain's; Groups::of() needs a product and a site

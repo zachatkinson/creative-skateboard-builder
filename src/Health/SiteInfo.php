@@ -26,8 +26,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use CreativeBranding\SkateboardBuilder\Port\MigrationStore;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Service\Health;
-use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
+use CreativeBranding\SkateboardBuilder\Service\ShopRoute;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\MyBuildsAddress;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -183,7 +183,7 @@ final class SiteInfo {
 		}
 		$terms   = $settings->terms();
 		$written = $terms->toArray();
-		$route   = RouteTerms::read( $written );
+		$route   = ShopRoute::of( $settings );
 		// Each term's label is the Settings tab's own (the 1.11.0 release audit's D-2, D-3562), as `$words` gives it.
 		return array(
 			'order'                     => array(

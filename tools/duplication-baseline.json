@@ -1,8 +1,4 @@
 {
-	"clones": [
-		"src/Domain/Kit/BuildTerms.php <-> src/Service/RouteTerms.php (31 lines)"
-	],
-	"reasons": {
-		"src/Domain/Kit/BuildTerms.php <-> src/Service/RouteTerms.php (31 lines)": "Admitted by D-4120: see the decision."
-	}
+	"clones": [],
+	"reasons": {}
 }

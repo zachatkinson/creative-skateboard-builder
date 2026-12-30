@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Service;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicReadRate;
 use CreativeBranding\SkateboardBuilder\Service\PlacementRate;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
@@ -44,7 +43,7 @@ final class GraphicReadRateTest extends TestCase {
 	#[DataProvider( 'limits' )]
 	public function test_the_read_past_the_most_waits_out_the_minute_and_the_next_minute_counts_again( int $limit, int $most ): void {
 		$settings        = new InMemoryShopSettings();
-		$settings->terms = BuildTerms::read( array( \CreativeBranding\SkateboardBuilder\Service\RouteTerms::RATE => $limit ) );
+		$settings->route  = array( \CreativeBranding\SkateboardBuilder\Service\RouteTerms::RATE => $limit );
 		$clock           = new FakeClock( self::NOW );
 		$rate            = new GraphicReadRate( new InMemoryTally(), $clock, $settings );
 		$waits           = array();

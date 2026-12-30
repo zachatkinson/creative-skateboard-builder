@@ -5,4 +5,4 @@
 
 ### Deprecated
 
-- What 1.14.0's code still reaches, or its container still lists, waits for 1.16.0, each noted where it is (D-3686). `Domain\Kit\BuildTerms`' rate and proxy members are no longer kept for a previous release, and stay as its own read of the two settings (D-4120).
+- What 1.14.0's code still reaches, or its container still lists, waits for 1.16.0, each noted where it is (D-3686).

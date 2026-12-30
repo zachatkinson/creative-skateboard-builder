@@ -48,6 +48,6 @@ final class MinuteWindow {
 	 * @param ShopSettings $settings The shop's settings.
 	 */
 	public static function rate( ShopSettings $settings ): int {
-		return RouteTerms::read( $settings->terms()->toArray() )->rateLimit;
+		return ShopRoute::of( $settings )->rateLimit;
 	}
 }

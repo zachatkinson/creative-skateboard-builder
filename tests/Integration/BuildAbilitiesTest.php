@@ -12,8 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Abilities\AbilityCategory;
 use CreativeBranding\SkateboardBuilder\Abilities\CheckBuildAbility;
 use CreativeBranding\SkateboardBuilder\Abilities\PriceBuildAbility;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
-use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -90,8 +89,7 @@ final class BuildAbilitiesTest extends IntegrationTestCase {
 	// D-1101 (the 1.6.0 audit's S7-4): each ability call is counted for its user under the shop's Rate limit, apart
 	// from the route's count for an address; a shop manager is not counted.
 	public function test_a_customer_past_the_rate_limit_is_refused_and_a_shop_manager_is_not(): void {
-		$settings = $this->service( ShopSettings::class );
-		$settings->save( $settings->attributeMapping(), $settings->sourceOrder(), BuildTerms::read( array( BuildTerms::RATE => BuildTerms::RATE_MIN ) ) );
+		update_option( Options::SETTINGS, array( RouteTerms::RATE => RouteTerms::RATE_MIN ) );
 		$runs = function ( string $name, int $times ): array {
 			$codes = array();
 			for ( $run = 1; $run <= $times; $run++ ) {

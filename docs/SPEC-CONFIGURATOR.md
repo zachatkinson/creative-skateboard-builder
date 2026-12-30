@@ -178,7 +178,7 @@ The count is the step's offered looks before any filter, so the tools don't vani
   - "2 trucks match, but they don't fit your deck." with a link to the hidden parts;
   - or "No decks match Rascals." with Clear search.
 - **Where the query travels:** in the build link as `_q` (100 characters at most), so Back and reload keep it. It is not stored and never logged by this plugin.
-- **The rate limit.** Search, chips and Show more all go through the state route, which allows 120 requests a minute an address by default (`BuildTerms::RATE_DEFAULT`). After a 429 the step keeps its last results and says when to try again. The default is checked in the hallway test, since a shop's wifi or a carrier's shared address puts several shoppers on one address.
+- **The rate limit.** Search, chips and Show more all go through the state route, which allows 120 requests a minute an address by default (`RouteTerms::RATE_DEFAULT`). After a 429 the step keeps its last results and says when to try again. The default is checked in the hallway test, since a shop's wifi or a carrier's shared address puts several shoppers on one address.
 - **Stale answers.** A shopper typing, or arrowing through the cards, sends request after request; an answer older than the last request is dropped.
 
 ### Ways in that skip the hunt

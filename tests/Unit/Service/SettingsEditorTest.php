@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\AttributeMap;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
+use CreativeBranding\SkateboardBuilder\Service\ShopRoute;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryShopSettings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryGraphics;
@@ -346,8 +347,6 @@ final class SettingsEditorTest extends TestCase {
 			array(
 				'build_discount'       => '7.5',
 				'fixed_coupons'        => 'parts',
-				'rate_limit'           => 60,
-				'trusted_proxy_header' => 'CF-Connecting-IP',
 				'kit_defaults'         => array(
 					'assembly' => array(
 						'schema_version' => 1,
@@ -360,6 +359,14 @@ final class SettingsEditorTest extends TestCase {
 				'recommended_order'    => 'best_selling',
 			),
 			$this->settings->terms()->toArray()
+		);
+		// The route's two are its own, saved beside the build terms, which hold none of them from 1.15.0 (D-4240).
+		self::assertSame(
+			array(
+				'rate_limit'           => 60,
+				'trusted_proxy_header' => 'CF-Connecting-IP',
+			),
+			$this->settings->route
 		);
 	}
 
@@ -388,6 +395,7 @@ final class SettingsEditorTest extends TestCase {
 		);
 		self::assertTrue( $draft->saved() );
 		self::assertSame( BuildTerms::read( null )->toArray(), $this->settings->terms()->toArray() );
+		self::assertSame( array( 120, '' ), array( ShopRoute::of( $this->settings )->rateLimit, ShopRoute::of( $this->settings )->proxyHeader ) );
 	}
 
 	public function test_a_submission_without_terms_leaves_the_terms_as_they_are(): void {
@@ -396,6 +404,7 @@ final class SettingsEditorTest extends TestCase {
 		self::assertTrue( $draft->saved() );
 		self::assertNull( $draft->terms );
 		self::assertSame( 750, $this->settings->terms()->discount );
+		self::assertSame( 60, ShopRoute::of( $this->settings )->rateLimit, 'the route\'s kept too' );
 		self::assertCount( 1, $this->settings->mapping );
 	}
 
@@ -455,6 +464,7 @@ final class SettingsEditorTest extends TestCase {
 		self::assertNotSame( array(), $problems, 'every case here is wrong' );
 		self::assertSame( $problems, $this->wrong( $terms ) );
 		self::assertSame( 0, $this->settings->saves );
+		self::assertSame( array(), $this->settings->route, 'nor the route\'s' );
 	}
 
 	// Not a wrong term but none: a discount sent as no text is read as empty, nothing is named and the terms are saved
@@ -502,6 +512,6 @@ final class SettingsEditorTest extends TestCase {
 			)
 		);
 		self::assertSame( array(), $this->wrong( array( 'rate' => '10' ) ) );
-		self::assertSame( 10, $this->settings->terms()->rateLimit );
+		self::assertSame( 10, ShopRoute::of( $this->settings )->rateLimit );
 	}
 }

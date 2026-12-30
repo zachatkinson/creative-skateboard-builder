@@ -1262,6 +1262,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](decisions/D-4176.md)
 - [D-4182 · Site Health says a stuck data update's last failure, which the log never held · 2026-12-28](decisions/D-4182.md)
 - [D-4185 · The step that marks the orders waiting for staff keeps paging by offset · 2026-12-28](decisions/D-4185.md)
+- [D-4240 · The route reads its own settings through a port of its own, and the build terms' copies of them go · 2026-12-30](decisions/D-4240.md)
 
 ### Tooling, CI and tests
 
@@ -2780,3 +2781,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4169
 - D-4203 to D-4209
+- D-4230 to D-4239
