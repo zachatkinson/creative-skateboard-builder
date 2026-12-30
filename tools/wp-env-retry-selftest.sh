@@ -258,4 +258,33 @@ check "PHP's own shape, PHP Deprecated, before the answer leaves the answer alon
 check "a deprecation cut from the middle of a line leaves the line (#229)" '[ "$(printf "a%s b\n" "$dep" | quiet)" = "a b" ]'
 check "a blank line of the answer's own is kept (#229)" '[ "$(printf "a\n\nb\n" | quiet | wc -l | tr -d " ")" = 3 ]'
 
+# CI run 52799504375's update job: wp-env lost its connection to wordpress.org before WP-CLI ran (D-575's reason), and
+# upgrade.sh read the queue's empty answer as a fault. A stand-in npx drops the connection on the runs FAKE_DROPS
+# names, then answers 7. wp() tries such a call again, three tries in all, and nothing else (D-4255).
+cat > "$work/bin/npx" <<'NPX'
+#!/usr/bin/env bash
+n=$(( $(cat "$FAKE_DIR/npx-runs" 2>/dev/null || echo 0) + 1 ))
+echo "$n" > "$FAKE_DIR/npx-runs"
+if [ "$n" -le "${FAKE_DROPS:-0}" ]; then
+	echo "Error [ERR_SOCKET_CLOSED_BEFORE_CONNECTION]: Socket closed before the connection was established" >&2
+	exit 1
+fi
+if [ -n "${FAKE_OWN:-}" ]; then echo "Error: Error establishing a database connection." >&2; exit 1; fi
+echo 7
+NPX
+chmod +x "$work/bin/npx"
+wp_run() {
+	rm -f "$work/npx-runs"
+	# shellcheck disable=SC2034 # read by check's eval.
+	said="$( cd "$tree" && FAKE_DIR="$work" PATH="$work/bin:$PATH" CBUILD_WP_WAIT=0 bash -c 'source tools/upgrade/wp.sh; wp eval "echo 7;" | tail -n 1' 2> "$work/wp-run.log" )"
+	# shellcheck disable=SC2034 # read by check's eval.
+	runs="$(cat "$work/npx-runs" 2>/dev/null || echo 0)"
+}
+FAKE_DROPS=1 wp_run
+check "a WP-CLI call wp-env lost its connection for is tried again, and its answer read (D-4255)" '[ "$said" = 7 ] && [ "$runs" = 2 ]'
+FAKE_DROPS=3 wp_run
+check "three lost connections answer nothing, with no fourth try" '[ -z "$said" ] && [ "$runs" = 3 ]'
+FAKE_OWN=1 wp_run
+check "a failure of WP-CLI's own is not tried again" '[ -z "$said" ] && [ "$runs" = 1 ]'
+
 exit "$fail"

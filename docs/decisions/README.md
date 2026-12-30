@@ -26,6 +26,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](D-4252.md)
 - [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](D-4253.md)
 - [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](D-4254.md)
+- [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](D-4255.md)
 
 ## 1.14.0
 

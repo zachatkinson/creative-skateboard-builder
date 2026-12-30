@@ -1736,6 +1736,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4198 · Lighthouse's job, red on its timings on a runner whose benchmarkIndex is under 2,500, is marked for a slow runner's rerun · 2026-12-28](decisions/D-4198.md)
 - [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](decisions/D-4226.md)
 - [D-4236 · The pick's paint is timed with the pointer already in the page, each interaction read once (#437) · 2026-12-30](decisions/D-4236.md)
+- [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](decisions/D-4255.md)
 
 ### Releases and the repository
 

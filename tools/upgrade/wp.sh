@@ -25,17 +25,34 @@ quiet() {
 noted() { tee >(grep -E '(Deprecated|Warning|Notice|Fatal error):' >> "$noise_file" || true); }
 # fail <reason>: stops the run.
 fail() { echo "upgrade: $1" >&2; exit 1; }
+# What wp-env says when it lost its connection to wordpress.org before the command ran: every `wp-env run` asks there for
+# WordPress's latest version (D-575). The browser tests' helper tries such a call again; so does wp() (D-4255).
+dropped='ERR_SOCKET_CLOSED_BEFORE_CONNECTION|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up'
 # wp <args…>: WP-CLI's answer on stdout. A failed call still returns 0, as its callers read the answer: its stderr and
-# exit code are kept for said_nothing().
+# exit code are kept for said_nothing(). A call that printed nothing and failed on a lost connection is tried again, 2
+# then 5 seconds apart (CBUILD_WP_WAIT=0 for the self-test), three tries in all.
 wp() {
-	local err code=0
+	local err code out try waits
 	mkdir -p tmp/upgrade
 	err="$(mktemp tmp/upgrade/wp-XXXXXX)"
 	mv "$err" "$err.err"
 	err="$err.err"
 	printf '%s\n' "wp $*" > "$err"
 	printf '%s\n' "$err" > tmp/upgrade/wp-last.txt
-	npx wp-env run cli -- wp "$@" 2> >(tr -d '\r' | quiet | tee -a "$err" | noted > /dev/null) | tr -d '\r' | quiet | noted || code=$?
+	out="${err%.err}.out"
+	read -r -a waits <<< "${CBUILD_WP_WAIT:-2 5}"
+	for try in 1 2 3; do
+		code=0
+		npx wp-env run cli -- wp "$@" 2> "${err%.err}.try" > "$out" || code=$?
+		tr -d '\r' < "${err%.err}.try" | quiet | tee -a "$err" | noted > /dev/null
+		if [ "$code" = 0 ] || [ -s "$out" ] || [ "$try" = 3 ] || ! grep -qE "$dropped" "${err%.err}.try"; then
+			break
+		fi
+		echo "wp: wp-env lost its connection before WP-CLI ran; trying again (D-4255)." >> "$err"
+		sleep "${waits[$(( try - 1 ))]:-${waits[0]}}"
+	done
+	tr -d '\r' < "$out" | quiet | noted
+	rm -f "${err%.err}.try" "$out"
 	printf '%s\n' "$code" > "${err%.err}.code"
 	return 0
 }
