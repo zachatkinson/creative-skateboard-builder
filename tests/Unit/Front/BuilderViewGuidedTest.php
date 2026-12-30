@@ -61,7 +61,7 @@ final class BuilderViewGuidedTest extends TestCase {
 				'offered' => true,
 				'shown'   => true,
 				'asked'   => false,
-				'summary' => 'Help me choose',
+				'summary' => 'Find a build for you',
 				'intro'   => 'Answer what you know and leave the rest. Each answer is optional.',
 				'shoe'    => array(
 					'shown'   => true,
@@ -128,9 +128,9 @@ final class BuilderViewGuidedTest extends TestCase {
 		$width = ( new BuildLink() )->shelved( new \CreativeBranding\SkateboardBuilder\Service\ShelfQuery( '8in' ) );
 		$shown = fn( BuildLink $link, ?array $recommended ): array => array_intersect_key( $this->guide( $link, $recommended ), array_flip( array( 'offered', 'shown', 'asked', 'summary' ) ) );
 
-		self::assertSame( array( 'offered' => true, 'shown' => true, 'asked' => false, 'summary' => 'Help me choose' ), $shown( new BuildLink(), null ) );
+		self::assertSame( array( 'offered' => true, 'shown' => true, 'asked' => false, 'summary' => 'Find a build for you' ), $shown( new BuildLink(), null ) );
 		self::assertSame( array( 'offered' => true, 'shown' => true, 'asked' => true, 'summary' => 'Change your answers' ), $shown( new BuildLink(), $asked ) );
-		self::assertSame( array( 'offered' => true, 'shown' => false, 'asked' => false, 'summary' => 'Help me choose' ), $shown( $width, null ), 'a width pressed' );
+		self::assertSame( array( 'offered' => true, 'shown' => false, 'asked' => false, 'summary' => 'Find a build for you' ), $shown( $width, null ), 'a width pressed' );
 		self::assertSame( array( 'offered' => true, 'shown' => true, 'asked' => true, 'summary' => 'Change your answers' ), $shown( $width, $asked ), 'builds asked for, with their width' );
 		self::assertFalse( $this->guide( new BuildLink( array( SlotKey::DECK => 101 ), null, SlotKey::DECK ) )['shown'], 'a build begun' );
 		self::assertFalse( $this->guide( new BuildLink( array(), null, SlotKey::TRUCKS ) )['shown'], 'another step' );

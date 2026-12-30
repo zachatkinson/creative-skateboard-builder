@@ -428,6 +428,7 @@ A pick never leaves the shopper guessing whether it fits. The research behind th
 - Up to six tiles at the start (street, park, cruiser; value and pro; a team rider's setup), four to six once the shop's parts are in. Each shows its picture, its total and a line on who it's for.
 - A preset fills every slot, and the shopper can change any part after (P3).
 - A preset holding a sold-out part says so on its tile.
+- From 1.15.0 the guided start sits after the deck step's question and the ready builds, as another way in to a build, and its disclosure is named for what it finds, "Find a build for you". Between the step's heading and its question, "Help me choose" read as help with the width, which "I don't know" gives (#428, D-4241). The Build tab's switch keeps its name.
 
 ### A step
 

@@ -32,7 +32,7 @@ final class CardIntrosTest extends TestCase {
 		self::assertStringStartsWith( 'How the picture of a build stacks its parts', $intros[4] );
 		self::assertStringStartsWith( 'How the builder is laid out on a desktop', $intros[5] );
 		self::assertStringStartsWith( 'Beside the widths of the deck step\'s question', $intros[6] );
-		self::assertStringStartsWith( 'Before the first step, "Help me choose"', $intros[7] );
+		self::assertStringStartsWith( 'After the deck step\'s question, "Find a build for you"', $intros[7] );
 	}
 
 	/**

@@ -312,8 +312,8 @@ msgid "Beside the widths of the deck step's question \"%1$s\", \"%2$s\" opens a 
 msgstr "À côté des largeurs de la question de l’étape de la planche, « %1$s », « %2$s » ouvre un guide des tailles : un tableau des pointures et des largeurs de planche qui conviennent à chacune, et une largeur suggérée selon la pointure, la taille ou, pour « %3$s », la largeur adulte la plus courante ci-dessous."
 
 #: src/Admin/BuildTab/CardIntros.php:47
-msgid "Before the first step, \"Help me choose\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
-msgstr "Avant la première étape, « Aidez-moi à choisir » demande où le client patine et recommande des roues de ces tailles, que ses montages suggérés ont aussi. Laissez un style vide pour les tailles du configurateur, tirées de guides de roues publiés."
+msgid "After the deck step's question, \"Find a build for you\" asks where the shopper skates and recommends wheels in these sizes, and its suggested builds have them. Leave a style empty for the builder's sizes, from published wheel guides."
+msgstr "Après la question de l’étape de la planche, « Trouver un montage pour vous » demande où le client patine et recommande des roues de ces tailles, que ses montages suggérés ont aussi. Laissez un style vide pour les tailles du configurateur, tirées de guides de roues publiés."
 
 #: src/Admin/BuildTab/CardTitles.php:36
 msgid "Slots"
@@ -1066,7 +1066,6 @@ msgid "Search for a value"
 msgstr "Rechercher une valeur"
 
 #: src/Admin/BuildTab/Switches.php:136
-#: src/Front/BuilderView/GuideView.php:68
 msgid "Help me choose"
 msgstr "Aidez-moi à choisir"
 
@@ -4509,6 +4508,10 @@ msgstr "Filtrer les pièces"
 #, php-format
 msgid "Uploading your image: %s sent."
 msgstr "Téléversement de votre image : %s envoyé."
+
+#: src/Front/BuilderView/GuideView.php:68
+msgid "Find a build for you"
+msgstr "Trouver un montage pour vous"
 
 #: src/Front/BuilderView/GuideView.php:68
 msgid "Change your answers"

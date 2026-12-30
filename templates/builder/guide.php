@@ -1,7 +1,8 @@
 <?php
 /**
- * The guided start (#134): "Help me choose" at the builder's start, a disclosure holding optional questions as one GET
- * form, and once it is sent the builds they recommend, with why, each a ready build's tile. Skip goes to the builder's
+ * The guided start (#134): "Find a build for you" at the builder's start, after the step's question and the ready
+ * builds (#428), a disclosure holding optional questions as one GET form, and once it is sent the builds they
+ * recommend, with why, each a ready build's tile. Skip goes to the builder's
  * start from the questions or the builds; leaving an answer blank is an answer. Every word is bound to the view
  * (`BuilderView::guide()`), and the answers travel in the build's link alone.
  *

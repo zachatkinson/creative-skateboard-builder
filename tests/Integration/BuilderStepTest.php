@@ -76,7 +76,7 @@ final class BuilderStepTest extends IntegrationTestCase {
 	public function test_the_guided_start_is_a_get_form_at_the_start_with_its_answers_checked_and_skip_a_link(): void {
 		$dom  = self::dom( $this->kitPage() );
 		$form = '//section[contains(@class, "cbuild-guide")]//form[@method="get"]';
-		self::assertSame( 'Help me choose', self::text( $dom, '//summary[@id="cbuild-guide-summary"]' ) );
+		self::assertSame( 'Find a build for you', self::text( $dom, '//summary[@id="cbuild-guide-summary"]' ) );
 		self::assertSame( 5, $dom->query( $form . '//input[@type="radio"][@name="cbuild[_guide][shoe]"]' )->length, 'Not sure and four rows' );
 		self::assertSame( 5, $dom->query( $form . '//input[@type="radio"][@name="cbuild[_guide][style]"]' )->length );
 		self::assertSame( 1, $dom->query( $form . '//input[@id="cbuild-guide-budget"][@name="cbuild[_guide][budget]"]' )->length );
@@ -128,7 +128,7 @@ final class BuilderStepTest extends IntegrationTestCase {
 			$html = $this->kitPage( $sent );
 			$dom  = self::dom( $html );
 			self::assertStringNotContainsString( 'cbuild-guide', $html, $case . ': nothing of the guide' );
-			self::assertStringNotContainsString( 'Help me choose', $html, $case );
+			self::assertStringNotContainsString( 'Find a build for you', $html, $case );
 			self::assertSame( 0, $dom->query( '//*[@for="cbuild-guide-budget"]' )->length, $case . ': no label' );
 			// Between them only the smart swap's notice (#135, D-397), hidden where no swap was made.
 			$notice = $dom->query( '//p[contains(@class, "cbuild-step__lead")]/following-sibling::*[1]' )->item( 0 );
@@ -352,6 +352,23 @@ final class BuilderStepTest extends IntegrationTestCase {
 		self::assertStringContainsString( '<template data-cbuild-left="guide"></template>', $past, 'its place marked, for the store' );
 		self::assertStringContainsString( '<template data-cbuild-left="presets"></template>', $past );
 		self::assertStringNotContainsString( 'data-cbuild-left="guide"', $this->kitPage( array() ), 'nothing left out at the start' );
+	}
+
+	/**
+	 * #428 (D-4241): the deck step opens on its width question, and the guided start, named for the builds it finds,
+	 * comes after the question and the ready builds' place, with the other ways in, never between the step's heading
+	 * and its question.
+	 */
+	public function test_the_guided_start_follows_the_width_question_and_the_ready_builds_named_for_what_it_gives(): void {
+		$html  = $this->kitPage( array() );
+		$dom   = self::dom( $html );
+		$guide = '//section[contains(@class,"cbuild-guide")]';
+		self::assertSame( 'Find a build for you', self::text( $dom, $guide . '//summary[@id="cbuild-guide-summary"]' ) );
+		self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-step__lead")]/following-sibling::section[contains(@class,"cbuild-guide")][following-sibling::form]' )->length, 'not before the step' );
+		self::assertSame( 1, $dom->query( $guide . '[preceding::legend[contains(@class,"cbuild-width__legend")]]' )->length, 'after the width question' );
+		$presets = (int) preg_match( '#<section class="cbuild-presets"|<template data-cbuild-left="presets">#', $html, $found, PREG_OFFSET_CAPTURE );
+		self::assertSame( 1, $presets, 'the ready builds\' place' );
+		self::assertLessThan( (int) strpos( $html, '<section class="cbuild-guide"' ), $found[0][1], 'after the ready builds\' place' );
 	}
 
 	/**
