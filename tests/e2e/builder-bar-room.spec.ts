@@ -52,10 +52,12 @@ async function ends( page: Page, scripted: boolean ): Promise< End[] > {
 	return page.evaluate( () => {
 		const bar = document.querySelector( '.cbuild-bar' )!;
 		const panel = document.querySelector< HTMLElement >( '.cbuild__body' )!;
-		// An element the shopper sees, in the flow: what the bar says over itself is placed out of it.
+		// An element the shopper sees, in the flow: what the bar says over itself is placed out of it, and what a closed
+		// disclosure holds is not drawn, though its boxes keep a size (the guided start's, last in the step from #428).
 		const seen = ( element: Element ): boolean => {
 			const style = getComputedStyle( element );
 			return (
+				element.checkVisibility() &&
 				element.getBoundingClientRect().height > 0 &&
 				! [ 'absolute', 'fixed' ].includes( style.position ) &&
 				'hidden' !== style.visibility &&
