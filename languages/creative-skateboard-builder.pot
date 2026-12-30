@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-30T11:01:14+00:00\n"
+"POT-Creation-Date: 2026-12-30T16:53:15+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.15.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -4180,6 +4180,18 @@ msgstr ""
 msgid "The file has no %s column. Add one, or match parts by the other with --key."
 msgstr ""
 
+#: src/Front/AloneBoard.php:195
+#: src/Front/BuilderView/WidthQuestion.php:109
+msgid "None in stock"
+msgstr ""
+
+#. translators: %s: a deck width, such as 8.25″.
+#: src/Front/AloneBoard.php:197
+#: src/Front/BuilderView/WidthQuestion.php:124
+#, php-format
+msgid "%s, none in stock"
+msgstr ""
+
 #: src/Front/BuilderPage.php:248
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr ""
@@ -5153,10 +5165,6 @@ msgstr ""
 msgid "Search decks"
 msgstr ""
 
-#: src/Front/BuilderView/WidthQuestion.php:109
-msgid "None in stock"
-msgstr ""
-
 #. translators: %s: how many decks of a width are in stock.
 #: src/Front/BuilderView/WidthQuestion.php:112
 #, php-format
@@ -5164,12 +5172,6 @@ msgid "%s deck"
 msgid_plural "%s decks"
 msgstr[0] ""
 msgstr[1] ""
-
-#. translators: %s: a deck width, such as 8.25″.
-#: src/Front/BuilderView/WidthQuestion.php:124
-#, php-format
-msgid "%s, none in stock"
-msgstr ""
 
 #. translators: 1: a deck width, such as 8.25″. 2: how many decks of that width are in stock, such as 12 decks.
 #: src/Front/BuilderView/WidthQuestion.php:128
