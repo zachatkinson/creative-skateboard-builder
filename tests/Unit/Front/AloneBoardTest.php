@@ -120,11 +120,7 @@ final class AloneBoardTest extends TestCase {
 	}
 
 	public function test_a_width_the_product_has_none_in_stock_at_is_not_pressable_nor_picked(): void {
-		$parts                   = Shop::parts();
-		$parts[ SlotKey::DECK ][2] = Shop::priced( $parts[ SlotKey::DECK ][2], 7000, false );
-		$this->stock( $parts );
-		$this->board();
-		$options = $this->at()['step']['shelf']['width']['options'];
+		$options = $this->soldOut( array( 2 => 7000 ) );
 		self::assertSame( array( '8in', '8.5in' ), array_column( $options, 'value' ) );
 		self::assertSame( array( '', 'None in stock' ), array_column( $options, 'count' ) );
 		self::assertSame( array( '8″', '8.5″, none in stock' ), array_column( $options, 'said' ) );
@@ -133,12 +129,7 @@ final class AloneBoardTest extends TestCase {
 	}
 
 	public function test_a_product_sold_out_in_every_width_is_asked_with_each_not_pressable(): void {
-		$parts                     = Shop::parts();
-		$parts[ SlotKey::DECK ][0] = Shop::priced( $parts[ SlotKey::DECK ][0], 6000, false );
-		$parts[ SlotKey::DECK ][2] = Shop::priced( $parts[ SlotKey::DECK ][2], 7000, false );
-		$this->stock( $parts );
-		$this->board();
-		$options = $this->at()['step']['shelf']['width']['options'];
+		$options = $this->soldOut( array( 0 => 6000, 2 => 7000 ) );
 		self::assertSame( array( '8in', '8.5in' ), array_column( $options, 'value' ), 'its look folded with the sold out, its widths still its own' );
 		self::assertSame( array( true, true ), array_column( $options, 'disabled' ) );
 	}
@@ -229,5 +220,21 @@ final class AloneBoardTest extends TestCase {
 		self::assertSame( 0, AloneBoard::of( new BuildLink( board: 900 ) ), 'out of the mode, none' );
 		self::assertSame( 0, AloneBoard::of( (object) array( 'alone' => true ) ), 'the previous release\'s link has none' );
 		self::assertSame( 900, BuildLink::read( array( '_board' => '900' ) )->board );
+	}
+
+	/**
+	 * The width question's options in the mode, with the shop's decks at the indexes given sold out at their prices.
+	 *
+	 * @param array<int, int> $sold Each deck's index in the shop's list, and its price in cents.
+	 * @return list<array<string, mixed>>
+	 */
+	private function soldOut( array $sold ): array {
+		$parts = Shop::parts();
+		foreach ( $sold as $index => $price ) {
+			$parts[ SlotKey::DECK ][ $index ] = Shop::priced( $parts[ SlotKey::DECK ][ $index ], $price, false );
+		}
+		$this->stock( $parts );
+		$this->board();
+		return $this->at()['step']['shelf']['width']['options'];
 	}
 }
