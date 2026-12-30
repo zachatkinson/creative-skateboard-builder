@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Front;
 use CreativeBranding\SkateboardBuilder\Domain\Fit\Option;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Measure;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\NamedParts;
 use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Words\MeasureWords;
 
@@ -44,7 +45,7 @@ final class NewWidth {
 	 */
 	public static function of( ?ShelfView $view, Option $picked, Measure $asked, bool $sent ): ?array {
 		$name = '';
-		foreach ( null === $view ? array() : array_merge( $view->listing->looks, $view->listing->soldOut ) as $card ) {
+		foreach ( NamedParts::looks( $view ) as $card ) {
 			if ( ! in_array( $picked->part, $card->look->parts(), true ) ) {
 				continue;
 			}

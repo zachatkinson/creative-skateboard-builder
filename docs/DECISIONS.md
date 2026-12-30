@@ -665,6 +665,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](decisions/D-4254.md)
 - [D-4256 · A deck-alone link whose product has no deck on the kit's shelf is a link with no product · 2026-12-30](decisions/D-4256.md)
 - [D-4258 · The turned frame's clamp has one home, `TurnedReach::held()` · 2026-12-30](decisions/D-4258.md)
+- [D-4260 · A width's button has one home, `WidthButton`, and deck-alone mode reads stock at a width once · 2026-12-30](decisions/D-4260.md)
 - [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
 - [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)

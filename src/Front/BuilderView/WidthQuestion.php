@@ -15,7 +15,6 @@ use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
 use CreativeBranding\SkateboardBuilder\Front\WidthGuide;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use CreativeBranding\SkateboardBuilder\Words\SizingWords;
 use CreativeBranding\SkateboardBuilder\Words\WidthHelpWords;
 
@@ -53,18 +52,7 @@ final class WidthQuestion {
 		$widths = array();
 		foreach ( Cast::items( $shelf['widths'] ?? null ) as $width ) {
 			$width    = Cast::map( $width );
-			$stock    = Cast::int( $width['in_stock'] ?? null );
-			$text     = Cast::str( $width['text'] ?? null );
-			$widths[] = array(
-				'value'    => Cast::str( $width['value'] ?? null ),
-				'text'     => $text,
-				'count'    => self::count( $stock ),
-				// The button's name, as words (the auditor's M10 review, 13).
-				'said'     => self::said( $text, $stock ),
-				'pressed'  => Cast::bool( $width['selected'] ?? null ) ? 'true' : 'false',
-				// A width with nothing in stock leads to an empty list, so it is not offered (Baymard; #381, D-3801).
-				'disabled' => 0 === $stock,
-			);
+			$widths[] = WidthButton::of( Cast::str( $width['value'] ?? null ), Cast::str( $width['text'] ?? null ), Cast::int( $width['in_stock'] ?? null ), Cast::bool( $width['selected'] ?? null ) );
 		}
 		$held   = self::shown( $shelf, 'text' );
 		$every  = AllWidths::VALUE === $asked && '' === $held;
@@ -97,35 +85,6 @@ final class WidthQuestion {
 			),
 			$asking,
 		);
-	}
-
-	/**
-	 * A width's count, as its button shows it: "12 decks", or "None in stock".
-	 *
-	 * @param int $stock How many decks of the width are in stock.
-	 */
-	private static function count( int $stock ): string {
-		if ( 0 === $stock ) {
-			return __( 'None in stock', 'creative-skateboard-builder' );
-		}
-		/* translators: %s: how many decks of a width are in stock. */
-		return sprintf( _n( '%s deck', '%s decks', $stock, 'creative-skateboard-builder' ), PlainNumber::of( $stock ) );
-	}
-
-	/**
-	 * A width's button said as words: "8.25″, 12 decks", or "8.25″, none in stock".
-	 *
-	 * @param string $text  The width, such as 8.25″.
-	 * @param int    $stock How many decks of the width are in stock.
-	 */
-	private static function said( string $text, int $stock ): string {
-		if ( 0 === $stock ) {
-			/* translators: %s: a deck width, such as 8.25″. */
-			return sprintf( __( '%s, none in stock', 'creative-skateboard-builder' ), $text );
-		}
-		// The visible words, so the name holds what is seen (WCAG 2.5.3): "8.25″, 12 decks".
-		/* translators: 1: a deck width, such as 8.25″. 2: how many decks of that width are in stock, such as 12 decks. */
-		return sprintf( _x( '%1$s, %2$s', 'a deck width and how many are in stock', 'creative-skateboard-builder' ), $text, self::count( $stock ) );
 	}
 
 	/**

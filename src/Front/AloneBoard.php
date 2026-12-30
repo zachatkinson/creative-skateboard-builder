@@ -15,6 +15,8 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthButton;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\NamedParts;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Service\State;
@@ -71,13 +73,8 @@ final class AloneBoard {
 		if ( null === $shelf || ! self::asking( $state->at( SlotKey::DECK ), $link ) || null === SizeName::read( $link->shelf->width ) ) {
 			return null;
 		}
-		foreach ( self::parts( $state, self::of( $link ), $shelf ) as $part ) {
-			$size = $part->specs->measure( SpecKey::DeckWidth );
-			if ( $part->inStock && null !== $size && SizeName::of( $size ) === $link->shelf->width ) {
-				return $link->pick( SlotKey::DECK, $part->id );
-			}
-		}
-		return $link->shelved( new ShelfQuery() );
+		$stocked = self::stocked( self::parts( $state, self::of( $link ), $shelf ) )[ $link->shelf->width ] ?? array();
+		return array() === $stocked ? $link->shelved( new ShelfQuery() ) : $link->pick( SlotKey::DECK, $stocked[0] );
 	}
 
 	/**
@@ -139,7 +136,7 @@ final class AloneBoard {
 		$step         = Cast::map( $view['step'] ?? null );
 		$step['tail'] = array_merge( Cast::items( $step['tail'] ?? null ), array( FormFields::pair( LinkKeys::field( self::KEY ), (string) $product ) ) );
 		if ( self::asking( $state, $link ) ) {
-			$own              = self::widths( self::parts( $state, $product, $shelf ) );
+			$own              = self::stocked( self::parts( $state, $product, $shelf ) );
 			$shelved          = Cast::map( $step['shelf'] ?? null );
 			$width            = Cast::map( $shelved['width'] ?? null );
 			$options          = Cast::items( $width['options'] ?? null );
@@ -147,8 +144,9 @@ final class AloneBoard {
 			foreach ( $options as $option ) {
 				$option = Cast::map( $option );
 				$value  = Cast::str( $option['value'] ?? null );
+				// Its width alone where it has a deck in stock, as the product is one deck, or none in stock, not pressable.
 				if ( isset( $own[ $value ] ) ) {
-					$width['options'][] = self::own( $option, $own[ $value ] );
+					$width['options'][] = WidthButton::of( $value, Cast::str( $option['text'] ?? null ), count( $own[ $value ] ), 'true' === ( $option['pressed'] ?? null ), false );
 				}
 			}
 			$width['search']  = array(
@@ -174,7 +172,7 @@ final class AloneBoard {
 	 */
 	private static function parts( State $state, int $product, StepShelf $shelf ): array {
 		$view = $shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( AllWidths::VALUE, shown: Shelf::MOST ) );
-		foreach ( null === $view ? array() : array_merge( $view->listing->looks, $view->listing->soldOut ) as $card ) {
+		foreach ( NamedParts::looks( $view ) as $card ) {
 			if ( $product === $card->look->product ) {
 				return $card->look->parts();
 			}
@@ -183,38 +181,25 @@ final class AloneBoard {
 	}
 
 	/**
-	 * The widths of the product's decks, by name, each with whether one of them is in stock.
+	 * The widths of the product's decks, by name, each with its decks in stock there, by ID: none where it has none in
+	 * stock. The one reading of "a deck in stock at this width" the question and the pick share (the 1.15.0 audit's P-1,
+	 * D-4260).
 	 *
 	 * @param list<Part> $parts The product's decks.
-	 * @return array<string, bool>
+	 * @return array<string, list<int>>
 	 */
-	private static function widths( array $parts ): array {
+	private static function stocked( array $parts ): array {
 		$widths = array();
 		foreach ( $parts as $part ) {
 			$size = $part->specs->measure( SpecKey::DeckWidth );
 			if ( null !== $size ) {
-				$name            = SizeName::of( $size );
-				$widths[ $name ] = ( $widths[ $name ] ?? false ) || $part->inStock;
+				$name              = SizeName::of( $size );
+				$widths[ $name ] ??= array();
+				if ( $part->inStock ) {
+					$widths[ $name ][] = $part->id;
+				}
 			}
 		}
 		return $widths;
-	}
-
-	/**
-	 * A width's button for the product: its width alone where it has a deck in stock, as the product is one deck, or
-	 * none in stock, not pressable.
-	 *
-	 * @param array<string, mixed> $option  The width's button, as the kit's question has it.
-	 * @param bool                 $inStock Whether the product has a deck in stock at it.
-	 * @return array<string, mixed>
-	 */
-	private static function own( array $option, bool $inStock ): array {
-		$text = Cast::str( $option['text'] ?? null );
-		return array(
-			'count'    => $inStock ? '' : __( 'None in stock', 'creative-skateboard-builder' ),
-			/* translators: %s: a deck width, such as 8.25″. */
-			'said'     => $inStock ? $text : sprintf( __( '%s, none in stock', 'creative-skateboard-builder' ), $text ),
-			'disabled' => ! $inStock,
-		) + $option;
 	}
 }
