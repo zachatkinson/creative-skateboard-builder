@@ -5,6 +5,7 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.15.0
 
 - [D-4230 · The sizing chart has its own history entry, and closing it goes Back from it · 2026-12-29](D-4230.md)
+- [D-4231 · The sizing chart is asked for ahead by the page and kept by the shopper's browser · 2026-12-29](D-4231.md)
 
 ## 1.14.0
 

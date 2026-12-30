@@ -28,6 +28,67 @@ async function deck( page: Page, open = true ) {
 	await builderReady( page );
 }
 
+/**
+ * Each request for the state route's answer with the sizing chart open, as Chromium records it: what asked it (the
+ * page's prefetch is `Other`, the store's `Fetch`), whether its cache served it, and whether it has finished.
+ *
+ * @param page The page, in a context whose requests are not routed.
+ */
+async function chartAsks(
+	page: Page
+): Promise<
+	Array< { id: string; type: string; cached: boolean; done: boolean } >
+> {
+	const asked: Array< {
+		id: string;
+		type: string;
+		cached: boolean;
+		done: boolean;
+	} > = [];
+	const one = ( id: string ) => asked.find( ( r ) => r.id === id );
+	const cdp = await page.context().newCDPSession( page );
+	await cdp.send( 'Network.enable' );
+	cdp.on( 'Network.requestWillBeSent', ( event ) => {
+		const { url } = event.request;
+		if (
+			url.includes( '/state?' ) &&
+			url.includes( '_fit%5D=open' ) &&
+			! one( event.requestId )
+		) {
+			asked.push( {
+				id: event.requestId,
+				type: event.type ?? '',
+				cached: false,
+				done: false,
+			} );
+		}
+	} );
+	const served = ( id: string ): void => {
+		const request = one( id );
+		if ( request ) {
+			request.cached = true;
+		}
+	};
+	cdp.on( 'Network.requestServedFromCache', ( event ) =>
+		served( event.requestId )
+	);
+	cdp.on( 'Network.responseReceived', ( event ) => {
+		if (
+			event.response.fromDiskCache ||
+			event.response.fromPrefetchCache
+		) {
+			served( event.requestId );
+		}
+	} );
+	cdp.on( 'Network.loadingFinished', ( event ) => {
+		const request = one( event.requestId );
+		if ( request ) {
+			request.done = true;
+		}
+	} );
+	return asked;
+}
+
 /** The width question's words, in English and in the fr_CA translation. */
 const QUESTION =
 	/^(What width do you ride\?|Quelle largeur roulez-vous\u00a0\?)$/;
@@ -279,6 +340,67 @@ test.describe( 'Help me pick a width (#381)', () => {
 		await expect(
 			page.locator( '.cbuild-width__said .cbuild-width__option' ).first()
 		).toBeVisible();
+	} );
+
+	// #434 (D-4231): the chart was asked for at every open. The page asks for it ahead, and the browser keeps it.
+	test( 'is asked for ahead and kept: no open of the chart waits on the shop', async ( {
+		browser,
+		browserName,
+		javaScriptEnabled,
+		viewport,
+	} ) => {
+		test.skip(
+			'chromium' !== browserName || ! javaScriptEnabled,
+			'Chromium’s own record of what its cache served'
+		);
+		// The first page asks for the chart ahead; the second, drawn with it open, asks nothing ahead, so its first open
+		// asks the shop and the next is the browser's to answer, by what the shop's answer allows.
+		for ( const [ ahead, first ] of [
+			[ true, true ],
+			[ false, false ],
+		] as const ) {
+			// A context of its own, each: the test's own routes every request through the test, and Playwright turns the
+			// browser's cache off for a routed context, so nothing would be kept.
+			const context = await browser.newContext( { viewport } );
+			const page = await context.newPage();
+			const asked = await chartAsks( page );
+			await deck( page, ! ahead );
+			const guide = page.locator( 'dialog.cbuild-width__guide' );
+			if ( ahead ) {
+				await expect
+					.poll(
+						() => asked.filter( ( r ) => r.done ).length,
+						'asked ahead'
+					)
+					.toBe( 1 );
+				expect( asked[ 0 ]!.cached, 'from the shop' ).toBe( false );
+			} else {
+				await expect( guide ).toBeVisible();
+				await page.keyboard.press( 'Escape' );
+				await expect( guide ).toBeHidden();
+				// Closed on the page's own entry, the step's address with the chart closed is a new one, made once the
+				// shop has answered.
+				await expect( page ).not.toHaveURL( /_fit/ );
+			}
+			for ( const [ open, cached ] of [
+				[ 1, first ],
+				[ 2, true ],
+			] as const ) {
+				await page.locator( '.cbuild-width__ask a' ).click();
+				await expect( guide ).toBeVisible();
+				const store = asked.filter( ( r ) => 'Fetch' === r.type );
+				expect( store, `open ${ open }: the store’s ask` ).toHaveLength(
+					open
+				);
+				expect(
+					store[ open - 1 ]!.cached,
+					`${ ahead ? 'asked ahead' : 'drawn open' }, open ${ open }: from the cache`
+				).toBe( cached );
+				await page.keyboard.press( 'Escape' );
+				await expect( guide ).toBeHidden();
+			}
+			await context.close();
+		}
 	} );
 
 	test( 'fits 320 px with an answer and the nearest widths shown', async ( {
