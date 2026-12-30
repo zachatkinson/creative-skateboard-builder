@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Front;
 use CreativeBranding\SkateboardBuilder\Front\StartModel;
 use CreativeBranding\SkateboardBuilder\Front\StartPrint;
 use CreativeBranding\SkateboardBuilder\Support\Inline;
+use CreativeBranding\SkateboardBuilder\Tests\Support\BuildsInline;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -23,7 +24,18 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( StartModel::class )]
 final class StartPrintTest extends TestCase {
 
+	use BuildsInline;
+
+	/**
+	 * Each script as the build would write it, told apart, so a test sees which the page prints (#424).
+	 */
+	protected function setUp(): void {
+		$this->built( Inline::START_MATCH, 'matched();' );
+		$this->built( StartModel::SCRIPT, 'modelled();' );
+	}
+
 	protected function tearDown(): void {
+		$this->unbuilt();
 		unset( $GLOBALS['cbuild_test_style_calls'], $GLOBALS['cbuild_test_script_calls'] );
 	}
 
@@ -32,7 +44,7 @@ final class StartPrintTest extends TestCase {
 
 		self::assertSame(
 			'<p class="cbuild-start"><a class="button wp-element-button cbuild-start__link" href="https://shop.example.com/build/?cbuild%5Ba%5D=1&#038;cbuild%5Bb%5D=2" rel="nofollow">Build a &quot;complete&quot;</a></p>'
-			. '<script>' . Inline::text( Inline::START_MATCH ) . '</script>',
+			. '<script>matched();</script>',
 			$printed
 		);
 	}
@@ -42,7 +54,7 @@ final class StartPrintTest extends TestCase {
 
 		self::assertSame(
 			'<p class="cbuild-start"><a class="button wp-element-button cbuild-start__link" href="https://shop.example.com/build/?p=1&#038;q=2" rel="nofollow" data-cbuild-start="https://shop.example.com/build/?p=1&#038;q=2" data-cbuild-starts="{&quot;7&quot;:&quot;https:\/\/shop.example.com\/build\/?p=7&amp;q=a%20b&quot;,&quot;8&quot;:&quot;&quot;}">Build</a></p>'
-			. '<script>' . Inline::text( Inline::START_MATCH ) . '</script>',
+			. '<script>matched();</script>',
 			$printed
 		);
 	}
@@ -52,7 +64,7 @@ final class StartPrintTest extends TestCase {
 	// (D-4230): a hidden, inert model of Add to cart before it, which the script after it draws it from.
 	public function test_standing_in_for_add_to_cart_it_is_the_pages_main_action_drawn_from_a_model(): void {
 		$model  = '<div class="cbuild-start__model" hidden><form class="cart" inert aria-hidden="true"><button type="button" class="single_add_to_cart_button button alt wp-element-button" tabindex="-1">Add &quot;artwork&quot;</button></form></div>';
-		$script = '<script>' . Inline::text( StartModel::SCRIPT ) . '</script>';
+		$script = '<script>modelled();</script>';
 		self::assertSame(
 			$model . '<p class="cbuild-start"><a class="button alt wp-element-button cbuild-start__link--main cbuild-start__link" href="https://shop.example.com/build/" rel="nofollow">Add &quot;artwork&quot;</a></p>' . $script,
 			$this->button( new StartPrint( 'https://shop.example.com/build/', 'Add "artwork"', array(), true ) )
