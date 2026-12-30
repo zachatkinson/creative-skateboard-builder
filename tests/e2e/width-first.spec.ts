@@ -320,50 +320,72 @@ test.describe( 'The deck step starts on the width (#420)', () => {
  * question (#428). The builder is placed where the demo's theme puts it, under a 126 px header, as Cowork measured.
  */
 test.describe( 'A phone’s first screen holds the deck step’s question (#429)', () => {
-	for ( const { width, height, reads } of [
+	const screens = [
 		{
 			width: 390,
 			height: 664,
 			reads: '.cbuild-width > .cbuild-width__legend',
 		},
 		{ width: 375, height: 548, reads: '#cbuild-heading' },
-	] ) {
-		test( `at ${ width } by ${ height }`, async ( { page } ) => {
-			await page.setViewportSize( { width, height } );
-			await start( page );
-			await page.evaluate( () => {
-				const builder = document.querySelector( '.cbuild' );
-				window.scrollBy(
-					0,
-					( builder?.getBoundingClientRect().top ?? 0 ) - 126
+	];
+	for ( const language of [ 'English', 'French' ] as const ) {
+		for ( const { width, height, reads } of screens ) {
+			test( `at ${ width } by ${ height }, in ${ language }`, async ( {
+				page,
+			} ) => {
+				// The plugin's own French too, whose longer words wrap first (W2 of the 1.15.0 walkthrough, D-4250).
+				if ( 'French' === language ) {
+					await page.setExtraHTTPHeaders( {
+						'x-cbuild-e2e-locale': 'fr_CA',
+						'x-cbuild-e2e-translated': '1',
+					} );
+				}
+				await page.setViewportSize( { width, height } );
+				await start( page );
+				await page.evaluate( () => {
+					const builder = document.querySelector( '.cbuild' );
+					window.scrollBy(
+						0,
+						( builder?.getBoundingClientRect().top ?? 0 ) - 126
+					);
+				} );
+				const stage = page.locator( '.cbuild__stage' );
+				await expect(
+					stage.locator( '.cbuild-picture__empty' )
+				).toBeVisible();
+				const box = async ( selector: string ) => {
+					const found = await page.locator( selector ).boundingBox();
+					expect( found, selector ).not.toBeNull();
+					return found ?? { y: 0, height: 0 };
+				};
+				const strip = await box( '.cbuild__stage' );
+				const heading = await box( '.cbuild-picture__heading' );
+				const empty = await box( '.cbuild-picture__empty' );
+				// "Pick a deck to start" is one line where the row has room for it.
+				const line = await page
+					.locator( '.cbuild-picture__empty' )
+					.evaluate( ( el ) =>
+						parseFloat( getComputedStyle( el ).lineHeight )
+					);
+				expect(
+					empty.height,
+					'the empty line on one line'
+				).toBeLessThan( line * 1.5 );
+				// The strip holds its two lines and its padding, no more.
+				expect( strip.height ).toBeLessThan(
+					heading.height + empty.height + 40
 				);
+				const bar = await box( '.cbuild-bar' );
+				const read = await box( reads );
+				expect(
+					read.y + read.height,
+					`${ reads } above the bar`
+				).toBeLessThanOrEqual( Math.min( bar.y, height ) );
+				// No side to see on a board that is not there yet.
+				await expect(
+					stage.locator( '.cbuild-picture__side' )
+				).toBeHidden();
 			} );
-			const stage = page.locator( '.cbuild__stage' );
-			await expect(
-				stage.locator( '.cbuild-picture__empty' )
-			).toBeVisible();
-			const box = async ( selector: string ) => {
-				const found = await page.locator( selector ).boundingBox();
-				expect( found, selector ).not.toBeNull();
-				return found ?? { y: 0, height: 0 };
-			};
-			const strip = await box( '.cbuild__stage' );
-			const heading = await box( '.cbuild-picture__heading' );
-			const empty = await box( '.cbuild-picture__empty' );
-			// The strip holds its two lines and its padding, no more.
-			expect( strip.height ).toBeLessThan(
-				heading.height + empty.height + 40
-			);
-			const bar = await box( '.cbuild-bar' );
-			const read = await box( reads );
-			expect(
-				read.y + read.height,
-				`${ reads } above the bar`
-			).toBeLessThanOrEqual( Math.min( bar.y, height ) );
-			// No side to see on a board that is not there yet.
-			await expect(
-				stage.locator( '.cbuild-picture__side' )
-			).toBeHidden();
-		} );
+		}
 	}
 } );
