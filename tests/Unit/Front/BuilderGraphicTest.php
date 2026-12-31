@@ -21,6 +21,7 @@ use CreativeBranding\SkateboardBuilder\Front\Builder;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Front\GraphicFormAnswer;
 use CreativeBranding\SkateboardBuilder\Front\SceneView;
 use CreativeBranding\SkateboardBuilder\Port\CartArts;
@@ -272,6 +273,43 @@ final class BuilderGraphicTest extends TestCase {
 		self::assertSame( '', $this->view( SlotKey::TRUCKS )['graphic']['bleed'], 'off the deck step, no legend' );
 	}
 
+	// #442 (D-4272): the editor's deck is the proof on the deck-alone screen, so its art shows the wood through white
+	// where the shop leaves white unprinted, the default; not where white prints, without the settings, or off the step.
+	public function test_the_editors_deck_shows_the_wood_where_the_shop_leaves_white_unprinted(): void {
+		$this->placed->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '0,0,203200,0',
+		);
+		self::assertFalse( $this->view( SlotKey::DECK )['graphic']['wood'], 'without the settings, no wood' );
+		$this->printing = new InMemoryPrintTerms();
+		self::assertTrue( $this->view( SlotKey::DECK )['graphic']['wood'], 'the shop default leaves white unprinted' );
+		self::assertFalse( $this->view( SlotKey::TRUCKS )['graphic']['wood'], 'off the deck step, no editor' );
+		$this->printing->settings = array( 'graphic_white' => 'white' );
+		self::assertFalse( $this->view( SlotKey::DECK )['graphic']['wood'], 'where white prints' );
+	}
+
+	// #442 (D-4272, D-4273): the review's proof links back to the deck step, Change artwork, and the board opens on its
+	// top there, where the proof shows the graphic; on the deck step there is no proof, no link, and the board is as it was.
+	public function test_the_reviews_proof_links_to_the_editor_and_the_board_opens_on_its_top(): void {
+		$this->placed->kept[ self::KIT ] = array(
+			'token' => self::TOKEN,
+			'at'    => '0,0,203200,0',
+		);
+		$this->printing = new InMemoryPrintTerms();
+		$link           = new BuildLink( array( SlotKey::DECK => 101 ) + Shop::COMPLETE, null, State::REVIEW );
+		$review         = $this->builder( true, true )->show( self::KIT, $link, self::BASE );
+		self::assertNotNull( $review );
+		self::assertTrue( $review['view']['proof']['shown'] );
+		self::assertSame( self::BASE . '?cbuild%5Bdeck%5D=101&cbuild%5Btrucks%5D=149&cbuild%5Bwheels%5D=302&cbuild%5Bbearings%5D=501&cbuild%5Bhardware%5D=601&cbuild%5Bgrip%5D=701&cbuild%5Bstep%5D=deck', $review['view']['proof']['change'], 'the deck step, the build kept' );
+		self::assertSame( $review['view']['picture']['turnable'], $review['view']['picture']['turned'], 'on its top where it turns' );
+		self::assertTrue( $review['view']['picture']['turnable'], 'this board turns' );
+		$deck = $this->builder( true, true )->show( self::KIT, $link->at( SlotKey::DECK ), self::BASE );
+		self::assertNotNull( $deck );
+		self::assertFalse( $deck['view']['proof']['shown'] );
+		self::assertSame( '', $deck['view']['proof']['change'] );
+		self::assertFalse( $deck['view']['picture']['turned'] );
+	}
+
 	// The 1.14.0 whole read's SRV-86: the cart is asked through the builder's own closure, none says no takeover, and
 	// withAlone() leaves the builder it was asked on as it was.
 	public function test_the_review_says_a_takeover_only_where_the_builder_is_given_the_carts_answer(): void {
@@ -450,7 +488,7 @@ final class BuilderGraphicTest extends TestCase {
 		self::fail( "No {$slot} row." );
 	}
 
-	private function builder( bool $graphic = true ): Builder {
+	private function builder( bool $graphic = true, bool $proof = false ): Builder {
 		$states  = Answers::buildState( $this->kits );
 		$own     = new PlaceableGraphic( $this->graphics, $this->graphics );
 		$placing  = new ArtPlacing( $states, $own, $this->graphics, $this->placed );
@@ -462,6 +500,7 @@ final class BuilderGraphicTest extends TestCase {
 			( Answers::state( $this->kits ) )->withArtwork( $artwork ),
 			new BuilderView()
 		) )->withScene( new SceneView( $artwork, new FakeComposedLayers() ) );
-		return ! $graphic ? $builder : $builder->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
+		$builder = ! $graphic ? $builder : $builder->withGraphic( new GraphicView( static fn(): ArtPlacing => $placing, fn(): InMemoryGraphics => $this->graphics, null === $printing ? null : static fn(): InMemoryPrintTerms => $printing ) );
+		return ! $proof || null === $printing ? $builder : $builder->withProof( new ProofView( static fn(): ArtPlacing => $placing, static fn(): InMemoryPrintTerms => $printing ) );
 	}
 }
