@@ -1158,3 +1158,83 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on 
 - The first request after two idle hours: 1,490.5 ms, 50 queries; with nothing kept, 1,531.1 ms, 50. Both are slower than without the cache, each miss a round trip to Redis, as at 1.11.0 (O21).
 - The Overview under Redis: with HPOS, p95 14 ms with 1 order waiting and 32 ms with 25, 37 queries at most; with the posts table, 15 ms and 37 ms, 36 at most.
 - The first graphic placement with every cache empty: median 15.5 ms, 27 queries at most, inside its cap of 29 under a persistent cache (D-3644); a drag's placements 1 query each, p95 8.0 ms.
+
+## v1.15.0
+
+Milestone 25. The builder's script line moved twice: from 15,584 B to 15,620 B for #426's chart answer in view (D-4233), and to 15,640 B for the 1.15.0 audit's F-8, the editor's selector in one home (D-4269, Zach's call). The styles stay at 10,512 B, and the 3D chunk's, the editor's and the admin's lines stand as 1.14.0 left them. Fill to edges keeps the graphic's place with one more projection a framing, on the server (#423, D-4229), measured in the placement benchmark below. Every measure below is CI's, from the full run 52837836624 on 9873d9160, all 74 jobs green on its third attempt: the first two attempts' leg without a persistent cache stopped at its runner check, the runner at 3.3 and then 2.6 times the calibration, over the 2.5 cap, and was run again (D-3778, D-3866). A runner's times are scaled by its calibration, and each leg's runner is named with its ratio.
+
+### The builder's files
+
+`npm run budget` in that run's standards job, after its build. Sizes are Brotli 11 unless said:
+
+| File | Result | Budget |
+| --- | --- | --- |
+| `build/builder/view.js`, the builder's script | 15,640 B | 15,640 B |
+| `build/builder/index.js` | 1,521 B | 15,360 B |
+| `build/builder/graphic.js`, the editor | 4,187 B | 5,120 B |
+| `build/builder/qr.js` | 3,750 B | 15,360 B |
+| `build/builder/qr-dialog.css` | 260 B | 10,240 B |
+| `build/builder/style-index.css` | 10,506 B | 10,512 B |
+| `build/builder/style-index-rtl.css` | 10,504 B | 10,512 B |
+| `build/builder/three.js`, gzip | 163,914 B (134,745 B with Brotli) | 204,800 B |
+| `build/builder/three.js` with `ar.js`, gzip | 177,044 B | 204,800 B |
+| `build/admin/kit.js`, the heaviest admin script | 132,095 B | 174,080 B |
+| Spec tables, the heaviest admin page as it loads (`spec-tables.js` with `kit.js`) | 138,245 B | 174,080 B |
+
+The builder's script grew by 288 B since 1.14.0 and has nothing left: it sits on its line. The styles grew by 5 B and have 6 B left, the right-to-left styles by 6 B with 8 B left. The editor's chunk grew by 44 B and has 933 B left, in its own lazy chunk. The 3D chunk is 8 B smaller with gzip and 38 B smaller with Brotli, AR's with it 8 B smaller, and the admin's scripts are the same size as at 1.14.0. The next change to the builder's script or its styles must pay for what it adds.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job (newest) in the same run, mobile profile, five runs each, medians (`tools/lhci-summary.php`); Lighthouse's benchmarkIndex on the runner, the median of 20 runs, was 2,583, over the floor of 2,500 (D-4198):
+
+| Page | LCP | TBT | CLS | SEO | Held to |
+| --- | --- | --- | --- | --- | --- |
+| The builder page, Kadence | 2,354 ms | 5 ms | 0.000 | 0.92 | LCP 2.5 s, TBT 200 ms, CLS 0.1, SEO 0.9 |
+| A kit that opens in 3D, Kadence | 2,302 ms | 5 ms | 0.000 | 0.92 | The same |
+| A build link's review, Kadence | 2,319 ms | 61 ms | 0.000 | 0.61 | The same; SEO not asserted, as the page says noindex (D-147) |
+| The builder page, Twenty Twenty-Five | 2,457 ms | 26 ms | 0.012 | 0.92 | LCP, TBT and SEO the same; CLS a warning (D-165) |
+
+Against 1.14.0: the builder page 103 ms slower, 146 ms from the gate; the 3D kit 50 ms slower; a build link's review 8 ms slower; Twenty Twenty-Five's 4 ms slower, 43 ms from the gate. Each page's TBT rose by 4 to 24 ms and stays under a third of its 200 ms gate; CLS and SEO are as they were.
+
+### The benchmarks at 2,000 parts
+
+The leg without a persistent cache, on a runner at 1.9 times the calibration at its check; the state route's 80 ms budget scaled with each measure's own calibration, here 2.1 to 2.5, held to 168.2 ms to 200 ms. Each cell gives the p95 and the most queries:
+
+| Request | Cold | Warm |
+| --- | --- | --- |
+| The step | 93.8 ms (35) | 77.0 ms (11) |
+| A move | 103.2 ms (35) | 80.2 ms (11) |
+| A search with a chip and a sort | 101.3 ms (35) | 78.7 ms (11) |
+| The review with six slots picked and their swaps | 92.4 ms (39) | 74.3 ms (12) |
+| The wheels step with a pack of four listed wheels | 116.5 ms (44) | 87.3 ms (11) |
+| The deck step with the shopper's graphic placed | 129.6 ms (41) | 102.9 ms (9) |
+| The first request after one part moves | 101.5 ms (35) | |
+
+- The first request after two idle hours: 1,017.2 ms, 49 queries. With nothing kept: 1,064.2 ms, 54 queries.
+- **The placement** (#423's projection in framing): the first with every cache empty, five runs, median 11.2 ms, slowest 19.6 ms, 31 queries at most; on the kit of 2,000 parts, the first with nothing kept 16.5 ms and 26 queries, the 30 after it median 3.9 ms, slowest 4.2 ms, 1 query at most; 100 in a drag, p95 6.7 ms, median 6.3 ms, 3 queries at most, held to 10 ms, scaled to 21.0 ms here.
+- The Overview: with HPOS, 1 order waiting p95 13 ms and 25 waiting p95 18 ms, 38 queries at most; with the posts table, 11 ms and 21 ms, 37 queries at most; held to 40 ms, scaled to 100 ms here.
+- Adding a 7-part build to the cart by the Store API: p95 73.1 ms, 33 queries. The reindex of 2,000 parts: 1.72 s in 22 batches. The import of 1,800 parts: 26.72 s in 20 jobs.
+- A print file at 300 DPI with GD and the memory it asks: 4,478 ms, PHP's memory up 241.0 MB; at 600 DPI, 13,392 ms and 768.0 MB.
+
+Against 1.14.0 the step, a move, a search and the review are within 3 ms cold; the wheels step's cold request is 9.6 ms slower and the deck step's 8.1 ms, and the deck step's warm request asks 9 queries where it asked 8. The first requests after two idle hours and with nothing kept are 179 ms and 230 ms slower, with the same queries, on a runner at 1.9 times the calibration against 1.7.
+
+### With Redis
+
+Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on the third attempt, on a runner at 1.7 times the calibration at its check and 2.5 to 3.2 during the state route's measures, each budget scaled at 2.5 there, against 1.66 to 1.80 at 1.14.0. "Cold" is a request that starts with its own memory empty and finds Redis as the last request left it; "emptied" flushes Redis first, which a site meets only after a flush (D-3745):
+
+| Request | Cold, Redis | Warm, Redis | Emptied, Redis |
+| --- | --- | --- | --- |
+| The step | 86.3 ms (1) | 80.9 ms (1) | 102.8 ms (29) |
+| A move | 82.8 ms (1) | 81.5 ms (1) | 104.3 ms (29) |
+| A search with a chip and a sort | 80.8 ms (1) | 84.0 ms (1) | 103.8 ms (29) |
+| The review with six slots picked and their swaps | 77.7 ms (3) | 76.8 ms (3) | 108.9 ms (40) |
+| The wheels step with a pack of four listed wheels | 96.3 ms (1) | 90.7 ms (1) | 158.6 ms (41) |
+| The deck step with the shopper's graphic placed | 130.5 ms (1) | 118.5 ms (1) | 174.3 ms (37) |
+| The first request after one part moves | 101.5 ms (29) | | |
+
+- Under Redis the plugin's own reads are a query or three; the rest of each request is WordPress's and WooCommerce's. The emptied step counts 1,115 cache misses and 106 round trips, as at 1.14.0 (D-4197).
+- The first request after two idle hours: 1,914.1 ms, 50 queries; with nothing kept, 1,951.7 ms, 50. Both are slower than without the cache, each miss a round trip to Redis, as at 1.11.0 (O21).
+- The Overview under Redis: with HPOS, p95 20 ms with 1 order waiting and 35 ms with 25, 37 queries at most; with the posts table, 18 ms and 41 ms, 36 at most.
+- The first graphic placement with every cache empty: median 21.0 ms, slowest 24.3 ms, 27 queries at most, inside its cap of 29 under a persistent cache (D-3644); a drag's placements 1 query each, p95 13.7 ms, median 8.9 ms.
+
+Every time under Redis runs above 1.14.0's, on a runner between 2.5 and 3.2 times the calibration during the state route against 1.66 to 1.80 then; the queries are the same.

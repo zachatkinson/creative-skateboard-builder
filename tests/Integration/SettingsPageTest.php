@@ -32,8 +32,10 @@ use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Scope;
 use CreativeBranding\SkateboardBuilder\Service\IndexJobs;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\SettingsEditor;
 use CreativeBranding\SkateboardBuilder\Service\SettingsFields;
+use CreativeBranding\SkateboardBuilder\Service\ShopRoute;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PluginException;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
@@ -385,8 +387,6 @@ final class SettingsPageTest extends IntegrationTestCase {
 			array(
 				'build_discount'       => '7.5',
 				'fixed_coupons'        => 'parts',
-				'rate_limit'           => 60,
-				'trusted_proxy_header' => 'X-Forwarded-For',
 				'kit_defaults'         => array(
 					'assembly' => array(
 						'schema_version' => 1,
@@ -399,6 +399,8 @@ final class SettingsPageTest extends IntegrationTestCase {
 				'recommended_order'    => 'menu_order',
 				'attribute_mapping'    => array(),
 				'source_order'         => array( 'table', 'field', 'attribute' ),
+				'rate_limit'           => 60,
+				'trusted_proxy_header' => 'X-Forwarded-For',
 			),
 			$stored,
 			'as typed, the notice with its line break and no slash added'
@@ -406,7 +408,7 @@ final class SettingsPageTest extends IntegrationTestCase {
 		self::assertSame( array_keys( $stored ), array_values( array_intersect( array_keys( $stored ), Options::settingsKeys() ) ), 'every key is one the plugin names' );
 		$terms = $this->service( ShopSettings::class )->terms();
 		self::assertSame( 750, $terms->discount );
-		self::assertSame( 60, $terms->rateLimit );
+		self::assertSame( array( 60, 'X-Forwarded-For' ), array( ShopRoute::of( $this->service( ShopSettings::class ) )->rateLimit, ShopRoute::of( $this->service( ShopSettings::class ) )->proxyHeader ), 'the route\'s own, saved beside the build terms (D-4240)' );
 		self::assertNull( $this->service( IndexJobs::class )->state(), 'the terms feed no spec' );
 		self::assertSame( array(), self::waiting( Options::JOB_REINDEX ) );
 	}
@@ -652,10 +654,11 @@ final class SettingsPageTest extends IntegrationTestCase {
 
 	public function test_the_terms_keys_are_the_domains(): void {
 		self::assertSame(
-			array( BuildTerms::DISCOUNT, BuildTerms::COUPONS, BuildTerms::RATE, BuildTerms::PROXY, BuildTerms::KIT_DEFAULTS, BuildTerms::ORDER ),
+			array( BuildTerms::DISCOUNT, BuildTerms::COUPONS, RouteTerms::RATE, RouteTerms::PROXY, BuildTerms::KIT_DEFAULTS, BuildTerms::ORDER ),
 			array( Options::SETTING_BUILD_DISCOUNT, Options::SETTING_FIXED_COUPONS, Options::SETTING_RATE_LIMIT, Options::SETTING_PROXY_HEADER, Options::SETTING_KIT_DEFAULTS, Options::SETTING_RECOMMENDED_ORDER )
 		);
-		self::assertSame( array_keys( BuildTerms::read( null )->toArray() ), array_slice( Options::settingsKeys(), 2, 6 ) );
+		self::assertSame( array( BuildTerms::DISCOUNT, BuildTerms::COUPONS, BuildTerms::KIT_DEFAULTS, BuildTerms::ORDER ), array_keys( BuildTerms::read( null )->toArray() ), 'the route\'s two are `RouteTerms`\' alone (D-4240)' );
+		self::assertSame( array( Options::SETTING_BUILD_DISCOUNT, Options::SETTING_FIXED_COUPONS, Options::SETTING_RATE_LIMIT, Options::SETTING_PROXY_HEADER, Options::SETTING_KIT_DEFAULTS, Options::SETTING_RECOMMENDED_ORDER ), array_slice( Options::settingsKeys(), 2, 6 ) );
 	}
 
 	// The options audit's B1 (D-661): the Recommended order, best-selling first for a shop that saved before 1.5.0, kept
@@ -807,8 +810,8 @@ final class SettingsPageTest extends IntegrationTestCase {
 		foreach ( array( 'type', 'additionalProperties', 'required', 'properties' ) as $part ) {
 			self::assertSame( $kit[ $part ], $assembly[ $part ], 'a new kit\'s assembly is a kit\'s: ' . $part );
 		}
-		self::assertSame( BuildTerms::RATE_MIN, $schema['properties']['rate_limit']['minimum'] );
-		self::assertSame( BuildTerms::RATE_MAX, $schema['properties']['rate_limit']['maximum'] );
+		self::assertSame( RouteTerms::RATE_MIN, $schema['properties']['rate_limit']['minimum'] );
+		self::assertSame( RouteTerms::RATE_MAX, $schema['properties']['rate_limit']['maximum'] );
 		self::assertSame( array( BuildTerms::ON_KIT, BuildTerms::ON_PARTS ), $schema['properties']['fixed_coupons']['enum'] );
 
 		$accepts = static fn( array $document ): bool => true === rest_validate_value_from_schema( $document, $schema, 'cbuild_settings' );
@@ -830,7 +833,9 @@ final class SettingsPageTest extends IntegrationTestCase {
 			'recommended_order'    => 'menu_order',
 		);
 		self::assertTrue( $accepts( $most ), 'the most each takes' );
-		self::assertSame( $most, BuildTerms::read( $most )->toArray() );
+		self::assertSame( array_diff_key( $most, array_flip( array( RouteTerms::RATE, RouteTerms::PROXY ) ) ), BuildTerms::read( $most )->toArray() );
+		$route = RouteTerms::read( $most );
+		self::assertSame( array( $most['rate_limit'], $most['trusted_proxy_header'] ), array( $route->rateLimit, $route->proxyHeader ) );
 
 		// What the schema refuses, the reader does not take as a setting either.
 		$none    = BuildTerms::read( null )->toArray();

@@ -223,7 +223,7 @@ final class GuidedStartTest extends IntegrationTestCase {
 			),
 			array_map( static fn( string $text ): string => str_replace( "\u{00A0}", ' ', $text ), self::reasons( $guide ) )
 		);
-		self::assertSame( 'Help me choose', $this->show( array() )['view']['guide']['summary'] );
+		self::assertSame( 'Find a build for you', $this->show( array() )['view']['guide']['summary'] );
 		self::assertSame( 'Change your answers', $guide['summary'] );
 		self::assertFalse( $guide['hasNone'] );
 		self::assertTrue( $guide['width']['shown'] );

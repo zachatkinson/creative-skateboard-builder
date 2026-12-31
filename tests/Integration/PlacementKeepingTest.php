@@ -55,6 +55,20 @@ final class PlacementKeepingTest extends CartTestCase {
 		self::assertNull( $this->service( GraphicStore::class )->find( self::TOKEN ), 'the graphic deleted' );
 	}
 
+	// #423 (D-4229): Fill to edges starts from where the editor shows the graphic, sent with the framing, not from the
+	// placement kept before it, so a move or a turn still waiting for the shopper's pause is filled from. Turned a
+	// quarter, the graphic fills by the deck's length and keeps its place across.
+	public function test_fill_to_edges_starts_from_the_placement_the_editor_sends_with_it(): void {
+		$this->placed( array( 'at' => '0,0,50800,0' ) );
+		$this->placed(
+			array(
+				'frame' => 'fill',
+				'at'    => '100000,2000,50800,90',
+			)
+		);
+		self::assertSame( '100000,0,819150,90', WC()->session->get( GraphicKeys::PLACED )[ $this->kit ]['at'] );
+	}
+
 	// #300 (D-2737): Remove graphic keeps an upload a saved build of the shopper's, a line of the cart or an order
 	// holds, and deletes it once none does.
 	public function test_remove_keeps_a_graphic_a_saved_build_the_cart_or_an_order_holds(): void {
@@ -100,6 +114,24 @@ final class PlacementKeepingTest extends CartTestCase {
 		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), $third )->get_status() );
 		self::assertNotNull( $store->find( $second ), 'a line of the cart holds the one replaced' );
 		WC()->cart->empty_cart();
+	}
+
+	// #431 (D-4096): after checkout the builder's session still shows the ordered graphic placed. Refused, its order
+	// let it go and the shop keeps it its unordered days; "Use another image" deleted it at once, as Remove graphic
+	// deletes one no order holds. It stays on the shop's clock.
+	public function test_another_image_placed_keeps_the_one_it_replaces_where_an_order_let_it_go(): void {
+		$second = 'bebebebebebebebebebebebebebebebe';
+		$this->graphic( $second, GraphicOwner::session( self::VISITOR )->key, 2550, 9600 );
+		$store = $this->service( GraphicStore::class );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ) )->get_status() );
+		$order = wc_create_order();
+		$holds = $this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class );
+		$holds->hold( self::TOKEN, $order->get_id() );
+		$holds->release( self::TOKEN, $order->get_id(), new \DateTimeImmutable( '2026-12-29 12:00:00', new \DateTimeZone( 'UTC' ) ) );
+		self::assertSame( 200, $this->place( array( 'frame' => 'fit' ), $second )->get_status() );
+		self::assertNotNull( $store->find( self::TOKEN ), 'refused, it is kept the shop\'s days' );
+		$this->removed( $second );
+		self::assertNull( $store->find( $second ), 'one no order held is still deleted' );
 	}
 
 	// The lane audit's blocker (D-2740): WooCommerce loads no cart on a REST request (class-woocommerce.php:1033, 734),

@@ -85,10 +85,10 @@ final class FindingsTable {
 			self::KIND_DISAGREE => __( 'Sources disagree', 'creative-skateboard-builder' ),
 			self::KIND_ASSUMED  => __( 'Offered with a usual value assumed', 'creative-skateboard-builder' ),
 			self::KIND_LAYER    => __( 'No layer image', 'creative-skateboard-builder' ),
-			self::KIND_SCENE    => __( 'Sizes the 3D view assumes', 'creative-skateboard-builder' ),
+			self::KIND_SCENE    => FindingTitles::scene(),
 			self::KIND_SHARED   => __( 'Shares a card', 'creative-skateboard-builder' ),
 			self::KIND_KEPT     => __( 'Kept out on purpose', 'creative-skateboard-builder' ),
-			self::KIND_PACK     => __( 'Plain wheel faces in 3D', 'creative-skateboard-builder' ),
+			self::KIND_PACK     => FindingTitles::pack(),
 		);
 	}
 

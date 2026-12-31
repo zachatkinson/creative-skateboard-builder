@@ -292,7 +292,10 @@ describe( 'the store', () => {
 		actions.follow(
 			new MouseEvent( 'click', { cancelable: true, button: 0 } )
 		);
+		// Asked once again before it falls back (#436, D-4252).
 		await settle();
+		await settle();
+		expect( fetched, 'asked once again' ).toHaveLength( 2 );
 		expect( went ).toHaveBeenCalledWith(
 			window.location.origin + '/?cbuild%5Bstep%5D=deck'
 		);

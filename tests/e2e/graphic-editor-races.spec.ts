@@ -9,6 +9,7 @@ import { twoFrames } from './support/shifts';
 import { expect, test } from './support/test';
 import {
 	BLACK,
+	IMAGE,
 	adjust,
 	clearUploads,
 	editorHooks,
@@ -25,6 +26,26 @@ const REMOVAL = /\/graphics\/placement(\?|$)/;
 
 /** The upload's route. */
 const UPLOADS = /\/graphics(\?|$)/;
+
+/**
+ * WordPress's own refusal of each placement from now, as a route that is not there answers (#402).
+ *
+ * @param page    The page.
+ * @param message WordPress's words, which the shopper never sees.
+ */
+async function unrouted( page: Page, message: string ): Promise< void > {
+	await page.route( PLACEMENT, ( route ) =>
+		route.fulfill( {
+			status: 404,
+			contentType: 'application/json',
+			body: JSON.stringify( {
+				code: 'rest_no_route',
+				message,
+				data: { status: 404 },
+			} ),
+		} )
+	);
+}
 
 /**
  * Hold a route's answers: each request reaches the shop's server at once, as the shopper's would, and its answer is
@@ -273,17 +294,9 @@ test.describe( 'the graphic editor’s round trips', () => {
 	} ) => {
 		await upload( page );
 		const editor = page.locator( '#cbuild-graphic' );
-		await page.route( PLACEMENT, ( route ) =>
-			route.fulfill( {
-				status: 404,
-				contentType: 'application/json',
-				body: JSON.stringify( {
-					code: 'rest_no_route',
-					message:
-						'No route was found matching the URL and request method.',
-					data: { status: 404 },
-				} ),
-			} )
+		await unrouted(
+			page,
+			'No route was found matching the URL and request method.'
 		);
 		await adjust( page );
 		await editor.locator( '[data-frame="fill"]' ).click();
@@ -301,20 +314,11 @@ test.describe( 'the graphic editor’s round trips', () => {
 		page,
 	} ) => {
 		const view = await holdingView( page );
-		await upload( page );
+		// The view is held here, so the upload is not waited on to draw it.
+		await upload( page, true, IMAGE, false );
 		await view.seen;
 		const editor = page.locator( '#cbuild-graphic' );
-		await page.route( PLACEMENT, ( route ) =>
-			route.fulfill( {
-				status: 404,
-				contentType: 'application/json',
-				body: JSON.stringify( {
-					code: 'rest_no_route',
-					message: 'No route was found.',
-					data: { status: 404 },
-				} ),
-			} )
-		);
+		await unrouted( page, 'No route was found.' );
 		await adjust( page );
 		await editor.locator( '[data-frame="fill"]' ).click();
 		const words = editor.locator( '.cbuild-graphic__refused' );
@@ -337,7 +341,8 @@ test.describe( 'the graphic editor’s round trips', () => {
 		page,
 	} ) => {
 		const view = await holdingView( page );
-		await upload( page );
+		// The view is held here, so the upload is not waited on to draw it.
+		await upload( page, true, IMAGE, false );
 		await view.seen;
 		const editor = page.locator( '#cbuild-graphic' );
 		const art = editor.locator( '.cbuild-graphic__art' );
@@ -375,5 +380,57 @@ test.describe( 'the graphic editor’s round trips', () => {
 		await expect( art ).toHaveAttribute( 'style', fill ?? '' );
 		// The picture draws the graphic where the server kept it last, as the editor does.
 		await expect( images ).toHaveAttribute( 'style', pictured ?? '' );
+	} );
+
+	// #438: the view asked after an upload came while a refusal's words were still on their way, after its status: the
+	// words went to the editor the view had replaced, and the shopper saw no refusal.
+	test( 'a refusal whose words come after the view asked after an upload is still said', async ( {
+		page,
+	} ) => {
+		const view = await holdingView( page );
+		// The view is held here, so the upload is not waited on to draw it.
+		await upload( page, true, IMAGE, false );
+		await view.seen;
+		// A slow line: the refusal's body comes after its status, once the test lets it.
+		await page.evaluate( () => {
+			const read = Response.prototype.json;
+			Response.prototype.json = function ( this: Response ) {
+				if (
+					404 !== this.status ||
+					! this.url.includes( '/placement' )
+				) {
+					return read.call( this );
+				}
+				return new Promise( ( done ) => {
+					(
+						window as Window & { cbuildBody?: () => void }
+					 ).cbuildBody = () => done( read.call( this ) );
+				} );
+			};
+		} );
+		const editor = page.locator( '#cbuild-graphic' );
+		await unrouted( page, 'No route was found.' );
+		await adjust( page );
+		const refused = page.waitForResponse(
+			( answer ) =>
+				PLACEMENT.test( answer.url() ) && 404 === answer.status()
+		);
+		await editor.locator( '[data-frame="fill"]' ).click();
+		await refused;
+		const shown = page.waitForResponse( ( answer ) =>
+			answer.url().includes( '/state' )
+		);
+		view.release();
+		await shown;
+		await twoFrames( page );
+		await page.waitForFunction( () => 'cbuildBody' in window );
+		await page.evaluate( () =>
+			( window as Window & { cbuildBody?: () => void } ).cbuildBody?.()
+		);
+		const words = editor.locator( '.cbuild-graphic__refused' );
+		await expect( words ).toBeVisible();
+		await expect( words ).toHaveText(
+			/Your change didn't reach the shop|Votre modification n’est pas parvenue à la boutique/
+		);
 	} );
 } );

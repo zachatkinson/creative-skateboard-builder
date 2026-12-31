@@ -21,7 +21,6 @@ final class LinkAddedTest extends TestCase {
 
 	public function test_a_link_says_who_it_is_for_and_the_deck_it_asks_the_cards_in_place_of(): void {
 		$link = new BuildLink( array(), boardFor: 'gift', choose: 23, cart: true );
-		self::assertSame( 'gift', LinkAdded::boardFor( $link ) );
 		self::assertTrue( LinkAdded::cart( $link ), 'sent by the cart\'s Edit build (#384)' );
 		self::assertSame( 23, LinkAdded::choose( $link ) );
 		self::assertTrue( LinkAdded::has( $link ) );
@@ -29,7 +28,6 @@ final class LinkAddedTest extends TestCase {
 
 	public function test_the_previous_releases_link_reads_as_none(): void {
 		$old = new \stdClass();
-		self::assertSame( '', LinkAdded::boardFor( $old ) );
 		self::assertSame( 0, LinkAdded::choose( $old ) );
 		self::assertFalse( LinkAdded::cart( $old ) );
 		self::assertFalse( LinkAdded::has( $old ) );

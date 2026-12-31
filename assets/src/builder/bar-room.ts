@@ -3,7 +3,7 @@
  * says over itself, and the stage that sticks on top (D-160, D-272, D-383), on the page's root for its scroll padding,
  * and the bar's layout mark, `data-tall` (D-3841). Split from clearance.ts, which keeps focus clear of them (F3-4).
  */
-import { barOf, panelOf, stageOf } from './root';
+import { barOf, onScreen, panelOf, stageOf, sticky } from './root';
 
 /** What the bar says over itself while it says something: what a press of the dimmed Next says, and the limit's line. */
 export const OVER = '.cbuild-bar__missing, .cbuild__limited';
@@ -82,9 +82,8 @@ interface BarRoom {
  */
 function barRoom( builder: Element ): BarRoom {
 	const bar = barOf( builder );
-	const view = builder.ownerDocument.defaultView;
-	// The bar, where it is drawn on a page with a window.
-	const shown = view && bar && 0 !== bar.getClientRects().length ? bar : null;
+	// The bar, where it is drawn: on a page with no window, nothing is.
+	const shown = onScreen( bar ) ? bar : null;
 	// What a press of the dimmed Next says, and the limit's line (D-383), sit over the bar while they say something,
 	// and cover what is under them as the bar does (WCAG 2.4.11). Empty or hidden, each has no height.
 	const rise = shown ? above( shown ) : 0;
@@ -97,19 +96,13 @@ function barRoom( builder: Element ): BarRoom {
 	// says, which the press asked for, and not for the limit's line, which comes on its own and would move the bar
 	// with no input (D-364); the scroll padding keeps focus clear of it (#382, D-3793).
 	const own =
-		!! shown &&
-		!! panel &&
-		'auto' === ( view as Window ).getComputedStyle( panel ).overflowY;
+		!! shown && !! panel && 'auto' === getComputedStyle( panel ).overflowY;
 	const drawn = shown ? shown.getBoundingClientRect().height : 0;
 	// Taller than a third of the window, as large text makes it on a phone, the bar scrolls with the page at the
-	// builder's foot, and the cards keep the screen (WCAG 1.4.4, 1.4.10; #387, D-3841). A bar shown is on a page with
-	// a window, and its height is the same sticky or not.
-	const tall = !! shown && drawn > ( view as Window ).innerHeight / 3;
-	if (
-		! shown ||
-		tall ||
-		'sticky' !== ( view as Window ).getComputedStyle( shown ).position
-	) {
+	// builder's foot, and the cards keep the screen (WCAG 1.4.4, 1.4.10; #387, D-3841). Its height is the same sticky
+	// or not.
+	const tall = !! shown && drawn > innerHeight / 3;
+	if ( ! shown || tall || ! sticky( shown ) ) {
 		return {
 			rise,
 			height: null,
@@ -180,17 +173,11 @@ export function size( builder: Element ): void {
  */
 function stageRoom( builder: Element ): string {
 	const shown = stageOf( builder );
-	const view = builder.ownerDocument.defaultView;
-	const sticks =
-		!! shown &&
-		!! view &&
-		0 !== shown.getClientRects().length &&
-		'sticky' === view.getComputedStyle( shown ).position;
 	// Where its foot is once it sticks: its sticky top and its height, not where it stands now, which before it
 	// sticks is further down the page.
-	return sticks && shown && view
+	return onScreen( shown ) && sticky( shown )
 		? px(
-				( parseFloat( view.getComputedStyle( shown ).top ) || 0 ) +
+				( parseFloat( getComputedStyle( shown ).top ) || 0 ) +
 					shown.getBoundingClientRect().height
 			)
 		: '0px';
@@ -237,7 +224,7 @@ export function measure(
 	// Kept at once, for the first focus: the hydration's autofocus can come before the observer's first delivery.
 	const bar = keepBar( element, barRoom( element ) );
 	const foot = stage( element );
-	if ( 'function' === typeof window.ResizeObserver ) {
+	if ( 'function' === typeof ResizeObserver ) {
 		observe( element, covered, sizes( bar, foot ) );
 	}
 }
@@ -256,9 +243,7 @@ function observe(
 ): void {
 	const bar = barOf( element );
 	const shown = stageOf( element );
-	const sized = new window.ResizeObserver(
-		heard( element, shown, covered, kept )
-	);
+	const sized = new ResizeObserver( heard( element, shown, covered, kept ) );
 	if ( bar ) {
 		sized.observe( bar );
 		// What a press of the dimmed Next says, and the limit's line, sit over the bar, outside its box: their
@@ -334,7 +319,7 @@ function heard(
 		if ( ! waiting ) {
 			waiting = true;
 			keepNow = keep;
-			window.requestAnimationFrame( keep );
+			requestAnimationFrame( keep );
 		}
 	};
 }

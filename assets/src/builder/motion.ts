@@ -24,7 +24,6 @@ export const TIMES = {
 	grip: 300,
 	turn: 400,
 	total: 300,
-	step: 200,
 	cart: 400,
 	outline: 600,
 } as const;
@@ -37,11 +36,6 @@ export type Moment = keyof typeof TIMES;
 export const FADE = 150;
 
 /**
- * The builder's easing: quick to start and slow to settle.
- */
-const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
-
-/**
  * Whether a moment only fades: the shopper's device asks for reduced motion, or the kit's Motion is subtle.
  *
  * @param root The builder.
@@ -49,8 +43,7 @@ const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 export function calm( root: Element | null ): boolean {
 	return (
 		true === root?.classList.contains( 'cbuild--subtle' ) ||
-		true ===
-			window.matchMedia?.( '(prefers-reduced-motion: reduce)' ).matches
+		true === matchMedia?.( '(prefers-reduced-motion: reduce)' ).matches
 	);
 }
 
@@ -115,7 +108,14 @@ export function play(
 		{
 			duration: quiet ? FADE : TIMES[ moment ],
 			delay: quiet ? 0 : delay,
-			easing: quiet ? 'linear' : EASE,
+			// The builder's easing is the page's --cbuild-ease, whose one home is _tokens.scss, so a theme's curve is
+			// the board's too (the 1.15.0 audit's F-1). With none, as with no styles, it moves at an even pace.
+			easing:
+				( ! quiet &&
+					getComputedStyle( element ).getPropertyValue(
+						'--cbuild-ease'
+					) ) ||
+				'linear',
 			fill: 'backwards',
 			...( pseudo ? { pseudoElement: pseudo } : {} ),
 		}

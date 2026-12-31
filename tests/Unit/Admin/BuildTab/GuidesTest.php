@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Guides;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Tests\Support\FormFields;
@@ -294,11 +293,5 @@ final class GuidesTest extends TestCase {
 		self::assertSame( array( 'text', 'text' ), array_column( $bowl, 'type' ) );
 		self::assertSame( "Leave both empty for the builder's 55\u{a0}mm to 58\u{a0}mm. Leave this one empty for the smallest alone.", $bowl[1]['note'] );
 		self::assertSame( array( '', '' ), array_column( $groups[0]['fields'], 'value' ) );
-	}
-
-	// The cohesion review's C-93 (D-1233): the previous release's calls reach the wheel card.
-	public function test_the_previous_releases_call_reaches_the_wheel_card(): void {
-		$guides = new Guides( new Fields() );
-		self::assertEquals( ( new WheelGuideCard( new Fields() ) )->groups( array() ), $guides->wheels( array() ) );
 	}
 }

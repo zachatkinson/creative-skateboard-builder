@@ -24,8 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Registers `wp cbuild` on a WP-CLI call that may name it (S12-8, D-1113). WP-CLI reads each command's synopsis from
  * its class's docblocks when it is added, so a command is built to be added; a call such as a host's
- * `wp cron event run` each minute builds none of them. In place of `CliHooks`, which the previous release's container
- * still builds.
+ * `wp cron event run` each minute builds none of them. In place of 1.6.0's `CliHooks`, removed in 1.15.0 once the
+ * previous release's container no longer listed it (D-4119).
  *
  * @since 1.7.0
  */

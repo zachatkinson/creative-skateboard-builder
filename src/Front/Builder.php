@@ -266,16 +266,27 @@ final class Builder {
 		$fit   = LinkAdded::fit( $link );
 		$gone  = $this->fromCart( $kit, $link );
 		$link  = $this->remembering( $kit, $link );
-		$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+		$state = $this->read( $kit, $link );
 		if ( null === $state ) {
 			return null;
+		}
+		// A variable deck's page opened the mode for its product with no width chosen: the width asked picks its deck at
+		// it (the M25 walkthrough's W1, D-4247).
+		$link  = AloneBoard::shelved( $state, $link, $this->shelf );
+		$board = AloneBoard::picked( $state, $link, $this->shelf );
+		if ( null !== $board ) {
+			$link  = $board;
+			$state = $this->read( $kit, $link );
+			if ( null === $state ) {
+				return null;
+			}
 		}
 		$moved = $this->moved( $state, $link );
 		if ( null !== $moved ) {
 			// A new width moves the picked deck to its look in that width, or clears it where its look is not made in it
 			// (D-4032), and what no longer fits is explained (#81).
 			$link  = $link->pick( SlotKey::DECK, $moved['part'] )->after( $link->was ?? $link->picks );
-			$state = $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
+			$state = $this->read( $kit, $link );
 			if ( null === $state ) {
 				return null;
 			}
@@ -288,6 +299,8 @@ final class Builder {
 		$view               = $this->view->of( $state, $answer, $link, $base, $steps, $stopped, $moved['said'] ?? '', $fit );
 		// The view's parts the container gives this builder, each where its release's container gave it (D-208).
 		$view = ( new BuilderExtras( $this->guided, $this->scene, $this->graphic, $this->proof ) )->onto( $view, $state, $answer, $link, $base, $choosing, $this->alone );
+		// The variable deck deck-alone mode was opened for: its own widths asked (D-4247).
+		$view = AloneBoard::onto( $view, $state, $link, $this->shelf );
 		return array(
 			'state'  => $state,
 			'answer' => $answer,
@@ -350,6 +363,17 @@ final class Builder {
 		}
 		$line = $carts->of( $kit, $link->replace );
 		return null === $line ? '' : $graphic->reopened( $kit, $line['art'] );
+	}
+
+	/**
+	 * The build's state for an address, read as `show()` reads it each time the address changes (the 1.15.0 audit's
+	 * A-7), or null where the kit is not there.
+	 *
+	 * @param int       $kit  The kit product's ID.
+	 * @param BuildLink $link The address.
+	 */
+	private function read( int $kit, BuildLink $link ): ?State {
+		return $this->builds->of( $kit, $link->picks, $link->was, $link->step, $link->assembly, $link->none );
 	}
 
 	/**

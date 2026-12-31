@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Pricing\LeastRest;
+use CreativeBranding\SkateboardBuilder\Front\AloneBoard;
 use CreativeBranding\SkateboardBuilder\Front\AloneMode;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
@@ -61,7 +62,8 @@ final class AloneView {
 			);
 			$view['step'] = SlotKey::DECK === $state->step ? self::ownPrices( $step ) : $step;
 		}
-		$on = $alone && SlotKey::DECK === $state->step && true === ( Cast::map( $view['graphic'] ?? null )['shown'] ?? null );
+		// The product's own width asked, before its deck is picked, is the mode's too (D-4247).
+		$on = $alone && SlotKey::DECK === $state->step && ( true === ( Cast::map( $view['graphic'] ?? null )['shown'] ?? null ) || AloneBoard::asking( $state, $link ) );
 		if ( ! $on ) {
 			$view['alone'] = self::none( false );
 			return $view;

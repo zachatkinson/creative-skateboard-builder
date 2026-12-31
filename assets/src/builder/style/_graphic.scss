@@ -59,10 +59,16 @@
 }
 
 /* The controls' rows, apart as the editor's other pieces are, their room kept from the first paint (#403); `.cbuild
-   [hidden]` hides them until the script runs. Adjust's too (#377). */
-:where(.cbuild-graphic__controls, .cbuild-graphic__adjust[open]) {
+   [hidden]` hides them until the script runs. */
+:where(.cbuild-graphic__controls) {
 	display: grid;
 	gap: var(--cbuild-gap-small);
+}
+
+/* Adjust's rows (#377) apart by the gap a row keeps between its own chips: a grid's gap on the `details` never reached
+   them, which its content's box holds, and they touched (W3, D-4251). */
+:where(.cbuild-graphic__row + .cbuild-graphic__row) {
+	margin-block-start: var(--cbuild-gap-small);
 }
 
 /* It takes its row's width, as the rights line does: a file field is as wide as its words, which on Kadence at 360 px

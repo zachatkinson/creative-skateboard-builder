@@ -86,4 +86,21 @@ describe( 'a rule of the stylesheets in one home', () => {
 			}
 		);
 	} );
+
+	// F-7 (D-4267): the admin's muted words in one grey, core's own token, its value (#707070, 4.95:1 on white) the
+	// fallback where WordPress 7.0 has no wp-theme stylesheet. They were #757575 on the Build tab and the kit's
+	// read-only fields, and #707070 written out on the kit's own summary.
+	it( 'greys the admin’s muted words by core’s token alone', () => {
+		expect( homes( /color:\s*#7[05]7[05]7[05]/i ) ).toEqual( {} );
+		expect(
+			homes(
+				/color:\s*var\(\s*--wpds-color-foreground-content-neutral-weak,\s*#707070\s*\)/
+			)
+		).toEqual( {
+			'admin/form/style.css': 3,
+			'inline/admin-build-tab.css': 2,
+			'inline/admin-header.css': 1,
+			'inline/admin-overview.css': 2,
+		} );
+	} );
 } );

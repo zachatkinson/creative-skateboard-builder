@@ -42,7 +42,7 @@ export function count(
 		quiet ||
 		from === to ||
 		money( to, currency ) !== last ||
-		'function' !== typeof window.requestAnimationFrame
+		'function' !== typeof requestAnimationFrame
 	) {
 		show( last );
 		return;
@@ -50,7 +50,7 @@ export function count(
 	let start: number | undefined;
 	let frame = 0;
 	const land = () => {
-		window.cancelAnimationFrame( frame );
+		cancelAnimationFrame( frame );
 		counting = undefined;
 		show( last );
 	};
@@ -64,9 +64,9 @@ export function count(
 		// Easing out, as the parts do.
 		const eased = 1 - ( 1 - done ) ** 3;
 		show( money( Math.round( from + ( to - from ) * eased ), currency ) );
-		frame = window.requestAnimationFrame( step );
+		frame = requestAnimationFrame( step );
 	};
 	counting = land;
 	show( money( from, currency ) );
-	frame = window.requestAnimationFrame( step );
+	frame = requestAnimationFrame( step );
 }

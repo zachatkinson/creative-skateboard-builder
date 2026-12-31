@@ -196,6 +196,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4218 · The takeover notice's rule with its words, and a refused save's way back in a class of its own · 2026-12-29](decisions/D-4218.md)
 - [D-4219 · Deck-alone mode's "Parts from" price stays worded by wc_price() in AloneChoice · 2026-12-29](decisions/D-4219.md)
 - [D-4221 · The admin's control switch and option loops stay in their templates · 2026-12-29](decisions/D-4221.md)
+- [D-4259 · The 1.15.0 audit's one-home findings: each rule, string and address written once · 2026-12-30](decisions/D-4259.md)
+- [D-4267 · What the 1.15.0 audit found written twice, each given one home · 2026-12-30](decisions/D-4267.md)
 
 ### Fit rules and pricing in the domain
 
@@ -642,6 +644,31 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4217 · A brand with no name has one rule, and is no filter · 2026-12-29](decisions/D-4217.md)
 - [D-4220 · The 3D view's flags and the guide's two questions stay written in their templates · 2026-12-29](decisions/D-4220.md)
 - [D-4224 · The graphic editor's held room is timed by a delay, which a reduced-motion reset leaves · 2026-12-29](decisions/D-4224.md)
+- [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](decisions/D-4229.md)
+- [D-4230 · The sizing chart has its own history entry, and closing it goes Back from it · 2026-12-29](decisions/D-4230.md)
+- [D-4231 · The sizing chart is asked for ahead by the page and kept by the shopper's browser · 2026-12-29](decisions/D-4231.md)
+- [D-4232 · The sizing chart's answer is scrolled into view inside the chart · 2026-12-29](decisions/D-4232.md)
+- [D-4233 · The builder's script held to 15,620 B, for the sizing chart's history entry and its answer in view · 2026-12-29](decisions/D-4233.md)
+- [D-4234 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](decisions/D-4234.md)
+- [D-4235 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](decisions/D-4235.md)
+- [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](decisions/D-4237.md)
+- [D-4241 · The guided start follows the deck step's question and the ready builds, named "Find a build for you" · 2026-12-30](decisions/D-4241.md)
+- [D-4242 · Until a part is picked, a stacked stage is a line saying so, and a phone's first screen holds the deck step's question · 2026-12-30](decisions/D-4242.md)
+- [D-4244 · An answer awaited is dropped once the page is asked to unload, so a failed request's fallback never takes a Back's place · 2026-12-30](decisions/D-4244.md)
+- [D-4246 · Fill to edges is said in its words, not drawn with the full-screen icon · 2026-12-30](decisions/D-4246.md)
+- [D-4247 · Add artwork to this board with no width chosen stays on its deck · 2026-12-30](decisions/D-4247.md)
+- [D-4249 · The long step's accessibility checks bring a control under the phone's bar clear first, as the builder's other specs do · 2026-12-30](decisions/D-4249.md)
+- [D-4250 · A stacked stage's "Pick a deck to start" is in the side line's size, and the outline is drawn on the desktop alone · 2026-12-30](decisions/D-4250.md)
+- [D-4251 · A group of chips that follows another is as far from it as the group's own rows are · 2026-12-30](decisions/D-4251.md)
+- [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](decisions/D-4252.md)
+- [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](decisions/D-4253.md)
+- [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](decisions/D-4254.md)
+- [D-4256 · A deck-alone link whose product has no deck on the kit's shelf is a link with no product · 2026-12-30](decisions/D-4256.md)
+- [D-4258 · The turned frame's clamp has one home, `TurnedReach::held()` · 2026-12-30](decisions/D-4258.md)
+- [D-4260 · A width's button has one home, `WidthButton`, and deck-alone mode reads stock at a width once · 2026-12-30](decisions/D-4260.md)
+- [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
+- [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
+- [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
 
 ### Accessibility
 
@@ -946,6 +973,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4077 · A complete that takes over the deck bought alone says so, in the cart's notices and the builder's status · 2026-12-22](decisions/D-4077.md)
 - [D-4188 · A build in the cart is priced again when it is checked again · 2026-12-28](decisions/D-4188.md)
 - [D-4189 · An email another mailer may send carries no picture of the shopper's graphic · 2026-12-28](decisions/D-4189.md)
+- [D-4238 · A takeover by the Store API's add leaves no notice for the next page; the plain form's add still says it · 2026-12-30](decisions/D-4238.md)
 
 ### Saved builds and privacy
 
@@ -997,6 +1025,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4152 · A guest's ordered graphic is exported with the order's number · 2026-12-23](decisions/D-4152.md)
 - [D-4179 · The eraser reads the session through the shop's own session handler · 2026-12-28](decisions/D-4179.md)
 - [D-4190 · A sign-in keeps the session's token while a graphic is left with it · 2026-12-28](decisions/D-4190.md)
+- [D-4257 · The suggested privacy text says who a board was for in the past tense · 2026-12-30](decisions/D-4257.md)
 
 ### SEO and sharing
 
@@ -1261,6 +1290,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4176 · The schema's check and the network's queue tables ask for a table their own ways · 2026-12-28](decisions/D-4176.md)
 - [D-4182 · Site Health says a stuck data update's last failure, which the log never held · 2026-12-28](decisions/D-4182.md)
 - [D-4185 · The step that marks the orders waiting for staff keeps paging by offset · 2026-12-28](decisions/D-4185.md)
+- [D-4240 · The route reads its own settings through a port of its own, and the build terms' copies of them go · 2026-12-30](decisions/D-4240.md)
 
 ### Tooling, CI and tests
 
@@ -1714,6 +1744,11 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4197 · The emptied state route is held by its round trips to the object cache, and a carted build's recheck reads only its fee · 2026-12-28](decisions/D-4197.md)
 - [D-4198 · Lighthouse's job, red on its timings on a runner whose benchmarkIndex is under 2,500, is marked for a slow runner's rerun · 2026-12-28](decisions/D-4198.md)
 - [D-4226 · The tests' shared set-up: what moved into support, and what stays written in place · 2026-12-29](decisions/D-4226.md)
+- [D-4236 · The pick's paint is timed with the pointer already in the page, each interaction read once (#437) · 2026-12-30](decisions/D-4236.md)
+- [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](decisions/D-4255.md)
+- [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](decisions/D-4265.md)
+- [D-4266 · What uncovered() and axe hold of a control under the stacked bar, said as it is · 2026-12-30](decisions/D-4266.md)
+- [D-4268 · Tests that could pass on nothing are made to read something · 2026-12-30](decisions/D-4268.md)
 
 ### Releases and the repository
 
@@ -2779,4 +2814,8 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4114 to D-4115
 - D-4169
 - D-4203 to D-4209
-- D-4229
+- D-4239
+- D-4243
+- D-4245
+- D-4248
+- D-4261 to D-4262

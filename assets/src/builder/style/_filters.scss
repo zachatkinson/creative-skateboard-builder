@@ -75,6 +75,13 @@
 	gap: var(--cbuild-gap-small);
 }
 
+/* In the sizing chart, each group of chips and the line of "I don't know the size" as far from what comes before as
+   a group's rows are from each other: they touched (W3, D-4251). Over the fieldset's and the paragraph's resets. */
+.cbuild.cbuild
+	:where(.cbuild-width__help, .cbuild-width__guide > .cbuild-width__fits) {
+	margin-block-start: var(--cbuild-gap-small);
+}
+
 /* The width chosen, the step's first line, with Change, which opens the widths (spec: The deck's width first). */
 :where(.cbuild-width__chosen) {
 	display: inline-flex;

@@ -13,7 +13,7 @@ declare( strict_types=1 );
 if ( preg_match( '#/cbuild/v1/kits/\d+/state#', rawurldecode( (string) ( $_SERVER['REQUEST_URI'] ?? '' ) ) ) ) {
 	$cbuild_e2e_rate = static function ( $stored ) {
 		$stored = is_array( $stored ) ? $stored : array();
-		// BuildTerms::RATE_MAX; a rate the shop set is left as it is.
+		// RouteTerms::RATE_MAX; a rate the shop set is left as it is.
 		if ( ! is_int( $stored['rate_limit'] ?? null ) ) {
 			$stored['rate_limit'] = 6000;
 		}

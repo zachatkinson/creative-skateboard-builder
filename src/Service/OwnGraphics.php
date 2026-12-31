@@ -91,7 +91,9 @@ final class OwnGraphics {
 
 	/**
 	 * Delete a graphic of the shopper's own that no order holds. Whether one was deleted: another's, staff's included,
-	 * one an order holds and one whose file could not be deleted are not.
+	 * one an order holds and one whose file could not be deleted are not. From 1.15.0 nor is one an order let go of,
+	 * by its end or a refusal: it stays on the shop's clock, which Remove graphic or Use another image does not cut
+	 * short (#431, D-4096).
 	 *
 	 * @since 1.9.0
 	 *
@@ -100,7 +102,7 @@ final class OwnGraphics {
 	public function delete( string $token ): bool {
 		// The shopper's own, found as the editor finds what it may place (SRV-30).
 		$graphic = ( new PlaceableGraphic( $this->store, $this->owners ) )->of( $token );
-		if ( null === $graphic || $graphic->ordered() ) {
+		if ( null === $graphic || $graphic->ordered() || null !== $graphic->released ) {
 			return false;
 		}
 		return $this->removal->remove( $graphic );

@@ -964,7 +964,9 @@ What the answer holds beside the schema's own descriptions:
 - **A step lists 24 options,** those the shop can supply first, and always the part the step counts. `steps[].offered` and `steps[].hidden` say how many there are in all.
 - **Fields are added** in minor versions, and none is renamed or removed within a major one.
 
-Every answer of the route, a refusal included, carries `Cache-Control: no-store` and `X-Robots-Tag: noindex`.
+Every answer of the route, a refusal included, carries `Cache-Control: no-store` and `X-Robots-Tag: noindex`, but one.
+
+The one, since 1.15.0: a view of the deck step for a build with no part picked and the sizing chart open, nothing asked in it, carries `Cache-Control: private, max-age=60`, so the shopper's own browser keeps it for a minute. Its build fields are the step and `_fit` set to `open`, with `_on` at most (#434, D-4231).
 
 The `Server-Timing` header, for a shop manager:
 
@@ -1384,6 +1386,7 @@ Keys that start with an underscore are the builder's own forms' and are not part
 - from 1.13.0, `_alone` (`1`: deck-alone mode, from a deck's page's Add artwork to this board; the deck step alone, then the deck on its own or a complete built with it. Every link the page makes keeps it but Build a complete with it, #374, D-3812).
 - in 1.13.0 alone, `_for` (who the board is for, as "Who's this board for?" was answered, #380, D-3803, D-4010). From 1.14.0 the question is gone: no link carries it, and a link that does is read as one that says nothing (#420, D-4124).
 - from 1.13.0, `_choose` (the picked deck's ID, from Choose a different deck: the deck step shows its cards in place of the deck's artwork summary. Its cards' form keeps it, #375, D-3804).
+- from 1.15.0, `_board` (the variable deck's product ID, in deck-alone mode from its page's Add artwork to this board with no width chosen: the deck step asks that deck's widths alone, and a width chosen picks its deck at that width. Every link the page makes keeps it as it keeps `_alone`, D-4247).
 - from 1.13.0, `_fit` (the help asked of the width guide: `open`, its link, from 1.14.0 "I don't know", which opens the sizing chart (D-4000, D-4124), or `shoe-<row>`, `height-<row>` or `common`. Only the request that sent it holds it, #381, D-3885).
 
 A slot's key starts with a letter, so none can be one.
@@ -1686,6 +1689,7 @@ A page that holds a builder and carries a `cbuild` query, whatever it holds, say
   On a deck that takes the shopper's own graphic, in a kit that offers one, the button starts as `Add artwork to this board`, on that kit (the first by menu order that offers one), with `step` the deck's slot.
 - From 1.13.0 (`@since 1.13.0`, #374, D-3812) it may take `alone`: `true` opens the builder in deck-alone mode (`cbuild[_alone]=1`, each variation's link too), the deck step alone, then the deck on its own or a complete built with it.
   Anything but `true` is off. The button on a deck that takes the shopper's own graphic starts with `alone` true.
+  From 1.15.0 (#430, D-4235), with `alone` on a variable product's page, the button's own link, which the page keeps while no variation is chosen, picks no part, so the builder asks for the width on that step; each variation's link keeps its pick.
 - The filter answers last: from 1.2.0 it may still name a kit whose `start_button` is off.
 - Return an array to choose the kit or the part, word the button or move it to another action; return false to leave it out.
 - A kit a visitor may not see shows no button, and the builder checks the part as it checks any link.
@@ -1752,7 +1756,7 @@ A theme restyles it most simply by setting these on `.cbuild` (D-159 to D-162):
 | `--cbuild-bar-height` | 0.6.0 | The phone bar's least height, which focus is kept clear of | `4.25rem` |
 | `--cbuild-duration` | 0.6.0 | How long each movement lasts: the chosen card settling, a part arriving in the picture, a step crossing over. The step's crossing is the page's view transition, which reads it on `:root`, so set it there too. From 1.1.0 the board's moments have the spec's own times (below), and this times the card and the step | `200ms` |
 | `--cbuild-bar-offset` | 0.6.0 | How far above the foot of the screen the phone bar sits, set on the page's root (below) | `0px` |
-| `--cbuild-ease` | 0.6.0 | How each movement eases, read as `--cbuild-duration` is | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--cbuild-ease` | 0.6.0 | How each movement eases, read as `--cbuild-duration` is. From 1.15.0 the board's moments ease by it too, read on the element each moves (the 1.15.0 audit's F-1, D-4264) | `cubic-bezier(0.2, 0, 0, 1)` |
 | `--cbuild-panel-shift` | 1.1.0 | How far, and which way, the panel slides as a step crosses over, read on `:root` as the view transition is. The builder sets it to `-16px` going back and in a right-to-left page; a theme sets the distance for going on | `16px` |
 | `--cbuild-panel-away` | 1.7.0 | Where the old panel goes as a step crosses over: the opposite of `--cbuild-panel-shift`, which the builder works out from it on `:root`, so the two panels slide the same way in either direction (D-1801). A theme sets `--cbuild-panel-shift` instead | `calc(-1 * var(--cbuild-panel-shift, 16px))` |
 | `--cbuild-top` | 1.0.0 | The height of anything the theme keeps at the top of the screen, such as a sticky header: the stage sticks below it on a phone, and the stage and the panel fit under it on a desktop | `0px` |
@@ -2193,6 +2197,7 @@ Since 1.9.0: `cbuild_no_graphic` (named in the text below).
   `resolution`, `safe` and `bare`, those not empty, put together by the server in the shopper's language, where the script joined them with a space (the release audit's U-1, D-3545), `styles` the inline styles the editor's markup takes for its `frame`, `outside`, `bleed`, `art`, `cut`, `safe` and `deck`, and `holes`, a list of `{key, style}` (D-2312).
 - Answers 404 `cbuild_no_graphic` for a graphic not the asker's, a deck that is not the kit's deck step's or takes none, and a kit whose switch is off; 403 `cbuild_graphic_nonce`.
 - Not counted against the builder's rate limit (D-2151), which a drag would spend in seconds, but against its own: five times it a minute from one address, never fewer than 600 (`Service\PlacementRate`), past which it answers 429 `cbuild_rate_limited` with `Retry-After` (D-2235).
+- From 1.15.0 a `frame` sent with an `at` frames from that `at`, where the editor shows the graphic, in place of the placement kept; and `fill` keeps the graphic's middle where it was along each of its own sides while it still covers the bleed, brought back only as far as it must be, where until then it centred it (#423, D-4229).
 - **@since 1.10.0** a graphic placed on a deck where the session kept another lets go of that one as Remove graphic does: it is deleted where no build the shopper saved, line of their cart or order holds it (the release audit's SEC-7, D-2833).
 
 #### Detail of cbuild/v1/graphics/placement (DELETE)

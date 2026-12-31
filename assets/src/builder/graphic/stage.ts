@@ -3,6 +3,7 @@
  * draws it once with the kept placement, and the artwork's end draws it once with the final one. Each waits for the
  * placement on its way, so the last change wins.
  */
+import { EDITOR } from '../root';
 import { rise } from '../three-view';
 import type { State } from '../shape';
 import { editing, settled } from './moves';
@@ -40,9 +41,7 @@ export async function preview( state: State ): Promise< void > {
 export async function back( state: State ): Promise< void > {
 	await done( state );
 	document
-		.querySelector< HTMLElement >(
-			'.cbuild-graphic .cbuild-graphic__preview'
-		)
+		.querySelector< HTMLElement >( `${ EDITOR } .cbuild-graphic__preview` )
 		?.focus();
 }
 

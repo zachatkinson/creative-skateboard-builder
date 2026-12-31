@@ -10,6 +10,8 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\ArtworkStart;
+use CreativeBranding\SkateboardBuilder\Front\Builder;
+use CreativeBranding\SkateboardBuilder\Front\BuildLinkReader;
 use CreativeBranding\SkateboardBuilder\Front\StartButton;
 use CreativeBranding\SkateboardBuilder\Service\SpecIndexer;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
@@ -38,6 +40,11 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	 * The classes the start button was last drawn with, on a variable deck's page.
 	 */
 	private string $classes = '';
+
+	/**
+	 * The start button's own link, which a variable deck's page keeps where no variation is chosen (#430).
+	 */
+	private string $own = '';
 
 	private int $trucks;
 
@@ -93,8 +100,8 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	public function test_a_deck_that_takes_a_graphic_is_sold_from_its_page_only_with_artwork(): void {
 		$html = $this->form( $this->taking );
 		self::assertStringContainsString( '>Add artwork to this board</a>', $html );
-		self::assertStringNotContainsString( 'class="single_add_to_cart_button', $html, 'no Add to cart' );
-		self::assertSame( 1, substr_count( $html, 'Add artwork to this board' ), 'the button once, where the form was' );
+		self::assertStringNotContainsString( 'single_add_to_cart_button', self::withoutModel( $html ), 'no Add to cart' );
+		self::assertSame( 1, substr_count( self::withoutModel( $html ), 'Add artwork to this board' ), 'the button once, where the form was' );
 		self::assertStringNotContainsString( 'name="quantity"', $html, 'no quantity' );
 		self::assertStringContainsString( 'cbuild[deck]=' . $this->taking, rawurldecode( html_entity_decode( $html ) ), 'with the deck picked' );
 		self::assertStringContainsString( 'cbuild[step]=deck', rawurldecode( html_entity_decode( $html ) ), 'on the deck step, where its artwork is added' );
@@ -106,14 +113,18 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	// page's main action, and a deck that keeps Add to cart keeps the second button and its match script (D-377).
 	public function test_standing_in_for_add_to_cart_the_button_is_drawn_as_add_to_cart_is(): void {
 		$alone = $this->form( $this->taking );
-		self::assertStringContainsString( '<a class="button alt wp-element-button cbuild-start__link"', $alone );
-		self::assertStringNotContainsString( 'single_add_to_cart_button', $alone );
-		self::assertStringNotContainsString( '<script', $alone, 'no Add to cart to match it to' );
+		self::assertStringContainsString( '<a class="button alt wp-element-button cbuild-start__link--main cbuild-start__link"', $alone );
+		self::assertStringNotContainsString( 'single_add_to_cart_button', self::withoutModel( $alone ) );
+		// #424 (D-4234): a model of Add to cart before it, which nothing reaches, and the script that draws it as one.
+		self::assertSame( 1, preg_match( '/<div class="cbuild-start__model" hidden><form class="cart" inert aria-hidden="true"><button type="button" class="single_add_to_cart_button button alt wp-element-button" tabindex="-1">Add artwork to this board<\/button><\/form><\/div><p class="cbuild-start">/', $alone ), 'hidden, inert, out of the accessibility tree, submitting nothing, just before the button' );
+		self::assertSame( 1, substr_count( $alone, '<script' ), 'the script that draws it as its model' );
+		self::assertStringContainsString( 'cbuild-start__model', (string) preg_replace( '/\A.*<script[^>]*>/s', '', $alone ), 'and not the match script' );
 		remove_all_actions( 'woocommerce_simple_add_to_cart' );
 		add_action( 'woocommerce_simple_add_to_cart', 'woocommerce_simple_add_to_cart', 30 );
 		$beside = $this->form( $this->plain );
 		self::assertStringContainsString( '<a class="button wp-element-button cbuild-start__link"', $beside, 'the second button beside Add to cart' );
 		self::assertStringContainsString( '<script', $beside, 'matched to Add to cart' );
+		self::assertStringNotContainsString( 'cbuild-start__model', $beside, 'beside Add to cart, no model' );
 	}
 
 	// The M23 audit's F6 (D-4015): in place of a simple deck's form, the after-form action fired without the one before,
@@ -167,7 +178,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertStringContainsString( '>Add artwork to this board</a>', $html );
 		$href = html_entity_decode( (string) preg_replace( '/\A.*?href="([^"]*)".*\z/s', '$1', $html ) );
 		self::assertStringStartsWith( (string) get_permalink( $this->kit ), $href, 'the kit that offers a graphic' );
-		self::assertStringNotContainsString( 'class="single_add_to_cart_button', $html );
+		self::assertStringNotContainsString( 'single_add_to_cart_button', self::withoutModel( $html ) );
 		self::assertSame( 'Build a complete with this deck', $this->text( $this->plain ), 'a plain blank keeps the first kit' );
 	}
 
@@ -206,7 +217,7 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		$starts = $this->starts( $parent );
 
 		self::assertFalse( has_action( 'woocommerce_single_variation', 'woocommerce_single_variation_add_to_cart_button' ), 'no Add to cart for the variation chosen' );
-		self::assertSame( 'button alt wp-element-button cbuild-start__link', $this->classes, 'the page\'s main action (#419)' );
+		self::assertSame( 'button alt wp-element-button cbuild-start__link--main cbuild-start__link', $this->classes, 'the page\'s main action (#419, #424)' );
 		self::assertSame( array_map( 'strval', $variations ), array_map( 'strval', array_keys( $starts ) ), 'each variation in stock' );
 		foreach ( $starts as $variation => $start ) {
 			$start = rawurldecode( $start );
@@ -214,6 +225,68 @@ final class ArtworkStartTest extends IntegrationTestCase {
 			self::assertStringContainsString( 'cbuild[step]=deck', $start, 'on the deck step, where its artwork is added' );
 			self::assertStringContainsString( 'cbuild[_alone]=1', $start, 'in deck-alone mode (#374)' );
 		}
+	}
+
+	// #430 (D-4235): with no width chosen in the form, the button opened the builder on the first variation, so a shopper
+	// who did not notice carried on with that width. With none chosen it opens the deck step with no deck picked, where
+	// the builder asks for the width, as WooCommerce's Add to cart waits for an option; a width chosen takes its link.
+	public function test_a_variable_deck_sold_only_with_artwork_asks_for_the_width_where_none_is_chosen(): void {
+		[ $parent, $variations ] = $this->variableDeck( 'Variable blank', true );
+
+		$starts = $this->starts( $parent );
+
+		$own = rawurldecode( $this->own );
+		self::assertStringNotContainsString( 'cbuild[deck]', $own, 'no width picked for the shopper' );
+		self::assertStringContainsString( 'cbuild[step]=deck', $own, 'on the deck step, which asks for the width' );
+		self::assertStringContainsString( 'cbuild[_alone]=1', $own, 'in deck-alone mode (#374)' );
+		self::assertStringStartsWith( (string) get_permalink( $this->kit ), $own, 'the kit that offers a graphic' );
+		self::assertStringContainsString( 'cbuild[deck]=' . $variations[1], rawurldecode( $starts[ $variations[1] ] ), 'a width chosen keeps its own link' );
+	}
+
+	// The M25 walkthrough's W1 (D-4247): the link with no width chosen opened the whole complete builder, its rail of
+	// seven, Next: Trucks, every width the kit sells and after one every deck of it, none picked. Deck-alone mode only
+	// switched on with a deck picked. The link carries the product: the builder asks for its widths alone, and a width
+	// chosen picks its deck at that width, with the editor, in the mode.
+	public function test_with_no_width_chosen_the_builder_asks_the_decks_own_widths_and_picks_it_at_the_one_chosen(): void {
+		[ $parent, $variations ] = $this->variableDeck( 'Variable blank', true );
+		$this->starts( $parent );
+
+		$asked = $this->opened( $this->own );
+		self::assertSame( array( 'deck' ), array_column( $asked['progress'], 'key' ), 'the deck step alone, no rail of a complete' );
+		self::assertSame( 'Add artwork to this board', $asked['bar']['next']['text'], 'no Next: Trucks' );
+		self::assertTrue( $asked['step']['shelf']['width']['asking'], 'the width asked' );
+		self::assertSame( array( '8in', '8.5in' ), array_column( $asked['step']['shelf']['width']['options'], 'value' ), 'its own widths: not the kit\'s 8.25, nor All widths' );
+		self::assertFalse( $asked['step']['shelf']['width']['search']['shown'], 'no way to every deck' );
+		self::assertContains(
+			array(
+				'name'  => 'cbuild[_board]',
+				'value' => (string) $parent,
+			),
+			$asked['step']['tail'],
+			'the step\'s form keeps the product'
+		);
+
+		$chosen = $this->opened( $this->own . '&' . rawurlencode( 'cbuild[_width]' ) . '=8.5in' );
+		self::assertStringContainsString( rawurlencode( 'cbuild[deck]' ) . '=' . $variations[1], $chosen['url'], 'its deck at 8.5, not the kit\'s other 8.5' );
+		self::assertTrue( $chosen['graphic']['shown'], 'with the editor' );
+		self::assertTrue( $chosen['alone']['on'], 'in deck-alone mode' );
+		self::assertSame( array( 'deck' ), array_column( $chosen['progress'], 'key' ) );
+	}
+
+	// The 1.15.0 audit's X-3 (D-4256): a product with no deck on the kit's shelf, here one deleted after its link was
+	// made, left the question with no width and no search, and a width chosen was cleared.
+	public function test_a_product_gone_from_the_kits_shelf_opens_the_kits_own_width_question(): void {
+		[ $parent ] = $this->variableDeck( 'Variable blank', true );
+		$this->starts( $parent );
+		wc_get_product( $parent )->delete( true );
+
+		$asked = $this->opened( $this->own );
+		self::assertContains( 'all', array_column( $asked['step']['shelf']['width']['options'], 'value' ), 'the kit\'s question' );
+		self::assertNotContains( 'cbuild[_board]', array_column( $asked['step']['tail'], 'name' ), 'the product left behind' );
+
+		$chosen = $this->opened( $this->own . '&' . rawurlencode( 'cbuild[_width]' ) . '=8.5in' );
+		self::assertFalse( $chosen['step']['shelf']['width']['asking'], 'the width kept, its decks listed' );
+		self::assertStringContainsString( rawurlencode( 'cbuild[_width]' ) . '=8.5in', $chosen['url'] );
 	}
 
 	public function test_a_plain_variable_blank_keeps_its_add_to_cart_and_its_links_open_no_deck_alone_mode(): void {
@@ -227,6 +300,16 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		foreach ( $starts as $start ) {
 			self::assertStringNotContainsString( '_alone', rawurldecode( $start ) );
 		}
+	}
+
+	/**
+	 * A page's markup without the hidden, inert model of Add to cart the main start button is drawn from, and without its
+	 * scripts, whose words name the model's class (#424).
+	 *
+	 * @param string $html The markup.
+	 */
+	private static function withoutModel( string $html ): string {
+		return (string) preg_replace( '/<div class="cbuild-start__model" hidden>.*?<\/div>|<script\b.*?<\/script>/s', '', $html );
 	}
 
 	/**
@@ -269,6 +352,19 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The builder's view at an address the page links to.
+	 *
+	 * @param string $url The address.
+	 * @return array<string, mixed>
+	 */
+	private function opened( string $url ): array {
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		$shown = $this->service( Builder::class )->show( $this->kit, BuildLinkReader::read( $query['cbuild'] ?? null ), (string) get_permalink( $this->kit ) );
+		self::assertNotNull( $shown );
+		return $shown['view'];
+	}
+
+	/**
 	 * Each variation's link on a variable deck's page, by its ID, the request gone to the page and the button placed.
 	 *
 	 * @param int $product The variable product.
@@ -285,8 +381,9 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		do_action( 'woocommerce_after_add_to_cart_form' );
 		$html = (string) ob_get_clean();
 		self::assertSame( 1, preg_match( '/data-cbuild-starts="([^"]*)"/', $html, $found ), $html );
-		self::assertSame( 1, preg_match( '/<a class="([^"]*)"/', $html, $drawn ) );
+		self::assertSame( 1, preg_match( '/<a class="([^"]*)" href="([^"]*)"/', $html, $drawn ) );
 		$this->classes = $drawn[1];
+		$this->own     = html_entity_decode( $drawn[2] );
 		$starts = json_decode( html_entity_decode( $found[1] ), true );
 		self::assertIsArray( $starts );
 		return array_map( 'strval', $starts );

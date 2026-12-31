@@ -436,6 +436,12 @@ $cbuild_surface = array(
 		array_merge(
 			cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), "/(?:new WP_Error\\(\\s*|'code'\\s*=>\\s*|LimitAnswer::refusal\\(\\s*|self::refusal\\(\\s*)'(cbuild_[a-z0-9_]+)'/" ),
 			cbuild_api_cases( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadRefusal' ),
+			// From 1.15.0 the refusals a route writes as `Service\CartRefusal`'s cases, which hold the codes the cart
+			// answers with too (the 1.15.0 audit's P-5, D-4259).
+			array_map(
+				static fn( string $found ): string => (string) constant( ( cbuild_api_class( $cbuild_root, 'CreativeBranding\\SkateboardBuilder\\Service\\CartRefusal' ) ?? throw new RuntimeException( 'No Service\\CartRefusal.' ) )->getName() . '::' . $found )->value,
+				cbuild_api_matches( array_merge( cbuild_api_files( $cbuild_root . '/src/Rest', '.php' ), cbuild_api_files( $cbuild_root . '/src/Abilities', '.php' ) ), '/new WP_Error\\(\\s*CartRefusal::([A-Za-z]+)->value/' )
+			),
 			cbuild_api_source_const( $cbuild_root . '/src/Rest/GraphicAnswers.php', 'STALE' ),
 			// From 1.14.0 the rate limit's code, which LimitAnswer reads from the upload form's constant (ADM-405).
 			cbuild_api_source_const( $cbuild_root . '/src/Front/GraphicForm.php', 'LIMITED' ),

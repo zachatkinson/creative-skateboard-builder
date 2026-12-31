@@ -11,8 +11,11 @@ import path from 'node:path';
 /**
  * A timed test's runner to itself (D-3788). With two sites, two Playwright workers run on one CI runner (D-3766), and
  * a test that times the page, as the motion gate times each interaction under a CPU slowed four times, measured the
- * other worker's browser and site as well: run 50565298547's chromium-phone shard took 232 ms over the 200 the test
- * holds. So every test holds the run's quiet lock shared, and a test tagged `@quiet` holds it alone: it waits for the
+ * other worker's browser and site as well, it was thought, from run 50565298547's chromium-phone shard, whose deck
+ * moment took 232 ms over the 200 the test holds. The deck is the test's first press, and #437 found what the first
+ * press also carried: the page's first pointer input held Chromium's next frame 33 to 44 ms, at any CPU rate, until
+ * the tests put the pointer in the page first (support/interactions.ts, D-4236). A second worker still slows what is
+ * timed, so every test holds the run's quiet lock shared, and a test tagged `@quiet` holds it alone: it waits for the
  * other worker's test in hand to end, and the other worker's next test waits for it.
  *
  * The lock is a folder: `shared/` holds a file a shared holder, and `alone/` is made, atomically, by the test that

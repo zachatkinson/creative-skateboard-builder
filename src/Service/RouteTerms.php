@@ -21,9 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * How often one address may ask the state route, and the header a trusted proxy names the visitor's address in. They
  * are the route's, not the shop's commerce, so they sit outside the domain (the 1.6.0 audit's S1-17, D-1633). The
  * settings hold them beside the build terms, and a setting that is missing or malformed reads as its default.
- * From 1.14.0 the rules are written here, and this class reads nothing of `Domain\Kit\BuildTerms`, so 1.15.0, whose
- * previous release is this one, can remove that class's copies, which 1.13.0's copy of this class still reads
- * (`reaches.json`). Until then both hold them, and `RouteTermsTest` holds them equal (D-1956, D-3686, D-4120).
+ * From 1.14.0 the rules are written here, and from 1.15.0 they are the only copy: `Domain\Kit\BuildTerms` holds
+ * none of them, and `ShopRoute` reads the stored settings through the `RouteSettings` port (D-4120, D-4240).
  *
  * @since 1.7.0
  */

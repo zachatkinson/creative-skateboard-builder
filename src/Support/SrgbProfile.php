@@ -34,7 +34,7 @@ final class SrgbProfile {
 	 * The shipped profile's bytes, or null where the file is not there to read.
 	 *
 	 * @since 1.9.0
-	 * @api 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest,
+	 * @api 1.14.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest,
 	 *      D-1271); 1.9.0's `GraphicImagickEditor` reached it. This release reads the profile through `SrgbFile` (D-2735).
 	 */
 	public static function bytes(): ?string {

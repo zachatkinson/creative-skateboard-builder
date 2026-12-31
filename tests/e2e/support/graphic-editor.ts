@@ -3,6 +3,7 @@ import path from 'node:path';
 import { axe } from './axe';
 import { uncovered } from './covers';
 import { graphicsRemoved, uploadsCleared } from './uploads';
+import { answerDrawn } from './state';
 import { expect, test, Page } from './test';
 
 export const fixture = builderFixture;
@@ -80,8 +81,15 @@ export const choosing = (): string => {
  * @param page     The page.
  * @param scripted Whether the page runs the script, which places the upload by Fit to deck through the route.
  * @param image    The image's file.
+ * @param drawn    Whether to wait for the view the store asks once the upload is placed to be drawn: with the script,
+ *                 unless the test holds that view itself (D-4253).
  */
-export async function upload( page: Page, scripted = true, image = IMAGE ) {
+export async function upload(
+	page: Page,
+	scripted = true,
+	image = IMAGE,
+	drawn = scripted
+) {
 	const editor = page.locator( '#cbuild-graphic' );
 	// With the script, the upload is placed by Fit to deck: the editor is the new graphic's once that is answered.
 	const fitted = scripted
@@ -93,8 +101,13 @@ export async function upload( page: Page, scripted = true, image = IMAGE ) {
 					)
 			)
 		: null;
-	await choose( page, image, scripted );
-	await fitted;
+	// Once placed, the store asks the route again and draws its answer over the editor: a stroke begun before then was
+	// lost to the drawing (CI run 52746913223, rtl), so the upload is done once that answer is drawn (D-4253).
+	const placing = async () => {
+		await choose( page, image, scripted );
+		await fitted;
+	};
+	await ( drawn ? answerDrawn( page, placing ) : placing() );
 	await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
 }
 

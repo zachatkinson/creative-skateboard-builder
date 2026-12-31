@@ -18,7 +18,7 @@ import { at, cards, shelf } from './support/shelf';
 // leaves out after an input, and the deck step moved up as it came: the step's lead went then (D-360), 97 px on an
 // iPhone 13, where it takes two lines, and 73 px at 1440 by 900, and on the desktop the brand chips showed two lines
 // for a frame or two before they folded to one row. 0.130 and 0.099, against M12's gate of under 0.1. Here the answer
-// is held a second, the shelf kit's deck step has its four brands and "Help me choose" at its start (#134), and the
+// is held a second, the shelf kit's deck step has its four brands and the guided start at its start (#134), and the
 // shifts CLS counts (no recent input) are read from the press (D-405).
 test.describe( 'A width pressed, its answer a second late (F30)', () => {
 	for ( const theme of [ 'twentytwentyfive', 'kadence' ] ) {

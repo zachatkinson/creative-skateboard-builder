@@ -7,6 +7,7 @@
 import { getElement, withSyncEvent } from '@wordpress/interactivity';
 import { keyed, named, type Move } from './graphic-keys';
 import type { Pointer } from './graphic/index';
+import { EDITOR } from './root';
 import { state } from './store-state';
 import type { State } from './shape';
 
@@ -231,7 +232,7 @@ export const graphicActions = {
 		const form = on();
 		const field =
 			form
-				?.closest( '.cbuild-graphic' )
+				?.closest( EDITOR )
 				?.querySelector< HTMLElement >( 'input[type=file]' ) ?? null;
 		using(
 			( editor ) => editor.remove( state, field ),

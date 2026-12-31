@@ -95,8 +95,10 @@ final class ArtPlacing {
 	 * @param int             $deck  The deck's part ID.
 	 * @param string          $token The graphic's token.
 	 * @param Placement|Frame $how   Where, or how to frame it.
+	 * @param Placement|null  $from  Where a framing starts from, as the editor shows it; null for where it was kept
+	 *                               (#423, D-4229).
 	 */
-	public function place( int $kit, int $deck, string $token, Placement|Frame $how ): ?PlacedGraphic {
+	public function place( int $kit, int $deck, string $token, Placement|Frame $how, ?Placement $from = null ): ?PlacedGraphic {
 		$graphic = $this->mine->of( $token );
 		$size    = null === $graphic ? null : $this->deckOf( $kit, $deck );
 		if ( null === $graphic || null === $size ) {
@@ -104,7 +106,7 @@ final class ArtPlacing {
 		}
 		$art    = new ArtSize( $graphic->width, $graphic->height );
 		$kept   = $this->placed->of( $kit );
-		$was    = null !== $kept && $kept['token'] === $token ? Placement::read( $kept['at'] ) : null;
+		$was    = $from ?? ( null !== $kept && $kept['token'] === $token ? Placement::read( $kept['at'] ) : null );
 		$sent   = $how instanceof Frame ? $how->placed( $size, $art, $was ) : $how;
 		$placed = PlacedArt::check( $size, $art, $sent, $this->floor() );
 		$this->placed->keep( $kit, $token, $placed->placement->written() );
@@ -206,8 +208,8 @@ final class ArtPlacing {
 	 * @since 1.9.0
 	 * @api Nothing of this release calls it: `GraphicCheckout::placed()` works the build out once and answers what is
 	 *      placed, where this answered only whether (PERF-5, D-3054). 1.9.0's `Cart\GraphicCartHooks` called it, and
-	 *      1.13.0's container still lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest),
-	 *      so a request that began on 1.13.0 may run it (D-208). It goes in 1.15.0 if 1.14.0's list no longer names it
+	 *      1.14.0's container still lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest),
+	 *      so a request that began on 1.14.0 may run it (D-208). It goes in 1.16.0 if 1.15.0's list no longer names it
 	 *      (D-3686).
 	 *
 	 * @param int          $kit   The kit product's ID.

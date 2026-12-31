@@ -4,7 +4,7 @@
  * screen, is brought into view (C-24); their sizes are bar-room.ts's (F3-4).
  */
 import { above, keepWaiting } from './bar-room';
-import { barOf, root, stageOf } from './root';
+import { barOf, onScreen, root, stageOf, sticky } from './root';
 
 /**
  * Keep a focused control clear of the phone bar at the foot and the stage that sticks on top: the builder's focusin.
@@ -45,7 +45,7 @@ function offScreen( target: EventTarget | null ): target is HTMLElement {
 	if ( ! place.width && ! place.height ) {
 		return false;
 	}
-	return place.bottom <= 0 || place.top >= window.innerHeight;
+	return place.bottom <= 0 || place.top >= innerHeight;
 }
 
 /**
@@ -65,14 +65,13 @@ export function covered( target: EventTarget | null ): target is HTMLElement {
 	// the bar at the foot, or the stage that sticks on top; scrolling it into view honours the page's scroll
 	// padding, which clears both (D-160; the auditor's M10 review, 1).
 	const under =
-		!! bar &&
-		0 !== bar.getClientRects().length &&
+		onScreen( bar ) &&
 		! bar.contains( target ) &&
 		place.bottom > bar.getBoundingClientRect().top - above( bar );
 	const behind =
 		!! shown &&
 		! shown.contains( target ) &&
-		'sticky' === window.getComputedStyle( shown ).position &&
+		sticky( shown ) &&
 		place.top < shown.getBoundingClientRect().bottom;
 	return under || behind;
 }

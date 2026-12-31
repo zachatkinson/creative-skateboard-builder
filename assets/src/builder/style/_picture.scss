@@ -39,7 +39,6 @@
 :where(.cbuild__stage .cbuild-picture__empty) {
 	grid-row: 3;
 	align-self: center;
-	block-size: calc(100% - 2 * var(--cbuild-gap));
 }
 
 /* The turn and, where the kit offers it, View in 3D: one row that wraps, the turn at its end and View in 3D at its start,
@@ -150,10 +149,20 @@
 		grid-row: 4;
 	}
 
+	/* Until a part is picked the empty picture is a line of text, "Pick a deck to start" under the heading, with no
+	   outline of a board that is not there yet (_board.scss): on a phone the outline kept the step's question below the
+	   fold (#429, D-4242). In the side line's size, the line it stands for: in the theme's, the French wrapped to two
+	   lines at 390 px and put the question under the bar (D-4250). The strip a press holds (D-3150) keeps its height,
+	   the line in its middle while the board is drawn. */
 	:where(.cbuild__stage .cbuild-picture__empty) {
-		block-size: auto;
-		inline-size: min(100%, 22rem);
-		aspect-ratio: 4 / 1;
+		font-size: var(--cbuild-small);
+	}
+
+	/* No side to name while there is no board. */
+	:where(
+		.cbuild__stage--bare:not(.cbuild__stage--held) .cbuild-picture__side
+	) {
+		display: none;
 	}
 }
 
@@ -270,6 +279,8 @@
 	:where(.cbuild__stage--bare:not(.cbuild__stage--held)) {
 		position: static;
 		block-size: auto;
+		// Two lines, which the large-text rule's 16rem (D-4108) would leave a third of a phone's screen (D-4242).
+		min-block-size: 0;
 		padding-block-end: var(--cbuild-gap-small);
 	}
 }

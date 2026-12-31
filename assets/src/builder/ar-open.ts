@@ -118,14 +118,14 @@ async function routed(
 	if ( true !== state.view.three?.ar || ! anchor ) {
 		return null;
 	}
-	const way = await offered( window.navigator as never, anchor );
+	const way = await offered( navigator as never, anchor );
 	if ( ! current() ) {
 		return null;
 	}
 	// A desktop, where a mouse points, offers the build's link as a QR code for a phone (Zach's N1, D-1046); a phone
 	// with no AR offers nothing.
 	if ( null === way ) {
-		state.ar.desk = window.matchMedia( '(pointer: fine)' ).matches;
+		state.ar.desk = matchMedia( '(pointer: fine)' ).matches;
 		// The dialog's styles come now, before its button shows, so it never opens unstyled (D-3979).
 		if ( state.ar.desk ) {
 			dressed();
@@ -247,7 +247,7 @@ function modelled(
 		const graphic = scened( state.view )?.deck.texture.bottom;
 		state.ar.plain =
 			missing.includes( 'deck' ) &&
-			true === chunk.source( graphic, window.location.href )?.foreign;
+			true === chunk.source( graphic, location.href )?.foreign;
 	};
 }
 
@@ -267,7 +267,7 @@ function immersed(
 	const { overlay } = given;
 	return {
 		...given,
-		xr: window.navigator.xr,
+		xr: navigator.xr,
 		renderer: shown.gl as never,
 		// Stryker disable next-line OptionalChaining,ArrowFunction: the 3D view's chunk always lends; a renderer without it, a test's, draws nothing to hold.
 		lend: () => shown.lend?.() ?? ( () => undefined ),
@@ -287,7 +287,7 @@ function immersed(
 			state.ar.denied = true;
 			sayAgain( state, 'status', words( '.cbuild-3d__ar-denied' ) );
 		},
-		permissions: window.navigator.permissions,
+		permissions: navigator.permissions,
 		ended: () => {
 			// A session that failed has given the focus to the canvas already, its button hidden.
 			if ( ! state.ar.failed ) {

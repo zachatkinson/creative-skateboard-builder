@@ -63,7 +63,7 @@
             "offered": true,
             "shown": false,
             "asked": false,
-            "summary": "Help me choose",
+            "summary": "Find a build for you",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
                 "shown": true,
@@ -532,7 +532,7 @@
             "offered": true,
             "shown": false,
             "asked": false,
-            "summary": "Help me choose",
+            "summary": "Find a build for you",
             "intro": "Answer what you know and leave the rest. Each answer is optional.",
             "shoe": {
                 "shown": true,

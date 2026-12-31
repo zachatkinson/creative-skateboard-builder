@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Service\GraphicUploads;
 use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
@@ -32,9 +32,9 @@ final class GraphicLimitsTest extends IntegrationTestCase {
 	// Spec review S5: an upload counts against the builder's rate limit, as the state route's requests do; past it the
 	// route answers 429 with its code and when to try again, and keeps nothing.
 	public function test_uploads_past_the_builders_rate_limit_are_refused_with_its_code_and_nothing_kept(): void {
-		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		update_option( Options::SETTINGS, array( 'rate_limit' => RouteTerms::RATE_MIN ) );
 		$this->inOneWindow();
-		for ( $upload = 1; $upload <= BuildTerms::RATE_MIN; ++$upload ) {
+		for ( $upload = 1; $upload <= RouteTerms::RATE_MIN; ++$upload ) {
 			self::assertAnswered( 201, $this->upload( $this->copy( 'plain.png' ) ), 'upload ' . $upload );
 		}
 		$kept    = self::records();
@@ -50,7 +50,7 @@ final class GraphicLimitsTest extends IntegrationTestCase {
 	// The whole pass's ALL-O-15 (D-2839): docs/ASSURANCE.md says every public route has a rate limit per address, and
 	// the image's read and delete took none: a loop over guessed tokens was an uncounted lookup each time.
 	public function test_reads_past_their_own_count_and_deletes_past_the_builders_are_answered_429(): void {
-		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		update_option( Options::SETTINGS, array( 'rate_limit' => RouteTerms::RATE_MIN ) );
 		$this->inOneWindow();
 		$guess = str_repeat( 'ab', 16 );
 		for ( $read = 1; $read <= \CreativeBranding\SkateboardBuilder\Service\PlacementRate::LEAST; ++$read ) {
@@ -60,7 +60,7 @@ final class GraphicLimitsTest extends IntegrationTestCase {
 		self::assertSame( 429, $refused->get_status() );
 		self::assertSame( 'cbuild_rate_limited', $refused->get_data()['code'] ?? null );
 		self::assertGreaterThan( 0, (int) ( $refused->get_headers()['Retry-After'] ?? 0 ) );
-		for ( $delete = 1; $delete <= BuildTerms::RATE_MIN; ++$delete ) {
+		for ( $delete = 1; $delete <= RouteTerms::RATE_MIN; ++$delete ) {
 			self::assertSame( 404, $this->ask( 'DELETE', $guess )->get_status(), 'delete ' . $delete );
 		}
 		self::assertSame( 429, $this->ask( 'DELETE', $guess )->get_status(), 'the builder\'s own count, apart from the reads\'' );

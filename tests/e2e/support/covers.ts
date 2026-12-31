@@ -6,8 +6,10 @@ import type { Page } from '@playwright/test';
  *
  * Stacked, the bar sticks at the window's foot and the stage at its top, so wherever the page happens to stand a
  * control can be cut by one's edge, and axe counts a target it covers in part as too small (D-288, D-380, D-527).
- * `scrollIntoView( { block: 'nearest' } )` leaves it clear of both by the page's scroll padding. One that stays cut,
- * as one the bar covers wherever the page stands would, still fails axe: at most 8 tries.
+ * `scrollIntoView( { block: 'nearest' } )` leaves it clear of both by the page's scroll padding, at most 8 tries. What
+ * this holds is a control cut in part: one the bar or the stage covers whole is neither moved here nor failed by axe,
+ * whose target-size passes it as obscured, and one still cut after the tries fails axe only where axe counts it a
+ * target, as it does no link inside a line of text (the 1.15.0 audit's T-2, D-4266).
  *
  * @param page The page.
  */

@@ -157,14 +157,18 @@ export function later( state: State ): void {
 }
 
 /**
- * Send now: the placement the view has, or a framing, in place of one waiting for the shopper's pause (FRT-810).
+ * Send now: the placement the view has, or a framing from it, in place of one waiting for the shopper's pause (FRT-810).
  *
  * @param state      The store's state.
- * @param sent       The framing, as `frame`; with none, the placement the view has now.
+ * @param sent       The framing, as `frame`, and where it starts from, as `at`; with none, the placement the view has now.
  * @param sent.frame
+ * @param sent.at
  * @return The answer's wait, as `placed()` gives it.
  */
-function sendNow( state: State, sent?: { frame: string } ): Promise< boolean > {
+function sendNow(
+	state: State,
+	sent?: { frame: string; at?: string | undefined }
+): Promise< boolean > {
 	clearTimeout( sending );
 	due = false;
 	const answered = placed( state, sent );
@@ -182,6 +186,8 @@ export async function frame( state: State, which: string ): Promise< void > {
 	if ( removing ) {
 		return;
 	}
+	// Sent with where the editor shows the graphic, and framed from it, a move waiting for the shopper's pause too
+	// (#423, D-4229): `placed()` sends the editor's `at` with it. A new image's Fit to deck (`files.ts`) sends none.
 	await sendNow( state, { frame: which } );
 }
 
@@ -189,13 +195,15 @@ export async function frame( state: State, which: string ): Promise< void > {
  * Send a placement or a framing, and show the server's answer.
  *
  * @param state      The store's state.
- * @param sent       The framing, as `frame`; with none, the placement the view has now.
+ * @param sent       The framing, as `frame`, from the placement the view has now, unless `at` says another or none
+ *                   (`undefined`, which JSON leaves out); with no framing, that placement.
  * @param sent.frame
+ * @param sent.at
  * @return Whether the server kept the placement: drawn, or answered after a move made since.
  */
 export async function placed(
 	state: State,
-	sent?: { frame: string }
+	sent?: { frame: string; at?: string | undefined }
 ): Promise< boolean > {
 	const graphic = editing( state );
 	// A graphic with no token is none the server can place: nothing is sent for it (#402, D-4079).
@@ -214,7 +222,8 @@ export async function placed(
 		JSON.stringify( {
 			kit: graphic.kit,
 			deck: graphic.deck,
-			...( sent ?? { at: graphic.art.at } ),
+			at: graphic.art.at,
+			...sent,
 		} ),
 		{ 'Content-Type': 'application/json' }
 	);
@@ -226,11 +235,11 @@ export async function placed(
 	// Stryker disable next-line ArrowFunction: equivalent, as an unread body of undefined is no graphic, as null is.
 	const body = answer?.ok ? await answer.json().catch( () => null ) : null;
 	const art = artOf( body );
+	if ( null === art ) {
+		return unkept( state, graphic, answer );
+	}
 	// The editor the page shows now: a view asked since, as the one after an upload (#405), replaced the one asked with.
 	const now = editing( state ) ?? graphic;
-	if ( null === art ) {
-		return unkept( now, answer );
-	}
 	kept = null;
 	last = null;
 	now.said = '';
@@ -248,21 +257,25 @@ export async function placed(
 /**
  * Refused or lost, the placement is not kept: the editor says why, and the graphic goes back to where the server last
  * kept it, which the picture, the 3D view and the cart still hold (D-2253). Said again where the alert holds the same
- * words, as a second placement refused (ROT-F-703, D-4131).
+ * words, as a second placement refused (ROT-F-703, D-4131). They go to the editor the page shows once they are read: a
+ * view shown while they were on their way, as the one asked after an upload, has replaced the one asked with (#438,
+ * D-4237).
  *
- * @param now    The editor the page shows now.
- * @param answer The server's answer, or none.
+ * @param state   The store's state.
+ * @param graphic The editor the placement was asked from.
+ * @param answer  The server's answer, or none.
  * @return That the placement was not kept.
  */
 async function unkept(
-	now: Graphic,
+	state: State,
+	graphic: Graphic,
 	answer: Response | null
 ): Promise< false > {
-	sayAgain(
-		now,
-		'said',
-		answer?.ok ? now.unsaved : await refusal( now, answer )
-	);
+	const words = answer?.ok
+		? graphic.unsaved
+		: await refusal( graphic, answer );
+	const now = editing( state ) ?? graphic;
+	sayAgain( now, 'said', words );
 	if ( null !== kept ) {
 		const back = kept;
 		drawn( now.art, back );

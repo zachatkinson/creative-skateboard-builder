@@ -4,7 +4,7 @@
  */
 import { type Config, type Shown, type State } from './shape';
 import { type Move } from './navigate';
-import { root } from './root';
+import { EDITOR, root } from './root';
 
 /**
  * The control of the last smart swap pressed, by its ID (#135, D-397): after its Undo, focus goes back to it.
@@ -36,9 +36,6 @@ function first( view: Shown ): string {
 	return view.step.artwork ? EDITOR : '.cbuild__heading';
 }
 
-/** The editor on the stage, by its block's class, which only its section carries: the server writes its anchor once (FRT-301). */
-const EDITOR = '.cbuild-graphic';
-
 /**
  * Focus what the template's selector finds once the page shows the new view, as the Interactivity API renders it
  * before the next frame. The editor is brought to the top first and focused unscrolled: focus alone left the scroll
@@ -48,7 +45,7 @@ const EDITOR = '.cbuild-graphic';
  * @param target The selector.
  */
 function focusOn( target: string ): void {
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		const found = root?.querySelector< HTMLElement >( target );
 		if ( EDITOR !== target ) {
 			found?.focus();
@@ -151,7 +148,7 @@ function guide( state: State, view: Shown, guided: 'show' | 'skip' ): void {
 function swap( state: State, view: Shown, undo: boolean ): void {
 	state.status = view.status;
 	const undone = undo && ! view.swapped.shown;
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		const control = undone
 			? root?.querySelector< HTMLElement >(
 					`[id="${ CSS.escape( swappedFrom ) }"]`
@@ -231,7 +228,7 @@ export function told( state: State, page: Document ): void {
 	const announce = (): void => {
 		state.status = state.view.review.added;
 	};
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		if ( elsewhere( page.activeElement ) ) {
 			announce();
 			return;

@@ -9,9 +9,10 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Port\RouteSettings;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 use CreativeBranding\SkateboardBuilder\Rest\StateRoute;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use WP_REST_Request;
@@ -251,14 +252,11 @@ abstract class StateRouteCase extends IntegrationTestCase {
 	 */
 	protected function terms( int $rate, string $header = '' ): void {
 		$settings = $this->service( ShopSettings::class );
-		$settings->save(
-			$settings->attributeMapping(),
-			$settings->sourceOrder(),
-			BuildTerms::read(
-				array(
-					BuildTerms::RATE  => $rate,
-					BuildTerms::PROXY => $header,
-				)
+		self::assertInstanceOf( RouteSettings::class, $settings );
+		$settings->saveRoute(
+			array(
+				RouteTerms::RATE  => $rate,
+				RouteTerms::PROXY => $header,
 			)
 		);
 	}

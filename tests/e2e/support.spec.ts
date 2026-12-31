@@ -15,6 +15,7 @@ import { answerDrawn, STATE } from './support/state';
 import { fixture, pickDeck, ride } from './support/builder';
 import { fetchHeld } from './support/held';
 import { login } from './support/login';
+import { uncovered } from './support/covers';
 
 /**
  * The suites' own support, tested where a test leans on it to be right.
@@ -24,7 +25,9 @@ import { login } from './support/login';
  *   that declares exactly what it must hear. Its rules are unit-tested in tests/js/e2e-net.test.ts (D-4018).
  * - `answerDrawn` (support/state.ts, D-3431): the press's own answer drawn, not a drawing still due before it.
  * - The shared picks (support/builder.ts, D-3432): a pick returns with its answer drawn.
- * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing.
+ * - `fetchHeld` (support/held.ts, #357): a held answer fetched after its test has ended fails nothing, and a GET
+ *   whose connection the site dropped is asked again (D-575's rule, as `cli.ts` keeps it).
+ * - `uncovered` (support/covers.ts, D-4266): a control the stacked bar's edge cuts is brought clear of it.
  * - The scripts' build (D-3769): CBUILD_E2E_SCRIPT_DEBUG says what the run's site serves, `on` (wp-env's SCRIPT_DEBUG,
  *   the default), `off`, or `admin`, the development scripts for the administrator alone, by login()'s cookie.
  */
@@ -370,6 +373,56 @@ test.describe( 'A held answer (#357)', () => {
 		).toMatch( /ECONNREFUSED|connect/i );
 	} );
 
+	test( 'a connection the site dropped is asked again for a GET, and raised for a POST', async ( {
+		page,
+	} ) => {
+		// A site that drops a connection once it has the request, as the lane's site did under
+		// a whole browser run (/verify on 30 Dec, builder-late.spec.ts:486, "socket hang up").
+		// The GET's first try is the first connection and its second the next; the POST is the third.
+		let connections = 0;
+		const flaky = createServer( ( socket ) => {
+			connections += 1;
+			if ( 1 === connections || 3 === connections ) {
+				socket.once( 'data', () => socket.destroy() );
+				return;
+			}
+			socket.once( 'data', () =>
+				socket.end(
+					'HTTP/1.1 200 OK\r\nContent-Length: 8\r\nConnection: close\r\n\r\nanswered'
+				)
+			);
+		} );
+		await new Promise< void >( ( done ) =>
+			flaky.listen( 0, '127.0.0.1', done )
+		);
+		silents.push( flaky );
+		flaky.on( 'connection', ( socket ) => sockets.push( socket ) );
+		const { port } = flaky.address() as AddressInfo;
+		const said: Record< string, string > = {};
+		await page.route( '**/held-probe', async ( route ) => {
+			const method = route.request().method();
+			said[ method ] = await fetchHeld( route, {
+				url: `http://127.0.0.1:${ port }/`,
+			} ).then(
+				async ( answer ) => ( answer ? answer.text() : 'ended' ),
+				( error: unknown ) => String( error )
+			);
+			await route.abort( 'failed' ).catch( () => null );
+		} );
+		await page.goto( fixture().page );
+		await page.evaluate( async () => {
+			await fetch( '/held-probe' ).catch( () => null );
+			await fetch( '/held-probe', { method: 'POST', body: 'x' } ).catch(
+				() => null
+			);
+		} );
+		expect( said.GET, 'a GET dropped is asked again' ).toBe( 'answered' );
+		expect(
+			said.POST,
+			'a POST dropped is raised, as the site may have acted on it'
+		).toMatch( /ECONNRESET|socket hang up/i );
+	} );
+
 	test( 'still in flight as its test ends fails nothing', async ( {
 		page,
 	} ) => {
@@ -449,5 +502,43 @@ test.describe( 'The scripts the site serves (D-3769)', () => {
 		expect( module ).toMatch(
 			'on' === asked ? /\/index\.js/ : /\/index\.min\.js/
 		);
+	} );
+} );
+
+test.describe( 'Bringing controls clear of the stacked bar (D-4266)', () => {
+	/**
+	 * A page of the builder's stacked layout: a sticky bar at the foot, a long panel, and a control in it.
+	 *
+	 * @param page The page.
+	 */
+	const stacked = ( page: Page ) =>
+		page.setContent(
+			`<style>html { scroll-padding-block-end: 80px; }</style>
+			<div class="cbuild">
+				<div style="height: 150vh"></div>
+				<button type="button" style="height: 40px">Next</button>
+				<div style="height: 150vh"></div>
+				<div class="cbuild-bar" style="position: sticky; bottom: 0; height: 80px; background: #fff; z-index: 1"></div>
+			</div>`
+		);
+
+	test( 'scrolls a control the bar’s edge cuts clear of it', async ( {
+		page,
+	} ) => {
+		await stacked( page );
+		const button = page.getByRole( 'button', { name: 'Next' } );
+		await page.evaluate( () => {
+			const box = document
+				.querySelector( 'button' )!
+				.getBoundingClientRect();
+			// Its foot 70 px above the window's, across the 80 px bar's edge.
+			window.scrollBy( 0, box.bottom - window.innerHeight + 70 );
+		} );
+		await uncovered( page );
+		const [ control, bar ] = await Promise.all( [
+			button.boundingBox(),
+			page.locator( '.cbuild-bar' ).boundingBox(),
+		] );
+		expect( control!.y + control!.height ).toBeLessThanOrEqual( bar!.y );
 	} );
 } );

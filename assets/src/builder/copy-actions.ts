@@ -16,7 +16,7 @@ import { state } from './store-state';
  */
 async function copied( link: string, field: string ): Promise< boolean > {
 	try {
-		await window.navigator.clipboard.writeText( link );
+		await navigator.clipboard.writeText( link );
 		return true;
 	} catch {
 		const shown = root?.querySelector< HTMLInputElement >( field );

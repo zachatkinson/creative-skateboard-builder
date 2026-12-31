@@ -14,6 +14,7 @@ import { root } from './root';
 import { sayAgain } from './say-again';
 import type { Shown, State } from './shape';
 import { show } from './show';
+import { enter } from './sizing-entry';
 
 let navigator: Navigator | undefined;
 
@@ -69,8 +70,8 @@ let shownAt: { page: string; fragment: string } | undefined;
  */
 export function noteAddress(): { page: string; fragment: string } {
 	shownAt = {
-		page: window.location.pathname + window.location.search,
-		fragment: window.location.hash,
+		page: location.pathname + location.search,
+		fragment: location.hash,
 	};
 	return shownAt;
 }
@@ -166,11 +167,11 @@ export function nav( state: State ): Navigator {
 				sayAgain( state, 'status', message );
 			},
 			push: ( url ) => {
-				window.history.pushState( null, '', url );
+				enter( url, true );
 				noteAddress();
 			},
 			replace: ( url ) => {
-				window.history.replaceState( null, '', url );
+				enter( url, false );
 				noteAddress();
 			},
 		} );

@@ -127,7 +127,7 @@ function holdStage( view: Shown, value: string ): void {
  * press keeps it without a layout of its own inside the interaction (D-2782). Nothing outside a builder.
  */
 export function measureEstimate(): void {
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		const estimate = estimateOf();
 		if ( ! estimate ) {
 			return;

@@ -51,18 +51,14 @@ final class BuildTermsTest extends TestCase {
 		$terms = BuildTerms::read( $stored );
 		self::assertSame( 0, $terms->discount );
 		self::assertSame( 'kit', $terms->fixedCoupons );
-		self::assertSame( 120, $terms->rateLimit );
-		self::assertSame( '', $terms->proxyHeader );
 		self::assertSame( self::NO_ASSEMBLY, $terms->assembly );
 		self::assertSame( 'best_selling', $terms->recommendedOrder, 'best-selling first, as before 1.5.0' );
 		self::assertSame(
 			array(
-				'build_discount'       => '0',
-				'fixed_coupons'        => 'kit',
-				'rate_limit'           => 120,
-				'trusted_proxy_header' => '',
-				'kit_defaults'         => array( 'assembly' => self::NO_ASSEMBLY ),
-				'recommended_order'    => 'best_selling',
+				'build_discount'    => '0',
+				'fixed_coupons'     => 'kit',
+				'kit_defaults'      => array( 'assembly' => self::NO_ASSEMBLY ),
+				'recommended_order' => 'best_selling',
 			),
 			$terms->toArray()
 		);
@@ -70,11 +66,9 @@ final class BuildTermsTest extends TestCase {
 
 	public function test_what_the_settings_hold_is_read_and_written_back_the_same(): void {
 		$stored = array(
-			'build_discount'       => '7.5',
-			'fixed_coupons'        => 'parts',
-			'rate_limit'           => 60,
-			'trusted_proxy_header' => 'CF-Connecting-IP',
-			'kit_defaults'         => array(
+			'build_discount'    => '7.5',
+			'fixed_coupons'     => 'parts',
+			'kit_defaults'      => array(
 				'assembly' => array(
 					'schema_version' => 1,
 					'default_on'     => true,
@@ -83,27 +77,29 @@ final class BuildTermsTest extends TestCase {
 					'returns_notice' => 'An assembled board cannot be returned.',
 				),
 			),
-			'recommended_order'    => 'menu_order',
+			'recommended_order' => 'menu_order',
 		);
-		$terms  = BuildTerms::read( $stored + array( 'attribute_mapping' => array() ) );
+		$route  = array(
+			'rate_limit'           => 60,
+			'trusted_proxy_header' => 'CF-Connecting-IP',
+		);
+		$terms  = BuildTerms::read( $stored + $route + array( 'attribute_mapping' => array() ) );
 		self::assertSame( 750, $terms->discount );
 		self::assertSame( 'parts', $terms->fixedCoupons );
-		self::assertSame( 60, $terms->rateLimit );
-		self::assertSame( 'CF-Connecting-IP', $terms->proxyHeader );
 		self::assertSame( 'menu_order', $terms->recommendedOrder );
 		self::assertSame( $stored['kit_defaults']['assembly'], $terms->assembly );
-		self::assertSame( $stored, $terms->toArray() );
+		self::assertSame( $stored, $terms->toArray(), 'the route\'s two settings are `Service\RouteTerms`\' alone from 1.15.0 (D-4120, D-4240)' );
 	}
 
 	public function test_one_wrong_key_leaves_the_others_as_they_are(): void {
 		$terms = BuildTerms::read(
 			array(
 				'build_discount' => '100',
-				'rate_limit'     => 30,
+				'fixed_coupons'  => 'parts',
 			)
 		);
 		self::assertSame( 0, $terms->discount );
-		self::assertSame( 30, $terms->rateLimit );
+		self::assertSame( 'parts', $terms->fixedCoupons );
 	}
 
 	/**
@@ -157,33 +153,6 @@ final class BuildTermsTest extends TestCase {
 		self::assertNull( BuildTerms::couponsFrom( '' ) );
 		self::assertNull( BuildTerms::couponsFrom( null ) );
 		self::assertNull( BuildTerms::couponsFrom( true ) );
-	}
-
-	public function test_the_rate_limit_is_a_whole_number_from_10_to_6000(): void {
-		self::assertNull( BuildTerms::rateFrom( 9 ) );
-		self::assertSame( 10, BuildTerms::rateFrom( 10 ) );
-		self::assertSame( 120, BuildTerms::rateFrom( 120 ) );
-		self::assertSame( 6000, BuildTerms::rateFrom( 6000 ) );
-		self::assertNull( BuildTerms::rateFrom( 6001 ) );
-		self::assertNull( BuildTerms::rateFrom( '120' ) );
-		self::assertNull( BuildTerms::rateFrom( 120.0 ) );
-		self::assertNull( BuildTerms::rateFrom( null ) );
-	}
-
-	public function test_the_proxy_header_is_a_headers_name_or_empty(): void {
-		self::assertSame( '', BuildTerms::headerFrom( '' ) );
-		self::assertSame( 'X-Forwarded-For', BuildTerms::headerFrom( 'X-Forwarded-For' ) );
-		self::assertSame( 'a', BuildTerms::headerFrom( 'a' ) );
-		self::assertSame( 'X' . str_repeat( '1', 63 ), BuildTerms::headerFrom( 'X' . str_repeat( '1', 63 ) ) );
-		self::assertNull( BuildTerms::headerFrom( 'X' . str_repeat( '1', 64 ) ) );
-		self::assertNull( BuildTerms::headerFrom( '1-Header' ) );
-		self::assertNull( BuildTerms::headerFrom( '-Header' ) );
-		self::assertNull( BuildTerms::headerFrom( 'HTTP_X_REAL_IP' ) );
-		self::assertNull( BuildTerms::headerFrom( 'X-Real-IP: 1' ) );
-		self::assertNull( BuildTerms::headerFrom( "X-Real-IP\n" ) );
-		self::assertNull( BuildTerms::headerFrom( ' X-Real-IP' ) );
-		self::assertNull( BuildTerms::headerFrom( null ) );
-		self::assertNull( BuildTerms::headerFrom( 0 ) );
 	}
 
 	/**

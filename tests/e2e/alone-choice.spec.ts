@@ -18,6 +18,7 @@ import { png } from './support/png';
 import { tab } from './support/keys';
 import { php, phpValue } from './support/php';
 import { addedToCart } from './support/cart';
+import { withLook } from './support/look';
 
 clearUploads();
 
@@ -104,6 +105,9 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await expect( page.locator( '.cbuild-progress__step' ) ).toHaveCount(
 			1
 		);
+		// Both of the bar's Next, the step's and the review's, so the loop below has them to read (the 1.15.0 audit's
+		// T-4): with none it would pass on nothing.
+		await expect( page.locator( '.cbuild-bar__next' ) ).toHaveCount( 2 );
 		for ( const next of await page.locator( '.cbuild-bar__next' ).all() ) {
 			await expect( next ).toBeHidden();
 		}
@@ -303,9 +307,10 @@ test.describe( 'A deck bought alone (#374)', () => {
 	} );
 
 	// #415 (D-4077): a complete added with the graphic of a deck bought alone takes that deck's line over (D-3810), and
-	// nothing said so: the shopper could think the deck lost, or charged twice. The cart's notices say it, and with the
-	// script the builder's status says it as the add is done.
-	test( 'a complete built with the deck bought alone says the deck is now part of it (#415)', async ( {
+	// nothing said so: the shopper could think the deck lost, or charged twice. With the script the builder's status
+	// says it as the add is done; without, the plain form's add says it in the cart's notices. #432 (D-4238): with the
+	// script it is said there alone, never again on the next page that prints the shop's notices, wherever that is.
+	test( 'a complete built with the deck bought alone says the deck is now part of it, where it is added (#415, #432)', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -355,19 +360,35 @@ test.describe( 'A deck bought alone (#374)', () => {
 				page.locator( '.cbuild-review__added' ),
 				"the builder's status"
 			).toContainText( taken );
+			// The next page is another product's, on a theme that prints the shop's notices on every page (Kadence's,
+			// the demo's): it says nothing of a deck it is not about, nor does the cart after it.
+			await withLook( page.context(), { theme: 'kadence' } );
+			await page.goto( `/?p=${ parts[ 'builder-test-grip' ] }` );
+			await expect( page.locator( 'body.theme-kadence' ) ).toHaveCount(
+				1
+			);
+			await expect(
+				page.locator( '.woocommerce-notices-wrapper' ).first(),
+				"the product page prints the shop's notices"
+			).toBeAttached();
+			await expect(
+				page.getByText( taken ),
+				'nothing said on the next page'
+			).toHaveCount( 0 );
+			await page.goto( '/cart/' );
+			await expect( page.getByText( taken ) ).toHaveCount( 0 );
 		}
-		// The Cart block is drawn by its script; the classic cart is the server's.
-		await page.goto(
-			false === javaScriptEnabled ? '/cart-test-classic-cart/' : '/cart/'
-		);
-		// WooCommerce's information notice, a status message (WCAG 4.1.3), once.
-		await expect(
-			page.getByRole( 'status' ).filter( { hasText: taken } ),
-			"among the cart's notices"
-		).toHaveCount( 1 );
-		await expect(
-			page.getByRole( 'status' ).filter( { hasText: taken } )
-		).toBeVisible();
+		if ( false === javaScriptEnabled ) {
+			// WooCommerce's information notice, a status message (WCAG 4.1.3), once, in the classic cart.
+			await page.goto( '/cart-test-classic-cart/' );
+			await expect(
+				page.getByRole( 'status' ).filter( { hasText: taken } ),
+				"among the cart's notices"
+			).toHaveCount( 1 );
+			await expect(
+				page.getByRole( 'status' ).filter( { hasText: taken } )
+			).toBeVisible();
+		}
 		const cart = ( await (
 			await page.request.get( '/?rest_route=/wc/store/v1/cart' )
 		).json() ) as { items: Array< { id: number } > };

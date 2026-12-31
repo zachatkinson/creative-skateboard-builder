@@ -215,6 +215,13 @@ final class ArtPlacingTest extends TestCase {
 		self::assertSame( 0, $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit )?->placed->placement->turn, 'nothing placed yet' );
 	}
 
+	// #423 (D-4229): a framing sent with the placement the editor shows starts from it, not from the one kept before.
+	public function test_a_framing_starts_from_the_placement_the_editor_shows_where_one_is_sent(): void {
+		$this->placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
+		$fit = $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit, new Placement( 0, 0, 50800, 90 ) );
+		self::assertSame( 90, $fit?->placed->placement->turn, 'the turn the editor shows' );
+	}
+
 	public function test_a_graphic_not_the_shoppers_is_not_placed_and_reads_no_kit(): void {
 		$this->placed->kept     = array();
 		$this->graphics->asking = GraphicOwner::signedIn( 5 );

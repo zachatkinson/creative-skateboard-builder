@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\AloneBoard;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
 use CreativeBranding\SkateboardBuilder\Front\LinkAdded;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
@@ -35,12 +36,12 @@ final class DeckStepLink {
 	 *
 	 * @param BuildLink $link     The address.
 	 * @param string    $boardFor Until 1.14.0, who the board is for. Read by nothing from 1.14.0 (#420, D-4124), and
-	 *                            taken still, as 1.13.0's code passes it in the request that replaces the files (D-208).
-	 *                            It goes in 1.15.0 if 1.14.0's code no longer passes it.
+	 *                            taken still, as 1.14.0's code passes it in the request that replaces the files (D-208).
+	 *                            It goes in 1.16.0 if 1.15.0's code no longer passes it.
 	 * @param int       $choose   The picked deck the cards are asked in place of, or 0.
 	 */
 	public static function of( BuildLink $link, string $boardFor, int $choose ): BuildLink {
 		unset( $boardFor );
-		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), choose: $choose, alone: LinkAdded::alone( $link ) );
+		return new BuildLink( $link->picks, step: SlotKey::DECK, assembly: $link->assembly, preset: $link->preset, replace: $link->replace, none: $link->none, shelf: new ShelfQuery( $link->shelf->width ), choose: $choose, alone: LinkAdded::alone( $link ), board: AloneBoard::of( $link ) );
 	}
 }

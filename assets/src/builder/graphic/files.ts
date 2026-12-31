@@ -4,6 +4,7 @@
  */
 import { nav } from '../nav';
 import { pageConfig } from '../name';
+import { EDITOR } from '../root';
 import type { State } from '../shape';
 import { asked, ours, refusal, sent, type Graphic } from './client';
 import { editing, placed, superseded, taken, taking } from './moves';
@@ -224,7 +225,8 @@ async function fitting(
 	if ( alone ) {
 		toPanel();
 	}
-	const fitted = await placed( state, { frame: 'fit' } );
+	// Framed from nothing of the last image's: no `at` (#423, D-4229).
+	const fitted = await placed( state, { frame: 'fit', at: undefined } );
 	shown( graphic, null );
 	// In a complete's flow the view is asked again, as deck-alone mode's is after any placement (#374): the bar's
 	// arrival counts the graphic's days, and the status no longer asks for an upload, as the server draws them (#405).
@@ -246,9 +248,9 @@ async function fitting(
  * @param form The upload's form, in the editor's region.
  */
 function inView( form: HTMLFormElement ): void {
-	window.requestAnimationFrame( () =>
+	requestAnimationFrame( () =>
 		form
-			.closest( '.cbuild-graphic' )
+			.closest( EDITOR )
 			?.querySelector( '.cbuild-graphic__deck' )
 			?.scrollIntoView( { block: 'nearest' } )
 	);
@@ -308,7 +310,7 @@ function shown( graphic: Graphic, file: File | null ): void {
  * @param form The upload's form.
  */
 function clear( form: HTMLFormElement ): void {
-	window.requestAnimationFrame( () => {
+	requestAnimationFrame( () => {
 		const focused = form.ownerDocument.activeElement;
 		if ( focused instanceof HTMLElement && form.contains( focused ) ) {
 			focused.scrollIntoView( { block: 'nearest' } );

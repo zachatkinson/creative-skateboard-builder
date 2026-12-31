@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Look\ChipLimits;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Look\ShelfSort;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
+use CreativeBranding\SkateboardBuilder\Service\CartRefusal;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
 use CreativeBranding\SkateboardBuilder\Words\PlainNumber;
 use CreativeBranding\SkateboardBuilder\Words\RefusalWords;
@@ -207,7 +208,7 @@ final class BuildArguments {
 	 * @since 1.7.0
 	 */
 	public static function noKit(): WP_Error {
-		return new WP_Error( 'cbuild_kit_not_found', __( 'There is no such kit.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
+		return new WP_Error( CartRefusal::KitNotFound->value, __( 'There is no such kit.', 'creative-skateboard-builder' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -216,7 +217,7 @@ final class BuildArguments {
 	 * @since 1.7.0
 	 */
 	public static function noPrice(): WP_Error {
-		return new WP_Error( 'cbuild_no_price', __( 'This build cannot be priced in the shop\'s currency settings.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
+		return new WP_Error( CartRefusal::NoPrice->value, __( 'This build cannot be priced in the shop\'s currency settings.', 'creative-skateboard-builder' ), array( 'status' => 500 ) );
 	}
 
 	/**

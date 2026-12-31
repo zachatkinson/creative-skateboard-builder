@@ -51,7 +51,7 @@ final class RateLimit {
 	 * @since 0.4.0
 	 */
 	public function header(): string {
-		return RouteTerms::read( $this->settings->terms()->toArray() )->proxyHeader;
+		return ShopRoute::of( $this->settings )->proxyHeader;
 	}
 
 	/**

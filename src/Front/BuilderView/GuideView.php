@@ -65,7 +65,7 @@ final class GuideView {
 			// Builds asked for stay with the width they bring (D-404).
 			'shown'   => $offered && BuildStart::is( $state, $link ) && ( '' === $link->shelf->width || null !== $recommended ),
 			'asked'   => $offered && null !== $recommended,
-			'summary' => null === $recommended ? __( 'Help me choose', 'creative-skateboard-builder' ) : __( 'Change your answers', 'creative-skateboard-builder' ),
+			'summary' => null === $recommended ? __( 'Find a build for you', 'creative-skateboard-builder' ) : __( 'Change your answers', 'creative-skateboard-builder' ),
 			'intro'   => __( 'Answer what you know and leave the rest. Each answer is optional.', 'creative-skateboard-builder' ),
 		) + self::questions( $state, $answer, $link->guide, $base ) + array(
 			'heading' => __( 'Builds for you', 'creative-skateboard-builder' ),

@@ -35,7 +35,7 @@ function pressed( link: HTMLAnchorElement ): Pick< Move, 'press' > {
 function own( href: string ): URL | null {
 	try {
 		const url = new URL( href );
-		return url.origin === window.location.origin ? url : null;
+		return url.origin === location.origin ? url : null;
 	} catch {
 		return null;
 	}
@@ -59,6 +59,13 @@ export const linkActions = {
 			return;
 		}
 		event.preventDefault();
+		// The sizing chart's Close, the one link the store follows in a dialog, closes it, as Escape does, which goes
+		// where the chart's entry says (#425, D-4230).
+		const dialog = link.closest( 'dialog' );
+		if ( dialog ) {
+			dialog.close();
+			return;
+		}
 		narrows( false );
 		// Choose a different deck or a step's link ends the artwork first (#375, D-3881).
 		ending( () =>
@@ -77,7 +84,7 @@ export const linkActions = {
 		}
 		narrows( false );
 		// The address is read now: the browser's Back has already moved it.
-		const fields = [ ...new URLSearchParams( window.location.search ) ];
+		const fields = [ ...new URLSearchParams( location.search ) ];
 		ending( () =>
 			nav( state ).go( {
 				fields,

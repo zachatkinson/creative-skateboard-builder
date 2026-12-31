@@ -11,7 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\FolderDiskSpace;
 use CreativeBranding\SkateboardBuilder\Adapter\PhpSentFiles;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
+use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
@@ -68,11 +68,11 @@ final class GraphicPlainFormTest extends CartTestCase {
 	// Spec review S5: the plain form goes through the builder's rate limit too; past it the shopper comes back with
 	// its code, nothing is done, and the editor says to wait.
 	public function test_a_plain_form_past_the_builders_rate_limit_comes_back_saying_so_and_does_nothing(): void {
-		update_option( Options::SETTINGS, array( 'rate_limit' => BuildTerms::RATE_MIN ) );
+		update_option( Options::SETTINGS, array( 'rate_limit' => RouteTerms::RATE_MIN ) );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.20'; // Put back by the test case's tear_down (ALL-L2-6).
 		$back                   = home_url( '/build/' );
 		$this->inOneWindow();
-		for ( $sent = 1; $sent <= BuildTerms::RATE_MIN; ++$sent ) {
+		for ( $sent = 1; $sent <= RouteTerms::RATE_MIN; ++$sent ) {
 			$this->send( $back, array( 'cbuild_graphic_ask' => 'remove' ) );
 			self::assertSame( $back . '#cbuild-graphic', $this->sent(), 'form ' . $sent );
 		}

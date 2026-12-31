@@ -2,6 +2,44 @@
 
 Each decision under the release it first shipped in, newest first, and in number order within it. `php tools/gate-decisions.php --fix docs/decisions` writes this page from each decision's `release`, and gate 44 holds it to them; [DECISIONS.md](../DECISIONS.md) is the index by area, and says how to add a decision.
 
+## 1.15.0
+
+- [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](D-4229.md)
+- [D-4230 · The sizing chart has its own history entry, and closing it goes Back from it · 2026-12-29](D-4230.md)
+- [D-4231 · The sizing chart is asked for ahead by the page and kept by the shopper's browser · 2026-12-29](D-4231.md)
+- [D-4232 · The sizing chart's answer is scrolled into view inside the chart · 2026-12-29](D-4232.md)
+- [D-4233 · The builder's script held to 15,620 B, for the sizing chart's history entry and its answer in view · 2026-12-29](D-4233.md)
+- [D-4234 · Add artwork to this board takes Add to cart's look from a hidden model of it · 2026-12-29](D-4234.md)
+- [D-4235 · Add artwork to this board asks for the width where the deck's page has none chosen · 2026-12-29](D-4235.md)
+- [D-4236 · The pick's paint is timed with the pointer already in the page, each interaction read once (#437) · 2026-12-30](D-4236.md)
+- [D-4237 · A refused placement's words go to the editor the page shows once they are read · 2026-12-30](D-4237.md)
+- [D-4238 · A takeover by the Store API's add leaves no notice for the next page; the plain form's add still says it · 2026-12-30](D-4238.md)
+- [D-4240 · The route reads its own settings through a port of its own, and the build terms' copies of them go · 2026-12-30](D-4240.md)
+- [D-4241 · The guided start follows the deck step's question and the ready builds, named "Find a build for you" · 2026-12-30](D-4241.md)
+- [D-4242 · Until a part is picked, a stacked stage is a line saying so, and a phone's first screen holds the deck step's question · 2026-12-30](D-4242.md)
+- [D-4244 · An answer awaited is dropped once the page is asked to unload, so a failed request's fallback never takes a Back's place · 2026-12-30](D-4244.md)
+- [D-4246 · Fill to edges is said in its words, not drawn with the full-screen icon · 2026-12-30](D-4246.md)
+- [D-4247 · Add artwork to this board with no width chosen stays on its deck · 2026-12-30](D-4247.md)
+- [D-4249 · The long step's accessibility checks bring a control under the phone's bar clear first, as the builder's other specs do · 2026-12-30](D-4249.md)
+- [D-4250 · A stacked stage's "Pick a deck to start" is in the side line's size, and the outline is drawn on the desktop alone · 2026-12-30](D-4250.md)
+- [D-4251 · A group of chips that follows another is as far from it as the group's own rows are · 2026-12-30](D-4251.md)
+- [D-4252 · A request the network failed is asked once again, so WebKit's Back is not lost to the fallback either · 2026-12-30](D-4252.md)
+- [D-4253 · What the builder asks ahead is not asked again, and an upload in the tests is done once its answer is drawn · 2026-12-30](D-4253.md)
+- [D-4254 · Only a visitor's answer for the sizing chart is kept by the browser · 2026-12-30](D-4254.md)
+- [D-4255 · The update check's WP-CLI calls are tried again when wp-env loses its connection before running them · 2026-12-30](D-4255.md)
+- [D-4256 · A deck-alone link whose product has no deck on the kit's shelf is a link with no product · 2026-12-30](D-4256.md)
+- [D-4257 · The suggested privacy text says who a board was for in the past tense · 2026-12-30](D-4257.md)
+- [D-4258 · The turned frame's clamp has one home, `TurnedReach::held()` · 2026-12-30](D-4258.md)
+- [D-4259 · The 1.15.0 audit's one-home findings: each rule, string and address written once · 2026-12-30](D-4259.md)
+- [D-4260 · A width's button has one home, `WidthButton`, and deck-alone mode reads stock at a width once · 2026-12-30](D-4260.md)
+- [D-4263 · An address with a lone % is compared as written · 2026-12-30](D-4263.md)
+- [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](D-4264.md)
+- [D-4265 · The chart's "soon" pass holds the close's answer · 2026-12-30](D-4265.md)
+- [D-4266 · What uncovered() and axe hold of a control under the stacked bar, said as it is · 2026-12-30](D-4266.md)
+- [D-4267 · What the 1.15.0 audit found written twice, each given one home · 2026-12-30](D-4267.md)
+- [D-4268 · Tests that could pass on nothing are made to read something · 2026-12-30](D-4268.md)
+- [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](D-4269.md)
+
 ## 1.14.0
 
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](D-4064.md)

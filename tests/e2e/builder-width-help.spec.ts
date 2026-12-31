@@ -28,6 +28,67 @@ async function deck( page: Page, open = true ) {
 	await builderReady( page );
 }
 
+/**
+ * Each request for the state route's answer with the sizing chart open, as Chromium records it: what asked it (the
+ * page's prefetch is `Other`, the store's `Fetch`), whether its cache served it, and whether it has finished.
+ *
+ * @param page The page, in a context whose requests are not routed.
+ */
+async function chartAsks(
+	page: Page
+): Promise<
+	Array< { id: string; type: string; cached: boolean; done: boolean } >
+> {
+	const asked: Array< {
+		id: string;
+		type: string;
+		cached: boolean;
+		done: boolean;
+	} > = [];
+	const one = ( id: string ) => asked.find( ( r ) => r.id === id );
+	const cdp = await page.context().newCDPSession( page );
+	await cdp.send( 'Network.enable' );
+	cdp.on( 'Network.requestWillBeSent', ( event ) => {
+		const { url } = event.request;
+		if (
+			url.includes( '/state?' ) &&
+			url.includes( '_fit%5D=open' ) &&
+			! one( event.requestId )
+		) {
+			asked.push( {
+				id: event.requestId,
+				type: event.type ?? '',
+				cached: false,
+				done: false,
+			} );
+		}
+	} );
+	const served = ( id: string ): void => {
+		const request = one( id );
+		if ( request ) {
+			request.cached = true;
+		}
+	};
+	cdp.on( 'Network.requestServedFromCache', ( event ) =>
+		served( event.requestId )
+	);
+	cdp.on( 'Network.responseReceived', ( event ) => {
+		if (
+			event.response.fromDiskCache ||
+			event.response.fromPrefetchCache
+		) {
+			served( event.requestId );
+		}
+	} );
+	cdp.on( 'Network.loadingFinished', ( event ) => {
+		const request = one( event.requestId );
+		if ( request ) {
+			request.done = true;
+		}
+	} );
+	return asked;
+}
+
 /** The width question's words, in English and in the fr_CA translation. */
 const QUESTION =
 	/^(What width do you ride\?|Quelle largeur roulez-vous\u00a0\?)$/;
@@ -134,8 +195,9 @@ test.describe( 'Help me pick a width (#381)', () => {
 			await expect( page.locator( '.cbuild__status' ) ).toHaveText(
 				( await why.textContent() ) ?? 'none'
 			);
-			await expect( page, 'the answer is not the build' ).not.toHaveURL(
-				/_fit/
+			// The address is the chart's own, open, and holds nothing of what was asked (#425, D-4230).
+			await expect( page, 'the answer is not the build' ).toHaveURL(
+				/cbuild(%5B|\[)_fit(%5D|\])=open$/
 			);
 		} else {
 			// A new page: focus lands on the answer.
@@ -278,6 +340,141 @@ test.describe( 'Help me pick a width (#381)', () => {
 		await expect(
 			page.locator( '.cbuild-width__said .cbuild-width__option' ).first()
 		).toBeVisible();
+	} );
+
+	// #426: on a phone the answer landed below the chart's fold, and nothing in view changed but the chip pressed.
+	test( 'brings the answer and its widths into view in the chart on a phone, as at 320 px with the text at 200 %', async ( {
+		page,
+		javaScriptEnabled,
+	} ) => {
+		// Without the script the answer is a page of its own, which focuses it, and so shows it.
+		test.skip( ! javaScriptEnabled, 'the store’s scroll' );
+		for ( const [ width, height, zoom ] of [
+			[ 375, 667, '' ],
+			[ 320, 700, '200%' ],
+		] as const ) {
+			await page.setViewportSize( { width, height } );
+			await deck( page );
+			if ( '' !== zoom ) {
+				await page.addStyleTag( {
+					content: `html { font-size: ${ zoom } }`,
+				} );
+			}
+			await press( page, 'shoe-2' );
+			const said = page.locator( '.cbuild-width__said' );
+			await expect(
+				said.locator( '.cbuild-chip' ).first()
+			).toBeVisible();
+			await expect(
+				said.locator( '.cbuild-width__why' ),
+				`${ width } px`
+			).toBeInViewport();
+			await expect(
+				said.locator( '.cbuild-chip' ).first(),
+				`${ width } px`
+			).toBeInViewport();
+		}
+	} );
+
+	// #434 (D-4231): the chart was asked for at every open. The page asks for it ahead, and the browser keeps it.
+	test( 'is asked for ahead and kept: no open of the chart waits on the shop', async ( {
+		browser,
+		browserName,
+		javaScriptEnabled,
+		viewport,
+	} ) => {
+		test.skip(
+			'chromium' !== browserName || ! javaScriptEnabled,
+			'Chromium’s own record of what its cache served'
+		);
+		// The first page asks for the chart ahead; the second, drawn with it open, asks nothing ahead, so its first open
+		// asks the shop and the next is the browser's to answer, by what the shop's answer allows.
+		for ( const [ ahead, first ] of [
+			[ true, true ],
+			[ false, false ],
+		] as const ) {
+			// A context of its own, each: the test's own routes every request through the test, and Playwright turns the
+			// browser's cache off for a routed context, so nothing would be kept.
+			const context = await browser.newContext( { viewport } );
+			const page = await context.newPage();
+			const asked = await chartAsks( page );
+			await deck( page, ! ahead );
+			const guide = page.locator( 'dialog.cbuild-width__guide' );
+			if ( ahead ) {
+				await expect
+					.poll(
+						() => asked.filter( ( r ) => r.done ).length,
+						'asked ahead'
+					)
+					.toBe( 1 );
+				expect( asked[ 0 ]!.cached, 'from the shop' ).toBe( false );
+			} else {
+				await expect( guide ).toBeVisible();
+				await page.keyboard.press( 'Escape' );
+				await expect( guide ).toBeHidden();
+				// Closed on the page's own entry, the step's address with the chart closed is a new one, made once the
+				// shop has answered.
+				await expect( page ).not.toHaveURL( /_fit/ );
+			}
+			for ( const [ open, cached ] of [
+				[ 1, first ],
+				[ 2, true ],
+			] as const ) {
+				await page.locator( '.cbuild-width__ask a' ).click();
+				await expect( guide ).toBeVisible();
+				const store = asked.filter( ( r ) => 'Fetch' === r.type );
+				expect( store, `open ${ open }: the store’s ask` ).toHaveLength(
+					open
+				);
+				expect(
+					store[ open - 1 ]!.cached,
+					`${ ahead ? 'asked ahead' : 'drawn open' }, open ${ open }: from the cache`
+				).toBe( cached );
+				await page.keyboard.press( 'Escape' );
+				await expect( guide ).toBeHidden();
+			}
+			await context.close();
+		}
+	} );
+
+	// W3 of the 1.15.0 walkthrough (D-4251): one group's chips touched the next group's, where a group's own rows are
+	// apart by its gap. Each group, and each group's heading, is as far from what comes before it.
+	test( 'keeps each group of chips as far from the one before as its own rows are', async ( {
+		page,
+	} ) => {
+		await deck( page );
+		const spaces = await page
+			.locator( '.cbuild-width__guide' )
+			.evaluate( ( chart ) => {
+				const gap = parseFloat(
+					getComputedStyle(
+						chart.querySelector( '.cbuild-width__fits' ) as Element
+					).rowGap
+				);
+				return [
+					...chart.querySelectorAll(
+						':scope > .cbuild-width__help, :scope > .cbuild-width__fits'
+					),
+				].map( ( group ) => {
+					let before = group.previousElementSibling;
+					while (
+						before &&
+						0 === before.getBoundingClientRect().height
+					) {
+						before = before.previousElementSibling;
+					}
+					return {
+						group: group.textContent?.replace( /\s+/g, ' ' ).trim(),
+						apart:
+							group.getBoundingClientRect().top -
+								( before?.getBoundingClientRect().bottom ??
+									0 ) >=
+							gap - 0.5,
+					};
+				} );
+			} );
+		expect( spaces.length ).toBeGreaterThan( 2 );
+		expect( spaces.filter( ( space ) => ! space.apart ) ).toEqual( [] );
 	} );
 
 	test( 'fits 320 px with an answer and the nearest widths shown', async ( {

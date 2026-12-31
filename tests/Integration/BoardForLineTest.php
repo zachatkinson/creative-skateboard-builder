@@ -10,10 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\ForQuestion;
-use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthAsked;
 use CreativeBranding\SkateboardBuilder\Front\Builder;
-use CreativeBranding\SkateboardBuilder\Order\BoardForOrder;
 use CreativeBranding\SkateboardBuilder\Support\BoardForKeys;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\ChequeCheckout;
@@ -136,26 +133,6 @@ final class BoardForLineTest extends CartTestCase {
 		self::assertArrayNotHasKey( 'for', $view['step'] );
 		self::assertArrayNotHasKey( 'for', $view['bar'] );
 		self::assertStringNotContainsString( '_for', (string) wp_json_encode( $view ) );
-	}
-
-	// What 1.13.0's code reaches in the request that replaces the files (D-208): its `BoardForHooks` hooks
-	// `BoardForOrder`'s three on WooCommerce's order hooks, and its step view asks `ForQuestion` and `WidthAsked`. Each
-	// answers as for a link that says nothing, so a checkout in that request writes no answer and words none.
-	public function test_what_the_previous_release_reaches_in_the_update_request_writes_and_words_nothing(): void {
-		$this->addBuild();
-		$kit   = self::orderKitLine( $this->classic() );
-		$lines = WC()->cart->get_cart();
-		$line  = reset( $lines );
-		self::assertIsArray( $line );
-		BoardForOrder::item( $kit, 'key', array( BoardForKeys::CART => 'gift' ) + $line );
-		self::assertFalse( $kit->meta_exists( self::KEY ), 'no order meta written' );
-		$meta = (object) array( 'key' => self::KEY );
-		self::assertSame( self::KEY, BoardForOrder::key( self::KEY, $meta ), 'the key as it was' );
-		self::assertSame( 'gift', BoardForOrder::value( 'gift', $meta ), 'the value as it was' );
-		$link = BuildLink::read( array( '_for' => 'gift' ) );
-		self::assertFalse( ForQuestion::asks( 'deck', $link, false ) );
-		self::assertFalse( ForQuestion::said( $link, static fn(): string => '' )['shown'] );
-		self::assertSame( array( 'legend' => 'x' ), WidthAsked::onto( array( 'legend' => 'x' ), 'gift' ) );
 	}
 
 	/**

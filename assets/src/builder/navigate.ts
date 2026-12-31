@@ -14,6 +14,8 @@
  *   for it, rather than asking again. Any other move forgets it.
  * - **Anything but a view is a failure,** and the form or link does what it does without JavaScript, save the rate
  *   limit's refusal (spec: Search) and an answer past LIMIT (D-364), below.
+ * - **A page being left waits for nothing.** Asked to unload, it drops the answer it awaits, and nothing falls back
+ *   (D-4244).
  * - **An answer has LIMIT ms.** Past it the request is given up, and the step keeps what it shows and says so, as past
  *   the rate limit (D-364).
  * - **History.** A step change is a new entry, a pick replaces the current one, and going back makes none. The address
@@ -107,6 +109,23 @@ export const HOLD = 1000;
 export const LIMIT = 10000;
 
 /**
+ * Abort a request once it has had LIMIT ms (D-364), then do what else the caller waits on: the one home of the limit
+ * (the 1.15.0 audit's F-3).
+ *
+ * @param giving The request's controller.
+ * @param then   What happens after the abort, if anything.
+ */
+function expire(
+	giving: AbortController,
+	then?: () => void
+): ReturnType< typeof setTimeout > {
+	return setTimeout( () => {
+		giving.abort();
+		then?.();
+	}, LIMIT );
+}
+
+/**
  * A request given LIMIT ms, as the state route's: past it, it is aborted through the signal it is asked with and
  * answered with null, so whatever waits for it is free again, whether or not the request heeds the signal (the 1.14.0
  * rotation's ROT-F-502 and ROT-F-702, D-4130). A request that fails before then fails as it would.
@@ -119,10 +138,7 @@ export async function inTime< T >(
 	const giving = new AbortController();
 	let limit: ReturnType< typeof setTimeout > | undefined;
 	const late = new Promise< null >( ( resolve ) => {
-		limit = setTimeout( () => {
-			giving.abort();
-			resolve( null );
-		}, LIMIT );
+		limit = expire( giving, () => resolve( null ) );
 	} );
 	try {
 		return await Promise.race( [ asking( giving.signal ), late ] );
@@ -175,11 +191,9 @@ export class Navigator {
 	 */
 	drop(): void {
 		clearTimeout( this.timer );
-		clearTimeout( this.slow );
-		this.slow = undefined;
 		this.asking?.abort();
 		this.asking = undefined;
-		this.deps.pending( false );
+		this.done();
 	}
 
 	/**
@@ -196,7 +210,7 @@ export class Navigator {
 		}
 		// It has LIMIT ms too, so a move that waits for it is not left waiting on a request that hangs (D-364).
 		const giving = new AbortController();
-		const limit = setTimeout( () => giving.abort(), LIMIT );
+		const limit = expire( giving );
 		this.ahead = {
 			url,
 			at: Date.now(),
@@ -246,56 +260,66 @@ export class Navigator {
 		this.asking = asking;
 		this.waiting();
 		// A request that hangs would keep the builder busy until the browser gives up (D-364).
-		const limit = setTimeout( () => asking.abort(), LIMIT );
-		void this.answer( move, asking.signal ).then( async ( answer ) => {
+		const limit = expire( asking );
+		// Heard while the answer is awaited alone, as Firefox keeps no page listening for it for Back (#436, D-4244).
+		const leave = () => this.drop();
+		addEventListener( 'beforeunload', leave );
+		void this.answer( move, asking.signal ).then( ( answer ) => {
 			clearTimeout( limit );
+			removeEventListener( 'beforeunload', leave );
+			return this.land( move, asking, answer );
+		} );
+	}
+
+	/**
+	 * A move's answer landed: shown once readied, unless a later move has taken its place; the rate limit's or the
+	 * limit's words said; or the move's fallback taken (the 1.15.0 audit's F-4).
+	 *
+	 * @param move   Where the move went.
+	 * @param asking The move's request.
+	 * @param answer The route's answer.
+	 */
+	private async land(
+		move: Move,
+		asking: AbortController,
+		answer: View | Limited | null
+	): Promise< void > {
+		if ( asking !== this.asking ) {
+			return;
+		}
+		// Only the limit aborts the request still asked: a later one or the shopper's typing takes its place first.
+		// A page cached before its words were in the config has none, and sends the form, as a 429 with none does.
+		const view = asking.signal.aborted ? limited( this.deps.late ) : answer;
+		const readying =
+			view && ! ( view instanceof Limited ) && this.deps.settle?.( view );
+		if ( readying ) {
+			await this.held( readying );
 			if ( asking !== this.asking ) {
 				return;
 			}
-			// Only the limit aborts the request still asked: a later one or the shopper's typing takes its place first.
-			// A page cached before its words were in the config has none, and sends the form, as a 429 with none does.
-			const view = asking.signal.aborted
-				? limited( this.deps.late )
-				: answer;
-			const readying =
-				null === view || view instanceof Limited
-					? null
-					: ( this.deps.settle?.( view ) ?? null );
-			if ( null !== readying ) {
-				await this.held( readying );
-				if ( asking !== this.asking ) {
-					return;
-				}
-			}
-			clearTimeout( this.slow );
-			this.slow = undefined;
-			this.deps.pending( false );
-			if ( null === view ) {
-				move.fallback();
-				return;
-			}
-			// Past the rate limit, the step keeps what it shows and says when to try again (spec: Search).
-			if ( view instanceof Limited ) {
-				this.deps.limited( view.message );
-				return;
-			}
-			if ( false === this.deps.drawn?.( view ) ) {
-				move.fallback();
-				return;
-			}
-			move.kept?.( view );
-			const history = this.deps.show(
-				view,
-				move.history,
-				move.press,
-				true === move.picked
-			);
-			if ( 'push' === history ) {
-				this.deps.push( view.url );
-			} else if ( 'replace' === history ) {
-				this.deps.replace( view.url );
-			}
-		} );
+		}
+		this.done();
+		// Past the rate limit, the step keeps what it shows and says when to try again (spec: Search).
+		if ( view instanceof Limited ) {
+			this.deps.limited( view.message );
+			return;
+		}
+		if ( null === view || false === this.deps.drawn?.( view ) ) {
+			move.fallback();
+			return;
+		}
+		move.kept?.( view );
+		const history = this.deps.show(
+			view,
+			move.history,
+			move.press,
+			true === move.picked
+		);
+		if ( 'push' === history ) {
+			this.deps.push( view.url );
+		} else if ( 'replace' === history ) {
+			this.deps.replace( view.url );
+		}
 	}
 
 	/**
@@ -312,6 +336,15 @@ export class Navigator {
 			} ),
 		] );
 		clearTimeout( cap );
+	}
+
+	/**
+	 * The shopper waits no longer: the pending state goes, or never shows.
+	 */
+	private done(): void {
+		clearTimeout( this.slow );
+		this.slow = undefined;
+		this.deps.pending( false );
 	}
 
 	/**

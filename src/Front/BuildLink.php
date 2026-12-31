@@ -101,8 +101,9 @@ final readonly class BuildLink {
 	 *                                          1.3.0, D-397). Only a swap's own link carries it: no link made from this one does.
 	 * @param string                  $boardFor From 1.13.0 to 1.14.0, who the board is for (#380, D-3803). Read by
 	 *                                          nothing and written into no link from 1.14.0 (#420, D-4124); taken still,
-	 *                                          as 1.13.0's code passes it by name in the request that replaces the files
-	 *                                          (D-208). It goes in 1.15.0 if 1.14.0's code no longer passes it.
+	 *                                          as 1.13.0's code passed it by name in the request that replaced the files
+	 *                                          (D-208), and 1.14.0's code passes the link's later parameters by name. It
+	 *                                          goes in 1.16.0 if 1.15.0's code no longer passes it.
 	 * @param int                     $choose   The picked deck that takes a graphic the deck step shows its cards in
 	 *                                          place of, or 0: Choose a different deck (from 1.13.0, #375, D-3804). No link made
 	 *                                          from this one carries it; the cards' form does.
@@ -112,6 +113,9 @@ final readonly class BuildLink {
 	 *                                          D-3812). Every link made from this one carries it but the shared link.
 	 * @param string                  $fit      What "Help me pick a width" was asked, a `WidthHelp` value, `_fit`, or
 	 *                                          empty (from 1.13.0, #381, D-3885). No link made from this one carries it.
+	 * @param int                     $board    The variable deck deck-alone mode was opened for with no width chosen,
+	 *                                          `_board`, or 0 (from 1.15.0, D-4247). Every link made from this one
+	 *                                          carries it but the shared link; read through `AloneBoard::of()`.
 	 */
 	public function __construct(
 		public array $picks = array(),
@@ -133,7 +137,8 @@ final readonly class BuildLink {
 		public int $choose = 0,
 		public bool $cart = false,
 		public bool $alone = false,
-		public string $fit = ''
+		public string $fit = '',
+		public int $board = 0
 	) {}
 
 	/**
@@ -151,9 +156,9 @@ final readonly class BuildLink {
 	 * Whether the link says nothing: the page with no build in its address.
 	 *
 	 * @since 0.6.0
-	 * @api Nothing of this release calls it, but 1.13.0's container lists it (`tests/Fixtures/previous-release/services.json`),
-	 *      as 1.9.0's did, and a request that began on 1.13.0 still runs its classes (D-208, D-1445). It goes in 1.15.0 if
-	 *      1.14.0's list no longer names it (C-85, D-2110, D-3686).
+	 * @api Nothing of this release calls it, but 1.14.0's container lists it (`tests/Fixtures/previous-release/services.json`),
+	 *      as 1.9.0's did, and a request that began on 1.14.0 still runs its classes (D-208, D-1445). It goes in 1.16.0 if
+	 *      1.15.0's list no longer names it (C-85, D-2110, D-3686).
 	 */
 	public function isClean(): bool {
 		return array() === $this->picks && null === $this->was && null === $this->step && null === $this->assembly && null === $this->preset
@@ -266,6 +271,7 @@ final readonly class BuildLink {
 			FromCart::KEY     => $this->cart ? '1' : '',
 			AloneMode::KEY    => $this->alone ? '1' : '',
 			WidthHelp::KEY    => $this->fit,
+			AloneBoard::KEY   => 0 === $this->board ? '' : (string) $this->board,
 		);
 		return array_filter( $own, static fn ( string|array $value ): bool => '' !== $value && array() !== $value );
 	}
@@ -423,7 +429,8 @@ final readonly class BuildLink {
 			$changes['shelf'] ?? $this->shelf,
 			guide: $changes['guide'] ?? new GuideAnswers(),
 			undo: $changes['undo'] ?? array(),
-			alone: $this->alone
+			alone: $this->alone,
+			board: $this->board
 		);
 	}
 

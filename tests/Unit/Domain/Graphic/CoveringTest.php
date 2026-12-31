@@ -289,4 +289,14 @@ final class CoveringTest extends TestCase {
 		self::assertEquals( new Placement( -9999999, -3226569, 3251200, 97 ), $across );
 		self::assertEquals( $across, Covering::kept( $deck, $art, $across ) );
 	}
+	// The slack is a bound, reached and kept, on each side (`TurnedReach::SLACK`, D-4229): at 100,001 µm wide a
+	// 1,000 by 1,000 graphic's middle may be 133,820.5 µm across and 435,445.5 µm along, so a middle 1.5 µm past each,
+	// on whole micrometres, is kept as sent, and one more is brought back to the limit, rounded.
+	public function test_a_middle_as_far_past_its_limit_as_the_slack_is_kept_and_one_more_is_brought_back(): void {
+		$art = new ArtSize( 1000, 1000 );
+		self::assertEquals( new Placement( 133822, 0, 100001, 0 ), Covering::kept( Decks::usual(), $art, new Placement( 133822, 0, 100001, 0 ) ), 'across' );
+		self::assertEquals( new Placement( 0, -435447, 100001, 0 ), Covering::kept( Decks::usual(), $art, new Placement( 0, -435447, 100001, 0 ) ), 'along' );
+		self::assertEquals( new Placement( 133821, 0, 100001, 0 ), Covering::kept( Decks::usual(), $art, new Placement( 133823, 0, 100001, 0 ) ), 'across, one more' );
+		self::assertEquals( new Placement( 0, -435446, 100001, 0 ), Covering::kept( Decks::usual(), $art, new Placement( 0, -435448, 100001, 0 ) ), 'along, one more' );
+	}
 }

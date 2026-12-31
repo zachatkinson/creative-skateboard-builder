@@ -27,12 +27,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SetupRows {
 
 	/**
-	 * The steps, in their order: the step's words, whether it is done, and where to do it with the link's words.
+	 * The steps, in their order: the step's words, whether it is done, where to do it with the link's words, and a
+	 * line on why, where one is owed. From 1.15.0 a check run before the shop's last change asks for it again and says
+	 * why, as the Catalogue check's tile does (#433), where its words read as a check never run.
 	 *
 	 * @since 1.14.0
 	 *
 	 * @param SetupFacts $facts What the shop's state says.
-	 * @return list<array{step: string, label: string, done: bool, link: string, action: string}>
+	 * @return list<array{step: string, label: string, done: bool, link: string, action: string, note: string}>
 	 */
 	public static function of( SetupFacts $facts ): array {
 		$kits  = Links::kitsUrl();
@@ -44,7 +46,11 @@ final class SetupRows {
 			SetupStep::Page->value  => array( __( 'Put the builder on a page', 'creative-skateboard-builder' ), $kits, __( 'Open the kits', 'creative-skateboard-builder' ) ),
 			SetupStep::Check->value => array( __( 'Run the Catalogue check', 'creative-skateboard-builder' ), CheckScreen::url(), __( 'Open the check', 'creative-skateboard-builder' ) ),
 		);
-		$rows  = array();
+		if ( $facts->checked && ! $facts->fresh ) {
+			$words[ SetupStep::Check->value ][0] = __( 'Run the Catalogue check again', 'creative-skateboard-builder' );
+			$words[ SetupStep::Check->value ][3] = __( 'The shop has changed since its last run.', 'creative-skateboard-builder' );
+		}
+		$rows = array();
 		foreach ( SetupStep::cases() as $step ) {
 			$rows[] = array(
 				'step'   => $step->value,
@@ -52,6 +58,7 @@ final class SetupRows {
 				'done'   => $step->done( $facts ),
 				'link'   => $words[ $step->value ][1],
 				'action' => $words[ $step->value ][2],
+				'note'   => $words[ $step->value ][3] ?? '',
 			);
 		}
 		return $rows;

@@ -94,7 +94,6 @@
 			"Admin/PartSpecs/LayerSave.php",
 			"Admin/PartSpecs/PackSave.php",
 			"Admin/PartSpecs/RefusalNotice.php",
-			"Admin/PartSpecs/Refusals.php",
 			"Admin/PartSpecs/SpecsSave.php",
 			// The specs' form and the In the builder card read the product through WooCommerce's CRUD and hand its values to
 			// SpecsFields and InBuilderFields, which are mutated; the Catalogue check's Offer asks WordPress which parts the
@@ -106,9 +105,8 @@
 			"Admin/Check/Owners.php",
 			// Whether the user may edit a part, asked of WordPress for Offer and the panel's save (COH-B2-14, D-2339).
 			"Admin/Check/PartEditing.php",
-			// The capability the admin asks and the action a form sent, asked of WordPress (COH-B-6, D-2346).
-			"Admin/Capability.php",
-			// The same capability, asked of WordPress where every layer may reach it (ALL-G-7, D-3225).
+			// The capability the admin asks, asked of WordPress where every layer may reach it (COH-B-6, D-2346; ALL-G-7,
+			// D-3225).
 			"Support/StaffCapability.php",
 			// The workshop's capability, asked of WordPress for the orders list and the ticket page (W4-6, D-3916).
 			"Order/WorkshopCapability.php",
@@ -153,6 +151,9 @@
 			// The one no-store filter on WordPress's REST response (WP_HTTP_Response, rest_post_dispatch):
 			// PrivateAnswersTest proves each route's headers and that no one else's answer is touched (D-2287).
 			"Rest/PrivateAnswers.php",
+			// The sizing chart's answer kept (#434, D-4231): WP_HTTP_Response and WP_REST_Request alone; ChartAheadTest proves
+			// the headers. What it decides is ChartRoute::kept(), mutated.
+			"Rest/ChartCache.php",
 			"Privacy/GraphicPrivacyHooks.php",
 			// The account an address names: get_user_by() and WP_User alone (W1-4, D-3926); GraphicKeepingTest.
 			"Privacy/PrivacyAccount.php",
@@ -308,11 +309,9 @@
 			// attributes' WooCommerce functions and the product data store (the 1.13.0 audit's TST-2, D-3874).
 			// ArtRequiredCartTest proves it in wp-env, with a deliberate break.
 			"Cart/StoreVariation.php",
-			// From 1.13.0 who the board is for on the build's lines (#380, D-3891): WooCommerce's add filters, the Store
-			// API's request, the form's $_POST, the order item's CRUD and its display filters. BoardForLineTest proves
-			// them in wp-env, with a deliberate break; which answers are kept is Front\BoardFor::kept(), which is mutated.
+			// Who the board was for (#380, D-3891; gone from 1.14.0, #420): the personal data export's filter, and the
+			// Store API's add handed back as it was. BoardForLineTest and BoardForExportTest prove them in wp-env.
 			"Cart/BoardForHooks.php",
-			"Order/BoardForOrder.php",
 			"Front/BuilderView/ProofView.php",
 			"Adapter/PostGraphicHolds.php",
 			"Adapter/WooGraphicReviews.php",
@@ -473,7 +472,6 @@
 			"Adapter/WooShopFacts.php",
 			"Adapter/WpLayerRenditions.php",
 			"Adapter/WpPictureFiles.php",
-			"Support/LayerMeta.php",
 			// The object cache and transients, and wc_price().
 			"Adapter/CacheTally.php",
 			"Adapter/ShopMoney.php",
@@ -496,7 +494,7 @@
 			// The classic cart's and the Store API's lines (TEST-1, D-2140): a part's line told from its kit's line in WC()->cart
 			// and the kit's WC_Product, the thumbnails and the build link from the product and its images, and the assets
 			// enqueued. CartShowTest and CartPictureTest prove them; what a line is and shows, LineRoles, LineTold,
-			// LineShown, KitLineEntries and CartPicture, is mutated (D-2141).
+			// LineShown, BuildLineEntries and CartPicture, is mutated (D-2141).
 			"Cart/BuildLine.php",
 			"Cart/CartAssets.php",
 			"Cart/ClassicLines.php",
@@ -539,6 +537,12 @@
 			// BuilderPageTest and BuilderFailureTest, the block and the redirect by BuilderKitPageTest.
 			// What the builder shows is decided in Front\Builder and BuilderView, which are mutated.
 			"Front/BuilderPage.php",
+			// The chart asked for ahead (#434, D-4231): rest_url(), is_singular(), determine_locale(), is_user_logged_in()
+			// and esc_url() alone; ChartAheadTest proves them. What it decides is ChartRoute's, mutated.
+			"Front/ChartAhead.php",
+			// Where the store asks (the 1.15.0 audit's P-6, D-4259): rest_url(), is_singular() and determine_locale() alone;
+			// ChartAheadTest proves them.
+			"Front/StoreRoute.php",
 			"Front/PageHooks.php",
 			// From 1.11.0 PageHooks' module order and title are ModuleOrder's (wp_script_modules()) and StepTitle's
 			// (is_singular(), the queried WP_Post, get_permalink()), moved unchanged (the release audit's D-15, D-3547).
@@ -603,7 +607,6 @@
 			// HooksRegisteredOnceTest and the integration suite prove each hook.
 			"Hooks/CardHooks.php",
 			"Hooks/CliCommands.php",
-			"Hooks/CliHooks.php",
 			"Hooks/GraphicHooks.php",
 			"Hooks/ImportExpiryJob.php",
 			"Hooks/ImportHooks.php",
@@ -652,7 +655,6 @@
 			// Service\NameKeyHolds', mutated.
 			"Health/NameKeyAction.php",
 			"Support/OptionCache.php",
-			"Support/PartRank.php",
 			"Support/PartSettings.php",
 			// A product's own specs through WooCommerce's CRUD, as PartSettings reads its other meta (the 1.12.0 release
 			// audit's DRY finding 6, D-3730). PartSpecsPanelTest and SpecSourcesTest prove it in wp-env.
@@ -664,7 +666,6 @@
 			"Support/SchemaFile.php",
 			"Support/ShopCart.php",
 			"Support/SpecsMeta.php",
-			"Support/StoredKit.php",
 			// The update manifest's request and WordPress's update transients.
 			"Updates/HttpManifestSource.php",
 			"Updates/Updater.php"

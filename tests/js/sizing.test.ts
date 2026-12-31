@@ -51,9 +51,15 @@ function dialog( open: boolean, isModal = false ): Held {
 function view(
 	asking: boolean,
 	open: boolean,
-	close = CLOSE
+	close = CLOSE,
+	said = ''
 ): { guide: { open: boolean; close: { url: string } } } {
-	const guide = { open, close: { text: 'Close', url: close } };
+	// The help's answer, as the server sends it: its words empty until a size is asked.
+	const guide = {
+		open,
+		close: { text: 'Close', url: close },
+		help: { said: { text: said } },
+	};
 	hold( {
 		view: { step: { shelf: { width: { asking, guide } } } },
 	} as unknown as State );
@@ -156,7 +162,7 @@ describe( 'the sizing chart', () => {
 		expect( sizingState.sizingStatus ).toBe( '' );
 	} );
 
-	it( 'closed by Escape, gives focus back to I don’t know and asks for the step with it closed', () => {
+	it( 'closed by Escape on an entry it was drawn open on, gives focus back to I don’t know and asks for the step with it closed in that entry’s place', () => {
 		const { guide } = view( true, true );
 		const element = opened();
 		element.close();
@@ -175,7 +181,8 @@ describe( 'the sizing chart', () => {
 			[ 'cbuild[step]', 'deck' ],
 			[ 'cbuild[_on]', 'deck' ],
 		] );
-		expect( asked.history ).toBe( 'push' );
+		// Replaced, so Back from it leaves the step, as after any view (#425, D-4230).
+		expect( asked.history ).toBe( 'replace' );
 		const assign = vi
 			.spyOn( browser, 'assign' )
 			.mockImplementation( () => undefined );
@@ -225,7 +232,11 @@ describe( 'the sizing chart', () => {
 					shelf: {
 						width: {
 							asking: true,
-							guide: { open: true, close: { url: CLOSE } },
+							guide: {
+								open: true,
+								close: { url: CLOSE },
+								help: { said: { text: '' } },
+							},
 						},
 					},
 				},
@@ -304,5 +315,40 @@ describe( 'the sizing chart', () => {
 			page.querySelector( '.cbuild-width__chosen' )
 		);
 		expect( navigator.go ).not.toHaveBeenCalled();
+	} );
+
+	// #426 (D-4232): on a phone the answer landed below the chart's fold, and nothing in view changed.
+	it( 'brings the answer into view inside the chart once it is in, on the frame after, and nothing before', () => {
+		const frames: FrameRequestCallback[] = [];
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( frame: FrameRequestCallback ) => frames.push( frame )
+		);
+		view( true, true );
+		const element = opened();
+		const said = document.createElement( 'div' );
+		said.className = 'cbuild-width__said';
+		const scrolled = vi.fn();
+		said.scrollIntoView = scrolled;
+		element.append( said );
+		expect( frames, 'no answer yet' ).toHaveLength( 0 );
+		view( true, true, CLOSE, 'Try 8″.' );
+		sizingCallbacks.sizing();
+		expect( scrolled, 'drawn first' ).not.toHaveBeenCalled();
+		frames.forEach( ( frame ) => frame( 0 ) );
+		expect( scrolled ).toHaveBeenCalledExactlyOnceWith( {
+			block: 'nearest',
+		} );
+		vi.unstubAllGlobals();
+	} );
+
+	it( 'brings nothing into view where the chart has no answer drawn', () => {
+		vi.stubGlobal(
+			'requestAnimationFrame',
+			( frame: FrameRequestCallback ) => frame( 0 )
+		);
+		view( true, true, CLOSE, 'Try 8″.' );
+		expect( () => opened() ).not.toThrow();
+		vi.unstubAllGlobals();
 	} );
 } );

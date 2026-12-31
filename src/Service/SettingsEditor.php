@@ -24,6 +24,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Spec\SourceOrder;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
 use CreativeBranding\SkateboardBuilder\Port\GraphicTerms;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
+use CreativeBranding\SkateboardBuilder\Port\RouteSettings;
 use CreativeBranding\SkateboardBuilder\Port\ShopDefaults;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
 
@@ -171,13 +172,14 @@ final class SettingsEditor {
 			);
 		}
 		$built    = null === $terms ? null : $this->built( $terms, $separator, $problems );
+		$route    = null === $terms ? null : $this->route( $terms );
 		$graphics = null === $terms ? null : $this->graphics( $terms, $problems );
 		$printing = null === $terms ? null : $this->printing( $terms, $problems );
 		$switches = null === $terms ? null : $this->switches( $terms );
 		$draft    = new SettingsDraft( $mapping, $sources, $problems, $built );
 		if ( null !== $sources && $draft->saved() ) {
 			$this->settings->save( $mapping, $sources, $built );
-			foreach ( array( $graphics, $printing, $switches ) as $save ) {
+			foreach ( array( $route, $graphics, $printing, $switches ) as $save ) {
 				if ( null !== $save ) {
 					$save();
 				}
@@ -239,6 +241,24 @@ final class SettingsEditor {
 			$problems[] = compact( 'code', 'field' ) + array( 'line' => 0 );
 		}
 		return array() === $wrong ? BuildTerms::read( $stored ) : null;
+	}
+
+	/**
+	 * What saves the route's two settings as sent, which the build terms no longer hold (D-4240), or null where the
+	 * shop's settings cannot take them. They are checked with the terms, in `built()`, and saved only when nothing is
+	 * wrong.
+	 *
+	 * @param array<mixed> $terms The terms as typed.
+	 */
+	private function route( array $terms ): ?Closure {
+		$port = $this->settings;
+		if ( ! $port instanceof RouteSettings ) {
+			return null;
+		}
+		$route = self::routeTerms( $terms );
+		return static function () use ( $port, $route ): void {
+			$port->saveRoute( $route );
+		};
 	}
 
 	/**
@@ -365,15 +385,27 @@ final class SettingsEditor {
 	 * @return array{build_discount: string, fixed_coupons: string, rate_limit: int|null, trusted_proxy_header: string, kit_defaults: array{assembly: array<string, mixed>}, recommended_order: string}
 	 */
 	private static function terms( array $sent, string $separator, string $order ): array {
-		$rate    = SentFields::text( $sent, SettingsFields::RATE );
 		$ordered = SentFields::text( $sent, SettingsFields::RECOMMENDED );
 		return array(
 			BuildTerms::DISCOUNT     => AssemblyFields::decimal( SentFields::text( $sent, SettingsFields::DISCOUNT ), $separator ),
 			BuildTerms::COUPONS      => SentFields::text( $sent, SettingsFields::COUPONS ),
-			RouteTerms::RATE         => TypedDigits::are( $rate, strlen( (string) RouteTerms::RATE_MAX ) ) ? (int) $rate : null,
-			RouteTerms::PROXY        => SentFields::text( $sent, SettingsFields::HEADER ),
 			BuildTerms::KIT_DEFAULTS => array( 'assembly' => AssemblyFields::document( $sent, $separator ) ),
 			BuildTerms::ORDER        => '' === $ordered ? $order : $ordered,
+		) + self::routeTerms( $sent );
+	}
+
+	/**
+	 * The route's two settings as the settings write them, from what was typed: a rate that is no whole number is no
+	 * rate.
+	 *
+	 * @param array<mixed> $sent The fields.
+	 * @return array{rate_limit: int|null, trusted_proxy_header: string}
+	 */
+	private static function routeTerms( array $sent ): array {
+		$rate = SentFields::text( $sent, SettingsFields::RATE );
+		return array(
+			RouteTerms::RATE  => TypedDigits::are( $rate, strlen( (string) RouteTerms::RATE_MAX ) ) ? (int) $rate : null,
+			RouteTerms::PROXY => SentFields::text( $sent, SettingsFields::HEADER ),
 		);
 	}
 
