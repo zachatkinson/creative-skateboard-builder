@@ -57,7 +57,7 @@ The readers' reports came back as their hand-backs; no auditor writes files. The
 | 2, `m25-audit-php` | P-1 to P-7, X-3, U-2, U-3, U-5, U-6, A-6, A-7, A-9, T-3 | D-4256 to D-4260 | 23b3579a8 |
 | 3, `m25-audit-front` | A-1, F-1 to F-8, T-1, T-2, T-4 to T-6 | D-4263 to D-4269 | 097f32a47 |
 
-**CI.** The full run 52837836624 on 9873d9160 (`job=all`), every fix landed, was green on its first attempt, 74 of 74 jobs. The run before it, 52799504375 on 2f21d5dcb, was red on three race tests of the graphic editor in every engine and on the update leg's lost WP-CLI connection; both are fixed in the lead's row (bb17769f3, D-4255).
+**CI.** The full run 52837836624 on 9873d9160 (`job=all`), every fix landed, was green on its third attempt, 74 of 74 jobs, after the benchmark leg stopped twice at its runner check (3.3 and 2.6 times the calibration) and CI ran it again (D-3866). The run before it, 52799504375 on 2f21d5dcb, was red on three race tests of the graphic editor in every engine and on the update leg's lost WP-CLI connection; both are fixed in the lead's row (bb17769f3, D-4255).
 
 ## Scores
 
