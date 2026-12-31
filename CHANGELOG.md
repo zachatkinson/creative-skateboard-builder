@@ -2,6 +2,52 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One entry per milestone; `v1.0.0` closes milestone 10 (D-236).
 
+## [1.15.0] - 2026-12-30
+
+### Changed
+
+- Fill to edges in the graphic editor is a button with its words, under the turns, in place of an icon read as full screen, so the note under the deck names a button the shopper can see (#427).
+- Fill to edges keeps your graphic where you put it, moving it only as far as it must to cover the whole deck, so you no longer drag it back after filling (#423).
+- The deck step opens on its width question: the guided start now follows it and the ready builds, named "Find a build for you" for the builds it finds, where "Help me choose" sat above the question and read as help with the width (#428).
+- On a phone the builder's first screen shows the deck step's question: until a part is picked the board's place is a line saying so, not an empty outline of a board (#429).
+- The Overview's setup list asks for the Catalogue check again when the shop has changed since its last run, and says why, where it read as a check never run (#433).
+- On a builder page that starts on the deck step a visitor's browser asks for the sizing chart ahead, so its first open is quick, and an open within a minute of the last comes from the browser too (#434).
+
+### Deprecated
+
+- What 1.14.0's code still reaches, or its container still lists, waits for 1.16.0, each noted where it is (D-3686): the classes `Cart\BoardForHooks`, `Front\Words` and `Support\NotOffered`; `Front\BuilderPage::sent()`, `Front\PageTitle::asking()` and `::base()`, `Cart\ShowHooks::styles()` and `::schema()`, `Order\TicketPage::pages()`, `Words\GraphicWords::held()`, `Service\Health::since()`, `Service\ArtPlacing::holds()`, `Front\BuildLink::isClean()`, `Adapter\WooPartLooks::key()`, `Adapter\WooPartCards::byAddress()`, `Adapter\WooPartLayers::allNamed()`, and `Port\Kits::forget()` and `::warm()`; and the `$boardFor` parameter of `Front\BuildLink`'s constructor and of `Front\BuilderView\DeckStepLink::of()`, which 1.14.0's code still passes (the 1.15.0 audit's U-5).
+
+### Removed
+
+- `Domain\Kit\BuildTerms`' copies of the state route's settings, as D-4120 planned: `RATE`, `PROXY`, `RATE_DEFAULT`, `RATE_MIN`, `RATE_MAX`, `rateFrom()`, `headerFrom()`, `$rateLimit` and `$proxyHeader`, and the two keys in `toArray()`. Their home is `Service\RouteTerms`, which reads the stored settings through the new `Port\RouteSettings` port, by `Service\ShopRoute::of()` (D-4240).
+- What 1.14.0's container no longer lists, as it names each nowhere but in its own file (D-4119, D-3686): `Admin\BuildTab\Guides`, `Admin\Capability`, `Admin\PartSpecsLayout`, `Admin\PartSpecs\Refusals`, `Domain\Graphic\GraphicRoom`, `Hooks\CliHooks`, `Support\LayerMeta`, `Support\PartRank` and `Support\StoredKit`. Their homes are `WheelGuideCard`, `Support\StaffCapability`, `PartRefusals`, `Hooks\CliCommands`, `Adapter\PartMeta` and `Adapter\KitDocuments`.
+- What only 1.13.0's code reached (D-208, D-4124): `Front\BuilderView\ForQuestion`, `Front\BuilderView\WidthAsked`, `Order\BoardForOrder` and `Cart\KitLineEntries`, whose home is `Cart\BuildLineEntries`; `Admin\Settings\PrintTermFields::summary()` and `::problem()`, whose homes are `PrintSummary::of()` and `PrintProblemWords::of()`; `Cart\BoardForHooks::posted()`, `Front\BoardFor::KEY` and `::kept()`, `Support\BoardForKeys::REQUEST`, `Front\LinkAdded::boardFor()`, and `Front\ArtworkStartAnswer::SIMPLE` and `::VARIABLE`, whose values `DeckPageForm` holds.
+
+### Fixed
+
+- A deck's link to the builder made before the deck was removed from the kit, or typed with a deck the kit does not sell, asks the kit's own widths, rather than an empty question with no way on.
+- The builder moves on from a page whose address holds a lone %, such as a campaign link's `?utm=50%off`: before, the step changed but the address and Back did not (the 1.15.0 audit's A-1).
+- A theme's `--cbuild-ease` eases the board's moments too, as it does the cards and the step (the 1.15.0 audit's F-1).
+- Back to another page pressed while the builder waits for an answer, as just after the sizing chart is closed, leaves the page in Firefox too, rather than reloading the step (#436).
+- The same Back on Safari and other WebKit browsers: a request the network fails is asked once again before the builder falls back to loading the page (#436).
+- A step asked ahead of the shopper's next move is not asked again when it fails, so Safari's console stays clear as the page is left (#436).
+- Groups of chips that follow one another are as far apart as the rows inside a group: in the sizing chart, and in the graphic editor's Adjust.
+- In French, the builder's setup heading reads « Mettre en place le configurateur », where it repeated itself (#435).
+- On a phone the deck step's question is on the first screen in French too: "Pick a deck to start" is in the side line's smaller size, so it stays on one line in a longer language (#429).
+- The privacy policy text the plugin suggests says, in the past tense, that the builder used to ask who a board is for, and that an answer given then stays on that order, unread, rather than that the builder asks it.
+- When the shop refuses a change to your graphic just as the editor refreshes after an upload, the editor still says so and puts the graphic back, where it used to say nothing (#438).
+- A refused graphic is no longer deleted when the shopper removes it or uploads another image in the builder that still shows it: it stays for the shop's days after the refusal, as the order's box says (#431).
+- Site Health's Info tab joins the source order as the site's language joins a list, and writes the build discount and the rate limit as it writes a number; the copied report keeps them as stored.
+- On a phone the sizing chart's answer, with its width buttons, is scrolled into view inside the chart once it is in, where it landed below the chart's fold (#426).
+- Back after the sizing chart is closed leaves the deck step, as after any other view: the chart has its own history entry, at the step's address with it open, which Escape and Close go Back from, and a size asked inside it makes none (#425).
+- Add artwork to this board, where it stands in for Add to cart, takes Add to cart's size, corners, weight and hover from the theme or the template's block, where they style Add to cart alone (#424).
+- Add artwork to this board, on a deck whose page has no width chosen, opens the builder on the deck step asking for the width, where it opened with the first width picked (#430). It stays on that deck: the builder asks its widths alone, then opens it at the width chosen with its editor, where it opened the whole complete builder with every deck of the kit.
+- Once a complete takes over a deck you added on its own, the builder says so as before, and the next page you open no longer says it again (#432).
+
+### Security
+
+- The sizing chart's answer is kept by the browser for a visitor only, as a signed-in customer's holds the width remembered from their saved builds (D-4254).
+
 ## [1.14.0] - 2026-12-29
 
 ### Added
@@ -2535,6 +2581,7 @@ Milestone 1, the foundation. Nothing a shopper or shop owner sees yet: the skele
   - A weekly canary on WordPress trunk and WooCommerce's pre-release, the release workflow with CycloneDX SBOMs, and Dependabot.
 - Docs: `HOOKS.md`, `SETTINGS.md`, `SECURITY.md`, `PRIVACY.md`, `A11Y.md`, `BENCHMARK.md`, `DECISIONS.md` (D-020 to D-048), `reviews/M1.md`, `README.md` and `readme.txt`; the POT file.
 
+[1.15.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/zachatkinson/creative-skateboard-builder/compare/v1.11.0...v1.12.0
