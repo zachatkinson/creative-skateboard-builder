@@ -2,6 +2,15 @@
 
 Each decision under the release it first shipped in, newest first, and in number order within it. `php tools/gate-decisions.php --fix docs/decisions` writes this page from each decision's `release`, and gate 44 holds it to them; [DECISIONS.md](../DECISIONS.md) is the index by area, and says how to add a decision.
 
+## 1.16.0
+
+- [D-4270 · One box confirms the shopper's own graphic: it posts `proof`, which answers for the rights, with `soft` beside it in the soft band · 2026-12-31](D-4270.md)
+- [D-4271 · An add refused for the one box names it in the review's error summary, linked to it · 2026-12-31](D-4271.md)
+- [D-4272 · The editor is the proof on the deck-alone screen; the review keeps one proof, with Change artwork · 2026-12-31](D-4272.md)
+- [D-4273 · At the review the graphic is seen once, in the proof: the stage's board opens on its top · 2026-12-31](D-4273.md)
+- [D-4274 · D-4137's touch rule stays for the review's proof, now the only deck beside nothing that moves · 2026-12-31](D-4274.md)
+- [D-4275 · Focus not obscured by the bar is held builder-wide by the page's scroll padding, now with a phone test by keyboard · 2026-12-31](D-4275.md)
+
 ## 1.15.0
 
 - [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](D-4229.md)

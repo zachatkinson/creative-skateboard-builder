@@ -2411,6 +2411,10 @@
 							"description": "From 1.9.0 (D-2232): the legend's line for the safe area, its length through the inch's pattern; empty where the editor is not shown.",
 							"type": "string"
 						},
+						"wood": {
+							"description": "From 1.16.0 (#442, D-4272): whether the editor's deck shows the wood through white, where the shop leaves white unprinted (`graphic_white` `wood`), as the proof does; false where the editor is not shown. Missing on a page a cache kept from 1.15.0.",
+							"type": "boolean"
+						},
 						"nonce": {
 							"description": "The graphics' nonce, `cbuild_graphic`, where the editor shows.",
 							"type": "string"
@@ -2897,7 +2901,7 @@
 							"type": "string"
 						},
 						"fields": {
-							"description": "The confirmations' field names, under the build's own `cbuild`; from 1.11.0 `soft`, the third's.",
+							"description": "The confirmations' field names, under the build's own `cbuild`; from 1.11.0 `soft`, the third's. From 1.16.0 the one box posts `proof`, and `soft` goes with it in the soft band; `rights` is drawn no more, as the box answers for it (#442, D-4270).",
 							"type": "object",
 							"required": [ "proof", "rights", "soft" ],
 							"properties": {
@@ -2905,6 +2909,14 @@
 								"rights": { "type": "string" },
 								"soft": { "type": "string" }
 							}
+						},
+						"change": {
+							"description": "From 1.16.0 (#442, D-4272): the deck step's address, the review's Change artwork link back to the editor; empty where the proof is not shown. Missing on a page a cache kept from 1.15.0.",
+							"type": "string"
+						},
+						"asked": {
+							"description": "From 1.16.0 (#442, D-4271): where this request's plain form add was refused for the box unticked, why, in the shopper's words, as the review's error summary says it, linked to the box; else empty. Missing on a page a cache kept from 1.15.0.",
+							"type": "string"
 						}
 					}
 				},

@@ -57,7 +57,7 @@ final class GraphicCartHoldTest extends CartTestCase {
 		);
 		self::assertSame( 400, $answer->get_status() );
 		self::assertSame( OrderRefusal::Unconfirmed->value, $answer->get_data()['code'] ?? null, 'refused for want of the boxes ticked' );
-		self::assertStringContainsString( 'tick each box under it', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'Tick the box to say', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
 		self::assertSame( array(), self::builds() );
 		$this->service( ArtPlacing::class )->remove( $this->kit );
 		$added = $this->store(

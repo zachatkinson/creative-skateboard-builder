@@ -1396,6 +1396,10 @@ export interface CbuildState {
 			 */
 			safe: string;
 			/**
+			 * From 1.16.0 (#442, D-4272): whether the editor's deck shows the wood through white, where the shop leaves white unprinted (`graphic_white` `wood`), as the proof does; false where the editor is not shown. Missing on a page a cache kept from 1.15.0.
+			 */
+			wood?: boolean;
+			/**
 			 * The graphics' nonce, `cbuild_graphic`, where the editor shows.
 			 */
 			nonce: string;
@@ -1712,13 +1716,21 @@ export interface CbuildState {
 			 */
 			returns: string;
 			/**
-			 * The confirmations' field names, under the build's own `cbuild`; from 1.11.0 `soft`, the third's.
+			 * The confirmations' field names, under the build's own `cbuild`; from 1.11.0 `soft`, the third's. From 1.16.0 the one box posts `proof`, and `soft` goes with it in the soft band; `rights` is drawn no more, as the box answers for it (#442, D-4270).
 			 */
 			fields: {
 				proof: string;
 				rights: string;
 				soft: string;
 			};
+			/**
+			 * From 1.16.0 (#442, D-4272): the deck step's address, the review's Change artwork link back to the editor; empty where the proof is not shown. Missing on a page a cache kept from 1.15.0.
+			 */
+			change?: string;
+			/**
+			 * From 1.16.0 (#442, D-4271): where this request's plain form add was refused for the box unticked, why, in the shopper's words, as the review's error summary says it, linked to the box; else empty. Missing on a page a cache kept from 1.15.0.
+			 */
+			asked?: string;
 		};
 		/**
 		 * From 1.4.0 (#139, D-470): the board in three dimensions, for the 3D view to draw, as `Domain\Scene\Scene` measures it from the picks' specs and `cbuild_scene` answers. Present only where the kit's 3D view is on (`view_3d` in `_cbuild_settings`), and null before a deck with a width is picked. Every length is a whole micrometre and every angle a tenth of a degree. The origin is on the deck's top face midway between the trucks; x runs toward the nose, y across and z up. An empty slot's part is null.

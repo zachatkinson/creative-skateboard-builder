@@ -14,9 +14,11 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\AloneView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtDrawn;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ArtworkState;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ConfirmAsked;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicHeld;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GraphicView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\GuideView;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofOnTop;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\ProofView;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\TakeOverSaid;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\UploadLink;
@@ -78,8 +80,14 @@ final readonly class BuilderExtras {
 		$view = $this->drawnGraphic( $view, $state, $link, $base, $choosing, $alone ?? static fn(): bool => false );
 		// The proof of the shopper's own graphic (A3, D-2203); under the shop's floor it holds Add to cart, saying why (D-3300).
 		if ( null !== $this->proof ) {
-			$view['proof'] = $this->proof->of( $state, LinkAdded::alone( $link ) );
-			$view          = GraphicHeld::onto( $view, $link->at( SlotKey::DECK )->address( $base, $state->kit->slots ) );
+			$deck  = $link->at( SlotKey::DECK )->address( $base, $state->kit->slots );
+			$proof = $this->proof->of( $state, LinkAdded::alone( $link ) );
+			// From 1.16.0 the review's link back to the editor, and the box named where the add was refused for it (#442).
+			$proof['change'] = true === $proof['shown'] ? $deck : '';
+			$view['proof']   = $proof;
+			$view            = ConfirmAsked::onto( GraphicHeld::onto( $view, $deck ), $link->address( $base, $state->kit->slots ) );
+			// The graphic seen once at the review, in the proof: the board opens on its top (D-4273).
+			$view = ProofOnTop::onto( $view, State::REVIEW === $state->step );
 		}
 		// Deck-alone mode, from the deck's page: the deck step alone, then the deck on its own or a complete (#374).
 		return AloneView::onto( $view, $state, $answer, $link, $base );

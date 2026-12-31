@@ -15,8 +15,8 @@ import { wp } from './support/cli';
 import { login } from './support/login';
 import { expect, test, Page, WAIT_POLLING } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
-import { tab } from './support/keys';
 import { png } from './support/png';
+import { tab } from './support/keys';
 import { sentForm } from './support/forms';
 
 const fixture = builderFixture;
@@ -30,6 +30,14 @@ const IMAGE = path.join(
 );
 
 const SHOTS = path.join( process.cwd(), 'tmp', 'a3-shots' );
+
+/** The one box's name, in English or French (#442, D-4270). */
+const ONE =
+	/^(I've checked how my graphic prints \(placement, cut line and how white prints\) and I own it or have permission to print it\.|J’ai vérifié comment mon image s’imprime \(placement, ligne de coupe et impression du blanc\), et elle m’appartient ou j’ai la permission de l’imprimer\.)$/;
+
+/** Its other whole sentence, in the soft band. */
+const SOFT =
+	/^(I've checked how my graphic prints \(placement, cut line and how white prints\), I know it may print a little soft, and I own it or have permission to print it\.|J’ai vérifié comment mon image s’imprime \(placement, ligne de coupe et impression du blanc\), je sais qu’elle pourrait s’imprimer un peu floue, et elle m’appartient ou j’ai la permission de l’imprimer\.)$/;
 
 /**
  * The kit's page at a step, a whole build picked on the 8.0 in deck, which takes a graphic, so the review shows.
@@ -235,6 +243,10 @@ test.describe( 'the proof at the review', () => {
 		await page.goto( at( 'review' ) );
 		const proof = page.locator( '.cbuild-proof' );
 		await expect( proof ).toBeVisible();
+		// #442 (D-4273): the graphic seen once, in the proof: the stage's board, whose deck has a layer, on its top.
+		await expect( page.locator( '#cbuild-picture' ) ).toHaveClass(
+			/cbuild-picture--top/
+		);
 		await expect( proof.locator( '.cbuild-proof__art' ) ).toHaveAttribute(
 			'src',
 			/\/graphics\/[0-9a-f]{32}/
@@ -273,23 +285,24 @@ test.describe( 'the proof at the review', () => {
 		await shot( page, 'proof', info.project.name );
 		const confirm = page.locator( '.cbuild-proof__confirm' );
 		await expect( confirm ).toBeVisible();
-		const boxes = confirm.getByRole( 'checkbox' );
-		await expect( boxes ).toHaveCount( 2 );
-		await expect( boxes.nth( 0 ) ).toHaveAttribute(
-			'name',
-			'cbuild[proof]'
-		);
-		await expect( boxes.nth( 1 ) ).toHaveAttribute(
-			'name',
-			'cbuild[rights]'
-		);
-		await boxes.nth( 0 ).focus();
+		// #442 (D-4270): one box in place of the three, its sentence saying what it confirms, last before Add to cart.
+		const box = confirm.getByRole( 'checkbox', { name: ONE } );
+		await expect( confirm.getByRole( 'checkbox' ) ).toHaveCount( 1 );
+		await expect( box ).toHaveAttribute( 'name', 'cbuild[proof]' );
+		await expect( box ).toHaveAttribute( 'required', '' );
+		await expect(
+			confirm.locator( 'input[type=hidden]' ),
+			'a sharp graphic sends no soft'
+		).toBeDisabled();
+		await box.focus();
 		await page.keyboard.press( 'Space' );
-		// WebKit on macOS moves to a checkbox by Tab only with Option held, as Safari does (D-3202).
-		await tab( page );
-		await page.keyboard.press( 'Space' );
-		await expect( boxes.nth( 0 ) ).toBeChecked();
-		await expect( boxes.nth( 1 ) ).toBeChecked();
+		await expect( box ).toBeChecked();
+		// The review's way back to the editor (#442).
+		await expect(
+			proof.getByRole( 'link', {
+				name: /^(Change artwork|Changer l’image)$/,
+			} )
+		).toHaveAttribute( 'href', /step%5D=deck|step\]=deck/ );
 		await confirm.scrollIntoViewIfNeeded();
 		await shot( page, 'confirmations', info.project.name );
 		// axe runs in the page, which the no-js project gives no script.
@@ -452,7 +465,7 @@ test.describe( 'the proof at the review', () => {
 	// #323 (D-3171, D-3182): from the shop's floor to 199 DPI the graphic may be ordered once the shopper confirms, in a
 	// third box, that it may print a little soft. The box is shown only then, a field of the form the browser asks for
 	// before it sends, with the script and without it; the server checks it too (GraphicCheckoutTest).
-	test( 'asks for a third confirmation where the graphic may print a little soft, and adds the build once it is ticked', async ( {
+	test( 'says in the one box that the graphic may print a little soft, and adds the build once it is ticked', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -478,34 +491,27 @@ test.describe( 'the proof at the review', () => {
 			/^(It may print a little soft: \d+ DPI at print size\. Smaller makes it sharper, or you can order it as it is\.|L’impression pourrait être un peu floue\s:\s\d+\sPPP à la taille d’impression\. Plus petit la rend plus nette, ou vous pouvez la commander telle quelle\.)$/
 		);
 		await page.goto( at( 'review' ) );
-		const boxes = page
-			.locator( '.cbuild-proof__confirm' )
-			.getByRole( 'checkbox' );
-		await expect( boxes ).toHaveCount( 3 );
-		const third = page.locator( '.cbuild-proof__check' ).nth( 2 );
-		await expect( third ).toHaveText(
-			/^\s*(I have seen that this image may print a little soft, and I want it printed as it is\.|J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle\.)$/
-		);
-		await expect( boxes.nth( 2 ) ).toHaveAttribute(
-			'name',
-			'cbuild[soft]'
-		);
-		await expect( boxes.nth( 2 ) ).toHaveAttribute( 'required', '' );
-		await expect( boxes.nth( 2 ) ).toBeEnabled();
+		// #442 (D-4270): the one box's other whole sentence, and `soft` sent with it.
+		const confirm = page.locator( '.cbuild-proof__confirm' );
+		await expect( confirm.getByRole( 'checkbox' ) ).toHaveCount( 1 );
+		const box = confirm.getByRole( 'checkbox', { name: SOFT } );
+		await expect( box ).toHaveAttribute( 'name', 'cbuild[proof]' );
+		await expect( box ).toHaveAttribute( 'required', '' );
+		const soft = confirm.locator( 'input[type=hidden]' );
+		await expect( soft ).toHaveAttribute( 'name', 'cbuild[soft]' );
+		await expect( soft ).toBeEnabled();
 		if ( ! javaScriptEnabled ) {
 			return;
 		}
-		await boxes.nth( 0 ).check();
-		await boxes.nth( 1 ).check();
 		const add = page.locator( '.cbuild' ).getByRole( 'button', {
 			name: /^(Add to cart|Ajouter au panier)$/,
 		} );
 		await add.click();
 		await expect(
-			boxes.nth( 2 ),
-			'the browser asks for the third before it sends'
+			box,
+			'the browser asks for the box before it sends'
 		).toBeFocused();
-		await boxes.nth( 2 ).check();
+		await box.check();
 		expect( await addedToCart( page, () => add.click() ) ).not.toHaveLength(
 			0
 		);
@@ -568,7 +574,8 @@ test.describe( 'the proof at the review', () => {
 	// The walkthrough's D-11 (D-2823): Add to cart with a confirmation unticked, the browser brings the first box into
 	// view to say it is required; its words wrap below it, and focus is never under the bar (#298), so the whole
 	// confirmation, words and all, ends above the bar's top, with the script and without it.
-	test( 'keeps an unticked confirmation and its words clear of the bar as Add to cart is refused', async ( {
+	// #442: one box now, last before Add to cart; on a phone the bar's room keeps it in view (WCAG 2.2 2.4.11).
+	test( 'keeps the unticked box and its words clear of the bar as Add to cart is refused', async ( {
 		page,
 		javaScriptEnabled,
 	} ) => {
@@ -616,6 +623,114 @@ test.describe( 'the proof at the review', () => {
 			words?.y ?? -1,
 			'its top on the screen'
 		).toBeGreaterThanOrEqual( 0 );
+	} );
+
+	// #442 and WCAG 2.2 2.4.11: on a phone, with the total bar at the window's foot, a control reached by keyboard is
+	// never under the bar: the box, and the last control of the review, its link to copy, each scrolled to by Tab.
+	test( "keeps the box and the review's last control clear of the bar as Tab reaches them on a phone", async ( {
+		page,
+		javaScriptEnabled,
+	}, info ) => {
+		test.skip(
+			! info.project.name.includes( 'phone' ),
+			'The bar sits at the foot on a phone.'
+		);
+		await page.goto( at( 'deck' ) );
+		await placedLeft( page, javaScriptEnabled );
+		await page.goto( at( 'review' ) );
+		const bar = page.locator( '.cbuild-bar' );
+		await expect( bar ).toBeVisible();
+		const clear = async ( what: string ) => {
+			await expect
+				.poll(
+					async () =>
+						page.evaluate( () => {
+							const focused = document
+								.querySelector( ':focus' )
+								?.getBoundingClientRect();
+							const top =
+								document
+									.querySelector( '.cbuild-bar' )
+									?.getBoundingClientRect().top ?? 0;
+							return (
+								undefined !== focused &&
+								focused.top >= 0 &&
+								focused.bottom <= top
+							);
+						} ),
+					{ message: `${ what }, focused, above the bar's top` }
+				)
+				.toBe( true );
+		};
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		await page.locator( '.cbuild-proof__change' ).focus();
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		const box = page.locator( '#cbuild-proof-confirm' );
+		for ( let press = 0; press < 12; press++ ) {
+			// WebKit on macOS moves to a checkbox by Tab only with Option held, as Safari does (D-3202).
+			await tab( page );
+			if (
+				await box.evaluate(
+					( el ) => el === el.ownerDocument.activeElement
+				)
+			) {
+				break;
+			}
+		}
+		await expect( box ).toBeFocused();
+		await clear( 'the box' );
+		const last = page.locator( '#cbuild-share-link' );
+		if ( await last.isVisible() ) {
+			await page.evaluate( () => window.scrollTo( 0, 0 ) );
+			await last.focus();
+			await clear( "the build's link" );
+		}
+	} );
+
+	// #442 (D-4271): an add the server refuses for the box unticked, from a page whose box was not required, as an old
+	// tab's or a page drawn before the graphic turned soft may be, comes back with the box named in the review's error
+	// summary, linked to it, with the script (the Store API's refusal sends the plain form) and without it.
+	test( 'names the box in the error summary where the add is refused for it', async ( {
+		page,
+	} ) => {
+		await page.goto( at( 'deck' ) );
+		const editor = page.locator( '#cbuild-graphic' );
+		await editor.locator( 'input[type=file]' ).setInputFiles( {
+			name: 'sharp.png',
+			mimeType: 'image/png',
+			buffer: png( 1800, 7200 ),
+		} );
+		const upload = editor.getByRole( 'button', {
+			name: /^(Upload|Téléverser)$/,
+		} );
+		if ( await upload.isVisible() ) {
+			await upload.click();
+		}
+		await expect( editor.locator( '.cbuild-graphic__deck' ) ).toBeVisible();
+		await page.goto( at( 'review' ) );
+		await page
+			.locator( '#cbuild-proof-confirm' )
+			.evaluate( ( box ) => box.removeAttribute( 'required' ) );
+		await page
+			.locator( '.cbuild' )
+			.getByRole( 'button', {
+				name: /^(Add to cart|Ajouter au panier)$/,
+			} )
+			.click();
+		const errors = page.locator( '.cbuild-errors' );
+		await expect( errors ).toBeVisible();
+		const asked = errors.getByRole( 'link', {
+			name: /^(Tick the box to say you have checked how your graphic prints and that you may print it\.|Cochez la case pour confirmer que vous avez vérifié comment votre image s’imprime et que vous pouvez l’imprimer\.)$/,
+		} );
+		await expect( asked ).toHaveAttribute(
+			'href',
+			/#cbuild-proof-confirm$/
+		);
+		await expect( page ).toHaveTitle( /^(Error|Erreur)/ );
+		await expect(
+			page.locator( '#cbuild-proof-confirm' ),
+			'the box is there to tick'
+		).toBeEnabled();
 	} );
 } );
 

@@ -41,8 +41,10 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 		<?php
 		// The deck, nose up, as boxes in percentages of its frame (D-2154): what lies past the bleed faint, the rest
 		// clipped by the bleed, then the guides. A picture to a screen reader, named by its label; its pieces say nothing.
+		// From 1.16.0 it is the proof, drawn as it prints: white shows the wood where the shop leaves it unprinted (#442).
+
 		?>
-		<div class="cbuild-graphic__deck" dir="ltr" role="img" aria-label="<?php esc_attr_e( 'Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes', 'creative-skateboard-builder' ); ?>" data-wp-bind--style="state.view.graphic.art.styles.frame" data-wp-on--pointerdown="actions.graphicGrab" data-wp-on--pointermove="actions.graphicDrag" data-wp-on--pointerup="actions.graphicDrop" data-wp-on--pointercancel="actions.graphicDrop">
+		<div class="cbuild-graphic__deck" dir="ltr" role="img" aria-label="<?php esc_attr_e( 'Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes', 'creative-skateboard-builder' ); ?>" data-wp-class--cbuild-proof--wood="state.view.graphic.wood" data-wp-bind--style="state.view.graphic.art.styles.frame" data-wp-on--pointerdown="actions.graphicGrab" data-wp-on--pointermove="actions.graphicDrag" data-wp-on--pointerup="actions.graphicDrop" data-wp-on--pointercancel="actions.graphicDrop">
 			<img class="cbuild-graphic__outside" alt="" draggable="false" data-wp-bind--src="state.view.graphic.art.src" data-wp-bind--style="state.view.graphic.art.styles.outside">
 			<div class="cbuild-graphic__bleed" data-wp-bind--style="state.view.graphic.art.styles.bleed">
 				<img class="cbuild-graphic__art" alt="" draggable="false" data-wp-bind--src="state.view.graphic.art.src" data-wp-bind--style="state.view.graphic.art.styles.art">
@@ -103,6 +105,8 @@ use CreativeBranding\SkateboardBuilder\Front\GraphicForm;
 				<li class="cbuild-graphic__key cbuild-graphic__key--bleed" data-wp-text="state.view.graphic.bleed"></li>
 				<li class="cbuild-graphic__key cbuild-graphic__key--safe" data-wp-text="state.view.graphic.safe"></li>
 				<li class="cbuild-graphic__key cbuild-graphic__key--hole"><?php esc_html_e( 'Rings: the truck holes', 'creative-skateboard-builder' ); ?></li>
+				<?php // From 1.16.0, as the editor is the proof (#442, D-4272). ?>
+				<li class="cbuild-graphic__faint"><?php esc_html_e( 'Faint: the part of your graphic past the bleed, which the cut trims off', 'creative-skateboard-builder' ); ?></li>
 			</ul>
 			<form class="cbuild-graphic__remove" method="post" data-wp-bind--action="state.view.graphic.back" data-wp-on--submit="actions.graphicRemove">
 				<input type="hidden" name="<?php echo esc_attr( GraphicForm::ASK ); ?>" value="<?php echo esc_attr( GraphicAsk::Remove->value ); ?>">

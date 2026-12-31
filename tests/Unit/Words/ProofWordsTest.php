@@ -92,7 +92,7 @@ final class ProofWordsTest extends TestCase {
 		self::assertSame( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller makes it sharper.', ProofWords::refused( OrderRefusal::TooSoft, false ) );
 		self::assertSame( ProofWords::refused( OrderRefusal::TooSoft ), ProofWords::refused( OrderRefusal::TooSoft, true ), 'both named unless told' );
 		self::assertSame( ProofWords::refused( OrderRefusal::NotOnDeck ), ProofWords::refused( OrderRefusal::NotOnDeck, false ), 'the rule speaks to the resolution alone' );
-		self::assertSame( 'Check the proof, then tick each box under it to add this build to your cart.', ProofWords::refused( OrderRefusal::Unconfirmed ) );
+		self::assertSame( 'Tick the box to say you have checked how your graphic prints and that you may print it.', ProofWords::refused( OrderRefusal::Unconfirmed ) );
 	}
 
 	// The 1.12.0 walkthrough, defect 5: an assembled board waits for its refused deck, as the email says, in the email's words.

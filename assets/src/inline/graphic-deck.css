@@ -52,9 +52,10 @@
 }
 
 /*
- * Where the shop leaves white unprinted, the proof's art multiplies with the maple under it, so white shows the wood
- * and dark colours keep their own, as a print on a natural deck does.
+ * Where the shop leaves white unprinted, the art multiplies with the maple under it, so white shows the wood and dark
+ * colours keep their own, as a print on a natural deck does: on the proofs, and from 1.16.0 in the editor, which is the
+ * proof on the deck-alone screen (#442, D-4272). The faint part past the bleed is the cut's, so it stays as it is.
  */
-:where(.cbuild-proof--wood .cbuild-proof__art) {
+:where(.cbuild-proof--wood .cbuild-graphic__art) {
 	mix-blend-mode: multiply;
 }

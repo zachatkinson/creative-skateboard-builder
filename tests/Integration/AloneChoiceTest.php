@@ -219,7 +219,7 @@ final class AloneChoiceTest extends CartTestCase {
 				$fields[] = $input->getAttribute( 'name' );
 			}
 		}
-		self::assertSame( array( 'add-to-cart', 'quantity', 'cbuild[alone]', 'cbuild[proof]', 'cbuild[rights]' ), $fields, 'exactly what the server reads; soft only where the graphic may print soft' );
+		self::assertSame( array( 'add-to-cart', 'quantity', 'cbuild[alone]', 'cbuild[proof]' ), $fields, 'exactly what the server reads: from 1.16.0 one box (#442, D-4270); soft only where the graphic may print soft' );
 		$add = $xpath->query( './/button[@type="submit"]', $form->item( 0 ) );
 		self::assertNotFalse( $add );
 		self::assertSame( 'Add this deck to cart', trim( (string) $add->item( 0 )?->textContent ) );

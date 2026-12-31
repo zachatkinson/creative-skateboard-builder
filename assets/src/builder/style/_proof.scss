@@ -1,5 +1,6 @@
 /**
- * The proof of the shopper's own graphic at the review, and its two confirmations (1.10.0, Module A, A3, D-2203).
+ * The proof of the shopper's own graphic at the review, and its confirmation (1.10.0, Module A, A3, D-2203; one box
+ * from 1.16.0, #442).
  *
  * @see ../style.scss
  */
@@ -35,13 +36,8 @@
 	font-weight: 600;
 }
 
-:where(.cbuild-proof__confirm:not([hidden])) {
-	display: grid;
-	gap: var(--cbuild-gap-small);
-}
-
-/* Each box is a target the size of the builder's controls, its words wrapping beside it. */
-:where(.cbuild-proof__check:not([hidden])) {
+/* The box is a target the size of the builder's controls, its words wrapping beside it. */
+:where(.cbuild-proof__check) {
 	display: flex;
 	gap: var(--cbuild-gap-small);
 	align-items: flex-start;

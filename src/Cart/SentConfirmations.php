@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
 use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\PlacedGraphic;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
+use CreativeBranding\SkateboardBuilder\Support\GraphicConfirmation;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 
@@ -52,8 +53,9 @@ final readonly class SentConfirmations {
 	 * @param mixed         $sent   The add's `cbuild`, with its confirmations.
 	 */
 	public function judged( PlacedGraphic $placed, int $deck, mixed $sent ): GraphicLine|OrderRefusal {
-		$sent = Cast::map( $sent );
-		return $this->checkout->refusal( $placed, $deck, Cast::bool( $sent[ GraphicLineKeys::PROOF ] ?? null ), Cast::bool( $sent[ GraphicLineKeys::RIGHTS ] ?? null ), Cast::bool( $sent[ GraphicSoftKey::SOFT ] ?? null ) ) ?? $this->checkout->line( $placed );
+		// From 1.16.0 one box answers for the rights where they are not sent (#442, D-4270).
+		$said = GraphicConfirmation::read( $sent );
+		return $this->checkout->refusal( $placed, $deck, $said['proof'], $said['rights'], $said['soft'] ) ?? $this->checkout->line( $placed );
 	}
 
 	/**

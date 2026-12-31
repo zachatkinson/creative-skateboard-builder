@@ -70,9 +70,15 @@ final class GraphicCheckoutTest extends CartTestCase {
 
 	public function test_the_review_shows_the_proof_where_a_graphic_is_placed_and_nothing_where_none_is(): void {
 		self::assertFalse( $this->proof()['shown'], 'no graphic, no proof' );
+		self::assertFalse( $this->view()['picture']['turned'], 'no graphic: the review opens underneath (F27)' );
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$proof = $this->proof();
 		self::assertTrue( $proof['shown'] );
+		// #442 (D-4273): the graphic is shown once at the review, in the proof; the stage's board opens on its top.
+		// This deck has no layer image, so no top to show (F27): it stays underneath; proof.spec.ts reads a deck with one.
+		$picture = $this->view()['picture'];
+		self::assertSame( $picture['turnable'], $picture['turned'], 'the board on its top beside the proof, where it has one' );
+		self::assertFalse( $this->view( 'trucks' )['picture']['turned'], 'a step keeps its own side' );
 		self::assertFalse( $proof['white'], 'white shows the wood by default (D-2200)' );
 		self::assertStringContainsString( 'cbuild/v1/graphics/' . self::TOKEN, rawurldecode( $proof['src'] ), 'the route to the graphic, whatever the permalinks' );
 		self::assertStringContainsString( 'aspect-ratio', $proof['styles']['frame'] );
@@ -86,9 +92,15 @@ final class GraphicCheckoutTest extends CartTestCase {
 			),
 			$proof['fields']
 		);
-		self::assertFalse( $proof['soft'], 'sharp: no third box' );
+		self::assertFalse( $proof['soft'], 'sharp: the box\'s sentence says nothing of a soft print' );
+		// The review's link back to the editor (#442): the deck step's address.
+		self::assertStringContainsString( 'step%5D=deck', str_replace( '[', '%5B', str_replace( ']', '%5D', $proof['change'] ) ) );
+		self::assertSame( '', $proof['asked'], 'nothing posted, nothing asked' );
 		self::assertFalse( $this->proof( 'deck' )['shown'], 'the proof is the review\'s' );
+		// #442 (D-4272): the editor's deck draws white as the shop prints it, as the proof does.
+		self::assertTrue( $this->view( 'deck' )['graphic']['wood'], 'the editor shows the wood' );
 		self::storeSettings( array( 'graphic_white' => 'white', 'graphic_lead_days' => 0 ) );
+		self::assertFalse( $this->view( 'deck' )['graphic']['wood'], 'white prints white in the editor too' );
 		$proof = $this->proof();
 		self::assertTrue( $proof['white'] );
 		self::assertSame( 'White in your graphic prints white.', $proof['prints'] );
@@ -97,7 +109,8 @@ final class GraphicCheckoutTest extends CartTestCase {
 
 	public function test_the_store_api_refuses_the_build_in_words_until_both_are_confirmed(): void {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
-		foreach ( array( array(), array( 'proof' => true ), array( 'rights' => true ), array( 'proof' => false, 'rights' => true ) ) as $ticked ) {
+		// From 1.16.0 `proof` alone confirms it (#442, D-4270), which the one box's test adds.
+		foreach ( array( array(), array( 'rights' => true ), array( 'proof' => false, 'rights' => true ) ) as $ticked ) {
 			$this->unconfirmed( $ticked );
 		}
 		$added = $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) );
@@ -278,7 +291,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		);
 		$this->form( $ticked );
 		self::assertSame( array(), self::builds() );
-		self::assertStringContainsString( 'tick each box', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'Tick the box to say', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
 		wc_clear_notices();
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
 		$this->form( $ticked + array( 'soft' => '1' ) );
@@ -294,7 +307,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
 		$this->form( array( 'picks' => array_map( 'strval', $this->picks() ) ) );
 		self::assertSame( array(), self::builds() );
-		self::assertStringContainsString( 'tick each box', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'Tick the box to say', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
 		wc_clear_notices();
 		$ticked = array(
 			'picks'  => array_map( 'strval', $this->picks() ),
@@ -306,12 +319,63 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
 		$this->form( $ticked );
 		self::assertSame( array(), self::builds(), 'another site\'s form confirms nothing' );
-		self::assertStringContainsString( 'tick each box', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'Tick the box to say', html_entity_decode( implode( ' ', array_column( wc_get_notices( 'error' ), 'notice' ) ), ENT_QUOTES ) );
 		wc_clear_notices();
 		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
 		$this->form( $ticked );
 		self::assertCount( 1, self::builds() );
 		self::assertSame( self::TOKEN, $this->deckLine()[ GraphicLineKeys::CART ]['token'] );
+	}
+
+	// #442 (D-4270): one box in place of up to three. It posts `proof`, which answers for the rights; a 1.15.0 page's
+	// fields still add the build, and rights sent as not given still refuse it.
+	public function test_the_one_box_adds_a_sharp_build_and_a_previous_releases_three_fields_still_do(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		foreach ( array( array(), array( 'rights' => true ), array( 'proof' => true, 'rights' => false ) ) as $ticked ) {
+			$this->unconfirmed( $ticked );
+		}
+		$added = $this->store( $this->body( array( 'proof' => true ) ) );
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+		self::assertSame( self::TOKEN, $this->deckLine()[ GraphicLineKeys::CART ]['token'] );
+		WC()->cart->empty_cart();
+		$added = $this->store( $this->body( array( 'proof' => true, 'rights' => true ) ) );
+		self::assertSame( 201, $added->get_status(), '1.15.0\'s two fields' );
+	}
+
+	// #442: in the soft band the box's sentence says it may print a little soft, and `soft` goes with it. A page drawn
+	// while the graphic printed sharp sends no `soft`, so the server asks again, by the soft sentence.
+	public function test_in_the_soft_band_the_one_box_goes_with_soft_and_a_page_drawn_sharp_is_asked_again(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::MID, Frame::Fit );
+		$this->unconfirmed( array( 'proof' => true ) );
+		$added = $this->store( $this->body( array( 'proof' => true, 'soft' => true ) ) );
+		self::assertSame( 201, $added->get_status(), (string) wp_json_encode( $added->get_data() ) );
+		WC()->cart->empty_cart();
+		$added = $this->store( $this->body( array( 'proof' => true, 'rights' => true, 'soft' => true ) ) );
+		self::assertSame( 201, $added->get_status(), '1.15.0\'s three fields' );
+	}
+
+	// #442: the plain form's add refused for the box unticked draws the review with the box named in its error summary,
+	// linked to it, and the title saying Error; Add to cart is not held, as ticking the box is the fix.
+	public function test_the_review_names_the_box_in_its_error_summary_after_the_form_was_refused_for_it(): void {
+		$this->service( ArtPlacing::class )->place( $this->kit, $this->parts['deck'], self::TOKEN, Frame::Fit );
+		$_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+		$_POST['add-to-cart']           = (string) $this->kit;
+		$this->form( array( 'picks' => array_map( 'strval', $this->picks() ) ) );
+		self::assertSame( array(), self::builds() );
+		wc_clear_notices();
+		$view   = $this->view();
+		$errors = $view['errors'];
+		self::assertTrue( $errors['shown'] );
+		self::assertTrue( $errors['focus'], 'the summary takes focus: it stopped the add' );
+		$said = end( $errors['items'] );
+		self::assertSame( 'Tick the box to say you have checked how your graphic prints and that you may print it.', $said['text'] );
+		self::assertStringEndsWith( '#cbuild-proof-confirm', $said['url'] );
+		self::assertStringStartsWith( 'Error: ', $view['title'] );
+		self::assertTrue( $view['review']['addable'], 'Add to cart is not held' );
+		$_POST['cbuild'] = array( 'picks' => array_map( 'strval', $this->picks() ), 'proof' => '1' );
+		self::assertFalse( $this->view()['errors']['shown'], 'ticked, nothing asked' );
+		$_POST = array( 'cbuild' => array( 'picks' => array_map( 'strval', $this->picks() ) ) );
+		self::assertFalse( $this->view()['errors']['shown'], 'Save build\'s post adds nothing, so asks nothing' );
 	}
 
 	public function test_the_order_keeps_the_graphic_on_the_decks_line_with_a_review_waiting_and_holds_it(): void {
@@ -405,10 +469,22 @@ final class GraphicCheckoutTest extends CartTestCase {
 	 * @return array<string, mixed>
 	 */
 	private function proof( string $step = 'review' ): array {
+		$view = $this->view( $step );
+		self::assertIsArray( $view['proof'] ?? null );
+		return $view['proof'];
+	}
+
+	/**
+	 * The builder's view at a step of the usual build.
+	 *
+	 * @param string $step The step.
+	 * @return array<string, mixed>
+	 */
+	private function view( string $step = 'review' ): array {
 		$shown = $this->service( Builder::class )->show( $this->kit, new BuildLink( $this->picks(), null, $step ), (string) get_permalink( $this->kit ) );
 		self::assertNotNull( $shown );
-		self::assertIsArray( $shown['view']['proof'] ?? null );
-		return $shown['view']['proof'];
+		self::assertIsArray( $shown['view'] ?? null );
+		return $shown['view'];
 	}
 
 	/**
@@ -420,7 +496,7 @@ final class GraphicCheckoutTest extends CartTestCase {
 		$answer = $this->store( $this->body( $ticked ) );
 		self::assertSame( 400, $answer->get_status(), (string) wp_json_encode( $ticked ) );
 		self::assertSame( 'cbuild_graphic_unconfirmed', $answer->get_data()['code'] ?? null );
-		self::assertStringContainsString( 'tick each box', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
+		self::assertStringContainsString( 'Tick the box to say', html_entity_decode( (string) wp_json_encode( $answer->get_data() ), ENT_QUOTES ) );
 		self::assertSame( array(), self::builds() );
 	}
 

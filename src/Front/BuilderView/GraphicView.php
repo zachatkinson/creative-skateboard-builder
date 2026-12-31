@@ -137,6 +137,9 @@ final class GraphicView {
 			'accept'    => $words['accept'],
 			'bleed'     => $words['bleed'],
 			'safe'      => $words['safe'],
+			// From 1.16.0 the editor's deck is the proof on the deck-alone screen (#442, D-4272): where the shop leaves
+			// white unprinted, its art shows the wood, as the review's proof does (D-2203).
+			'wood'      => $shown && null !== $this->printing && ! ( $this->printing )()->settings()->whitePrints(),
 			'nonce'     => $shown ? wp_create_nonce( GraphicAnswers::NONCE ) : '',
 			// Said once, as a saved build opens without its graphic (D-2150), with a link to the deck step (D-2268):
 			// `Builder` fills them.
