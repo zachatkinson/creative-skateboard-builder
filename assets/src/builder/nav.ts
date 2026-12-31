@@ -29,7 +29,7 @@ let navigator: Navigator | undefined;
 function foresee( state: State ): void {
 	const view = state.view;
 	const next = view.bar?.next;
-	const form = root?.querySelector< HTMLFormElement >( 'form.cbuild-step' );
+	const form = root?.querySelector< HTMLFormElement >( '.cbuild-step' );
 	if (
 		true !== next?.ready ||
 		true !== next.onStep ||

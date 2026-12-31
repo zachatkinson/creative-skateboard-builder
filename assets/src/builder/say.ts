@@ -149,11 +149,7 @@ function swap( state: State, view: Shown, undo: boolean ): void {
 	state.status = view.status;
 	const undone = undo && ! view.swapped.shown;
 	requestAnimationFrame( () => {
-		const control = undone
-			? root?.querySelector< HTMLElement >(
-					`[id="${ CSS.escape( swappedFrom ) }"]`
-				)
-			: null;
+		const control = undone ? document.getElementById( swappedFrom ) : null;
 		( view.swapped.shown
 			? root?.querySelector< HTMLElement >( '.cbuild-swapped' )
 			: ( control ?? root?.querySelector< HTMLElement >( first( view ) ) )
@@ -184,7 +180,7 @@ function stay( state: State, view: Shown, before: Shown ): void {
 	// After Show more the region says how many it added, and the card focus goes to is read with it.
 	state.status = more ? ( view.step.more?.added ?? '' ) : view.status;
 	if ( more ) {
-		focusOn( `.cbuild-cards > li:nth-child(${ shown + 1 }) input` );
+		focusOn( `.cbuild-cards>li:nth-child(${ shown + 1 }) input` );
 	}
 	// Choose a different deck ends the artwork state, its link gone with it: focus goes to the picked deck's card in the
 	// cards it brings back (the M23 walkthrough's W6, D-4034).

@@ -128,7 +128,7 @@ export function summarise(
 		focused && ( now === anchor || now === builder.ownerDocument.body )
 			? anchor.closest( 'details:not([open])' )
 			: null;
-	const summary = shut?.querySelector< HTMLElement >( ':scope > summary' );
+	const summary = shut?.querySelector< HTMLElement >( ':scope>summary' );
 	if ( summary && ! summary.hidden ) {
 		summary.focus();
 	}

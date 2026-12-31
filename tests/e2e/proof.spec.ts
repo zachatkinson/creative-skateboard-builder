@@ -17,6 +17,7 @@ import { expect, test, Page, WAIT_POLLING } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { png } from './support/png';
 import { tab } from './support/keys';
+import { focusedClear } from './support/clear';
 import { sentForm } from './support/forms';
 
 const fixture = builderFixture;
@@ -640,28 +641,7 @@ test.describe( 'the proof at the review', () => {
 		await page.goto( at( 'review' ) );
 		const bar = page.locator( '.cbuild-bar' );
 		await expect( bar ).toBeVisible();
-		const clear = async ( what: string ) => {
-			await expect
-				.poll(
-					async () =>
-						page.evaluate( () => {
-							const focused = document
-								.querySelector( ':focus' )
-								?.getBoundingClientRect();
-							const top =
-								document
-									.querySelector( '.cbuild-bar' )
-									?.getBoundingClientRect().top ?? 0;
-							return (
-								undefined !== focused &&
-								focused.top >= 0 &&
-								focused.bottom <= top
-							);
-						} ),
-					{ message: `${ what }, focused, above the bar's top` }
-				)
-				.toBe( true );
-		};
+		const clear = ( what: string ) => focusedClear( page, what );
 		await page.evaluate( () => window.scrollTo( 0, 0 ) );
 		await page.locator( '.cbuild-proof__change' ).focus();
 		await page.evaluate( () => window.scrollTo( 0, 0 ) );
@@ -727,10 +707,13 @@ test.describe( 'the proof at the review', () => {
 			/#cbuild-proof-confirm$/
 		);
 		await expect( page ).toHaveTitle( /^(Error|Erreur)/ );
-		await expect(
-			page.locator( '#cbuild-proof-confirm' ),
-			'the box is there to tick'
-		).toBeEnabled();
+		const box = page.locator( '#cbuild-proof-confirm' );
+		await expect( box, 'the box is there to tick' ).toBeEnabled();
+		// D-4276: the link puts focus on the box, clear of the bar, with the script and without it.
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		await asked.click();
+		await expect( box ).toBeFocused();
+		await focusedClear( page, 'the box the summary links to' );
 	} );
 } );
 

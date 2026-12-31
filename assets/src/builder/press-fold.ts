@@ -158,10 +158,9 @@ export function refolds( builder: HTMLElement ): () => void {
  */
 function refold( builder: HTMLElement, kept: boolean ): void {
 	builder
-		.querySelectorAll< HTMLDetailsElement >( 'details.cbuild-width__pick' )
+		.querySelectorAll< HTMLDetailsElement >( '.cbuild-width__pick' )
 		.forEach( ( pick ) => {
-			const line =
-				pick.querySelector< HTMLElement >( ':scope > summary' );
+			const line = pick.querySelector< HTMLElement >( ':scope>summary' );
 			if ( line && ! ( kept && pick.open ) ) {
 				pick.open = true === line.hidden;
 			}

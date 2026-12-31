@@ -315,6 +315,37 @@ describe( 'the store', () => {
 		expect( fetched ).toHaveLength( 0 );
 	} );
 
+	// D-4276: the error summary's link to the graphic's box puts focus on the box, as the browser does without the
+	// script; a link to it from anywhere else, or to a control the page doesn't hold, is a move.
+	it.each( [
+		[ 'in the summary, to a control on the page', true, true, true ],
+		[ 'elsewhere, to a control on the page', false, true, false ],
+		[ 'in the summary, to a control not on the page', true, false, false ],
+	] )(
+		'follows a link %s',
+		( _name, summary: boolean, there: boolean, focused: boolean ) => {
+			const href = '/?cbuild%5Bstep%5D=review#cbuild-proof-confirm';
+			document.body.innerHTML = `<div class="${
+				summary ? 'cbuild-errors' : 'cbuild-step'
+			}"><a href="${ href }">Tick the box</a></div>${
+				there ? '<input type="checkbox" id="cbuild-proof-confirm">' : ''
+			}`;
+			const anchor = document.querySelector( 'a' )!;
+			setElement( anchor );
+			const event = new MouseEvent( 'click', {
+				cancelable: true,
+				button: 0,
+			} );
+			actions.follow( event );
+			expect( event.defaultPrevented ).toBe( true );
+			expect(
+				anchor.ownerDocument.activeElement?.id ===
+					'cbuild-proof-confirm'
+			).toBe( focused );
+			expect( fetched ).toHaveLength( focused ? 0 : 1 );
+		}
+	);
+
 	it( 'leaves a link to another site, or a click on anything but a link, to the browser', () => {
 		link( 'https://elsewhere.example/?cbuild%5Bstep%5D=deck' );
 		const away = new MouseEvent( 'click', { cancelable: true, button: 0 } );

@@ -755,6 +755,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4271 · An add refused for the one box names it in the review's error summary, linked to it · 2026-12-31](decisions/D-4271.md)
 - [D-4274 · D-4137's touch rule stays for the review's proof, now the only deck beside nothing that moves · 2026-12-31](decisions/D-4274.md)
 - [D-4275 · Focus not obscured by the bar is held builder-wide by the page's scroll padding, now with a phone test by keyboard · 2026-12-31](decisions/D-4275.md)
+- [D-4276 · The error summary's link to the box puts focus on the box, with the script too · 2026-12-31](decisions/D-4276.md)
 
 ### Motion
 

@@ -54,7 +54,7 @@ export function forgetEarly(): void {
 /**
  * The builder's controls a press can land on: the ones a press is noted on, and the inputs a click reaches itself.
  */
-const CONTROLS = `.cbuild :is(${ PRESSABLE }, input[type="radio"], input[type="checkbox"], input[type="submit"])`;
+const CONTROLS = `.cbuild :is(${ PRESSABLE },input[type=radio],input[type=checkbox],input[type=submit])`;
 
 /**
  * Notes the control a mouse press goes down on, inside the builder.

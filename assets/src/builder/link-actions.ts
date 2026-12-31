@@ -59,6 +59,14 @@ export const linkActions = {
 			return;
 		}
 		event.preventDefault();
+		// The error summary's link to a control on the page, the graphic's box, focuses it, as the browser does without
+		// the script (D-4276).
+		const to =
+			link.closest( '.cbuild-errors' ) &&
+			document.getElementById( url.hash.slice( 1 ) );
+		if ( to ) {
+			return to.focus();
+		}
 		// The sizing chart's Close, the one link the store follows in a dialog, closes it, as Escape does, which goes
 		// where the chart's entry says (#425, D-4230).
 		const dialog = link.closest( 'dialog' );
