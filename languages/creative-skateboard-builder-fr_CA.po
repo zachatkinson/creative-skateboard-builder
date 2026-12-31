@@ -9412,3 +9412,9 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#. translators: %s: a deck's name, such as "Blank deck, your own graphic".
+#: src/Words/AloneWidthWords.php:33
+#, php-format
+msgid "Choose a width for %s"
+msgstr "Choisissez une largeur pour %s"
