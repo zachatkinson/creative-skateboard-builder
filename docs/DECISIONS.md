@@ -341,6 +341,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4170 · The Catalogue check's notice and Site Health keep their own words for a run that keeps no part out · 2026-12-28](decisions/D-4170.md)
 - [D-4181 · A refused write to the spec index throws · 2026-12-28](decisions/D-4181.md)
 - [D-4191 · The failed jobs are counted to 100 in all · 2026-12-28](decisions/D-4191.md)
+- [D-4277 · A part's index job reads the part past its request's copies, so it never writes back specs another request has changed · 2026-12-31](decisions/D-4277.md)
 
 ### Kits and their settings
 

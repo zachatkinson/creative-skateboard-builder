@@ -11,6 +11,7 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4274 · D-4137's touch rule stays for the review's proof, now the only deck beside nothing that moves · 2026-12-31](D-4274.md)
 - [D-4275 · Focus not obscured by the bar is held builder-wide by the page's scroll padding, now with a phone test by keyboard · 2026-12-31](D-4275.md)
 - [D-4276 · The error summary's link to the box puts focus on the box, with the script too · 2026-12-31](D-4276.md)
+- [D-4277 · A part's index job reads the part past its request's copies, so it never writes back specs another request has changed · 2026-12-31](D-4277.md)
 
 ## 1.15.0
 
