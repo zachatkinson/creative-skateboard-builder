@@ -8,6 +8,7 @@ import { setContext, setElement, stores } from './support/interactivity';
 import { NAME } from '../../assets/src/builder/name';
 import '../../assets/src/builder/view';
 import { fitting, shut } from '../../assets/src/builder/row';
+import { forgetRow } from '../../assets/src/builder/chips';
 
 interface Group {
 	key: string;
@@ -351,6 +352,16 @@ describe( 'the brand chips in one row', () => {
 		callbacks.row();
 		vi.advanceTimersToNextFrame();
 		expect( state.shut ).toEqual( [ 'acme' ] );
+	} );
+
+	it( 'lays out nothing once the row waiting for its frame is forgotten, as a test resets the page', () => {
+		const { options } = rendered( [ 100, 100, 100, 100 ], 400 );
+		setElement( options );
+		setContext( { group: BRAND } );
+		callbacks.row();
+		forgetRow();
+		vi.advanceTimersToNextFrame();
+		expect( state.shut ).toEqual( [] );
 	} );
 
 	it( "lays out nothing in a row not drawn, as the width's stage hides it, so the row it shows has every chip till it is measured (#381)", () => {
