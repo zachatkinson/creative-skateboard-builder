@@ -273,6 +273,35 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertSame( array( 'deck' ), array_column( $chosen['progress'], 'key' ) );
 	}
 
+	// #446 (D-4292): with no width chosen, Add artwork to this board opened a width question dressed as a complete's first
+	// step: "Step 1 of 6: Choose your deck", its lead promising later steps, "Pick a deck to start" in the board's place,
+	// and the page's title "Step 1 of 6: Deck". The step names the deck and asks its width alone.
+	public function test_with_no_width_chosen_the_step_names_the_deck_and_asks_its_width_alone(): void {
+		[ $parent ] = $this->variableDeck( 'Variable blank', true );
+		$this->starts( $parent );
+
+		$asked = $this->opened( $this->own );
+		self::assertSame( 'Choose a width for Variable blank', $asked['heading'], 'the deck named' );
+		self::assertSame( '', $asked['count'], 'no step count' );
+		self::assertSame( 'Choose a width for Variable blank', $asked['title'], 'the page\'s title says the same' );
+		self::assertFalse( $asked['step']['hasLead'], 'no lead of later steps' );
+		self::assertSame( 'Variable blank', $asked['picture']['empty'], 'the board\'s place names the deck' );
+		self::assertSame( 'Your deck', $asked['picture']['heading'] );
+		self::assertFalse( $asked['guide']['shown'], 'no guided start' );
+		self::assertFalse( $asked['presets']['shown'], 'no ready builds' );
+
+		// The page as the server draws it: none of a complete's ways in.
+		$html = $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPage::class )->render( $this->kit, $this->link( $this->own ), (string) get_permalink( $this->kit ) );
+		self::assertStringNotContainsString( 'Find a build for you', $html );
+		self::assertStringNotContainsString( 'Start from a ready build', $html );
+		self::assertStringNotContainsString( 'Step 1 of', $html );
+		self::assertStringContainsString( 'Choose a width for Variable blank', $html );
+
+		// Its width chosen, the step is the mode's artwork, as before.
+		$chosen = $this->opened( $this->own . '&' . rawurlencode( 'cbuild[_width]' ) . '=8.5in' );
+		self::assertNotSame( 'Choose a width for Variable blank', $chosen['heading'] );
+	}
+
 	// The 1.15.0 audit's X-3 (D-4256): a product with no deck on the kit's shelf, here one deleted after its link was
 	// made, left the question with no width and no search, and a width chosen was cleared.
 	public function test_a_product_gone_from_the_kits_shelf_opens_the_kits_own_width_question(): void {
@@ -358,10 +387,19 @@ final class ArtworkStartTest extends IntegrationTestCase {
 	 * @return array<string, mixed>
 	 */
 	private function opened( string $url ): array {
-		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
-		$shown = $this->service( Builder::class )->show( $this->kit, BuildLinkReader::read( $query['cbuild'] ?? null ), (string) get_permalink( $this->kit ) );
+		$shown = $this->service( Builder::class )->show( $this->kit, $this->link( $url ), (string) get_permalink( $this->kit ) );
 		self::assertNotNull( $shown );
 		return $shown['view'];
+	}
+
+	/**
+	 * The build link of an address the page links to.
+	 *
+	 * @param string $url The address.
+	 */
+	private function link( string $url ): \CreativeBranding\SkateboardBuilder\Front\BuildLink {
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		return BuildLinkReader::read( $query['cbuild'] ?? null );
 	}
 
 	/**

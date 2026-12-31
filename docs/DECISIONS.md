@@ -671,6 +671,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
 - [D-4290 · Fill to edges leaves a covering graphic as it is and grows another about its own middle · 2026-12-31](decisions/D-4290.md)
 - [D-4291 · A phone's first screen holds the width question and its first widths: no bare stage, the lead under the widths · 2026-12-31](decisions/D-4291.md)
+- [D-4292 · Deck-alone mode with no width chosen names the deck and asks its width, with none of a complete's start · 2026-12-31](decisions/D-4292.md)
 
 ### Accessibility
 

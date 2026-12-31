@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Look\Shelf;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\SizeName;
 use CreativeBranding\SkateboardBuilder\Domain\Spec\SpecKey;
+use CreativeBranding\SkateboardBuilder\Front\BuilderView\AloneAsking;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\FormFields;
 use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthButton;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\NamedParts;
@@ -157,6 +158,9 @@ final class AloneBoard {
 			);
 			$shelved['width'] = $width;
 			$step['shelf']    = $shelved;
+			// The step names the deck and asks its width (#446, D-4292).
+			$view['step'] = $step;
+			return AloneAsking::onto( $view, $product );
 		}
 		$view['step'] = $step;
 		return $view;

@@ -50,6 +50,12 @@ final class StateRouteReadyBuildsTest extends StateRouteCase {
 		self::assertSame( array( true ), array_column( $shown['presets'], 'shown' ) );
 		self::assertTrue( $shown['presets'][0]['ready'] );
 		self::assertTrue( $shown['view']['presets']['shown'] );
+		self::assertTrue( $shown['view']['guide']['shown'], 'the guided start beside them' );
+		// #446 (D-4292): deck-alone mode, opened from a deck's page, is no complete's start: no ready build and no guided
+		// start, which lead to completes on other decks.
+		$alone = $this->answer( array( 'cbuild' => $start + array( '_alone' => '1' ) ) );
+		self::assertFalse( $alone['view']['presets']['shown'], 'no ready builds in deck-alone mode' );
+		self::assertFalse( $alone['view']['guide']['shown'], 'no guided start in deck-alone mode' );
 
 		// Its grip sold out: left out, and the Catalogue check lists it.
 		$grip = wc_get_product( $whole['picks']['grip'] );
