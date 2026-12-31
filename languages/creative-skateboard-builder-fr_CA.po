@@ -7747,9 +7747,6 @@ msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’
 msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper."
 msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. À l’étape de la planche, Plus petit ou Ajuster à la planche la rend plus nette."
 
-msgid "Check the proof, then tick each box under it to add this build to your cart."
-msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
-
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
 #: src/Words/RangeWords.php:35
 #, php-format
@@ -9045,18 +9042,6 @@ msgstr "Aller à l’étape"
 #: templates/builder/builder.php:53
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
-
-msgid "Before you add your own graphic"
-msgstr "Avant d’ajouter votre propre image"
-
-msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
-msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la ligne de coupe retranche et comment le blanc s’imprime."
-
-msgid "I own this graphic, or I have permission to print it."
-msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
-
-msgid "I have seen that this image may print a little soft, and I want it printed as it is."
-msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
 
 #: templates/builder/graphic.php:32
 msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
