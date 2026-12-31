@@ -1238,3 +1238,22 @@ Redis 8.10 with Redis Object Cache 3.0.1 (`tools/object-cache.sh`), CI's leg on 
 - The first graphic placement with every cache empty: median 21.0 ms, slowest 24.3 ms, 27 queries at most, inside its cap of 29 under a persistent cache (D-3644); a drag's placements 1 query each, p95 13.7 ms, median 8.9 ms.
 
 Every time under Redis runs above 1.14.0's, on a runner between 2.5 and 3.2 times the calibration during the state route against 1.66 to 1.80 then; the queries are the same.
+
+## v1.16.0
+
+Milestone 26. The release's measurements are taken at its audit and written here then; none is taken yet. #442 removes the deck-alone screen's second deck and two of its three boxes, so the builder's script and styles are expected to shrink.
+
+### The builder's files
+
+`npm run budget` is run at the release audit, on the release's tree, and its sizes written here then.
+
+### Lighthouse on the builder page
+
+CI's Lighthouse job on the release's tree, its medians written here at the release audit, with each page's SEO score:
+
+| Page | LCP | TBT | CLS | SEO | Held to |
+| --- | --- | --- | --- | --- | --- |
+
+### With Redis
+
+Taken at the release audit, by the CI leg under Redis.

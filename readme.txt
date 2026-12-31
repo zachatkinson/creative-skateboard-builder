@@ -4,7 +4,7 @@ Tags: woocommerce, skateboard, product builder, configurator, bundle
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.5
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Creative Skateboard Builder lets a shopper put a complete skateboard together fr
 
 = Features =
 
-This is version 1.15.0.
+This is version 1.16.0.
 
 * **The builder page.** A kit's page is the builder: the board on one side, the steps on the other, and the total at the foot. The Builder block puts it on any other page.
 * **One step a slot.** The shopper goes one step a slot, picks a deck by the width they ride, and sees one card a look with only the parts that fit what they picked.
@@ -39,6 +39,7 @@ This is version 1.15.0.
 * **The deck step and custom decks, from 1.13.0.** The deck step asks the width first, then lists that width's decks; from 1.14.0 "I don't know" beside the widths opens a sizing chart by shoe size and height. A deck that takes the shopper's own graphic opens its artwork editor in the board's place, where the graphic is dragged, scaled by its corners and turned, and can be bought alone or built into a complete.
 * **The admin's Overview, from 1.14.0.** WooCommerce > Builder opens on an Overview: a setup checklist that ticks itself from the shop's state, counts of the graphics to approve, the Catalogue check, the kits and the decks that take a graphic, the graphics waiting for approval, and the builder's Site Health results. WooCommerce Home's Things to do next gains the builder's setup, which opens it.
 * **Fill to edges keeps the graphic's place, from 1.15.0.** In the artwork editor, Fill to edges covers the deck to its edges and keeps the graphic where the shopper put it, moving it only as far as it must to cover the edges, so it no longer has to be dragged back.
+* **The editor is the proof, from 1.16.0.** A deck bought with the shopper's own graphic shows one deck, drawn as the shop prints it, and asks one confirmation just above the add button in place of up to three.
 * **Order emails, from 1.5.0.** The shop's own new-order email keeps the build's lead time and leaves out the returns notice, which is said to the shopper. A shop can leave the build's picture out of any order email.
 * **Other SEO plugins, from 1.7.0.** A shared build's page is kept out of search results under Rank Math, SEOPress and All in One SEO, as it is under Yoast SEO.
 * **The 3D view's controls, from 1.8.0.** A kit's Build tab turns each trick, zoom, pan and each view button on or off, every one on to start. The 3D view draws the trucks in detail, and the hanger, the bolts and the bearings in the colours their photos show.
@@ -147,6 +148,10 @@ Kadence can't pick products by type, so add each new kit the same way, or give y
 Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, CSS custom properties and DOM events are listed with the version each arrived in. From 1.0.0 they follow Semantic Versioning: no minor or patch release removes or renames one, and a deprecation comes first. Until a shop other than the demo runs the plugin, a minor release may still remove or change one; the list and the changelog name each.
 
 == Changelog ==
+
+= 1.16.0 =
+* The artwork editor's deck is the proof: it draws white as the shop prints it, and one confirmation above the add button takes the place of up to three.
+* For developers: what 1.15.0's code still reaches, or its container still lists, stays until 1.17.0.
 
 = 1.15.0 =
 * In the artwork editor, Fill to edges keeps the graphic where the shopper put it, moving it only as far as it must to cover the deck's edges.
@@ -307,6 +312,9 @@ Yes. Its hooks, REST routes, block attributes, settings keys, order item keys, C
 Releases before 1.0.0 are listed in CHANGELOG.md.
 
 == Upgrade Notice ==
+
+= 1.16.0 =
+From 1.15.0 no step is needed. From a release before 1.15.0, deactivate the plugin before updating, then activate it again.
 
 = 1.15.0 =
 From 1.14.0 no step is needed. From a release before 1.14.0, deactivate the plugin before updating, then activate it again.

@@ -38,8 +38,8 @@ final class PageTitle {
 	 * Whether the builder's hook should leave the title alone, because the page's own is being asked for.
 	 *
 	 * @since 0.6.0
-	 * @api 1.6.0's `PageHooks` called it statically, and 1.14.0's container still lists it (`services.json`), for a
-	 *      request that began on 1.14.0 (D-1352, D-1799). It goes in 1.16.0, with `base()`, if 1.15.0's list no longer
+	 * @api 1.6.0's `PageHooks` called it statically, and 1.15.0's container still lists it (`services.json`), for a
+	 *      request that began on 1.15.0 (D-1352, D-1799). It goes in 1.17.0, with `base()`, if 1.16.0's list no longer
 	 *      names them (D-1838, D-2584).
 	 */
 	public static function asking(): bool {
@@ -50,8 +50,8 @@ final class PageTitle {
 	 * The title the page has without the builder's step, as plain text: what an SEO plugin or WordPress writes.
 	 *
 	 * @since 0.6.0
-	 * @api 1.6.0's `BuilderPage` called it statically; 1.7.0 reads `OwnTitle::read()` (D-1352, D-1799), and 1.14.0's
-	 *      container still lists it (`services.json`). It goes in 1.16.0 if 1.15.0's list no longer names it (D-1838,
+	 * @api 1.6.0's `BuilderPage` called it statically; 1.7.0 reads `OwnTitle::read()` (D-1352, D-1799), and 1.15.0's
+	 *      container still lists it (`services.json`). It goes in 1.17.0 if 1.16.0's list no longer names it (D-1838,
 	 *      D-2584).
 	 */
 	public static function base(): string {

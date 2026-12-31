@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * an answer and no line is given one. An order placed on 1.13.0 still holds its answer, and the personal data export
  * still lists it (`Privacy\BoardForExporter`, D-3958), since the shop holds it; that is all this hooks. `sent()` hands
  * back what it is given, for 1.13.0's `register()`, which hooks it in the request that replaces the files (D-208), and
- * 1.14.0's container still lists it (`services.json`); it goes in 1.16.0 if 1.15.0's list no longer names it.
+ * 1.15.0's container still lists it (`services.json`); it goes in 1.17.0 if 1.16.0's list no longer names it.
  * `posted()`, which 1.14.0 no longer reaches, went in 1.15.0.
  *
  * @since 1.13.0

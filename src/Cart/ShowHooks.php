@@ -195,9 +195,9 @@ final class ShowHooks implements Hookable {
 	 * The styles that group a build in the carts, in the page once: `CartAssets::styles()`.
 	 *
 	 * @since 0.6.0
-	 * @api 1.14.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
-	 *      request that began on 1.14.0 may call it (D-208); `CartAssets::styles()` is its home. Nothing of this release
-	 *      calls it, and it goes in 1.16.0 if 1.15.0's list no longer names it (D-3686).
+	 * @api 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
+	 *      request that began on 1.15.0 may call it (D-208); `CartAssets::styles()` is its home. Nothing of this release
+	 *      calls it, and it goes in 1.17.0 if 1.16.0's list no longer names it (D-3686).
 	 */
 	public static function styles(): void {
 		CartAssets::styles();
@@ -314,9 +314,9 @@ final class ShowHooks implements Hookable {
 	 * The schema of what `extension()` gives: `CartLineExtension::schema()`.
 	 *
 	 * @since 0.5.0
-	 * @api 1.14.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
-	 *      request that began on 1.14.0 may call it (D-208); `CartLineExtension::schema()` is its home. Nothing of this
-	 *      release calls it, and it goes in 1.16.0 if 1.15.0's list no longer names it (D-3686).
+	 * @api 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
+	 *      request that began on 1.15.0 may call it (D-208); `CartLineExtension::schema()` is its home. Nothing of this
+	 *      release calls it, and it goes in 1.17.0 if 1.16.0's list no longer names it (D-3686).
 	 *
 	 * @return array<string, array{description: string, type: string, context: list<string>, readonly: bool}>
 	 */

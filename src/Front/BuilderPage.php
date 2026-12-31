@@ -368,11 +368,11 @@ final class BuilderPage {
 
 	/**
 	 * What this request sent under `cbuild`, as `RequestedBuild::sent()` reads it. 1.9.0's container lists it
-	 * (`services.json`), so it stays; it goes in 1.16.0 if 1.15.0's list no longer names it (D-1838, D-3686).
+	 * (`services.json`), so it stays; it goes in 1.17.0 if 1.16.0's list no longer names it (D-1838, D-3686).
 	 *
 	 * @since 0.6.0
-	 * @api 1.6.0's hooks called it, and 1.14.0's container still lists the class (PreviousContainerTest), so a request
-	 *      that began on 1.14.0 may run it while an update runs (D-208).
+	 * @api 1.6.0's hooks called it, and 1.15.0's container still lists the class (PreviousContainerTest), so a request
+	 *      that began on 1.15.0 may run it while an update runs (D-208).
 	 */
 	public static function sent(): mixed {
 		return RequestedBuild::sent();

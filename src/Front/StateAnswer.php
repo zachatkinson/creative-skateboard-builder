@@ -379,8 +379,8 @@ final class StateAnswer {
 	 *
 	 * @since 0.7.0
 	 * @since 1.7.0 `StateAnswer\SizeWords` names it, and the front asks it there (C-72).
-	 * @api 1.6.0's classes called it, and 1.14.0's container still lists them
-	 *      (`tests/Fixtures/previous-release/services.json`), so a request that began on 1.14.0 may run them (D-208,
+	 * @api 1.6.0's classes called it, and 1.15.0's container still lists them
+	 *      (`tests/Fixtures/previous-release/services.json`), so a request that began on 1.15.0 may run them (D-208,
 	 *      D-1445).
 	 *
 	 * @param string $slot The slot's key.
