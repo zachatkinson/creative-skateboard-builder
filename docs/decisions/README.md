@@ -5,6 +5,7 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.16.0
 
 - [D-4290 · Fill to edges leaves a covering graphic as it is and grows another about its own middle · 2026-12-31](D-4290.md)
+- [D-4291 · A phone's first screen holds the width question and its first widths: no bare stage, the lead under the widths · 2026-12-31](D-4291.md)
 
 ## 1.15.0
 

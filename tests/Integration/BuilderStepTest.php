@@ -130,12 +130,13 @@ final class BuilderStepTest extends IntegrationTestCase {
 			self::assertStringNotContainsString( 'cbuild-guide', $html, $case . ': nothing of the guide' );
 			self::assertStringNotContainsString( 'Find a build for you', $html, $case );
 			self::assertSame( 0, $dom->query( '//*[@for="cbuild-guide-budget"]' )->length, $case . ': no label' );
-			// Between them only the smart swap's notice (#135, D-397), hidden where no swap was made.
-			$notice = $dom->query( '//p[contains(@class, "cbuild-step__lead")]/following-sibling::*[1]' )->item( 0 );
+			// Between them only the smart swap's notice (#135, D-397), hidden where no swap was made. From 1.16.0 the lead
+			// is the step's, under the width question (#444, D-4291), so the step follows the heading.
+			$notice = $dom->query( '//h2[@id="cbuild-heading"]/following-sibling::*[1]' )->item( 0 );
 			self::assertInstanceOf( \DOMElement::class, $notice, $case );
 			self::assertSame( 'cbuild-swapped', $notice->getAttribute( 'class' ), $case . ': the swap\'s notice next' );
 			self::assertTrue( $notice->hasAttribute( 'hidden' ), $case . ': hidden, with no swap' );
-			$next = $dom->query( '//p[contains(@class, "cbuild-step__lead")]/following-sibling::*[2]' )->item( 0 );
+			$next = $dom->query( '//h2[@id="cbuild-heading"]/following-sibling::*[2]' )->item( 0 );
 			self::assertInstanceOf( \DOMElement::class, $next, $case );
 			self::assertSame( 'form', $next->tagName, $case . ': the step next' );
 			self::assertStringContainsString( 'cbuild-step', $next->getAttribute( 'class' ), $case );
@@ -364,7 +365,7 @@ final class BuilderStepTest extends IntegrationTestCase {
 		$dom   = self::dom( $html );
 		$guide = '//section[contains(@class,"cbuild-guide")]';
 		self::assertSame( 'Find a build for you', self::text( $dom, $guide . '//summary[@id="cbuild-guide-summary"]' ) );
-		self::assertSame( 0, $dom->query( '//p[contains(@class,"cbuild-step__lead")]/following-sibling::section[contains(@class,"cbuild-guide")][following-sibling::form]' )->length, 'not before the step' );
+		self::assertSame( 0, $dom->query( '//h2[@id="cbuild-heading"]/following-sibling::section[contains(@class,"cbuild-guide")][following-sibling::form]' )->length, 'not before the step' );
 		self::assertSame( 1, $dom->query( $guide . '[preceding::legend[contains(@class,"cbuild-width__legend")]]' )->length, 'after the width question' );
 		$presets = (int) preg_match( '#<section class="cbuild-presets"|<template data-cbuild-left="presets">#', $html, $found, PREG_OFFSET_CAPTURE );
 		self::assertSame( 1, $presets, 'the ready builds\' place' );

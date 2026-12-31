@@ -457,12 +457,12 @@ test.describe( 'Help me choose turned off', () => {
 		javaScriptEnabled,
 	} ) => {
 		const js = false !== javaScriptEnabled;
-		// The gap from the step's lead to what follows it, and the whole deck cards in view once a width is chosen,
-		// the step at the window's top.
+		// The gap from the step's heading to what follows it, and the whole deck cards in view once a width is chosen,
+		// the step at the window's top. From 1.16.0 the lead is in the step, under the width question (#444, D-4291).
 		const after = () =>
 			page.evaluate( () => {
 				const lead = document
-					.querySelector( '.cbuild-step__lead' )
+					.querySelector( '#cbuild-heading' )
 					?.getBoundingClientRect();
 				const next = [
 					...document.querySelectorAll< HTMLElement >(
@@ -514,7 +514,7 @@ test.describe( 'Help me choose turned off', () => {
 		const on = await after();
 		// From 1.15.0 the guide follows the step's question and the ready builds, so the step follows the lead with it
 		// on as with it off (#428, D-4241).
-		expect( on.next, 'on, the step follows the lead' ).toBe(
+		expect( on.next, 'on, the step follows the heading' ).toBe(
 			'cbuild-step'
 		);
 		const decks = await whole();
@@ -543,7 +543,7 @@ test.describe( 'Help me choose turned off', () => {
 				page.locator( 'label[for^="cbuild-guide"]' )
 			).toHaveCount( 0 );
 			const off = await after();
-			expect( off.next, 'the step follows the lead' ).toBe(
+			expect( off.next, 'the step follows the heading' ).toBe(
 				'cbuild-step'
 			);
 			expect( off.gap, 'at the gap the guide had' ).toBe( on.gap );

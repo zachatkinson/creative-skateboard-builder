@@ -22,6 +22,11 @@ defined( 'ABSPATH' ) || exit;
 	require __DIR__ . '/carry.php';
 	?>
 	<?php require __DIR__ . '/step-width.php'; ?>
+	<?php
+	// The step's lead, under the width question while the deck step asks it, so a phone's first screen holds the
+	// question and its first row of widths; on any other step the first of the form, under the heading (#444, D-4291).
+	?>
+	<p class="cbuild-step__lead" data-wp-bind--hidden="!state.view.step.hasLead" data-wp-text="state.view.step.lead"></p>
 	<div class="cbuild-search" role="search" data-wp-bind--hidden="!state.view.step.shelf.search.shown">
 		<label class="cbuild-search__label" for="<?php echo esc_attr( \CreativeBranding\SkateboardBuilder\Front\BuilderView\BuilderAnchors::SEARCH ); ?>" data-wp-text="state.view.step.shelf.search.label"></label>
 		<span class="cbuild-search__row">
