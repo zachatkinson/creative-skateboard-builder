@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Words\AloneWidthWords;
 use CreativeBranding\SkateboardBuilder\Words\TitleWords;
-use WC_Product;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -33,13 +32,11 @@ final class AloneAsking {
 	 *
 	 * @since 1.16.0
 	 *
-	 * @param array<string, mixed> $view    The builder's view.
-	 * @param int                  $product The deck's product.
+	 * @param array<string, mixed> $view The builder's view.
+	 * @param string               $name The deck's product's name, in plain text, as the shelf has it; empty where it has none.
 	 * @return array<string, mixed>
 	 */
-	public static function onto( array $view, int $product ): array {
-		$deck = wc_get_product( $product );
-		$name = $deck instanceof WC_Product ? $deck->get_name() : '';
+	public static function onto( array $view, string $name ): array {
 		if ( '' === $name ) {
 			return $view;
 		}

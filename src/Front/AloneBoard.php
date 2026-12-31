@@ -20,6 +20,7 @@ use CreativeBranding\SkateboardBuilder\Front\BuilderView\WidthButton;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\NamedParts;
 use CreativeBranding\SkateboardBuilder\Service\AllWidths;
 use CreativeBranding\SkateboardBuilder\Service\ShelfQuery;
+use CreativeBranding\SkateboardBuilder\Service\ShelfView;
 use CreativeBranding\SkateboardBuilder\Service\State;
 use CreativeBranding\SkateboardBuilder\Service\StepShelf;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
@@ -74,7 +75,7 @@ final class AloneBoard {
 		if ( null === $shelf || ! self::asking( $state->at( SlotKey::DECK ), $link ) || null === SizeName::read( $link->shelf->width ) ) {
 			return null;
 		}
-		$stocked = self::stocked( self::parts( $state, self::of( $link ), $shelf ) )[ $link->shelf->width ] ?? array();
+		$stocked = self::stocked( self::parts( self::all( $state, $shelf ), self::of( $link ) ) )[ $link->shelf->width ] ?? array();
 		return array() === $stocked ? $link->shelved( new ShelfQuery() ) : $link->pick( SlotKey::DECK, $stocked[0] );
 	}
 
@@ -91,7 +92,7 @@ final class AloneBoard {
 	 * @param StepShelf|null $shelf The step's shelf, or null where the builder has none.
 	 */
 	public static function shelved( State $state, BuildLink $link, ?StepShelf $shelf ): BuildLink {
-		if ( null === $shelf || ! self::asking( $state->at( SlotKey::DECK ), $link ) || array() !== self::parts( $state, self::of( $link ), $shelf ) ) {
+		if ( null === $shelf || ! self::asking( $state->at( SlotKey::DECK ), $link ) || array() !== self::parts( self::all( $state, $shelf ), self::of( $link ) ) ) {
 			return $link;
 		}
 		return new BuildLink( $link->picks, $link->was, $link->step, $link->assembly, $link->preset, $link->brand, $link->size, $link->shown, $link->replace, $link->none, $link->shelf, $link->asked, $link->saved, $link->guide, $link->undo, choose: $link->choose, cart: $link->cart, alone: $link->alone, fit: $link->fit );
@@ -137,7 +138,8 @@ final class AloneBoard {
 		$step         = Cast::map( $view['step'] ?? null );
 		$step['tail'] = array_merge( Cast::items( $step['tail'] ?? null ), array( FormFields::pair( LinkKeys::field( self::KEY ), (string) $product ) ) );
 		if ( self::asking( $state, $link ) ) {
-			$own              = self::stocked( self::parts( $state, $product, $shelf ) );
+			$all              = self::all( $state, $shelf );
+			$own              = self::stocked( self::parts( $all, $product ) );
 			$shelved          = Cast::map( $step['shelf'] ?? null );
 			$width            = Cast::map( $shelved['width'] ?? null );
 			$options          = Cast::items( $width['options'] ?? null );
@@ -160,22 +162,30 @@ final class AloneBoard {
 			$step['shelf']    = $shelved;
 			// The step names the deck and asks its width (#446, D-4292).
 			$view['step'] = $step;
-			return AloneAsking::onto( $view, $product );
+			return AloneAsking::onto( $view, $all->names[ $product ] ?? '' );
 		}
 		$view['step'] = $step;
 		return $view;
 	}
 
 	/**
+	 * The deck step's shelf of every width, with each product's name.
+	 *
+	 * @param State     $state The build's state.
+	 * @param StepShelf $shelf The step's shelf.
+	 */
+	private static function all( State $state, StepShelf $shelf ): ?ShelfView {
+		return $shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( AllWidths::VALUE, shown: Shelf::MOST ) );
+	}
+
+	/**
 	 * The product's decks the deck step offers, of any width: its look on the shelf of every width.
 	 *
-	 * @param State     $state   The build's state.
-	 * @param int       $product The product.
-	 * @param StepShelf $shelf   The step's shelf.
+	 * @param ShelfView|null $view    The deck step's shelf of every width.
+	 * @param int            $product The product.
 	 * @return list<Part>
 	 */
-	private static function parts( State $state, int $product, StepShelf $shelf ): array {
-		$view = $shelf->of( $state->at( SlotKey::DECK ), new ShelfQuery( AllWidths::VALUE, shown: Shelf::MOST ) );
+	private static function parts( ?ShelfView $view, int $product ): array {
 		foreach ( NamedParts::looks( $view ) as $card ) {
 			if ( $product === $card->look->product ) {
 				return $card->look->parts();

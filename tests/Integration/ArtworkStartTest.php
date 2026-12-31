@@ -290,8 +290,10 @@ final class ArtworkStartTest extends IntegrationTestCase {
 		self::assertFalse( $asked['guide']['shown'], 'no guided start' );
 		self::assertFalse( $asked['presets']['shown'], 'no ready builds' );
 
-		// The page as the server draws it: none of a complete's ways in.
-		$html = $this->service( \CreativeBranding\SkateboardBuilder\Front\BuilderPage::class )->render( $this->kit, $this->link( $this->own ), (string) get_permalink( $this->kit ) );
+		// The page as the server draws it: none of a complete's ways in. A page of its own: the container's draws one
+		// builder a request, which another test's render would then find drawn.
+		$page = new \CreativeBranding\SkateboardBuilder\Front\BuilderPage( $this->service( Builder::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\Kits::class ), $this->service( \CreativeBranding\SkateboardBuilder\Port\Logger::class ) );
+		$html = $page->render( $this->kit, $this->link( $this->own ), (string) get_permalink( $this->kit ) );
 		self::assertStringNotContainsString( 'Find a build for you', $html );
 		self::assertStringNotContainsString( 'Start from a ready build', $html );
 		self::assertStringNotContainsString( 'Step 1 of', $html );
