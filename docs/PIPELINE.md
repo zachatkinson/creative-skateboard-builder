@@ -108,6 +108,7 @@ There are more than fifty grep gates and about a dozen tools. The header of `too
 - **Decisions**: every decision is a file under `docs/decisions/`, and gate 44 holds the files and both indexes in step. Add one with `php tools/gate-decisions.php --fix docs/decisions`.
 - **Hooks and the API snapshot** (`composer api:check`): every public hook, filter and function is in `docs/HOOKS.md` with `@since`, in `tests/Fixtures/api-surface.json`, and in the changelog of its version.
 - **i18n**: every string through the text domain, translator comments on placeholders, and the generated POT, `.mo` and JSON only in their own `i18n:` commit (`bash tools/land-i18n.sh`). CI holds the committed files current on main and its pull requests, and makes them itself on a lane's branch (D-3865).
+- **Deprecations** (gate 57, `tools/gate-deprecated.php`, D-4280): an item the changelog's Deprecated section names carries `@deprecated <version>` where it is declared, with its home; a member `docs/HOOKS.md` makes public also calls `_deprecated_function()`.
 - **Living documents**: gate 31 fails a doc that names a path or plugin member that isn't there, and gate 36 an em dash or exclamation mark in Markdown.
 
 ## A first change, end to end

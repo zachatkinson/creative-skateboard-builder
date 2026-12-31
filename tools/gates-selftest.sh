@@ -137,7 +137,7 @@ count=$((count + 1))
 printf '#!/usr/bin/env bash\nexit 255\n' > "$gh_stub/bin/php"
 mkdir -p "$root/src/Domain" "$root/tests"
 printf '# Security\n' > "$root/docs/SECURITY.md"
-for scanner in 11 13 27 31 32; do
+for scanner in 11 13 27 31 32 57; do
 	code=0
 	out="$(PATH="$gh_stub/bin:$PATH" CBUILD_GATES_ROOT="$root" CBUILD_GATES_ONLY="$scanner 44" bash "$tools/gates.sh" 2>&1)" || code=$?
 	if [ "$code" -eq 0 ] || ! grep -q "^Gate ${scanner}: could not be checked: php gate-[a-z-]*\.php exited 255\.$" <<<"$out" || ! grep -q '^Gate 44: ' <<<"$out"; then
@@ -513,6 +513,38 @@ if ! grep -q '^Gates: clean.$' <<<"$out"; then
 fi
 count=$((count + 4))
 rm -rf "$strings_root"
+
+# Gate 57 (#447, D-4280): an item a Deprecated section names, still declared with no @deprecated, is refused, named; a
+# name after "home" is where it went and an item gone from src/ is history; tagged, it passes; and a member
+# docs/HOOKS.md makes public is refused until it calls _deprecated_function().
+deprecated_root="$(mktemp -d)"
+mkdir -p "$deprecated_root/src/Front" "$deprecated_root/changelog.d" "$deprecated_root/docs"
+printf '<?php\ndeclare( strict_types=1 );\nfinal class Probe {\n\t/**\n\t * Old.\n\t */\n\tpublic function gone(): void {}\n}\n' > "$deprecated_root/src/Front/Probe.php"
+printf '### Deprecated\n\n- `Front\\Probe::gone()` waits, and `Front\\Gone` went; its home is `Front\\Home`.\n' > "$deprecated_root/changelog.d/probe.md"
+out="$(CBUILD_GATES_ROOT="$deprecated_root" CBUILD_GATES_ONLY=57 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gate 57: ' <<<"$out" || ! grep -qF "Front\\Probe::gone(), named in changelog.d/probe.md's Deprecated, has no @deprecated" <<<"$out"; then
+	echo "Gates self-test: gate 57 did not refuse a deprecated item with no tag:"; echo "$out"; status=1
+fi
+if grep -qF 'Front\Home' <<<"$out"; then
+	echo "Gates self-test: gate 57 held an item's home as deprecated:"; echo "$out"; status=1
+fi
+perl -pi -e 's/^\t \* Old\.$/\t * Old.\n\t *\n\t * \@deprecated 1.16.0 Use `Front\\Home`./' "$deprecated_root/src/Front/Probe.php"
+out="$(CBUILD_GATES_ROOT="$deprecated_root" CBUILD_GATES_ONLY=57 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 57 refused a deprecated item with its tag:"; echo "$out"; status=1
+fi
+printf '| `Probe::gone()` | 1.0.0 | A public method. |\n' > "$deprecated_root/docs/HOOKS.md"
+out="$(CBUILD_GATES_ROOT="$deprecated_root" CBUILD_GATES_ONLY=57 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -qF 'Front\Probe::gone() is public (docs/HOOKS.md) and does not call _deprecated_function()' <<<"$out"; then
+	echo "Gates self-test: gate 57 did not refuse a public deprecated method with no notice:"; echo "$out"; status=1
+fi
+perl -pi -e 's/public function gone\(\): void \{\}/public function gone(): void {\n\t\t_deprecated_function( __METHOD__, "1.16.0" );\n\t}/' "$deprecated_root/src/Front/Probe.php"
+out="$(CBUILD_GATES_ROOT="$deprecated_root" CBUILD_GATES_ONLY=57 bash "$tools/gates.sh" 2>&1 || true)"
+if ! grep -q '^Gates: clean.$' <<<"$out"; then
+	echo "Gates self-test: gate 57 refused a public deprecated method that says so:"; echo "$out"; status=1
+fi
+count=$((count + 4))
+rm -rf "$deprecated_root"
 
 if [ "$status" -eq 0 ]; then echo "Gates self-test: ${count} snippets, each rejected by its gate (and the clean one passed)."; fi
 exit "$status"

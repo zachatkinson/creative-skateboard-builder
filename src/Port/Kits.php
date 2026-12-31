@@ -66,6 +66,8 @@ interface Kits extends KitOffers {
 	 *      request that began on 1.15.0 may still run it on this release's adapter (D-208, D-1610). It goes in 1.17.0
 	 *      if 1.16.0's list no longer names it (D-2015, D-3686).
 	 *
+	 * @deprecated 1.7.0 Use `Port\KitCache::forget()`.
+	 *
 	 * @param int ...$ids Products' and variations' IDs.
 	 */
 	public function forget( int ...$ids ): void;
@@ -80,6 +82,8 @@ interface Kits extends KitOffers {
 	 * @api 1.15.0's container lists it on `Adapter\WooKits` (`tests/Fixtures/previous-release/services.json`), and a
 	 *      request that began on 1.15.0 may still run it on this release's adapter (D-208, D-1610). It goes in 1.17.0
 	 *      if 1.16.0's list no longer names it (D-2015, D-3686).
+	 *
+	 * @deprecated 1.7.0 Use `Port\KitCache::warm()`.
 	 *
 	 * @param int ...$ids Products' and variations' IDs.
 	 */

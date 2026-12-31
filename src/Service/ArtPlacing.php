@@ -212,6 +212,8 @@ final class ArtPlacing {
 	 *      so a request that began on 1.15.0 may run it (D-208). It goes in 1.17.0 if 1.16.0's list no longer names it
 	 *      (D-3686).
 	 *
+	 * @deprecated 1.10.0 Use `GraphicCheckout::placed()`.
+	 *
 	 * @param int          $kit   The kit product's ID.
 	 * @param array<mixed> $picks The build's picks: slot key to part ID.
 	 */

@@ -1109,5 +1109,15 @@ if gate 56 && [ -d tests ]; then
 	fi
 fi
 
+# 57. What the changelog says is deprecated carries @deprecated where it is declared (#447, D-4280): 1.15.0's items held
+# for 1.16.0 were noted in prose alone, so no IDE, deprecation rule or WP_DEBUG notice pointed a caller at them.
+# tools/gate-deprecated.php reads the Deprecated sections of changelog.d's fragments and of CHANGELOG.md's [Unreleased]
+# entry and the plugin's own version's, and a member docs/HOOKS.md makes public must also call _deprecated_function().
+if gate 57 && [ -d src ]; then
+	if scanned 57 php "$tools/gate-deprecated.php" "$PWD" && [ -n "$hits" ]; then
+		echo "Gate 57: a deprecated item without its @deprecated tag, or a public one without its notice:"; echo "$hits"; status=1
+	fi
+fi
+
 if [ "$status" -eq 0 ]; then echo "Gates: clean."; fi
 exit "$status"

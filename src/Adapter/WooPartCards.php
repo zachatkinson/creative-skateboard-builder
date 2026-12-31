@@ -275,6 +275,7 @@ final class WooPartCards implements PartCards {
 	 *      D-2979). 1.15.0's container still lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest),
 	 *      and a request that began on 1.15.0 may still run it (D-208). It goes in 1.17.0 if 1.16.0's list no longer
 	 *      names it (D-2584, D-3686).
+	 * @deprecated 1.10.0 Use `WooPriceContext::byAddress()`.
 	 */
 	public static function byAddress(): bool {
 		return ( new WooPriceContext() )->byAddress();

@@ -2605,6 +2605,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4064 · Dependabot's domutils alerts are met by an override, as D-3174 met css-what's · 2026-12-22](decisions/D-4064.md)
 - [D-4193 · The real trigger for Mismatch's item and OrderedPick's slot and item: 2.0.0 · 2026-12-28](decisions/D-4193.md)
 - [D-4199 · GuidedBuilds' kits go in 2.0.0, as Mismatch's item and OrderedPick's slot and item do · 2026-12-29](decisions/D-4199.md)
+- [D-4280 · What waits for removal carries @deprecated, and gate 57 holds the changelog's Deprecated list to it · 2026-12-31](decisions/D-4280.md)
 
 ## Numbers not given
 
@@ -2819,3 +2820,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4245
 - D-4248
 - D-4261 to D-4262
+- D-4270 to D-4279

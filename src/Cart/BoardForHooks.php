@@ -53,6 +53,8 @@ final class BoardForHooks implements Hookable {
 	 *
 	 * @since 1.13.0
 	 *
+	 * @deprecated 1.14.0 Nothing replaces it: no add sends who the board is for (#420, D-4124).
+	 *
 	 * @param mixed $data    What the route will add.
 	 * @param mixed $request The request. Read by nothing.
 	 */

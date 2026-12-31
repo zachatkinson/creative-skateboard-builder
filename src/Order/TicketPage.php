@@ -123,6 +123,8 @@ final class TicketPage {
 	 *      1.15.0's container lists it as a method of its `TicketPage` service (`services.json`, D-208). It goes in
 	 *      1.17.0 if 1.16.0's list no longer names it (D-3686).
 	 *
+	 * @deprecated 1.10.0 Use `TicketPages::of()`.
+	 *
 	 * @param list<View> $orders The orders, as the workshop reads them.
 	 * @return list<array{id: string, order: View, build: Shown, which: string, problems: list<string>}>
 	 */

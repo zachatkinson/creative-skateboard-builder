@@ -159,6 +159,7 @@ final readonly class BuildLink {
 	 * @api Nothing of this release calls it, but 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`),
 	 *      as 1.9.0's did, and a request that began on 1.15.0 still runs its classes (D-208, D-1445). It goes in 1.17.0 if
 	 *      1.16.0's list no longer names it (C-85, D-2110, D-3686).
+	 * @deprecated 1.16.0 Nothing replaces it: nothing of the plugin asks whether a link is empty.
 	 */
 	public function isClean(): bool {
 		return array() === $this->picks && null === $this->was && null === $this->step && null === $this->assembly && null === $this->preset

@@ -162,6 +162,8 @@ final class Health {
 	 *      object (`tools/upgrade/calls.php`, D-1271), and `PreviousContainerTest` holds that list (D-208). It goes in
 	 *      1.17.0 if 1.16.0's list no longer names it (W2-14, D-3929).
 	 *
+	 * @deprecated 1.7.0 Use `FailedWork::since()`.
+	 *
 	 * @param ReindexState|null $reindex The reindex's state.
 	 * @return int A UTC timestamp, 0 for the beginning.
 	 */

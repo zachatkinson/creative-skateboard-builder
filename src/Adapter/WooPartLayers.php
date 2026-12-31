@@ -82,6 +82,8 @@ final class WooPartLayers implements PartLayers, NamedLayers {
 	 *      (`tests/Fixtures/previous-release/services.json`), and a request that began on 1.15.0 may run it (D-208). It
 	 *      goes in 1.17.0 if 1.16.0's list no longer names it (D-2584, D-3686).
 	 *
+	 * @deprecated 1.10.0 Use `WooNamedLayers::allNamed()`.
+	 *
 	 * @param string ...$files Files' names.
 	 * @return array<string, list<int>>
 	 */

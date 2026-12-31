@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
+use CreativeBranding\SkateboardBuilder\Port\KitCache;
 use CreativeBranding\SkateboardBuilder\Port\PartRows;
 use CreativeBranding\SkateboardBuilder\Port\PartsUpkeep;
 use CreativeBranding\SkateboardBuilder\Port\PriceContext;
@@ -46,13 +46,13 @@ final class PartsUpkeepJobs {
 	 *
 	 * @since 1.7.0
 	 *
-	 * @param Kits         $kits   Reads parts from the shop and keeps their rows.
+	 * @param KitCache     $kits   Reads parts from the shop and keeps their rows.
 	 * @param PartRows     $rows   The parts table's rows, by their read time.
 	 * @param PriceContext $prices The price context the job runs in.
 	 * @param Queue        $queue  The queue, for the next batch.
 	 * @param Clock        $clock  Now.
 	 */
-	public function __construct( private Kits $kits, private PartRows $rows, private PriceContext $prices, private Queue $queue, private Clock $clock ) {}
+	public function __construct( private KitCache $kits, private PartRows $rows, private PriceContext $prices, private Queue $queue, private Clock $clock ) {}
 
 	/**
 	 * Read again the next batch of aged rows after a part, and queue the batch after it while one is full.

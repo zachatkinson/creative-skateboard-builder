@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Service;
 
 use CreativeBranding\SkateboardBuilder\Port\Clock;
 use CreativeBranding\SkateboardBuilder\Port\KitCache;
-use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
 use CreativeBranding\SkateboardBuilder\Port\Queue;
@@ -83,7 +82,7 @@ final class IndexJobs implements Reindex {
 	 * @param ShopSettings  $settings  The mapping.
 	 * @param Clock         $clock     The time.
 	 * @param Logger        $logger    Where failures go.
-	 * @param Kits          $kits      Told of the parts a batch indexed, in a copy 1.6.0's container built (D-1823).
+	 * @param KitCache      $kits      Told of the parts a batch indexed, in a copy 1.6.0's container built (D-1823).
 	 * @param SavedSources  $saved     What each save changed.
 	 */
 	public function __construct(
@@ -95,7 +94,7 @@ final class IndexJobs implements Reindex {
 		ShopSettings $settings,
 		private Clock $clock,
 		private Logger $logger,
-		private Kits $kits,
+		private KitCache $kits,
 		SavedSources $saved
 	) {
 		$this->triggers = new IndexTriggers( $catalogue, $queue, $store, $settings, $clock, $saved );
@@ -166,7 +165,7 @@ final class IndexJobs implements Reindex {
 
 	/**
 	 * The same jobs, telling what is kept of the kits' parts through its own port (S2-19, D-1823). Only this release's
-	 * container calls it (D-208); a copy 1.6.0's built tells `Kits`, which answers the same.
+	 * container calls it (D-208); a copy 1.6.0's built tells the cache its constructor was given.
 	 *
 	 * @since 1.7.0
 	 *

@@ -373,6 +373,7 @@ final class BuilderPage {
 	 * @since 0.6.0
 	 * @api 1.6.0's hooks called it, and 1.15.0's container still lists the class (PreviousContainerTest), so a request
 	 *      that began on 1.15.0 may run it while an update runs (D-208).
+	 * @deprecated 1.7.0 Use `RequestedBuild::sent()`.
 	 */
 	public static function sent(): mixed {
 		return RequestedBuild::sent();

@@ -313,6 +313,8 @@ final class WooPartLooks implements PartLooks {
 	 *      began on 1.15.0 may still run that code (D-208). It goes in 1.17.0 if 1.16.0's list no longer names it (D-3686;
 	 *      the 1.10.0 audit's ALL-E12, D-2979).
 	 *
+	 * @deprecated 1.10.0 Use `KeptByStamp::key()`.
+	 *
 	 * @param int $id The part's ID.
 	 */
 	public static function key( int $id ): string {

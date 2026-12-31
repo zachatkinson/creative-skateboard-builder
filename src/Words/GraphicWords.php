@@ -136,6 +136,7 @@ final class GraphicWords {
 	 * @api Nothing of this release calls it: A3 lifts the cart hold and the line goes with it (D-2505). 1.9.0's
 	 *      `Front\BuilderView\GraphicView` and its editor's template do, and a request that began on 1.9.0 still runs
 	 *      them (D-208). It goes in 1.17.0 if 1.16.0's list no longer names it (D-3686).
+	 * @deprecated 1.10.0 Nothing replaces it: A3 lifts the cart hold (D-2505).
 	 */
 	public static function held(): string {
 		return __( 'This shop can\'t take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.', 'creative-skateboard-builder' );
