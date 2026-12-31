@@ -2198,6 +2198,7 @@ Since 1.9.0: `cbuild_no_graphic` (named in the text below).
 - Answers 404 `cbuild_no_graphic` for a graphic not the asker's, a deck that is not the kit's deck step's or takes none, and a kit whose switch is off; 403 `cbuild_graphic_nonce`.
 - Not counted against the builder's rate limit (D-2151), which a drag would spend in seconds, but against its own: five times it a minute from one address, never fewer than 600 (`Service\PlacementRate`), past which it answers 429 `cbuild_rate_limited` with `Retry-After` (D-2235).
 - From 1.15.0 a `frame` sent with an `at` frames from that `at`, where the editor shows the graphic, in place of the placement kept; and `fill` keeps the graphic's middle where it was along each of its own sides while it still covers the bleed, brought back only as far as it must be, where until then it centred it (#423, D-4229).
+- From 1.16.0 `fill` leaves a placement that covers the bleed as it is, and grows one that doesn't about its own middle only as far as covering needs, moving it only at the widest; until then it set the narrowest width that covers (#443, D-4290).
 - **@since 1.10.0** a graphic placed on a deck where the session kept another lets go of that one as Remove graphic does: it is deleted where no build the shopper saved, line of their cart or order holds it (the release audit's SEC-7, D-2833).
 
 #### Detail of cbuild/v1/graphics/placement (DELETE)

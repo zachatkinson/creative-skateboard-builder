@@ -57,7 +57,7 @@ final class PlacementKeepingTest extends CartTestCase {
 
 	// #423 (D-4229): Fill to edges starts from where the editor shows the graphic, sent with the framing, not from the
 	// placement kept before it, so a move or a turn still waiting for the shopper's pause is filled from. Turned a
-	// quarter, the graphic fills by the deck's length and keeps its place across.
+	// quarter, the graphic grows by the deck's length where it was sent, 2 × (409,575 + 2,000) wide (#443, D-4290).
 	public function test_fill_to_edges_starts_from_the_placement_the_editor_sends_with_it(): void {
 		$this->placed( array( 'at' => '0,0,50800,0' ) );
 		$this->placed(
@@ -66,7 +66,7 @@ final class PlacementKeepingTest extends CartTestCase {
 				'at'    => '100000,2000,50800,90',
 			)
 		);
-		self::assertSame( '100000,0,819150,90', WC()->session->get( GraphicKeys::PLACED )[ $this->kit ]['at'] );
+		self::assertSame( '100000,2000,823150,90', WC()->session->get( GraphicKeys::PLACED )[ $this->kit ]['at'] );
 	}
 
 	// #300 (D-2737): Remove graphic keeps an upload a saved build of the shopper's, a line of the cart or an order

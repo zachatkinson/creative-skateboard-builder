@@ -2,6 +2,10 @@
 
 Each decision under the release it first shipped in, newest first, and in number order within it. `php tools/gate-decisions.php --fix docs/decisions` writes this page from each decision's `release`, and gate 44 holds it to them; [DECISIONS.md](../DECISIONS.md) is the index by area, and says how to add a decision.
 
+## 1.16.0
+
+- [D-4290 · Fill to edges leaves a covering graphic as it is and grows another about its own middle · 2026-12-31](D-4290.md)
+
 ## 1.15.0
 
 - [D-4229 · Fill to edges keeps the graphic's place where it still covers, framed from where the editor shows it · 2026-12-29](D-4229.md)

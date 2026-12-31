@@ -669,6 +669,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
 - [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
+- [D-4290 · Fill to edges leaves a covering graphic as it is and grows another about its own middle · 2026-12-31](decisions/D-4290.md)
 
 ### Accessibility
 
@@ -2819,3 +2820,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4245
 - D-4248
 - D-4261 to D-4262
+- D-4270 to D-4289
