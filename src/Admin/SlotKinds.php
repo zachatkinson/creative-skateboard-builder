@@ -9,7 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
-use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Words\SlotKindWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,22 +25,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SlotKinds {
 
 	/**
-	 * Each kind's label, by slot key.
+	 * Each kind's label, by slot key, as `Words\SlotKindWords` names it for the admin and the shopper alike (#448,
+	 * D-4293).
 	 *
 	 * @since 1.13.0
+	 * @since 1.16.0 Asks `Words\SlotKindWords`, each name translated in its context.
 	 *
 	 * @return array<string, string>
 	 */
 	public static function labels(): array {
-		return array(
-			SlotKey::DECK     => __( 'Deck', 'creative-skateboard-builder' ),
-			SlotKey::TRUCKS   => __( 'Trucks', 'creative-skateboard-builder' ),
-			SlotKey::WHEELS   => __( 'Wheels', 'creative-skateboard-builder' ),
-			SlotKey::RISERS   => __( 'Risers', 'creative-skateboard-builder' ),
-			SlotKey::BEARINGS => __( 'Bearings', 'creative-skateboard-builder' ),
-			SlotKey::HARDWARE => __( 'Hardware', 'creative-skateboard-builder' ),
-			SlotKey::GRIP     => __( 'Grip tape', 'creative-skateboard-builder' ),
-			SlotKey::SPACERS  => __( 'Spacers', 'creative-skateboard-builder' ),
-		);
+		return SlotKindWords::names();
 	}
 }

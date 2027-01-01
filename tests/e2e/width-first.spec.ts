@@ -337,21 +337,26 @@ test.describe( 'The deck step starts on the width (#420)', () => {
 } );
 
 /**
- * #429 (D-4242): on a phone the deck step's first screen shows its question. Until a part is picked the stage is a
- * short strip, its heading and "Pick a deck to start" with no outline of a board, and the guided start follows the
- * question (#428). The builder is placed where the demo's theme puts it, under a 126 px header, as Cowork measured.
+ * #429 (D-4242): on a phone the deck step's first screen shows its question. The builder is placed where the demo's
+ * theme puts it, under a 126 px header, as Cowork measured. From 1.16.0 down to an iPhone SE's 375 by 548 in Safari
+ * too, the question and its first row of widths, in English, the plugin's French and right to left (#444, D-4291):
+ * until a part is picked the stage takes no room, and the step's lead is under the widths.
  */
 test.describe( 'A phone’s first screen holds the deck step’s question (#429)', () => {
 	const screens = [
-		{
-			width: 390,
-			height: 664,
-			reads: '.cbuild-width > .cbuild-width__legend',
-		},
-		{ width: 375, height: 548, reads: '#cbuild-heading' },
+		{ width: 390, height: 664 },
+		{ width: 375, height: 548 },
 	];
-	for ( const language of [ 'English', 'French' ] as const ) {
-		for ( const { width, height, reads } of screens ) {
+	const reads = [
+		'.cbuild-width > .cbuild-width__legend',
+		'.cbuild-width__option >> nth=0',
+	];
+	for ( const language of [
+		'English',
+		'French',
+		'right to left',
+	] as const ) {
+		for ( const { width, height } of screens ) {
 			test( `at ${ width } by ${ height }, in ${ language }`, async ( {
 				page,
 			} ) => {
@@ -360,6 +365,11 @@ test.describe( 'A phone’s first screen holds the deck step’s question (#429)
 					await page.setExtraHTTPHeaders( {
 						'x-cbuild-e2e-locale': 'fr_CA',
 						'x-cbuild-e2e-translated': '1',
+					} );
+				}
+				if ( 'right to left' === language ) {
+					await page.setExtraHTTPHeaders( {
+						'x-cbuild-e2e-locale': 'he_IL',
 					} );
 				}
 				await page.setViewportSize( { width, height } );
@@ -371,42 +381,39 @@ test.describe( 'A phone’s first screen holds the deck step’s question (#429)
 						( builder?.getBoundingClientRect().top ?? 0 ) - 126
 					);
 				} );
-				const stage = page.locator( '.cbuild__stage' );
-				await expect(
-					stage.locator( '.cbuild-picture__empty' )
-				).toBeVisible();
 				const box = async ( selector: string ) => {
 					const found = await page.locator( selector ).boundingBox();
 					expect( found, selector ).not.toBeNull();
 					return found ?? { y: 0, height: 0 };
 				};
-				const strip = await box( '.cbuild__stage' );
-				const heading = await box( '.cbuild-picture__heading' );
-				const empty = await box( '.cbuild-picture__empty' );
-				// "Pick a deck to start" is one line where the row has room for it.
-				const line = await page
-					.locator( '.cbuild-picture__empty' )
-					.evaluate( ( el ) =>
-						parseFloat( getComputedStyle( el ).lineHeight )
-					);
-				expect(
-					empty.height,
-					'the empty line on one line'
-				).toBeLessThan( line * 1.5 );
-				// The strip holds its two lines and its padding, no more.
-				expect( strip.height ).toBeLessThan(
-					heading.height + empty.height + 40
-				);
 				const bar = await box( '.cbuild-bar' );
-				const read = await box( reads );
-				expect(
-					read.y + read.height,
-					`${ reads } above the bar`
-				).toBeLessThanOrEqual( Math.min( bar.y, height ) );
-				// No side to see on a board that is not there yet.
+				for ( const question of reads ) {
+					const read = await box( question );
+					expect(
+						read.y + read.height,
+						`${ question } above the bar`
+					).toBeLessThanOrEqual( Math.min( bar.y, height ) );
+				}
+				// No stage, and no side to see, on a board that is not there yet.
+				const stage = page.locator( '.cbuild__stage' );
+				await expect(
+					stage.locator( '.cbuild-picture__empty' )
+				).toBeHidden();
 				await expect(
 					stage.locator( '.cbuild-picture__side' )
 				).toBeHidden();
+				expect(
+					await stage.evaluate(
+						( shown ) => shown.getBoundingClientRect().height
+					),
+					'the stage takes no room'
+				).toBe( 0 );
+				// The lead under the widths.
+				expect(
+					( await box( '.cbuild-step__lead' ) ).y
+				).toBeGreaterThan(
+					( await box( '.cbuild-width__option >> nth=0' ) ).y
+				);
 			} );
 		}
 	}

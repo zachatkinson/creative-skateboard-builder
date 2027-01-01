@@ -1,5 +1,5 @@
-import { atWheels } from './support/builds';
-import { builderFixture } from './support/fixture';
+import { atWheels, STREET } from './support/builds';
+import { builderFixture, partId } from './support/fixture';
 import { clockTaken, holdState, pastLimit } from './support/state';
 import { withLook } from './support/look';
 import path from 'node:path';
@@ -147,8 +147,9 @@ test.describe( 'The builder in French', () => {
 		await page.goto( url.toString() );
 		await page.locator( '#cbuild-swap-board' ).click();
 		const said = page.locator( '.cbuild-swapped__text' );
+		// The parts' kinds in French too, where the kit keeps the plugin's own labels (#448, D-4293).
 		await expect( said ).toHaveText(
-			'Remplacement\u00A0: wheels et hardware.'
+			'Remplacement\u00A0: roues et quincaillerie.'
 		);
 		await expect( said ).not.toContainText( ' et .' );
 	} );
@@ -255,6 +256,45 @@ test.describe( 'The builder in French', () => {
 			'lang',
 			'fr-CA'
 		);
+	} );
+
+	test( "names each step in the shop's French: the page's title, the step pills and Next (#448)", async ( {
+		page,
+	} ) => {
+		// The kit's labels are the plugin's English defaults, as a kit made in English keeps them: the shopper reads the
+		// names the admin's kinds give in French (D-4293).
+		const url = new URL( fixture().page );
+		url.searchParams.set( 'cbuild[deck]', String( partId( STREET.deck ) ) );
+		url.searchParams.set(
+			'cbuild[trucks]',
+			String( partId( STREET.trucks ) )
+		);
+		url.searchParams.set( 'cbuild[step]', 'deck' );
+		await page.goto( url.toString() );
+		await expect( page ).toHaveTitle( /^Étape 1 sur 7\s:\sPlanche\b/ );
+		const pills = page.locator( '.cbuild-progress__step' );
+		await expect( pills.first() ).toHaveAttribute( 'title', 'Planche' );
+		expect(
+			await pills.evaluateAll( ( steps ) =>
+				steps.map( ( step ) => step.getAttribute( 'title' ) )
+			)
+		).toEqual( [
+			'Planche',
+			'Trucks',
+			'Roues',
+			'Roulements',
+			'Quincaillerie',
+			'Grip',
+			'Récapitulatif',
+		] );
+		url.searchParams.set( 'cbuild[step]', 'trucks' );
+		await page.goto( url.toString() );
+		await expect( page ).toHaveTitle( /^Étape 2 sur 7\s:\sTrucks\b/ );
+		await expect(
+			page
+				.locator( '.cbuild-bar' )
+				.getByRole( 'button', { name: /^Suivant\s:\sRoues$/ } )
+		).toBeVisible();
 	} );
 
 	// Milestone 14: the 3D view's words in French, and its message where the browser has no WebGL.

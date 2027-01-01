@@ -473,12 +473,15 @@ test.describe( 'Compare saved builds (#136)', () => {
 			] );
 			const differs = say( 'Differs', 'Diffère' );
 			await expect(
-				table.getByRole( 'rowheader', { name: `Wheels ${ differs }` } ),
+				// The kinds in French too, where the kit keeps the plugin's own labels (#448, D-4293).
+				table.getByRole( 'rowheader', {
+					name: `${ say( 'Wheels', 'Roues' ) } ${ differs }`,
+				} ),
 				'a row that differs says so in words'
 			).toBeVisible();
 			await expect(
 				table.getByRole( 'rowheader', {
-					name: 'Bearings',
+					name: say( 'Bearings', 'Roulements' ),
 					exact: true,
 				} ),
 				'a row the same in each is not marked'

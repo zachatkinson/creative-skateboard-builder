@@ -24,9 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class OwnerWords {
 	/**
 	 * A slot's label, as another plugin would have it said (spec: French and other languages). An answer that is no
-	 * text leaves the owner's words as they are, here and in the two methods below.
+	 * text leaves the owner's words as they are, here and in the two methods below. A label left as the plugin's own
+	 * name for its kind is said as the kind, in the shopper's language (#448, D-4293).
 	 *
 	 * @since 0.5.0 Public, for the cart's sentences.
+	 * @since 1.16.0 A label left as the plugin's own name for its kind is said through `SlotKindWords`.
 	 *
 	 * @param string $label The owner's label.
 	 * @param string $slot  The slot's key.
@@ -38,13 +40,16 @@ final class OwnerWords {
 		 * holds it: a translation plugin answers here.
 		 *
 		 * @since 0.4.0
+		 * @since 1.16.0 A label left as the plugin's own English name for its kind, such as Deck, comes translated.
 		 *
-		 * @param string $label The label the owner typed.
+		 * @param string $label The label the owner typed, or its kind's name in the shopper's language where the owner
+		 *                      kept the plugin's own.
 		 * @param string $slot  The slot's key, such as trucks.
 		 * @param int    $kit   The kit product's ID.
 		 */
-		$said = apply_filters( 'cbuild_slot_label', $label, $slot, $kit );
-		return is_string( $said ) ? $said : $label;
+		$named = SlotKindWords::said( $label, $slot );
+		$said  = apply_filters( 'cbuild_slot_label', $named, $slot, $kit );
+		return is_string( $said ) ? $said : $named;
 	}
 
 	/**

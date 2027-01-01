@@ -1002,9 +1002,13 @@ Each is applied wherever the builder reads the thing it names, so the state rout
 | `cbuild_part_available` | 0.4.0 | `bool $available` (true; from 1.2.0 false where the shop keeps the part out), `int $id`, `WC_Product $part` | Whether a product or a variation may be a part of a build. [Detail](#detail-of-cbuild_part_available) |
 | `cbuild_part_rank` | 1.3.0 | `int\|null $rank` (the part's `_cbuild_rank`, a variation's product's where it has none, or null), `int $id` | The part's rank in its slot for smart swaps' "better", higher being better (`@since 1.3.0`, #135, D-395). [Detail](#detail-of-cbuild_part_rank) |
 | `cbuild_price_context` | 0.4.0 | `array $context` | What a part's price depends on beside the part: the currency, its decimals, the language, the tax display, whether prices are entered with tax, and the tax rates that apply. [Detail](#detail-of-cbuild_price_context) |
-| `cbuild_slot_label` | 0.4.0 | `string $label`, `string $slot`, `int $kit` | A slot's label as a shopper reads it, in place of the one the owner typed. `$slot` is the slot's key. The label answered is also the one a problem's sentence names the slot by. |
+| `cbuild_slot_label` | 0.4.0 | `string $label`, `string $slot`, `int $kit` | A slot's label as a shopper reads it, in place of the one the owner typed. `$slot` is the slot's key. The label answered is also the one a problem's sentence names the slot by. [Detail](#detail-of-cbuild_slot_label) |
 | `cbuild_preset_label` | 0.4.0 | `string $name`, `int $position`, `int $kit` | A preset's name. `$position` is where the preset stands among the kit's, from 0. |
 | `cbuild_kit_text` | 0.4.0 | `string $text`, `string $field`, `int $kit`, `string $of` | Another of the kit's texts. `$field` is `slot_help` (`$of` is the slot's key), `preset_description` (`$of` is the preset's position), `lead_time` or `returns_notice` (`$of` is empty). [Detail](#detail-of-cbuild_kit_text) |
+
+#### Detail of cbuild_slot_label
+
+- From 1.16.0 (#448, D-4293) a label left as the plugin's own English name for its kind, such as Deck, reaches the filter as the kind's name in the shopper's language (`Words\SlotKindWords`). A label the owner typed reaches it as typed.
 
 #### Detail of cbuild_part_available
 
@@ -2199,6 +2203,7 @@ Since 1.9.0: `cbuild_no_graphic` (named in the text below).
 - Answers 404 `cbuild_no_graphic` for a graphic not the asker's, a deck that is not the kit's deck step's or takes none, and a kit whose switch is off; 403 `cbuild_graphic_nonce`.
 - Not counted against the builder's rate limit (D-2151), which a drag would spend in seconds, but against its own: five times it a minute from one address, never fewer than 600 (`Service\PlacementRate`), past which it answers 429 `cbuild_rate_limited` with `Retry-After` (D-2235).
 - From 1.15.0 a `frame` sent with an `at` frames from that `at`, where the editor shows the graphic, in place of the placement kept; and `fill` keeps the graphic's middle where it was along each of its own sides while it still covers the bleed, brought back only as far as it must be, where until then it centred it (#423, D-4229).
+- From 1.16.0 `fill` leaves a placement that covers the bleed as it is, and grows one that doesn't about its own middle only as far as covering needs, moving it only at the widest; until then it set the narrowest width that covers (#443, D-4290).
 - **@since 1.10.0** a graphic placed on a deck where the session kept another lets go of that one as Remove graphic does: it is deleted where no build the shopper saved, line of their cart or order holds it (the release audit's SEC-7, D-2833).
 
 #### Detail of cbuild/v1/graphics/placement (DELETE)

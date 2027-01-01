@@ -143,8 +143,16 @@ $-panel-min: 23.75rem;
 	outline: none;
 }
 
-/* Its margin at the words' reset's weight, after it (D-419). */
-.cbuild.cbuild :where(.cbuild__heading + .cbuild-step__lead) {
+/* Close under the step's heading, as its words: the lead where it is the form's first, and the width question while
+   the deck step asks it, the lead under its widths. Then too the panel's head is drawn up into the padding over it, so
+   a phone's first screen holds the question and its first widths (#444, D-4291). At the words' reset's weight, after
+   it (D-419). */
+.cbuild.cbuild
+	:where(
+		[hidden] + .cbuild-step__lead,
+		.cbuild-width--asking,
+		:has(.cbuild-width--asking) > .cbuild__head
+	) {
 	margin-block-start: calc(var(--cbuild-gap-small) - var(--cbuild-gap));
 }
 
@@ -158,6 +166,12 @@ $-panel-min: 23.75rem;
 }
 
 @include cbuild-at(wide) {
+	/* The room under the panel's head is a desktop's: stacked, a phone's first screen holds the deck step's question
+	   (#444, D-4291), and a desktop's step keeps where it was. */
+	:where(.cbuild__head) {
+		margin-block-end: var(--cbuild-gap-small);
+	}
+
 	:where(.cbuild__layout) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) max($-panel-min, 40%);

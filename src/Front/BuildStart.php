@@ -25,14 +25,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BuildStart {
 
 	/**
-	 * Whether the builder is at its start.
+	 * Whether the builder is at its start. Deck-alone mode, opened from a deck's page, is no complete's start: its ready
+	 * builds and guided start lead to completes on other decks (#446, D-4292).
 	 *
-	 * @since 1.7.0 From 1.3.0, `BuilderView::atStart()`.
+	 * @since 1.7.0 From 1.3.0, `BuilderView::atStart()`; from 1.16.0, not in deck-alone mode.
 	 *
 	 * @param State     $state The build's state.
 	 * @param BuildLink $link  The address.
 	 */
 	public static function is( State $state, BuildLink $link ): bool {
-		return array() === $link->picks && null === $link->preset && ( $state->kit->slots->keys()[0] ?? '' ) === $state->step;
+		return array() === $link->picks && null === $link->preset && ( $state->kit->slots->keys()[0] ?? '' ) === $state->step && ! LinkAdded::alone( $link );
 	}
 }

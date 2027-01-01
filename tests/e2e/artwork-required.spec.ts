@@ -132,7 +132,7 @@ test.describe( 'Artwork required (#373)', () => {
 	// The M25 walkthrough's W1 (D-4247): on a variable deck's page with no width chosen, the button opened the deck step
 	// with no deck, which was the whole complete builder: its rail of seven, Next: Trucks, every width of the kit and
 	// after one every deck of it. It stays on the deck it came from: its widths, then its deck at the one chosen, with
-	// the editor, in deck-alone mode. With and without the script.
+	// the editor, in deck-alone mode. With and without the script. From 1.16.0 the step names the deck (#446).
 	test( "a variable deck's page with no width chosen opens its own widths, then its deck at the one chosen", async ( {
 		page,
 	}, info ) => {
@@ -154,6 +154,19 @@ test.describe( 'Artwork required (#373)', () => {
 				page.locator( '.cbuild-progress__step' ),
 				'the deck step alone'
 			).toHaveCount( 1 );
+			// #446 (D-4292): the step names the deck and asks its width, with none of a complete's start: no step
+			// count, no lead of later steps, no ready builds and no guided start.
+			await expect( page.locator( '#cbuild-heading' ) ).toHaveText(
+				'Choose a width for Alone board deck'
+			);
+			await expect( page ).toHaveTitle(
+				/^Choose a width for Alone board deck - /
+			);
+			await expect( page.locator( '.cbuild-step__lead' ) ).toBeHidden();
+			await expect(
+				page.locator( '.cbuild-presets, .cbuild-guide' ),
+				'no way in to a complete'
+			).toHaveCount( 0 );
 			const widths = page.locator( '.cbuild-width__option:visible' );
 			await expect( widths ).toHaveCount( 2 );
 			expect(

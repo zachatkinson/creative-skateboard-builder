@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Admin;
 
+use CreativeBranding\SkateboardBuilder\Words\SlotKindWords;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -23,14 +25,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SlotName {
 
 	/**
-	 * The slot's label, or its key where it has none.
+	 * The slot's label, or its key where it has none. A label left as the plugin's own name for its kind is said as
+	 * the kind, as the shopper reads it (#448, D-4293).
 	 *
 	 * @since 1.14.0
+	 * @since 1.16.0 Through `Words\SlotKindWords`.
 	 *
 	 * @param string|null $label The label the kit gives it, or none.
 	 * @param string      $key   The slot's key.
 	 */
 	public static function of( ?string $label, string $key ): string {
-		return null === $label || '' === $label ? $key : $label;
+		return null === $label || '' === $label ? $key : SlotKindWords::said( $label, $key );
 	}
 }

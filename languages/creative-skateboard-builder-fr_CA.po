@@ -9386,3 +9386,49 @@ msgstr "Pâle : la partie de votre image au-delà du fond perdu, que la coupe r
 #: templates/builder/proof.php:28
 msgid "Change artwork"
 msgstr "Changer l’image"
+
+#: src/Words/SlotKindWords.php:60
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Deck"
+msgstr "Planche"
+
+#: src/Words/SlotKindWords.php:61
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Trucks"
+msgstr "Trucks"
+
+#: src/Words/SlotKindWords.php:62
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Wheels"
+msgstr "Roues"
+
+#: src/Words/SlotKindWords.php:63
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Risers"
+msgstr "Risers"
+
+#: src/Words/SlotKindWords.php:64
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Bearings"
+msgstr "Roulements"
+
+#: src/Words/SlotKindWords.php:65
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Hardware"
+msgstr "Quincaillerie"
+
+#: src/Words/SlotKindWords.php:66
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Grip tape"
+msgstr "Grip"
+
+#: src/Words/SlotKindWords.php:67
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Spacers"
+msgstr "Entretoises"
+
+#. translators: %s: a deck's name, such as "Blank deck, your own graphic".
+#: src/Words/AloneWidthWords.php:33
+#, php-format
+msgid "Choose a width for %s"
+msgstr "Choisissez une largeur pour %s"

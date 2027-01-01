@@ -101,6 +101,14 @@ final class AloneBoardTest extends TestCase {
 		self::assertTrue( $view['alone']['on'] );
 		self::assertSame( 'Add artwork to this board', $view['bar']['next']['text'], 'no Next to the trucks' );
 		self::assertStringContainsString( 'cbuild%5B_board%5D=900', $view['url'], 'the link shown keeps it' );
+		// #446 (D-4292): the step names the deck, by the shelf's name for the product, and asks its width alone.
+		self::assertSame( 'Choose a width for Blank', $view['heading'] );
+		self::assertSame( 'Choose a width for Blank', $view['title'] );
+		self::assertSame( '', $view['count'], 'no step count' );
+		self::assertSame( '', $view['step']['lead'], 'no lead of later steps' );
+		self::assertFalse( $view['step']['hasLead'] );
+		self::assertSame( 'Your deck', $view['picture']['heading'] );
+		self::assertSame( 'Blank', $view['picture']['empty'], 'the board\'s place names the deck' );
 	}
 
 	public function test_a_width_chosen_picks_the_products_deck_at_it(): void {

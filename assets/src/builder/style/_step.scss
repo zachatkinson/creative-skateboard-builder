@@ -18,12 +18,14 @@
 	align-content: start;
 }
 
-:where(
-	.cbuild-step__lead,
-	.cbuild-step__help,
-	.cbuild-step__empty,
-	.cbuild-step__count
-) {
+/* The lead, a note, in a note's size: under the deck step's widths, in the body's, it was the largest text of a
+   phone's first screen, and the last painted there (#444, D-4291). */
+:where(.cbuild-step__lead) {
+	color: var(--cbuild-muted);
+	font-size: var(--cbuild-small);
+}
+
+:where(.cbuild-step__help, .cbuild-step__empty, .cbuild-step__count) {
 	color: var(--cbuild-muted);
 }
 

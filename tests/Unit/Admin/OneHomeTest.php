@@ -28,7 +28,9 @@ use PHPUnit\Framework\TestCase;
 final class OneHomeTest extends TestCase {
 
 	public function test_the_slot_kinds_are_named_once(): void {
-		self::assertSame( array( 'Admin/SlotKinds.php' ), SourceCode::holding( "__( 'Grip tape', 'creative-skateboard-builder' )" ), 'ADM-16' );
+		// One home for the admin and the shopper since #448 (D-4293).
+		self::assertSame( array( 'Words/SlotKindWords.php' ), SourceCode::holding( "_x( 'Grip tape', " ), 'ADM-16' );
+		self::assertSame( array(), SourceCode::holding( "__( 'Grip tape', 'creative-skateboard-builder' )" ), 'ADM-16' );
 		self::assertSame( 'Deck', SlotKinds::labels()['deck'] );
 	}
 

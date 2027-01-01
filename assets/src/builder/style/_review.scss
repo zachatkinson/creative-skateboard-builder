@@ -166,33 +166,28 @@
 	font: inherit;
 }
 
-/* A line of the parts list the footer opens: the part and its amount. */
-:where(.cbuild-summary__line) {
+/* A line of the parts list the footer opens, the part and its amount, and the review's assembly with its switch beside
+   it. A line's amount goes under the part where a long name leaves no room, as French's « Quincaillerie » at 320 px
+   with the text at 200 % (#448); one rule, as the two are alike. */
+:where(.cbuild-summary__line, .cbuild-review__assembly) {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 	justify-content: space-between;
 	gap: var(--cbuild-gap-small);
+}
 
-	:where(dd) {
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
+:where(.cbuild-summary__line dd) {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 :where(.cbuild-summary__name, .cbuild-summary__count) {
 	color: var(--cbuild-muted);
 }
 
-/* The review's assembly, with its switch beside it. */
-:where(.cbuild-review__assembly) {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--cbuild-gap-small);
-
-	:where(form) {
-		margin: 0;
-	}
+:where(.cbuild-review__assembly form) {
+	margin: 0;
 }
 
 /* Narrower than 360 px: the price and Change leave the part's side for a row under it, so the part's name keeps the

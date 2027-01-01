@@ -16,6 +16,10 @@ Each decision under the release it first shipped in, newest first, and in number
 - [D-4280 · What waits for removal carries @deprecated, and gate 57 holds the changelog's Deprecated list to it · 2026-12-31](D-4280.md)
 - [D-4281 · The previous release's services list keeps a method on the classes a call's receiver can be, not on every class with the name · 2026-12-31](D-4281.md)
 - [D-4282 · What only 1.15.0's name-matched list kept goes, and the tests' two seams on the container are listed with their reason · 2026-12-31](D-4282.md)
+- [D-4290 · Fill to edges leaves a covering graphic as it is and grows another about its own middle · 2026-12-31](D-4290.md)
+- [D-4291 · A phone's first screen holds the width question and its first widths: no bare stage, the lead under the widths · 2026-12-31](D-4291.md)
+- [D-4292 · Deck-alone mode with no width chosen names the deck and asks its width, with none of a complete's start · 2026-12-31](D-4292.md)
+- [D-4293 · The kinds of part are named once, in the shop's language, for the admin and the shopper · 2026-12-31](D-4293.md)
 
 ## 1.15.0
 

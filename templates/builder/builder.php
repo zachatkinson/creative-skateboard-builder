@@ -59,7 +59,6 @@ defined( 'ABSPATH' ) || exit;
 				<?php // A saved build that opens without the graphic it was saved with says so, once, at the top of the review or the change panel it opens on, with a link to the deck step (D-2150, D-2268): a link into a state, as the rail's, so crawlers are asked not to follow it and the store follows it in place (COH-T-8, D-3103). ?>
 				<p class="cbuild-graphic-gone" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.graphic.gone"><span data-wp-text="state.view.graphic.gone"></span> <a rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.graphic.again.url" data-wp-text="state.view.graphic.again.text"></a></p>
 				<h2 class="cbuild__heading" id="cbuild-heading" tabindex="-1" data-wp-interactive="creative-skateboard-builder"><span class="screen-reader-text" data-wp-text="state.view.count"></span> <span data-wp-text="state.view.heading"></span></h2>
-				<p class="cbuild-step__lead" data-wp-interactive="creative-skateboard-builder" data-wp-bind--hidden="!state.view.step.hasLead" data-wp-text="state.view.step.lead"></p>
 				<?php require __DIR__ . '/swapped.php'; ?>
 				<?php require __DIR__ . '/step.php'; ?>
 				<?php if ( $graphic ?? true ) : ?>
