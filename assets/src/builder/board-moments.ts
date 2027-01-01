@@ -44,7 +44,7 @@ const BY_SLOT: Partial<
 /**
  * Each calm outline shown, by its layer: the timer that fades it.
  */
-const held = new Map< Element, number >();
+const held = new Map< Element, ReturnType< typeof setTimeout > >();
 
 /**
  * The moments a new board shows: each part new to it, from the deck up, and each swapped for another. A part the
@@ -225,11 +225,11 @@ export function outline(
 			);
 			return;
 		}
-		window.clearTimeout( held.get( layer ) );
+		clearTimeout( held.get( layer ) );
 		layer.setAttribute( 'data-outlined', '' );
 		held.set(
 			layer,
-			window.setTimeout( () => {
+			setTimeout( () => {
 				// Stryker disable next-line CallExpression: a spent timer, cleared or not, does nothing, and the layer's next outline sets its own.
 				held.delete( layer );
 				layer.removeAttribute( 'data-outlined' );
@@ -254,7 +254,7 @@ export function outline(
  */
 export function dropOutlines(): void {
 	for ( const [ layer, timer ] of held ) {
-		window.clearTimeout( timer );
+		clearTimeout( timer );
 		layer.removeAttribute( 'data-outlined' );
 	}
 	// Stryker disable next-line CallExpression: a timer cleared stays cleared, and its layer is outlined again only by a new one.

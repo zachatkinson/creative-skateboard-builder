@@ -21,6 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * for a signed-in shopper, whose store asks with a nonce the prefetch lacks.
  *
  * @since 1.15.0
+ * @deprecated 1.16.0 The store asks for the chart ahead itself and keeps the answer (`nav.ts`'s `chartAhead()`, #445,
+ *             D-4278): a host's `Vary: Cookie` kept the browser from reusing the prefetch. 1.15.0's `BuilderPage` calls
+ *             `link()`, so it stays, unchanged, while an update runs (D-208); it goes in 1.17.0 if 1.16.0's code no
+ *             longer reaches it (D-3686).
  */
 final class ChartAhead {
 
@@ -29,6 +33,8 @@ final class ChartAhead {
 	 * with a part picked, or to a signed-in shopper.
 	 *
 	 * @since 1.15.0
+	 * @deprecated 1.16.0 Nothing replaces it: the store asks ahead (#445, D-4278).
+	 * @api 1.15.0's `BuilderPage` calls it, so a request that began on 1.15.0 may run it while an update runs (D-208).
 	 *
 	 * @param array<string, mixed>                               $view  The view the server drew.
 	 * @param array{endpoint: string, page: int, locale: string} $where Where the store asks (`StoreRoute::of()`).

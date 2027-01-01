@@ -13,12 +13,15 @@ use Closure;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\ArtSize;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\FitAdvice;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\OrderRefusal;
+use CreativeBranding\SkateboardBuilder\Domain\Graphic\PlacedArt;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\LinkKeys;
+use CreativeBranding\SkateboardBuilder\Front\SameOrigin;
 use CreativeBranding\SkateboardBuilder\Port\PrintTerms;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
 use CreativeBranding\SkateboardBuilder\Service\State;
+use CreativeBranding\SkateboardBuilder\Support\GraphicConfirmation;
 use CreativeBranding\SkateboardBuilder\Support\GraphicLineKeys;
 use CreativeBranding\SkateboardBuilder\Support\GraphicSoftKey;
 use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
@@ -34,6 +37,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * editor draws them, white printed or showing the wood as the shop's setting says; the days a one-off deck adds; its
  * returns notice; and the two confirmations, fields of the review's own form, which the server checks. From 1.11.0 a
  * third where the graphic is in the soft band, `soft` true, that it may print a little soft (#323, D-3171, D-3182).
+ * From 1.16.0 one box in place of the three, its sentence saying it may print soft in that band (#442, D-4270).
  *
  * @since 1.10.0
  */
@@ -90,7 +94,28 @@ final class ProofView {
 			'lead'       => $lead,
 			'returns'    => ProofWords::returns(),
 			'fields'     => self::fields(),
+			// From 1.16.0 (#442, D-4271): the deck step's address, which the builder fills, and where this request's own
+			// add was refused for the box unticked, the sentence the review's error summary says, else empty.
+			'change'     => '',
+			'asked'      => self::asked( $state->id, $placed->placed ),
 		);
+	}
+
+	/**
+	 * Why the plain form's add in this request was refused for its box, in words, or empty where it was not, or the
+	 * request added nothing: read by the cart's own rule, with a form from another site read unticked, as the cart
+	 * reads it (SEC-9, D-2838).
+	 *
+	 * @param int       $kit    The kit's product ID.
+	 * @param PlacedArt $placed The graphic as placed on the build's deck.
+	 */
+	private static function asked( int $kit, PlacedArt $placed ): string {
+		$posted = GraphicConfirmation::posted( $kit );
+		if ( null === $posted ) {
+			return '';
+		}
+		$said = SameOrigin::is() ? $posted : GraphicConfirmation::read( null );
+		return OrderRefusal::Unconfirmed === OrderRefusal::of( $placed, $said['proof'], $said['rights'], $said['soft'] ) ? ProofWords::refused( OrderRefusal::Unconfirmed ) : '';
 	}
 
 	/**
@@ -113,11 +138,16 @@ final class ProofView {
 			'lead'       => '',
 			'returns'    => '',
 			'fields'     => self::fields(),
+			'change'     => '',
+			'asked'      => '',
 		);
 	}
 
 	/**
 	 * The confirmations' field names, under the build's own `cbuild`: from 1.11.0 the third, for the soft band (#323).
+	 * From 1.16.0 the one box posts `proof`, and `soft` goes with it where its sentence says the graphic may print a
+	 * little soft (#442, D-4270); `rights` is drawn no more, as the box answers for it, and stays named, as the state's
+	 * schema removes nothing within a major version.
 	 *
 	 * @return array{proof: string, rights: string, soft: string}
 	 */

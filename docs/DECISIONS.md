@@ -341,6 +341,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4170 · The Catalogue check's notice and Site Health keep their own words for a run that keeps no part out · 2026-12-28](decisions/D-4170.md)
 - [D-4181 · A refused write to the spec index throws · 2026-12-28](decisions/D-4181.md)
 - [D-4191 · The failed jobs are counted to 100 in all · 2026-12-28](decisions/D-4191.md)
+- [D-4277 · A part's index job reads the part past its request's copies, so it never writes back specs another request has changed · 2026-12-31](decisions/D-4277.md)
 
 ### Kits and their settings
 
@@ -669,6 +670,8 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4263 · An address with a lone % is compared as written · 2026-12-30](decisions/D-4263.md)
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
 - [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
+- [D-4272 · The editor is the proof on the deck-alone screen; the review keeps one proof, with Change artwork · 2026-12-31](decisions/D-4272.md)
+- [D-4278 · The store asks for the sizing chart ahead and keeps the answer, in place of the page's prefetch · 2026-12-31](decisions/D-4278.md)
 
 ### Accessibility
 
@@ -751,6 +754,10 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4214 · The sizing chart has its own status while it is a modal · 2026-12-29](decisions/D-4214.md)
 - [D-4223 · A width chosen from the sizing chart takes focus, and reset() forgets the chart · 2026-12-29](decisions/D-4223.md)
 - [D-4227 · The sizing chart's status says the builder's words only while the chart is a modal · 2026-12-29](decisions/D-4227.md)
+- [D-4271 · An add refused for the one box names it in the review's error summary, linked to it · 2026-12-31](decisions/D-4271.md)
+- [D-4274 · D-4137's touch rule stays for the review's proof, now the only deck beside nothing that moves · 2026-12-31](decisions/D-4274.md)
+- [D-4275 · Focus not obscured by the bar is held builder-wide by the page's scroll padding, now with a phone test by keyboard · 2026-12-31](decisions/D-4275.md)
+- [D-4276 · The error summary's link to the box puts focus on the box, with the script too · 2026-12-31](decisions/D-4276.md)
 
 ### Motion
 
@@ -881,6 +888,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4187 · The pictures folder's count may run one picture low when two drawings land at once · 2026-12-28](decisions/D-4187.md)
 - [D-4222 · The 3D bolt head stays 9 mm across, beside the 2D picture's 3/8 in · 2026-12-29](decisions/D-4222.md)
 - [D-4225 · One maple: the editor and the proofs draw the bare deck in the board's #dcbf8f · 2026-12-29](decisions/D-4225.md)
+- [D-4273 · At the review the graphic is seen once, in the proof: the stage's board opens on its top · 2026-12-31](decisions/D-4273.md)
 
 ### Cart, checkout and orders
 
@@ -974,6 +982,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4188 · A build in the cart is priced again when it is checked again · 2026-12-28](decisions/D-4188.md)
 - [D-4189 · An email another mailer may send carries no picture of the shopper's graphic · 2026-12-28](decisions/D-4189.md)
 - [D-4238 · A takeover by the Store API's add leaves no notice for the next page; the plain form's add still says it · 2026-12-30](decisions/D-4238.md)
+- [D-4270 · One box confirms the shopper's own graphic: it posts `proof`, which answers for the rights, with `soft` beside it in the soft band · 2026-12-31](decisions/D-4270.md)
 
 ### Saved builds and privacy
 
@@ -2822,4 +2831,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4245
 - D-4248
 - D-4261 to D-4262
-- D-4270 to D-4279
+- D-4279

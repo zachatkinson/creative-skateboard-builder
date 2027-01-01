@@ -4,12 +4,14 @@
  * print file (A3); D-2203): the server's drawing of the graphic on the chosen deck, nose up, clipped at the bleed, with
  * the cut line, the bleed, the safe area and the truck holes as the editor draws them. Where white shows the wood, the
  * graphic is drawn over a wood colour, its white letting the wood through. Then how white prints, that print comes out
- * darker than a screen, the days a one-off deck adds and its returns notice. From 1.13.0 deck-alone mode's panel draws
- * it too, its heading under its own ID (#374, D-3813).
+ * darker than a screen, the days a one-off deck adds and its returns notice. From 1.13.0 deck-alone mode's panel drew
+ * it too; from 1.16.0 the editor's deck is the proof there, and the panel draws the notes alone (#442, D-4272). Then a
+ * link back to the editor, Change artwork.
  *
- * @var string|null $cbuild_proof_id    The heading's ID, the review's where unset.
- * @var int|null    $cbuild_proof_level The heading's level: 3 on the review, under the step's h2 (#413), and 4 in deck-alone
- *                                      mode's panel, under its h3.
+ * @var string|null $cbuild_proof_id    The heading's ID, the review's where unset. Only 1.15.0's deck-alone panel set it,
+ *                                      and kept while a request that replaces the files may still run it (D-1762).
+ * @var int|null    $cbuild_proof_level The heading's level: 3 on the review, under the step's h2 (#413), and 4 in 1.15.0's
+ *                                      deck-alone panel, under its h3.
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -30,8 +32,7 @@ $cbuild_proof_tag = 4 === ( $cbuild_proof_level ?? 3 ) ? 'h4' : 'h3';
 	require __DIR__ . '/../graphic/proof-deck.php';
 	?>
 	<p class="cbuild-proof__note cbuild-graphic__resolution" data-wp-bind--data-band="state.view.proof.band" data-wp-text="state.view.proof.resolution"></p>
-	<p class="cbuild-proof__note" data-wp-text="state.view.proof.prints"></p>
-	<p class="cbuild-proof__note"><?php esc_html_e( 'Print comes out a little darker than a screen shows it.', 'creative-skateboard-builder' ); ?></p>
-	<p class="cbuild-proof__note" data-wp-bind--hidden="!state.view.proof.hasLead" data-wp-text="state.view.proof.lead"></p>
-	<p class="cbuild-proof__note cbuild-proof__returns" data-wp-text="state.view.proof.returns"></p>
+	<?php require __DIR__ . '/proof-notes.php'; ?>
+	<?php // From 1.16.0 the way back to the editor, which the review does not show (#442, D-4272). ?>
+	<a class="cbuild-proof__change" rel="nofollow" data-wp-on--click="actions.follow" data-wp-bind--href="state.view.proof.change"><?php esc_html_e( 'Change artwork', 'creative-skateboard-builder' ); ?></a>
 </section>

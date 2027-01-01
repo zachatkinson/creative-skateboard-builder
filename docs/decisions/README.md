@@ -4,6 +4,15 @@ Each decision under the release it first shipped in, newest first, and in number
 
 ## 1.16.0
 
+- [D-4270 · One box confirms the shopper's own graphic: it posts `proof`, which answers for the rights, with `soft` beside it in the soft band · 2026-12-31](D-4270.md)
+- [D-4271 · An add refused for the one box names it in the review's error summary, linked to it · 2026-12-31](D-4271.md)
+- [D-4272 · The editor is the proof on the deck-alone screen; the review keeps one proof, with Change artwork · 2026-12-31](D-4272.md)
+- [D-4273 · At the review the graphic is seen once, in the proof: the stage's board opens on its top · 2026-12-31](D-4273.md)
+- [D-4274 · D-4137's touch rule stays for the review's proof, now the only deck beside nothing that moves · 2026-12-31](D-4274.md)
+- [D-4275 · Focus not obscured by the bar is held builder-wide by the page's scroll padding, now with a phone test by keyboard · 2026-12-31](D-4275.md)
+- [D-4276 · The error summary's link to the box puts focus on the box, with the script too · 2026-12-31](D-4276.md)
+- [D-4277 · A part's index job reads the part past its request's copies, so it never writes back specs another request has changed · 2026-12-31](D-4277.md)
+- [D-4278 · The store asks for the sizing chart ahead and keeps the answer, in place of the page's prefetch · 2026-12-31](D-4278.md)
 - [D-4280 · What waits for removal carries @deprecated, and gate 57 holds the changelog's Deprecated list to it · 2026-12-31](D-4280.md)
 - [D-4281 · The previous release's services list keeps a method on the classes a call's receiver can be, not on every class with the name · 2026-12-31](D-4281.md)
 - [D-4282 · What only 1.15.0's name-matched list kept goes, and the tests' two seams on the container are listed with their reason · 2026-12-31](D-4282.md)

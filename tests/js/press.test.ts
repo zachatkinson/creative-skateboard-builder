@@ -445,7 +445,7 @@ describe( 'a press that went down before the script ran', () => {
 		heard( window );
 		await import( '../../assets/src/builder/view' );
 		expect( asked ).toHaveBeenCalledWith(
-			'.cbuild :is(button, a, summary, label, input[type="radio"], input[type="checkbox"], input[type="submit"]):active'
+			'.cbuild :is(button,a,summary,label,input[type=radio],input[type=checkbox],input[type=submit]):active'
 		);
 		asked.mockRestore();
 	}

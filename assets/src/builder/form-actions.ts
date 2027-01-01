@@ -21,13 +21,13 @@ const SEARCH_WAIT = 150;
 /**
  * The search waiting to be sent.
  */
-let typing: number | undefined;
+let typing: ReturnType< typeof setTimeout > | undefined;
 
 /**
  * Forget the search waiting to be sent: for a test, which gives each its own page (TEST-3, D-2023).
  */
 export function forgetTyping(): void {
-	window.clearTimeout( typing );
+	clearTimeout( typing );
 	typing = undefined;
 }
 
@@ -69,7 +69,7 @@ export const formActions = {
 		}
 		// A search still waiting from the keys typed would go out after this and undo it, as Clear search was.
 		// The form carries the box as it is, so nothing typed is lost.
-		window.clearTimeout( typing );
+		clearTimeout( typing );
 		narrows( false );
 		// The width pressed folds behind its line, which takes focus from it as an answer's fold does.
 		const fold = folding( state.view, event.submitter );
@@ -108,12 +108,9 @@ export const formActions = {
 			return;
 		}
 		const form = input.form;
-		window.clearTimeout( typing );
+		clearTimeout( typing );
 		nav( state ).drop();
 		// 150 ms after the last key (SPEC-CONFIGURATOR, Search); the navigator drops an answer a later one overtakes.
-		typing = window.setTimeout(
-			() => narrowed( state, form ),
-			SEARCH_WAIT
-		);
+		typing = setTimeout( () => narrowed( state, form ), SEARCH_WAIT );
 	},
 };

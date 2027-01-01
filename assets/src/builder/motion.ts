@@ -153,7 +153,7 @@ export function cross(
 	page.classList.add( 'cbuild-crossing' );
 	const transition = document.startViewTransition( () => {
 		change();
-		return new Promise< void >( ( done ) => window.setTimeout( done ) );
+		return new Promise< void >( ( done ) => setTimeout( done ) );
 	} );
 	crossing = transition;
 	const done = () => {

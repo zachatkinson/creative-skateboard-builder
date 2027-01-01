@@ -1,7 +1,7 @@
 /**
  * A custom deck bought alone, the builder's side (#374, D-3812 to D-3815): the deck's page's Add artwork to this board
  * opens the deck step alone, in deck-alone mode; once the shopper's graphic is placed, a panel under the editor shows
- * its proof, the deck, the confirmations, Add this deck to cart and Build a complete with it, which goes on to the
+ * the proof's words, the deck, the confirmation, Add this deck to cart and Build a complete with it, which goes on to the
  * trucks with the art kept, and Back reaches the deck. With and without the script, and in every language the
  * projects run.
  */
@@ -119,7 +119,16 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await expect( page ).toHaveURL( /cbuild%5B_alone%5D=1/ );
 		// Focus on the panel's heading as it appears: by the editor's script, or the page's autofocus without it.
 		await expect( panel.locator( '#cbuild-alone-heading' ) ).toBeFocused();
-		await expect( panel.locator( '.cbuild-proof__deck' ) ).toBeVisible();
+		// #442 (D-4272): the editor's deck is the proof here, white showing the wood as the shop prints it, and the panel
+		// keeps the proof's words without a second deck.
+		await expect( panel.locator( '.cbuild-proof__deck' ) ).toHaveCount( 0 );
+		await expect(
+			page.locator( '.cbuild-graphic__editor .cbuild-graphic__deck' )
+		).toHaveClass( /cbuild-proof--wood/ );
+		await expect( page.locator( '.cbuild-graphic__faint' ) ).toBeVisible();
+		await expect( panel.locator( '.cbuild-proof__returns' ) ).toHaveText(
+			/can't be returned|ne peut pas être retournée/
+		);
 		await expect( panel.locator( '.cbuild-alone__deck' ) ).toHaveText(
 			/\S+ .*\d/
 		);
@@ -149,9 +158,12 @@ test.describe( 'A deck bought alone (#374)', () => {
 		await expect(
 			form.locator( 'input[name="cbuild[alone]"]' )
 		).toHaveValue( String( fixture().graphic.kit ) );
-		await expect(
-			form.locator( '.cbuild-proof__check:visible input' )
-		).not.toHaveCount( 0 );
+		// One box, its field the review's (#442, D-4270).
+		await expect( form.getByRole( 'checkbox' ) ).toHaveCount( 1 );
+		await expect( form.getByRole( 'checkbox' ) ).toHaveAttribute(
+			'name',
+			'cbuild[proof]'
+		);
 		const add = form.locator( 'button[type="submit"]' );
 		await expect( add ).toBeVisible();
 		await expect( add ).toHaveAccessibleName( /\S/ );

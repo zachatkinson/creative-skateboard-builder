@@ -51,7 +51,7 @@ final class ArtRequiredCartTest extends CartTestCase {
 	private const TOKEN = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
 	/** The refusal of a graphic placed whose proof or rights are not ticked. */
-	private const UNTICKED = 'Check the proof, then tick each box under it to add this build to your cart.';
+	private const UNTICKED = 'Tick the box to say you have checked how your graphic prints and that you may print it.';
 
 	public function set_up(): void {
 		parent::set_up();
@@ -229,12 +229,13 @@ final class ArtRequiredCartTest extends CartTestCase {
 			array(
 				'id'     => $this->parts['deck'],
 				'cbuild' => array(
-					'alone' => $this->kit,
-					'proof' => true,
+					'alone'  => $this->kit,
+					'rights' => true,
 				),
 			)
 		);
-		self::assertSame( 400, $placed->get_status(), 'no rights: ' . wp_json_encode( $placed->get_data() ) );
+		// From 1.16.0 the one box, `proof`, answers for the rights; the rights alone are not the box (#442, D-4270).
+		self::assertSame( 400, $placed->get_status(), 'no box: ' . wp_json_encode( $placed->get_data() ) );
 		// The 1.13.0 audit's TST-7: refused for the missing tick, by its code and words, not its resolution or artwork.
 		self::assertSame( 'cbuild_graphic_unconfirmed', $placed->get_data()['code'] ?? null );
 		self::assertSame( self::UNTICKED, $placed->get_data()['message'] ?? null );

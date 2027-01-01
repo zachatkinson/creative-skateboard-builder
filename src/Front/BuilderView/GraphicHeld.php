@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Front\BuilderView;
 
 use CreativeBranding\SkateboardBuilder\Support\Cast;
-use CreativeBranding\SkateboardBuilder\Words\TitleWords;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -41,22 +40,8 @@ final class GraphicHeld {
 		if ( '' === $said ) {
 			return $view;
 		}
-		$errors = array();
-		foreach ( Cast::items( Cast::map( $view['errors'] ?? null )['items'] ?? null ) as $error ) {
-			$error    = Cast::map( $error );
-			$errors[] = array(
-				'text' => Cast::str( $error['text'] ?? null ),
-				'url'  => Cast::str( $error['url'] ?? null ),
-			);
-		}
-		$errors[] = array(
-			'text' => $said,
-			'url'  => $deck,
-		);
 		// The summary takes focus only where it did before: the refused proof stops no move of the shopper's (D-4132).
-		$focus          = Cast::map( $view['errors'] ?? null )['focus'] ?? false;
-		$view['errors'] = ErrorsView::shown( $errors, true === $focus );
-		$view['title']  = TitleWords::erred( Cast::str( $view['title'] ?? null ) );
+		$view           = ConfirmAsked::said( $view, $said, $deck, false );
 		$view['review'] = array(
 			'addable' => false,
 			'banner'  => null,

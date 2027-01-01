@@ -185,11 +185,18 @@ final class GraphicCheckoutTest extends TestCase {
 		$line = $judging->judged( $placed, self::DECK, $all );
 		self::assertInstanceOf( GraphicLine::class, $line );
 		self::assertSame( self::DECK, $line->deck );
-		foreach ( array_keys( $all ) as $missing ) {
+		foreach ( array( GraphicLineKeys::PROOF, GraphicSoftKey::SOFT ) as $missing ) {
 			$sent = $all;
 			unset( $sent[ $missing ] );
 			self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, $sent ), $missing . ' not ticked' );
 		}
+		// From 1.16.0 the one box answers for the rights where they are not sent; sent unticked, they are not given
+		// (#442, D-4270).
+		$sent = $all;
+		unset( $sent[ GraphicLineKeys::RIGHTS ] );
+		self::assertInstanceOf( GraphicLine::class, $judging->judged( $placed, self::DECK, $sent ), 'the one box' );
+		$sent[ GraphicLineKeys::RIGHTS ] = '0';
+		self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, $sent ), 'rights sent unticked' );
 		self::assertSame( OrderRefusal::NotOnDeck, $judging->judged( $placed, 101, $all ), 'on the deck the add counts' );
 		self::assertSame( OrderRefusal::Unconfirmed, $judging->judged( $placed, self::DECK, 'no add' ) );
 	}

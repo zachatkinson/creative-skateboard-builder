@@ -205,7 +205,7 @@ export class Navigator {
 	prefetch( fields: Iterable< [ string, string ] > ): void {
 		const list = [ ...fields ];
 		const url = route( this.deps, list );
-		if ( this.ahead?.url === url && Date.now() - this.ahead.at < FRESH ) {
+		if ( this.fresh( url ) ) {
 			return;
 		}
 		// It has LIMIT ms too, so a move that waits for it is not left waiting on a request that hangs (D-364).
@@ -221,6 +221,18 @@ export class Navigator {
 	}
 
 	/**
+	 * The answer asked ahead for an address, while it is fresh: the one home of FRESH's rule.
+	 *
+	 * @param url The state route's address.
+	 */
+	private fresh( url: string ): Navigator[ 'ahead' ] {
+		const ahead = this.ahead;
+		return ahead?.url === url && Date.now() - ahead.at < FRESH
+			? ahead
+			: undefined;
+	}
+
+	/**
 	 * The view for a move: the answer asked ahead where the move is the one asked for and still fresh, unless it was no
 	 * view; otherwise the route, asked now.
 	 *
@@ -231,14 +243,11 @@ export class Navigator {
 		move: Move,
 		signal: AbortSignal
 	): Promise< View | Limited | null > {
-		const ahead = this.ahead;
-		this.ahead = undefined;
 		const fields = [ ...move.fields ];
-		if (
-			undefined === ahead ||
-			ahead.url !== route( this.deps, fields ) ||
-			Date.now() - ahead.at >= FRESH
-		) {
+		// The address is written only where an answer waits: a move's own request says what fails.
+		const ahead = this.ahead && this.fresh( route( this.deps, fields ) );
+		this.ahead = undefined;
+		if ( ! ahead ) {
 			return ask( this.deps, fields, signal );
 		}
 		return ahead.view.then( ( view ) =>

@@ -24,7 +24,7 @@ export const INTENT = 80;
 const PRESSED = 1000;
 
 /** The pointer resting on a card, waiting out INTENT. */
-let resting: number | undefined;
+let resting: ReturnType< typeof setTimeout > | undefined;
 
 /** When a card was last pressed. */
 let pressed = Number.NEGATIVE_INFINITY;
@@ -37,7 +37,7 @@ export const cardActions = {
 	 * @param event The pointer's event.
 	 */
 	point( event: PointerEvent ): void {
-		window.clearTimeout( resting );
+		clearTimeout( resting );
 		const preload = preloadOf(
 			state.view,
 			getElement().ref?.querySelector< HTMLInputElement >(
@@ -49,13 +49,13 @@ export const cardActions = {
 			fetchBoard( preload );
 			return;
 		}
-		resting = window.setTimeout( () => fetchBoard( preload ), INTENT );
+		resting = setTimeout( () => fetchBoard( preload ), INTENT );
 	},
 	/**
 	 * The pointer has left the card before INTENT: nothing is fetched.
 	 */
 	leave(): void {
-		window.clearTimeout( resting );
+		clearTimeout( resting );
 	},
 	pick( event: Event ): void {
 		const input = event.target;
@@ -123,5 +123,5 @@ export function settled( event: AnimationEvent ): void {
  */
 export function resetCards(): void {
 	pressed = Number.NEGATIVE_INFINITY;
-	window.clearTimeout( resting );
+	clearTimeout( resting );
 }

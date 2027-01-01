@@ -217,6 +217,33 @@ final class IndexJobsTest extends IntegrationTestCase {
 		self::assertSame( array( array( 'part' => $deck->get_id() ) ), self::waiting( Options::JOB_INDEX_PART ) );
 	}
 
+	// #449 (D-4277): the queue runs its jobs one after another in one request, and a job before this one may have read
+	// the part, so this request's cache held the specs as they were. A save in another process meanwhile queued this
+	// job and indexed the new specs, which the job put back as they were, so the cart judged the build on the old.
+	public function test_a_parts_job_reads_the_part_past_this_requests_cache(): void {
+		global $wpdb;
+		$deck = self::deck( '8.0000' );
+		self::work();
+		$id = $deck->get_id();
+		self::assertSame( array( 'deck_width' => '8.0000' ), wc_get_product( $id )?->get_meta( Options::META_SPECS ), 'read in this request' );
+
+		// Another process saves the part's new specs: this request's cache does not hear of it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The other process.
+		$wpdb->update( $wpdb->postmeta, array( 'meta_value' => maybe_serialize( array( 'deck_width' => '9.0000' ) ) ), array( 'post_id' => $id, 'meta_key' => Options::META_SPECS ) );
+		do_action( Options::JOB_INDEX_PART, $id );
+		self::assertSame( array( $id => array( 'deck_width=9.0000' ) ), $this->indexed( $id ) );
+
+		// A variable product's job reads its variations past the cache too.
+		[ $parent, $variations ] = self::variable( '8.0000' );
+		self::work();
+		$variation = $variations[0];
+		self::assertSame( array( 'deck_width' => '8.0000' ), wc_get_product( $variation )?->get_meta( Options::META_SPECS ), 'read in this request' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The other process.
+		$wpdb->update( $wpdb->postmeta, array( 'meta_value' => maybe_serialize( array( 'deck_width' => '9.0000' ) ) ), array( 'post_id' => $variation, 'meta_key' => Options::META_SPECS ) );
+		do_action( Options::JOB_INDEX_PART, $parent->get_id() );
+		self::assertSame( array( $variation => array( 'deck_width=9.0000' ) ), $this->indexed( $variation ) );
+	}
+
 	public function test_deactivation_cancels_the_parts_jobs_though_they_carry_arguments(): void {
 		self::deck();
 		self::deck();

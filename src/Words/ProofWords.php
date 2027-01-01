@@ -168,7 +168,7 @@ final class ProofWords {
 		return match ( $refusal ) {
 			OrderRefusal::NotOnDeck   => __( 'Your graphic isn\'t on this deck any more. Place it again on the deck step, or remove it.', 'creative-skateboard-builder' ),
 			OrderRefusal::TooSoft     => __( 'Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper.', 'creative-skateboard-builder' ),
-			OrderRefusal::Unconfirmed => __( 'Check the proof, then tick each box under it to add this build to your cart.', 'creative-skateboard-builder' ),
+			OrderRefusal::Unconfirmed => __( 'Tick the box to say you have checked how your graphic prints and that you may print it.', 'creative-skateboard-builder' ),
 		};
 	}
 }

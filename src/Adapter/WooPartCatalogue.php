@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Adapter;
 use CreativeBranding\SkateboardBuilder\Port\PartCatalogue;
 use CreativeBranding\SkateboardBuilder\Support\Cast;
 use CreativeBranding\SkateboardBuilder\Support\PartTerms;
+use CreativeBranding\SkateboardBuilder\Support\RuntimeCopies;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,11 +47,17 @@ final class WooPartCatalogue implements PartCatalogue {
 	 * @return list<int>
 	 */
 	public function partsOf( int $id ): array {
+		// Read as the shop is now, past this request's copies: the queue runs its jobs one after another in one request,
+		// and one before may have read the part before another request changed it (#449, D-4277).
+		RuntimeCopies::drop( $id );
 		$product = wc_get_product( $id );
 		if ( ! $product instanceof \WC_Product ) {
 			return array();
 		}
-		return $product->is_type( 'variable' ) ? array_values( Cast::ints( $product->get_children() ) ) : array( $id );
+		$parts = $product->is_type( 'variable' ) ? array_values( Cast::ints( $product->get_children() ) ) : array( $id );
+		// The variations it stands for, and the product a variation takes its specs from, too.
+		RuntimeCopies::drop( ...array_diff( array( $product->get_parent_id(), ...$parts ), array( 0, $id ) ) );
+		return $parts;
 	}
 
 	/**

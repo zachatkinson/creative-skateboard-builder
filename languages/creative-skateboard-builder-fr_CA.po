@@ -7721,10 +7721,6 @@ msgstr "Votre image n’est plus sur cette planche. Placez-la de nouveau à l’
 msgid "Your graphic is too low in resolution to print at this size. On the deck step, Smaller or Fit to deck makes it sharper."
 msgstr "La résolution de votre image est trop basse pour l’imprimer à cette taille. À l’étape de la planche, Plus petit ou Ajuster à la planche la rend plus nette."
 
-#: src/Words/ProofWords.php:171
-msgid "Check the proof, then tick each box under it to add this build to your cart."
-msgstr "Vérifiez l’épreuve, puis cochez chaque case en dessous pour ajouter ce montage à votre panier."
-
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
 #: src/Words/RangeWords.php:35
 #, php-format
@@ -9021,22 +9017,6 @@ msgstr "Aller à l’étape"
 msgid "Back to the shop"
 msgstr "Retour à la boutique"
 
-#: templates/builder/confirm.php:19
-msgid "Before you add your own graphic"
-msgstr "Avant d’ajouter votre propre image"
-
-#: templates/builder/confirm.php:20
-msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
-msgstr "J’ai vérifié l’épreuve : où se trouve mon image, ce que la ligne de coupe retranche et comment le blanc s’imprime."
-
-#: templates/builder/confirm.php:21
-msgid "I own this graphic, or I have permission to print it."
-msgstr "Cette image m’appartient, ou j’ai la permission de l’imprimer."
-
-#: templates/builder/confirm.php:23
-msgid "I have seen that this image may print a little soft, and I want it printed as it is."
-msgstr "J’ai vu que cette image pourrait s’imprimer un peu floue, et je veux qu’elle soit imprimée telle quelle."
-
 #: templates/builder/graphic.php:32
 msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
 msgstr "Cette boutique ne peut pas accepter votre propre image pour le moment. Cette planche est vierge, alors elle arrive sans image."
@@ -9181,7 +9161,7 @@ msgstr "L’épreuve de votre image"
 msgid "Proof: your graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr "Épreuve : votre image telle qu’elle s’imprime sur la planche, nez vers le haut, avec la ligne de coupe, le fond perdu, la zone sûre et les trous des trucks"
 
-#: templates/builder/proof.php:34
+#: templates/builder/proof-notes.php:16
 msgid "Print comes out a little darker than a screen shows it."
 msgstr "L’impression ressort un peu plus foncée que ce que montre un écran."
 
@@ -9386,3 +9366,23 @@ msgstr "complète"
 msgctxt "block keyword"
 msgid "skateboard"
 msgstr "planche à roulettes"
+
+#: src/Words/ProofWords.php:171
+msgid "Tick the box to say you have checked how your graphic prints and that you may print it."
+msgstr "Cochez la case pour confirmer que vous avez vérifié comment votre image s’imprime et que vous pouvez l’imprimer."
+
+#: templates/builder/confirm.php:25
+msgid "I've checked how my graphic prints (placement, cut line and how white prints) and I own it or have permission to print it."
+msgstr "J’ai vérifié comment mon image s’imprime (placement, ligne de coupe et impression du blanc), et elle m’appartient ou j’ai la permission de l’imprimer."
+
+#: templates/builder/confirm.php:25
+msgid "I've checked how my graphic prints (placement, cut line and how white prints), I know it may print a little soft, and I own it or have permission to print it."
+msgstr "J’ai vérifié comment mon image s’imprime (placement, ligne de coupe et impression du blanc), je sais qu’elle pourrait s’imprimer un peu floue, et elle m’appartient ou j’ai la permission de l’imprimer."
+
+#: templates/builder/graphic.php:109
+msgid "Faint: the part of your graphic past the bleed, which the cut trims off"
+msgstr "Pâle : la partie de votre image au-delà du fond perdu, que la coupe retranche"
+
+#: templates/builder/proof.php:28
+msgid "Change artwork"
+msgstr "Changer l’image"

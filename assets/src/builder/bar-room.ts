@@ -6,7 +6,7 @@
 import { barOf, onScreen, panelOf, stageOf, sticky } from './root';
 
 /** What the bar says over itself while it says something: what a press of the dimmed Next says, and the limit's line. */
-export const OVER = '.cbuild-bar__missing, .cbuild__limited';
+export const OVER = '.cbuild-bar__missing,.cbuild__limited';
 
 /** What a press of the dimmed Next says over the bar: the one line over it that a press brings. */
 const PRESSED = '.cbuild-bar__missing';
