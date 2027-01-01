@@ -42,22 +42,22 @@
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
-		"@lhci/cli": "^0.16.1",
-		"@playwright/test": "^1.65.2",
-		"@stryker-mutator/core": "^10.1.1",
-		"@stryker-mutator/vitest-runner": "^10.1.1",
-		"@types/node": "^24.19.4",
-		"@types/three": "0.187.0",
-		"@wordpress/env": "^12.3.0",
-		"@wordpress/scripts": "^37.3.0",
+		"@lhci/cli": "^0.18.0",
+		"@playwright/test": "^1.66.1",
+		"@stryker-mutator/core": "^10.2.0",
+		"@stryker-mutator/vitest-runner": "^10.2.0",
+		"@types/node": "^24.19.5",
+		"@types/three": "0.188.0",
+		"@wordpress/env": "^12.4.1",
+		"@wordpress/scripts": "^38.0.1",
 		"eslint-plugin-sonarjs": "^4.2.3",
-		"fast-check": "4.11.0",
-		"jscpd": "^5.4.3",
-		"jsdom": "^31.0.1",
+		"fast-check": "5.0.1",
+		"jscpd": "^5.4.4",
+		"jsdom": "^31.3.0",
 		"json-schema-to-typescript": "^16.0.0",
-		"markdownlint-cli2": "0.24.2",
+		"markdownlint-cli2": "0.25.0",
 		"postcss-resolve-nested-selector": "0.1.7",
-		"postcss-selector-parser": "7.2.0",
+		"postcss-selector-parser": "7.2.1",
 		"typescript": "^6.0.3",
 		"vitest": "5.1.2"
 	},
@@ -91,8 +91,8 @@
 		"ws@>=8.0.0 <8.23.0": "^8.23.0"
 	},
 	"dependencies": {
-		"@wordpress/dataviews": "22.2.0",
+		"@wordpress/dataviews": "22.3.1",
 		"lean-qr": "2.7.4",
-		"three": "0.187.0"
+		"three": "0.188.0"
 	}
 }
