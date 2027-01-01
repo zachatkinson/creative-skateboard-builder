@@ -13,7 +13,7 @@ import { addedToCart } from './support/cart';
 import { expectGuidesShow, guideTones } from './support/guides';
 import { wp } from './support/cli';
 import { login } from './support/login';
-import { expect, test, Page, WAIT_POLLING } from './support/test';
+import { builderReady, expect, test, Page, WAIT_POLLING } from './support/test';
 import { graphicsRemoved, uploadsCleared } from './support/uploads';
 import { png } from './support/png';
 import { tab } from './support/keys';
@@ -709,7 +709,9 @@ test.describe( 'the proof at the review', () => {
 		await expect( page ).toHaveTitle( /^(Error|Erreur)/ );
 		const box = page.locator( '#cbuild-proof-confirm' );
 		await expect( box, 'the box is there to tick' ).toBeEnabled();
-		// D-4276: the link puts focus on the box, clear of the bar, with the script and without it.
+		// D-4276: the link puts focus on the box, clear of the bar, with the script and without it. The refused add drew
+		// the page again, so the link is the store's once the builder is ready.
+		await builderReady( page );
 		await page.evaluate( () => window.scrollTo( 0, 0 ) );
 		await asked.click();
 		await expect( box ).toBeFocused();
