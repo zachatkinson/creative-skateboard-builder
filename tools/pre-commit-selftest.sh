@@ -36,7 +36,9 @@ tree="$(mktemp -d)/tree"
 index="$(mktemp)"
 cp "$(git rev-parse --git-path index)" "$index"
 GIT_INDEX_FILE="$index" git add -A
-as_it_stands="$(git commit-tree "$(GIT_INDEX_FILE="$index" git write-tree)" -p HEAD -m 'pre-commit-selftest: the checkout as it stands')"
+# The commit is the script's own, never kept: it names its own author, as a runner with no identity refuses one.
+as_it_stands="$(GIT_AUTHOR_NAME=selftest GIT_AUTHOR_EMAIL=selftest@example.com GIT_COMMITTER_NAME=selftest \
+	GIT_COMMITTER_EMAIL=selftest@example.com git commit-tree "$(GIT_INDEX_FILE="$index" git write-tree)" -p HEAD -m 'pre-commit-selftest: the checkout as it stands')"
 rm -f "$index"
 git worktree add -q --detach "$tree" "$as_it_stands"
 trap 'git -C "$here" worktree remove --force "$tree" > /dev/null 2>&1 || true' EXIT
