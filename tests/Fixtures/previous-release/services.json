@@ -15,14 +15,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Abilities\\CatalogueCheckAbility": {
-        "ability": {
-            "needs": 0,
-            "takes": []
-        },
-        "allowed": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -33,10 +25,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Abilities\\CheckBuildAbility": {
-        "ability": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -61,10 +49,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Abilities\\PriceBuildAbility": {
-        "ability": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -692,14 +676,6 @@
                 "Closure"
             ]
         },
-        "keep": {
-            "needs": 3,
-            "takes": [
-                "string",
-                "array",
-                "array"
-            ]
-        },
         "settle": {
             "needs": 0,
             "takes": []
@@ -788,12 +764,6 @@
             "needs": 1,
             "takes": [
                 "mixed"
-            ]
-        },
-        "document": {
-            "needs": 1,
-            "takes": [
-                "string"
             ]
         },
         "documents": {
@@ -989,12 +959,6 @@
             "takes": []
         },
         "set_price": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "supports": {
             "needs": 1,
             "takes": [
                 "mixed"
@@ -1930,14 +1894,6 @@
                 "int",
                 "?CreativeBranding\\SkateboardBuilder\\Port\\Kits"
             ]
-        },
-        "taken": {
-            "needs": 2,
-            "takes": [
-                "array",
-                "CreativeBranding\\SkateboardBuilder\\Port\\Kits",
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Kit"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Adapter\\WooApprovalMarks": {
@@ -2302,10 +2258,6 @@
                 "int"
             ]
         },
-        "settle": {
-            "needs": 0,
-            "takes": []
-        },
         "slotsOf": {
             "needs": 1,
             "takes": [
@@ -2499,10 +2451,6 @@
                 "array"
             ]
         },
-        "byAddress": {
-            "needs": 0,
-            "takes": []
-        },
         "cards": {
             "needs": 1,
             "takes": [
@@ -2520,10 +2468,6 @@
             "takes": [
                 "int"
             ]
-        },
-        "settle": {
-            "needs": 0,
-            "takes": []
         },
         "withMeta": {
             "needs": 1,
@@ -2604,12 +2548,6 @@
             "needs": 1,
             "takes": [
                 "array"
-            ]
-        },
-        "key": {
-            "needs": 1,
-            "takes": [
-                "int"
             ]
         },
         "looks": {
@@ -3274,25 +3212,11 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTabHooks": {
-        "panel": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
         },
         "save": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "styles": {
-            "needs": 0,
-            "takes": []
-        },
-        "tab": {
             "needs": 1,
             "takes": [
                 "mixed"
@@ -3329,10 +3253,6 @@
             "takes": [
                 "string"
             ]
-        },
-        "note": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\AssemblyShown": {
@@ -3420,23 +3340,11 @@
                 "string"
             ]
         },
-        "products": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "rows": {
             "needs": 2,
             "takes": [
                 "mixed",
                 "string"
-            ]
-        },
-        "terms": {
-            "needs": 1,
-            "takes": [
-                "mixed"
             ]
         },
         "text": {
@@ -3822,13 +3730,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuildTab\\Refusals": {
-        "first": {
-            "needs": 2,
-            "takes": [
-                "string",
-                "array"
-            ]
-        },
         "problem": {
             "needs": 2,
             "takes": [
@@ -3989,10 +3890,6 @@
             "needs": 0,
             "takes": []
         },
-        "fresh": {
-            "needs": 0,
-            "takes": []
-        },
         "groups": {
             "needs": 4,
             "takes": [
@@ -4130,23 +4027,7 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\BuilderHooks": {
-        "load": {
-            "needs": 0,
-            "takes": []
-        },
-        "menu": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "render": {
-            "needs": 0,
-            "takes": []
-        },
-        "styles": {
             "needs": 0,
             "takes": []
         },
@@ -4555,19 +4436,11 @@
                 "string"
             ]
         },
-        "menu": {
-            "needs": 0,
-            "takes": []
-        },
         "open": {
             "needs": 1,
             "takes": [
                 "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\Form"
             ]
-        },
-        "words": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Form\\MountShell": {
@@ -4736,13 +4609,6 @@
             "needs": 0,
             "takes": []
         },
-        "form": {
-            "needs": 0,
-            "takes": [
-                "string",
-                "string"
-            ]
-        },
         "handle": {
             "needs": 0,
             "takes": []
@@ -4817,13 +4683,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Import\\LabelOrder": {
-        "by": {
-            "needs": 2,
-            "takes": [
-                "?Collator",
-                "array"
-            ]
-        },
         "sorted": {
             "needs": 1,
             "takes": [
@@ -4954,18 +4813,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Overview\\HomeTask": {
-        "admin": {
-            "needs": 0,
-            "takes": []
-        },
-        "dispatching": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -5008,27 +4855,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\Overview\\ListViews": {
-        "decks": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "orders": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "request": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         },
         "views": {
             "needs": 1,
@@ -5093,44 +4922,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsHooks": {
-        "product": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "saveProduct": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "saveVariation": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "styles": {
-            "needs": 0,
-            "takes": []
-        },
-        "tab": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "variation": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartSpecsPanel": {
@@ -5482,13 +5276,6 @@
                 "array"
             ]
         },
-        "kept": {
-            "needs": 2,
-            "takes": [
-                "int",
-                "Closure"
-            ]
-        },
         "noKits": {
             "needs": 0,
             "takes": []
@@ -5615,12 +5402,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\PartlySaved": {
-        "location": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "mark": {
             "needs": 0,
             "takes": []
@@ -5714,40 +5495,16 @@
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "scripts": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\SettingsPage": {
-        "form": {
-            "needs": 0,
-            "takes": []
-        },
         "get_id": {
-            "needs": 0,
-            "takes": []
-        },
-        "mappingField": {
-            "needs": 0,
-            "takes": []
-        },
-        "orderField": {
             "needs": 0,
             "takes": []
         },
         "save": {
             "needs": 0,
             "takes": []
-        },
-        "termsField": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         },
         "withCount": {
             "needs": 1,
@@ -6029,14 +5786,6 @@
             "needs": 0,
             "takes": []
         },
-        "field": {
-            "needs": 2,
-            "takes": [
-                "string",
-                "string",
-                "?CreativeBranding\\SkateboardBuilder\\Admin\\Settings\\UploadCap"
-            ]
-        },
         "rows": {
             "needs": 1,
             "takes": [
@@ -6113,12 +5862,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Admin\\SpecTablesScreen": {
-        "form": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
-        },
         "handle": {
             "needs": 0,
             "takes": []
@@ -6276,35 +6019,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\AgainHooks": {
-        "data": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "validate": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "whole": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\AloneInCart": {
@@ -6344,30 +6061,12 @@
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "validate": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\BoardForHooks": {
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "sent": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\BuildCount": {
@@ -6465,79 +6164,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\CartHooks": {
-        "added": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "answering": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "itemData": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "linePurchasable": {
-            "needs": 4,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "priced": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "purchasable": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "restoring": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "sent": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "validate": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\CartPicture": {
@@ -6584,82 +6213,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\DeckAloneHooks": {
-        "added": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "editable": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "itemData": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "maximum": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "quantity": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "sent": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "updated": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "validate": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "validated": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\DeckAloneLines": {
@@ -6701,29 +6257,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ExpressHooks": {
-        "hide": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "supported": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "types": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\GraphicCartAnswer": {
@@ -6743,48 +6279,11 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\GraphicCartHooks": {
-        "checked": {
-            "needs": 0,
-            "takes": []
-        },
-        "itemData": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
         },
-        "sent": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "shown": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "validate": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "validated": {
             "needs": 1,
             "takes": [
                 "mixed",
@@ -6879,61 +6378,9 @@
             "needs": 0,
             "takes": []
         },
-        "editable": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "maximum": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "removing": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "resized": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "restored": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "update": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "validate": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\LineRoles": {
@@ -6992,21 +6439,6 @@
                 "mixed"
             ]
         },
-        "coupon": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "price": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -7059,41 +6491,14 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ShipHooks": {
-        "packages": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ShowHooks": {
-        "classic": {
-            "needs": 0,
-            "takes": []
-        },
-        "data": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "extend": {
-            "needs": 0,
-            "takes": []
-        },
         "extension": {
             "needs": 0,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "integrate": {
-            "needs": 1,
             "takes": [
                 "mixed"
             ]
@@ -7109,67 +6514,7 @@
                 "mixed"
             ]
         },
-        "parent": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "price": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "quantity": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "remove": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "row": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "schema": {
-            "needs": 0,
-            "takes": []
-        },
-        "scripted": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "styled": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "styles": {
-            "needs": 0,
-            "takes": []
-        },
-        "widget": {
             "needs": 0,
             "takes": []
         },
@@ -7191,18 +6536,6 @@
             "needs": 1,
             "takes": [
                 "mixed",
-                "mixed"
-            ]
-        },
-        "drawn": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "fresh": {
-            "needs": 1,
-            "takes": [
                 "mixed"
             ]
         },
@@ -7230,23 +6563,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cart\\ThumbnailHooks": {
-        "images": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "thumbnail": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Cli\\CheckCommand": {
@@ -7282,23 +6601,9 @@
             ]
         }
     },
-    "CreativeBranding\\SkateboardBuilder\\Cli\\SpecsCommand": {
-        "export": {
-            "needs": 1,
-            "takes": [
-                "array",
-                "array"
-            ]
-        }
-    },
+    "CreativeBranding\\SkateboardBuilder\\Cli\\SpecsCommand": [],
     "CreativeBranding\\SkateboardBuilder\\Container": {
         "get": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
-        },
-        "has": {
             "needs": 1,
             "takes": [
                 "string"
@@ -7314,19 +6619,6 @@
             "needs": 1,
             "takes": [
                 "string"
-            ]
-        },
-        "resolve": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
-        },
-        "set": {
-            "needs": 2,
-            "takes": [
-                "string",
-                "object"
             ]
         }
     },
@@ -8110,12 +7402,6 @@
                 "string",
                 "?string"
             ]
-        },
-        "words": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Domain\\Look\\RankedOnce": {
@@ -8748,33 +8034,11 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\ArtworkLoop": {
-        "description": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
         },
-        "supports": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "text": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "url": {
             "needs": 1,
             "takes": [
                 "mixed",
@@ -8783,22 +8047,7 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\ArtworkStart": {
-        "button": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "page": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "simple": {
             "needs": 0,
             "takes": []
         }
@@ -8810,13 +8059,6 @@
                 "mixed",
                 "Closure",
                 "Closure"
-            ]
-        },
-        "form": {
-            "needs": 2,
-            "takes": [
-                "bool",
-                "bool"
             ]
         }
     },
@@ -8883,10 +8125,6 @@
             "takes": [
                 "CreativeBranding\\SkateboardBuilder\\Front\\GuideAnswers"
             ]
-        },
-        "isClean": {
-            "needs": 0,
-            "takes": []
         },
         "pick": {
             "needs": 2,
@@ -9030,13 +8268,6 @@
                 "int",
                 "?CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Kit"
             ]
-        },
-        "page": {
-            "needs": 1,
-            "takes": [
-                "int",
-                "?CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Kit"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\BuilderExtras": {
@@ -9079,10 +8310,6 @@
                 "bool",
                 "bool"
             ]
-        },
-        "sent": {
-            "needs": 0,
-            "takes": []
         },
         "title": {
             "needs": 3,
@@ -9161,15 +8388,6 @@
                 "?CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\BuildProblem",
                 "string",
                 "string"
-            ]
-        },
-        "reopened": {
-            "needs": 4,
-            "takes": [
-                "array",
-                "array",
-                "CreativeBranding\\SkateboardBuilder\\Service\\State",
-                "?bool"
             ]
         }
     },
@@ -10148,12 +9366,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\CartShown": {
-        "drawn": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
-        },
         "on": {
             "needs": 1,
             "takes": [
@@ -10215,10 +9427,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\CompareView": {
-        "asked": {
-            "needs": 0,
-            "takes": []
-        },
         "refused": {
             "needs": 1,
             "takes": [
@@ -10255,10 +9463,6 @@
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\FromCart": [],
     "CreativeBranding\\SkateboardBuilder\\Front\\GraphicForm": {
-        "answer": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -10387,12 +9591,6 @@
         "filters": {
             "needs": 0,
             "takes": []
-        },
-        "sanitize": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\MyBuildsName": {
@@ -10467,10 +9665,6 @@
         "back": {
             "needs": 0,
             "takes": []
-        },
-        "is": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\OwnTitle": {
@@ -10484,57 +9678,7 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\PageHooks": {
-        "block": {
-            "needs": 0,
-            "takes": []
-        },
-        "hierarchy": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "kitLayout": {
-            "needs": 0,
-            "takes": []
-        },
-        "kitPage": {
-            "needs": 0,
-            "takes": []
-        },
-        "kitWide": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "renderBlock": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "rtlStyles": {
-            "needs": 0,
-            "takes": []
-        },
-        "storeFirst": {
-            "needs": 0,
-            "takes": []
-        },
-        "template": {
-            "needs": 0,
-            "takes": []
-        },
-        "title": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "toBuilder": {
             "needs": 0,
             "takes": []
         },
@@ -10562,10 +9706,6 @@
             ]
         },
         "asking": {
-            "needs": 0,
-            "takes": []
-        },
-        "base": {
             "needs": 0,
             "takes": []
         }
@@ -10629,51 +9769,13 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\SavedBuildHooks": {
-        "answer": {
-            "needs": 0,
-            "takes": []
-        },
-        "handle": {
-            "needs": 0,
-            "takes": []
-        },
-        "menu": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "page": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
         },
-        "rewrite": {
-            "needs": 0,
-            "takes": []
-        },
-        "styles": {
-            "needs": 0,
-            "takes": []
-        },
-        "title": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "url": {
             "needs": 0,
             "takes": []
-        },
-        "vars": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         },
         "withCompare": {
             "needs": 1,
@@ -10770,45 +9872,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\SeoHooks": {
-        "aioseoRobots": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "canonical": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "robots": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "seopressCanonical": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "seopressNoindex": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "yoastRobots": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\ShareCard": {
@@ -10829,41 +9895,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\ShareHooks": {
-        "description": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "presentation": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "tags": {
-            "needs": 0,
-            "takes": []
-        },
-        "title": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "uncached": {
-            "needs": 0,
-            "takes": []
-        },
-        "url": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\ShareTags": {
@@ -10941,10 +9975,6 @@
             "takes": [
                 "string"
             ]
-        },
-        "field": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\StartAddress": {
@@ -10954,10 +9984,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\StartButton": {
-        "place": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -11029,14 +10055,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer": {
-        "label": {
-            "needs": 3,
-            "takes": [
-                "string",
-                "string",
-                "int"
-            ]
-        },
         "of": {
             "needs": 1,
             "takes": [
@@ -11049,13 +10067,6 @@
             "needs": 1,
             "takes": [
                 "CreativeBranding\\SkateboardBuilder\\Service\\Reopened"
-            ]
-        },
-        "size": {
-            "needs": 2,
-            "takes": [
-                "string",
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Kit\\Part"
             ]
         },
         "text": {
@@ -11405,66 +10416,6 @@
             ]
         }
     },
-    "CreativeBranding\\SkateboardBuilder\\Front\\Words": {
-        "either": {
-            "needs": 1,
-            "takes": [
-                "array"
-            ]
-        },
-        "hidden": {
-            "needs": 2,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\MessageCode",
-                "int"
-            ]
-        },
-        "measure": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Measure\\Measure",
-                "bool"
-            ]
-        },
-        "named": {
-            "needs": 3,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Fit\\Problem",
-                "string",
-                "string"
-            ]
-        },
-        "only": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
-        },
-        "refusal": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Service\\CartRefusal"
-            ]
-        },
-        "short": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Rule\\Finding"
-            ]
-        },
-        "span": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\Span"
-            ]
-        },
-        "style": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Guide\\RidingStyle"
-            ]
-        }
-    },
     "CreativeBranding\\SkateboardBuilder\\Health\\ActionLink": {
         "to": {
             "needs": 2,
@@ -11496,10 +10447,6 @@
             "needs": 0,
             "takes": []
         },
-        "editor": {
-            "needs": 0,
-            "takes": []
-        },
         "tests": {
             "needs": 1,
             "takes": [
@@ -11508,10 +10455,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Health\\GraphicMemoryHealth": {
-        "memory": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -11548,10 +10491,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Health\\NameKeyHealth": {
-        "key": {
-            "needs": 0,
-            "takes": []
-        },
         "tests": {
             "needs": 1,
             "takes": [
@@ -11566,10 +10505,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Health\\PrintHealth": {
-        "limited": {
-            "needs": 0,
-            "takes": []
-        },
         "tests": {
             "needs": 1,
             "takes": [
@@ -11578,67 +10513,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Health\\SiteHealth": {
-        "adoptNameKey": {
-            "needs": 0,
-            "takes": []
-        },
-        "catalogue": {
-            "needs": 0,
-            "takes": []
-        },
-        "graphicsTests": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "index": {
-            "needs": 0,
-            "takes": []
-        },
-        "info": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "jobs": {
-            "needs": 0,
-            "takes": []
-        },
-        "nameKeyTests": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "network": {
-            "needs": 0,
-            "takes": []
-        },
-        "pictures": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "routes": {
-            "needs": 0,
-            "takes": []
-        },
-        "spaceInfo": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "spaceTests": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         },
         "tests": {
             "needs": 1,
@@ -11679,10 +10556,6 @@
                 "mixed"
             ]
         },
-        "space": {
-            "needs": 0,
-            "takes": []
-        },
         "tests": {
             "needs": 1,
             "takes": [
@@ -11707,50 +10580,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\CardHooks": {
-        "changed": {
-            "needs": 0,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "deleted": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "moved": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "status": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "term": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "terms": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\CliCommands": {
@@ -11760,35 +10592,7 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\GraphicHooks": {
-        "carried": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "deleted": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "purge": {
-            "needs": 0,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "registerType": {
-            "needs": 0,
-            "takes": []
-        },
-        "signedIn": {
             "needs": 0,
             "takes": []
         },
@@ -11810,39 +10614,7 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\IndexHooks": {
-        "changed": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
-        },
-        "deleted": {
-            "needs": 2,
-            "takes": [
-                "int",
-                "WP_Post"
-            ]
-        },
-        "indexPart": {
-            "needs": 1,
-            "takes": [
-                "int",
-                "int"
-            ]
-        },
-        "meta": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "runReindex": {
             "needs": 0,
             "takes": []
         },
@@ -11851,149 +10623,30 @@
             "takes": [
                 "WC_Product"
             ]
-        },
-        "settingsAdded": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "settingsChanged": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "termEdited": {
-            "needs": 3,
-            "takes": [
-                "int",
-                "int",
-                "string"
-            ]
-        },
-        "terms": {
-            "needs": 6,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "updated": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\InstallHooks": {
-        "askWhenOwed": {
-            "needs": 0,
-            "takes": []
-        },
-        "networkFile": {
-            "needs": 0,
-            "takes": []
-        },
-        "queueWhenBehind": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "runJob": {
-            "needs": 0,
-            "takes": []
-        },
-        "runWhenBehind": {
             "needs": 0,
             "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\KitHooks": {
-        "markup": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "productClass": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "types": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\PictureHooks": {
-        "added": {
-            "needs": 6,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "compose": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "prune": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Hooks\\SpecTableHooks": {
-        "deleted": {
-            "needs": 2,
-            "takes": [
-                "int",
-                "WP_Post"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "registerType": {
-            "needs": 0,
-            "takes": []
-        },
-        "saved": {
-            "needs": 2,
-            "takes": [
-                "int",
-                "WP_Post"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Install\\Activator": {
@@ -12003,22 +10656,11 @@
                 "mixed"
             ]
         },
-        "settle": {
-            "needs": 2,
-            "takes": [
-                "bool",
-                "CreativeBranding\\SkateboardBuilder\\Port\\Reindex"
-            ]
-        },
         "settleOwed": {
             "needs": 1,
             "takes": [
                 "Closure"
             ]
-        },
-        "site": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Install\\Deactivator": {
@@ -12027,10 +10669,6 @@
             "takes": [
                 "mixed"
             ]
-        },
-        "site": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Install\\ErasedTimes": {
@@ -12394,10 +11032,6 @@
             "needs": 0,
             "takes": []
         },
-        "site": {
-            "needs": 0,
-            "takes": []
-        },
         "siteTables": {
             "needs": 1,
             "takes": [
@@ -12448,12 +11082,6 @@
                 "mixed",
                 "mixed"
             ]
-        },
-        "render": {
-            "needs": 0,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\BuildGraphic": {
@@ -12473,63 +11101,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\CustomerOrderHooks": {
-        "mailed": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "meta": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "notes": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "pageStyles": {
-            "needs": 0,
-            "takes": []
-        },
-        "picture": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "rowClass": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "styles": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "thumbnail": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
         },
         "withGraphics": {
             "needs": 3,
@@ -12537,15 +11111,6 @@
                 "Closure",
                 "Closure",
                 "Closure"
-            ]
-        },
-        "writing": {
-            "needs": 0,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
             ]
         },
         "written": {
@@ -12570,13 +11135,6 @@
                 "mixed",
                 "mixed",
                 "array"
-            ]
-        },
-        "sentences": {
-            "needs": 2,
-            "takes": [
-                "array",
-                "bool"
             ]
         }
     },
@@ -12604,23 +11162,6 @@
         "is_enabled": {
             "needs": 0,
             "takes": []
-        },
-        "send": {
-            "needs": 5,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "trigger": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\Email\\GraphicRefusedEmail": {
@@ -12638,39 +11179,9 @@
         "is_enabled": {
             "needs": 0,
             "takes": []
-        },
-        "send": {
-            "needs": 5,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "trigger": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\GraphicEmailHooks": {
-        "actions": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "emails": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -12712,35 +11223,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\GraphicOrderHooks": {
-        "changed": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "hold": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "item": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "refunded": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -12820,34 +11302,9 @@
         "forms": {
             "needs": 0,
             "takes": []
-        },
-        "render": {
-            "needs": 0,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\GraphicReviewHooks": {
-        "box": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "decide": {
-            "needs": 0,
-            "takes": []
-        },
-        "deliver": {
-            "needs": 0,
-            "takes": []
-        },
-        "forms": {
-            "needs": 0,
-            "takes": []
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -12976,48 +11433,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\OrderHooks": {
-        "byHand": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "displayKey": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "displayValue": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "hidden": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "item": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "meta": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
         "name": {
             "needs": 1,
             "takes": [
@@ -13028,19 +11443,6 @@
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "subtotal": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "tie": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\OrderItemOf": {
@@ -13166,19 +11568,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\PrintFileHooks": {
-        "make": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "owed": {
-            "needs": 0,
-            "takes": [
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
@@ -13296,12 +11685,6 @@
                 "mixed"
             ]
         },
-        "pages": {
-            "needs": 1,
-            "takes": [
-                "array"
-            ]
-        },
         "print": {
             "needs": 0,
             "takes": []
@@ -13343,45 +11726,7 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Order\\WorkshopHooks": {
-        "actions": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "box": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "cell": {
-            "needs": 1,
-            "takes": [
-                "mixed",
-                "mixed"
-            ]
-        },
-        "columns": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "handle": {
-            "needs": 2,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "tickets": {
             "needs": 0,
             "takes": []
         }
@@ -13484,37 +11829,7 @@
             "needs": 0,
             "takes": []
         },
-        "cleared": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "completed": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "container": {
-            "needs": 0,
-            "takes": []
-        },
-        "floorsNotice": {
-            "needs": 0,
-            "takes": []
-        },
-        "installed": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "registerRest": {
             "needs": 0,
             "takes": []
         }
@@ -14319,12 +12634,6 @@
             "needs": 0,
             "takes": []
         },
-        "state": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
-        },
         "states": {
             "needs": 0,
             "takes": []
@@ -14897,10 +13206,6 @@
         "requestReindex": {
             "needs": 0,
             "takes": []
-        },
-        "requestRenditions": {
-            "needs": 0,
-            "takes": []
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Port\\ReindexStore": {
@@ -15386,51 +13691,11 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Privacy\\GraphicPrivacyHooks": {
-        "archive": {
-            "needs": 4,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "deleted": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "deletedFromNetwork": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "erase": {
             "needs": 1,
             "takes": [
                 "string",
                 "int"
-            ]
-        },
-        "erasers": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "export": {
-            "needs": 1,
-            "takes": [
-                "string",
-                "int"
-            ]
-        },
-        "exporters": {
-            "needs": 1,
-            "takes": [
-                "mixed"
             ]
         },
         "register": {
@@ -15472,47 +13737,12 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Privacy\\PrivacyHooks": {
-        "deleted": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "deletedFromNetwork": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
         "erase": {
             "needs": 1,
             "takes": [
                 "string",
                 "int"
             ]
-        },
-        "erasers": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "export": {
-            "needs": 1,
-            "takes": [
-                "string",
-                "int"
-            ]
-        },
-        "exporters": {
-            "needs": 1,
-            "takes": [
-                "mixed"
-            ]
-        },
-        "policy": {
-            "needs": 0,
-            "takes": []
         },
         "register": {
             "needs": 0,
@@ -15653,12 +13883,6 @@
         "schemaVersion": {
             "needs": 0,
             "takes": []
-        },
-        "state": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
         },
         "states": {
             "needs": 0,
@@ -15987,12 +14211,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Rest\\GraphicRoute": {
-        "delete": {
-            "needs": 1,
-            "takes": [
-                "WP_REST_Request"
-            ]
-        },
         "read": {
             "needs": 1,
             "takes": [
@@ -16002,25 +14220,6 @@
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "routes": {
-            "needs": 0,
-            "takes": []
-        },
-        "serve": {
-            "needs": 4,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
-        "upload": {
-            "needs": 1,
-            "takes": [
-                "WP_REST_Request"
-            ]
         },
         "withOrders": {
             "needs": 1,
@@ -16060,23 +14259,7 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Rest\\PlacementRoute": {
-        "place": {
-            "needs": 1,
-            "takes": [
-                "WP_REST_Request"
-            ]
-        },
         "register": {
-            "needs": 0,
-            "takes": []
-        },
-        "remove": {
-            "needs": 1,
-            "takes": [
-                "WP_REST_Request"
-            ]
-        },
-        "routes": {
             "needs": 0,
             "takes": []
         }
@@ -16160,27 +14343,9 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Rest\\StateRoute": {
-        "headers": {
-            "needs": 3,
-            "takes": [
-                "mixed",
-                "mixed",
-                "mixed"
-            ]
-        },
         "register": {
             "needs": 0,
             "takes": []
-        },
-        "routes": {
-            "needs": 0,
-            "takes": []
-        },
-        "state": {
-            "needs": 1,
-            "takes": [
-                "WP_REST_Request"
-            ]
         },
         "withAddress": {
             "needs": 1,
@@ -16225,13 +14390,6 @@
             "needs": 1,
             "takes": [
                 "CreativeBranding\\SkateboardBuilder\\Service\\State"
-            ]
-        },
-        "holds": {
-            "needs": 2,
-            "takes": [
-                "int",
-                "array"
             ]
         },
         "place": {
@@ -16771,14 +14929,6 @@
                 "string"
             ]
         },
-        "url": {
-            "needs": 3,
-            "takes": [
-                "int",
-                "array",
-                "string"
-            ]
-        },
         "wanted": {
             "needs": 3,
             "takes": [
@@ -17249,12 +15399,6 @@
         "jobs": {
             "needs": 0,
             "takes": []
-        },
-        "since": {
-            "needs": 1,
-            "takes": [
-                "?CreativeBranding\\SkateboardBuilder\\Service\\ReindexState"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\HeldBuild": {
@@ -17337,10 +15481,6 @@
             "needs": 0,
             "takes": []
         },
-        "requestRenditions": {
-            "needs": 0,
-            "takes": []
-        },
         "runReindex": {
             "needs": 0,
             "takes": [
@@ -17353,10 +15493,6 @@
                 "mixed",
                 "mixed"
             ]
-        },
-        "state": {
-            "needs": 0,
-            "takes": []
         },
         "termChanged": {
             "needs": 1,
@@ -17664,12 +15800,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\LayerCheck": {
-        "cutOut": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
-        },
         "cutOutIn": {
             "needs": 1,
             "takes": [
@@ -17690,12 +15820,6 @@
                 "int",
                 "?array",
                 "bool"
-            ]
-        },
-        "size": {
-            "needs": 1,
-            "takes": [
-                "int"
             ]
         }
     },
@@ -17841,13 +15965,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Service\\OrderGraphics": {
-        "find": {
-            "needs": 2,
-            "takes": [
-                "string",
-                "int"
-            ]
-        },
         "served": {
             "needs": 3,
             "takes": [
@@ -18612,12 +16729,6 @@
             "needs": 0,
             "takes": []
         },
-        "page": {
-            "needs": 1,
-            "takes": [
-                "int"
-            ]
-        },
         "text": {
             "needs": 0,
             "takes": []
@@ -19273,21 +17384,6 @@
             "takes": []
         }
     },
-    "CreativeBranding\\SkateboardBuilder\\Support\\NotOffered": {
-        "keptOut": {
-            "needs": 2,
-            "takes": [
-                "WC_Product",
-                "?WC_Product"
-            ]
-        },
-        "own": {
-            "needs": 1,
-            "takes": [
-                "WC_Product"
-            ]
-        }
-    },
     "CreativeBranding\\SkateboardBuilder\\Support\\OptionCache": {
         "forget": {
             "needs": 1,
@@ -19683,12 +17779,7 @@
             "takes": []
         }
     },
-    "CreativeBranding\\SkateboardBuilder\\Support\\SrgbProfile": {
-        "bytes": {
-            "needs": 0,
-            "takes": []
-        }
-    },
+    "CreativeBranding\\SkateboardBuilder\\Support\\SrgbProfile": [],
     "CreativeBranding\\SkateboardBuilder\\Support\\StaffCapability": {
         "held": {
             "needs": 0,
@@ -19957,13 +18048,6 @@
                 "int",
                 "int"
             ]
-        },
-        "place": {
-            "needs": 2,
-            "takes": [
-                "int",
-                "int"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Words\\BushingWords": {
@@ -20108,14 +18192,6 @@
             "takes": [
                 "bool"
             ]
-        },
-        "refused": {
-            "needs": 3,
-            "takes": [
-                "string",
-                "bool",
-                "bool"
-            ]
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Words\\GraphicEmailWords": {
@@ -20192,10 +18268,6 @@
             "needs": 0,
             "takes": []
         },
-        "held": {
-            "needs": 0,
-            "takes": []
-        },
         "kept": {
             "needs": 0,
             "takes": []
@@ -20254,12 +18326,6 @@
         "takes": {
             "needs": 0,
             "takes": []
-        },
-        "types": {
-            "needs": 1,
-            "takes": [
-                "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\UploadLimits"
-            ]
         },
         "unsaved": {
             "needs": 0,
@@ -20720,12 +18786,6 @@
                 "CreativeBranding\\SkateboardBuilder\\Domain\\Graphic\\PrintSettings"
             ]
         },
-        "key": {
-            "needs": 1,
-            "takes": [
-                "string"
-            ]
-        },
         "noMemory": {
             "needs": 4,
             "takes": [
@@ -20736,10 +18796,6 @@
             ]
         },
         "notRefunded": {
-            "needs": 0,
-            "takes": []
-        },
-        "paidBack": {
             "needs": 0,
             "takes": []
         },
@@ -20861,10 +18917,6 @@
         }
     },
     "CreativeBranding\\SkateboardBuilder\\Words\\SpaceWords": {
-        "actions": {
-            "needs": 0,
-            "takes": []
-        },
         "heading": {
             "needs": 1,
             "takes": [
@@ -20939,10 +18991,6 @@
             "takes": [
                 "string"
             ]
-        },
-        "notice": {
-            "needs": 0,
-            "takes": []
         },
         "said": {
             "needs": 2,

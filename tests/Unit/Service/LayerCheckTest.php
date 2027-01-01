@@ -65,20 +65,31 @@ final class LayerCheckTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The size the picture draws one part at, as `LayerNeeds` answers it alone: `LayerCheck::size()` and `::cutOut()`,
+	 * which asked it a part at a time, went in 1.16.0 (D-4282).
+	 *
+	 * @param int $part The part's ID.
+	 * @return array{int, int}|null
+	 */
+	private function drawnAt( int $part ): ?array {
+		return $this->needs->of( $part )[ $part ]['size'];
+	}
+
 	public function test_a_part_is_drawn_at_the_size_of_the_first_slot_it_fills_that_the_picture_draws(): void {
 		$deck = Layout::drawn( 'deck', Specs::fromIndex( array( 'deck_width' => '8.2500', 'deck_length' => '32.0000' ) ) );
 		self::assertNotNull( $deck );
-		self::assertSame( $deck, $this->check->size( 7 ) );
+		self::assertSame( $deck, $this->drawnAt( 7 ) );
 		self::assertEquals( array( KitDocuments::kit() ), $this->kits->slotsAsked[0] );
 		$this->kits->add( 6, KitDocuments::kit(), array() );
-		$this->check->size( 7 );
+		$this->drawnAt( 7 );
 		self::assertCount( 2, $this->kits->slotsAsked[1], 'a kit made since is seen' );
-		self::assertNull( $this->check->size( 8 ), 'a part no kit draws' );
-		self::assertNull( $this->check->size( 0 ) );
+		self::assertNull( $this->drawnAt( 8 ), 'a part no kit draws' );
+		self::assertNull( $this->drawnAt( 0 ) );
 	}
 
 	// The 1.6.0 audit's S2-4: an import's parts are asked about together, the kits read once and each part's slots
-	// worked out once, with the answers size() and cutOut() give one part at a time.
+	// worked out once, with the answers it gives one part at a time.
 	public function test_the_needs_of_many_parts_read_the_kits_once_and_each_parts_slots_once(): void {
 		$this->kits->slotsOf[8] = array( 'grip' );
 		$this->kits->read       = 0;
@@ -88,11 +99,11 @@ final class LayerCheckTest extends TestCase {
 		self::assertSame(
 			array(
 				7 => array(
-					'size'   => $this->check->size( 7 ),
+					'size'   => $this->drawnAt( 7 ),
 					'cutOut' => true,
 				),
 				8 => array(
-					'size'   => $this->check->size( 8 ),
+					'size'   => $this->drawnAt( 8 ),
 					'cutOut' => false,
 				),
 				9 => array(
@@ -120,21 +131,21 @@ final class LayerCheckTest extends TestCase {
 		self::assertTrue( LayerCheck::cutOutIn( array( 'grip', 'deck' ) ), 'the deck is drawn first' );
 		self::assertFalse( LayerCheck::cutOutIn( array( 'wheels', 'grip' ) ), 'the grip is drawn before the wheels' );
 
-		self::assertTrue( $this->check->cutOut( 7 ), 'trucks and a deck' );
+		self::assertTrue( $this->needs->of( 7 )[7]['cutOut'], 'trucks and a deck' );
 		$this->kits->slotsOf[8] = array( 'grip' );
-		self::assertFalse( $this->check->cutOut( 8 ) );
-		self::assertTrue( $this->check->cutOut( 9 ), 'a part no kit takes' );
+		self::assertFalse( $this->needs->of( 8 )[8]['cutOut'] );
+		self::assertTrue( $this->needs->of( 9 )[9]['cutOut'], 'a part no kit takes' );
 	}
 
 	public function test_an_image_is_checked_by_the_fields_rules_at_the_parts_size(): void {
-		$needs = LayerImage::needs( (array) $this->check->size( 7 ) );
+		$needs = LayerImage::needs( (array) $this->drawnAt( 7 ) );
 		$this->images->images = array(
 			11 => new ImageFacts( 'image/png', $needs[0], $needs[1], true ),
 			12 => new ImageFacts( 'image/png', 40, 160, true ),
 			13 => new ImageFacts( 'image/jpeg', 4000, 16000, null ),
 			14 => new ImageFacts( 'image/png', $needs[0], $needs[1], false ),
 		);
-		self::assertSame( array(), $this->check->problems( 11, $this->check->size( 7 ) ) );
+		self::assertSame( array(), $this->check->problems( 11, $this->drawnAt( 7 ) ) );
 		self::assertSame(
 			array(
 				array(
@@ -142,10 +153,10 @@ final class LayerCheckTest extends TestCase {
 					'text' => "image/png\t" . $needs[0] . "\t" . $needs[1],
 				),
 			),
-			$this->check->problems( 12, $this->check->size( 7 ) )
+			$this->check->problems( 12, $this->drawnAt( 7 ) )
 		);
-		self::assertSame( array( 'layer_wrong_type' ), array_column( $this->check->problems( 13, $this->check->size( 7 ) ), 'code' ) );
-		self::assertSame( array( 'layer_opaque' ), array_column( $this->check->problems( 14, $this->check->size( 7 ) ), 'code' ) );
+		self::assertSame( array( 'layer_wrong_type' ), array_column( $this->check->problems( 13, $this->drawnAt( 7 ) ), 'code' ) );
+		self::assertSame( array( 'layer_opaque' ), array_column( $this->check->problems( 14, $this->drawnAt( 7 ) ), 'code' ) );
 		self::assertSame( array(), $this->check->problems( 12, null ), 'no size to hold a part no kit draws to' );
 		self::assertSame(
 			array(
@@ -161,7 +172,7 @@ final class LayerCheckTest extends TestCase {
 
 	// D-287: every problem an image has is said, and with no size to hold it to, the sentence's sizes are 0.
 	public function test_each_problem_of_an_image_is_said_and_with_no_size_it_needs_none(): void {
-		$needs                = LayerImage::needs( (array) $this->check->size( 7 ) );
+		$needs                = LayerImage::needs( (array) $this->drawnAt( 7 ) );
 		$this->images->images = array(
 			12 => new ImageFacts( 'image/png', 40, 160, false ),
 			13 => new ImageFacts( 'image/jpeg', 4000, 16000, null ),
@@ -177,7 +188,7 @@ final class LayerCheckTest extends TestCase {
 					'text' => "image/png\t" . $needs[0] . "\t" . $needs[1],
 				),
 			),
-			$this->check->problems( 12, $this->check->size( 7 ) )
+			$this->check->problems( 12, $this->drawnAt( 7 ) )
 		);
 		self::assertSame(
 			array(
@@ -196,7 +207,7 @@ final class LayerCheckTest extends TestCase {
 		self::assertSame( array( LayerCheck::NOT_IMAGE ), array_column( $this->check->problems( 0, null ), 'code' ) );
 		$this->kits->slotsOf[0]  = array( 'deck' );
 		$this->source->says[0]   = $this->source->says[7];
-		self::assertNull( $this->check->size( 0 ) );
+		self::assertNull( $this->drawnAt( 0 ) );
 	}
 
 	// Zach's call (D-287): a file name that names more than one image is refused, and the images are named.

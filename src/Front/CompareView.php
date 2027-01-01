@@ -89,18 +89,6 @@ final class CompareView {
 	private SavedBuildCheck $check;
 
 	/**
-	 * The UUIDs this request asks to compare, each once, in the order sent; any that is no UUID is left out.
-	 *
-	 * @since 1.3.0
-	 * @since 1.14.0 `CompareAsked::uuids()` reads them; kept for 1.13.0's callers (D-208, FRT-104).
-	 *
-	 * @return list<string>|null Null where no compare is asked.
-	 */
-	public static function asked(): ?array {
-		return CompareAsked::uuids();
-	}
-
-	/**
 	 * What My builds says in place of a compare's table, or null where it shows the table: it shows one of two builds
 	 * or more, and asks for them where fewer of those asked are the customer's own. It stays here, and callable: 1.6.0's
 	 * account hooks, which a request that began on 1.6.0 can hold, call it (the cohesion review's C-87, D-1352).

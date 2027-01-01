@@ -17,6 +17,7 @@ use CreativeBranding\SkateboardBuilder\Port\PartFact;
 use CreativeBranding\SkateboardBuilder\Port\PartFacts;
 use CreativeBranding\SkateboardBuilder\Port\PartLooks;
 use CreativeBranding\SkateboardBuilder\Repository\PartFactsRepository;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HookedCallbacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeClock;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -124,11 +125,9 @@ final class KeptLooksTest extends IntegrationTestCase {
 		$id    = $product->get_id();
 		$cards = $this->service( PartCards::class );
 		self::assertInstanceOf( WooPartCards::class, $cards );
-		$kits = $this->service( Kits::class );
-		self::assertInstanceOf( \CreativeBranding\SkateboardBuilder\Adapter\WooKits::class, $kits );
 		// As the save's request ends.
 		$cards->settle();
-		$kits->settle();
+		HookedCallbacks::settleKeptRows();
 		// A row, as the state route writes one before it asks for cards.
 		$this->service( PartFacts::class )->replace( ( new \CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext() )->key(), array( $id ), array( self::fact( $id ) ) );
 		$looks = $this->service( PartLooks::class );
@@ -145,8 +144,8 @@ final class KeptLooksTest extends IntegrationTestCase {
 		self::assertSame( array(), $this->read, 'no product loaded' );
 
 		// A reindex forgets the part's facts and keeps its look and card.
-		$kits->forget( $id );
-		$kits->settle();
+		$this->service( Kits::class )->forget( $id );
+		HookedCallbacks::settleKeptRows();
 		wp_cache_flush();
 		self::assertEquals( $look, $looks->looks( array( $id ) ) );
 		self::assertSame( array(), $this->read, 'still none' );
@@ -180,7 +179,7 @@ final class KeptLooksTest extends IntegrationTestCase {
 		$cards = $this->service( PartCards::class );
 		self::assertInstanceOf( WooPartCards::class, $cards );
 		$cards->settle();
-		$this->service( Kits::class )->settle();
+		HookedCallbacks::settleKeptRows();
 		wp_cache_flush();
 		$this->read = array();
 

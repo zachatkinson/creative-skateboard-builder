@@ -52,7 +52,6 @@ final class BuildCountTest extends TestCase {
 		self::assertSame( 'Complete (2 of 3)', BuildCountWords::named( 'Complete', 2, 3 ) );
 		self::assertSame( 'Complete (1 of 2)', BuildCountWords::named( 'Complete', 1, 2 ) );
 		self::assertSame( 'Complete', BuildCountWords::named( 'Complete', 1, 1 ) );
-		self::assertSame( '2 of 3', BuildCountWords::place( 2, 3 ) );
 	}
 
 	// The 1.13.0 release audit's SRV-9: LineHooks, KitLineData and HeldSentences each worked the cart's lines' kits out,

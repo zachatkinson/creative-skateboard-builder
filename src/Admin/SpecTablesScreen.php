@@ -235,22 +235,6 @@ final class SpecTablesScreen {
 	}
 
 	/**
-	 * A chart's form, with what was refused (D-641); null for a chart that is gone.
-	 *
-	 * @since 1.5.0
-	 * @api The previous release's container (PreviousContainerTest, D-208); `SpecTables\ChartForms` is its home.
-	 *
-	 * @param int $id The chart's ID.
-	 */
-	public function form( int $id ): ?Form {
-		$tables = $this->tables->all();
-		if ( ! isset( $tables[ $id ] ) ) {
-			return null;
-		}
-		return $this->chartForm( $tables[ $id ] );
-	}
-
-	/**
 	 * A chart's form, as saved or as typed when a save was refused: built once for the page and for `form()` (the
 	 * 1.11.0 audit's ALL-A-17, D-3321).
 	 *

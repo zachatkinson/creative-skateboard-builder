@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The parts' rows kept between requests (`KeptPartFacts`) and the offers held for one (`WooKitOffers`), told of what
- * moved: forgotten for a product saved, aged for a term, written again by a background job, settled when asked. It
+ * moved: forgotten for a product saved, aged for a term, written again by a background job. It
  * was a third of `WooKits`, beside reading the kits and which slots take a part (the 1.10.0 audit's ALL-E4, D-2982).
  * `WooKits` makes one from what its copy holds each time it is asked, since each of its with-ers changes what that
  * is, and passes on; it still answers `Port\KitCache` in the container, as 1.9.0's does (D-208).
@@ -113,18 +113,6 @@ final class WooKitCache implements KitCache {
 			wp_cache_delete( $id, 'posts' );
 			wp_cache_delete( $id, 'post_meta' );
 		}
-	}
-
-	/**
-	 * Delete the rows of what moved in this request, in one go: a product's save tells of the same product a dozen
-	 * times over, once for each taxonomy it sets, and a row is deleted once. The kept rows run it themselves when the
-	 * request ends, and before this request reads a row (C-68); this is for a caller that must see them settled
-	 * sooner, as the tests of a save's request do.
-	 *
-	 * @since 1.10.0
-	 */
-	public function settle(): void {
-		$this->kept->settle();
 	}
 
 	/**

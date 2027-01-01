@@ -15,6 +15,7 @@ parameters:
         - ../merge-po.php
         - ../split-decisions.php
         - ../upgrade/calls.php
+        - ../upgrade/receivers.php
         - ../upgrade/loaded-check.php
     # The plugin's own rules are phpstan.neon's: the strict rules, the cognitive complexity limit, the deprecations and
     # the dead-code detector judge the plugin, not its tests (a test calls a deprecated method to hold it until its

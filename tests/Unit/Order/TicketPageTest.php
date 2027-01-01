@@ -101,8 +101,6 @@ final class TicketPageTest extends TestCase {
 
 	public function test_an_order_with_no_build_has_no_page(): void {
 		self::assertSame( array(), TicketPages::of( array( self::order( '1003', array(), array() ) ) ) );
-		$orders = array( self::order( '1001', array(), array( self::build( 'a', 'Street', 2, array() ) ) ) );
-		self::assertSame( TicketPages::of( $orders ), TicketPage::pages( $orders ), '1.13.0\'s TicketPage service keeps its delegate (D-3918)' );
 	}
 
 	/**

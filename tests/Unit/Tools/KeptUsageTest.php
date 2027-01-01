@@ -58,12 +58,12 @@ final class KeptUsageTest extends TestCase {
 		return $said;
 	}
 
-	public function test_a_member_a_template_or_the_previous_release_names_is_used_and_a_planted_one_is_dead(): void {
+	public function test_a_member_a_template_the_previous_release_or_the_seams_list_names_is_used_and_a_planted_one_is_dead(): void {
 		$said  = self::said( __DIR__ . '/../../Fixtures/dead-code/phpstan.neon' );
 		$dead  = array_values( array_filter( $said, static fn( string $line ): bool => str_contains( $line, 'shipmonk.dead' ) ) );
 		$names = array_map( static fn( string $line ): string => (string) preg_replace( '/^.*::(\w+) \[.*$/', '$1', $line ), $dead );
 		sort( $names );
-		self::assertSame( array( 'planted', 'taggedAndUnnamed' ), $names, 'a template\'s static call and call on a variable, its constant, and what the previous release reaches are used: ' . implode( ' | ', $said ) );
+		self::assertSame( array( 'planted', 'taggedAndUnnamed' ), $names, 'a template\'s static call and call on a variable, its constant, what the previous release reaches and the tests\' seams list (D-4282) are used: ' . implode( ' | ', $said ) );
 	}
 
 	public function test_an_api_tag_no_list_backs_is_an_error_beside_the_dead_member(): void {

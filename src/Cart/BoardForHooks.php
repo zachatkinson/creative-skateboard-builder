@@ -20,10 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * #380 (D-3891) carried the answer to "Who's this board for?" from the review's add onto the kit's cart line,
  * `cbuild_for`, and its order line, `_cbuild_line_for`. From 1.14.0 the question is gone (#420, D-4124): no add sends
  * an answer and no line is given one. An order placed on 1.13.0 still holds its answer, and the personal data export
- * still lists it (`Privacy\BoardForExporter`, D-3958), since the shop holds it; that is all this hooks. `sent()` hands
- * back what it is given, for 1.13.0's `register()`, which hooks it in the request that replaces the files (D-208), and
- * 1.15.0's container still lists it (`services.json`); it goes in 1.17.0 if 1.16.0's list no longer names it.
- * `posted()`, which 1.14.0 no longer reaches, went in 1.15.0.
+ * still lists it (`Privacy\BoardForExporter`, D-3958), since the shop holds it; that is all this hooks. `posted()`,
+ * which 1.14.0 no longer reaches, went in 1.15.0, and `sent()`, which no code of 1.15.0 calls on this class, in 1.16.0
+ * (D-4281).
  *
  * @since 1.13.0
  */
@@ -46,20 +45,5 @@ final class BoardForHooks implements Hookable {
 	public function register(): void {
 		// The answer in Tools > Export Personal Data, once an order holds it (D-3958).
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this->exporter, 'exporters' ) );
-	}
-
-	/**
-	 * The Store API's add of a build, as it was: no answer is kept from 1.14.0.
-	 *
-	 * @since 1.13.0
-	 *
-	 * @deprecated 1.14.0 Nothing replaces it: no add sends who the board is for (#420, D-4124).
-	 *
-	 * @param mixed $data    What the route will add.
-	 * @param mixed $request The request. Read by nothing.
-	 */
-	public function sent( mixed $data, mixed $request ): mixed {
-		unset( $request );
-		return $data;
 	}
 }

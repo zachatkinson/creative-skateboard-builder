@@ -12,6 +12,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Assembly;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Fields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\TermField;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\SettingsPage;
 use CreativeBranding\SkateboardBuilder\Port\ShopSettings;
@@ -33,7 +34,7 @@ final class AdminFormPairsTest extends IntegrationTestCase {
 
 	public function test_each_of_the_terms_is_the_same_control_on_the_page_and_in_the_kit(): void {
 		foreach ( Terms::rows( array() ) as $name => $row ) {
-			$field = Terms::field( $name, '' );
+			$field = TermField::of( $name, Terms::described()[ $name ], '' );
 			$kit   = $field->toArray();
 			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::term( $name ), $field->controlId(), $name . ': the kit writes into the page\'s control' );
 			self::assertSame( \CreativeBranding\SkateboardBuilder\Admin\Settings\Controls::termName( $name ), $kit['name'], $name . ': the same name' );

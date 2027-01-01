@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\OwnTitle;
 use CreativeBranding\SkateboardBuilder\Front\PageTitle;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 
@@ -35,7 +36,7 @@ final class BuilderTitleTest extends IntegrationTestCase {
 		self::assertStringStartsWith( 'Build a complete', $clean, 'the clean page is the one search engines index' );
 
 		$_GET[ BuildLink::PARAM ] = array( 'deck' => (string) $this->parts['deck 8.5'] );
-		self::assertSame( 'Build a complete – Test Blog', PageTitle::base(), 'the page\'s own title, as text' );
+		self::assertSame( 'Build a complete – Test Blog', $this->service( OwnTitle::class )->read(), 'the page\'s own title, as text, read through the title the page\'s hooks share (D-1799)' );
 		self::assertSame( 'Step 2 of 7: Trucks - Build a complete – Test Blog', wp_get_document_title() );
 
 		$_GET[ BuildLink::PARAM ] = array( 'step' => 'review' );

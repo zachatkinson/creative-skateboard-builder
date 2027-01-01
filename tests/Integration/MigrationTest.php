@@ -135,7 +135,7 @@ final class MigrationTest extends IntegrationTestCase {
 
 				self::assertSame( RunResult::Failed, $result, 'dbDelta() does not throw; the migration checks its tables' );
 				self::assertFalse( get_option( Options::DB_VERSION ), 'the version is left behind' );
-				$state = MigrationState::fromArray( 'schema_1', $this->store->state( 'schema_1' ) );
+				$state = MigrationState::fromArray( 'schema_1', $this->store->states()['schema_1'] ?? null );
 				self::assertSame( MigrationStatus::Failed, $state->status );
 				self::assertStringContainsString( $specs, $state->error, 'the error names the table' );
 				self::assertNull( $this->store->lockValue(), 'the lock is released' );
@@ -299,7 +299,7 @@ final class MigrationTest extends IntegrationTestCase {
 
 				self::assertSame( RunResult::Failed, $result );
 				self::assertSame( '10', get_option( Options::DB_VERSION ), 'the version is left behind' );
-				$state = MigrationState::fromArray( 'schema_5', $this->store->state( 'schema_5' ) );
+				$state = MigrationState::fromArray( 'schema_5', $this->store->states()['schema_5'] ?? null );
 				self::assertSame( MigrationStatus::Failed, $state->status );
 				self::assertSame( 'The specs index still has source, source_ref.', $state->error );
 				self::assertNotNull( $state->toArray()['retry_at'], 'it is tried again later' );

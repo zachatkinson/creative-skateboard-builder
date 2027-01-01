@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Adapter;
 
+use CreativeBranding\SkateboardBuilder\Adapter\KeptByStamp;
+use CreativeBranding\SkateboardBuilder\Adapter\KeptKind;
 use CreativeBranding\SkateboardBuilder\Adapter\Products;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPartLooks;
 use CreativeBranding\SkateboardBuilder\Port\LookFact;
@@ -188,7 +190,8 @@ final class WooPartLooksKeptTest extends TestCase {
 		}
 	}
 
+	// What `WooPartLooks::key()` said until 1.16.0, when it went (D-4281): a look's entry is kept under its kind and ID.
 	public function test_a_looks_key_is_the_kept_rows(): void {
-		self::assertSame( 'look_7', WooPartLooks::key( 7 ) );
+		self::assertSame( 'look_7', KeptByStamp::key( KeptKind::LOOK, 7 ) );
 	}
 }

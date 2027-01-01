@@ -29,15 +29,4 @@ final class SrgbProfile {
 	 * @since 1.9.0
 	 */
 	public const string FILE = 'data/sRGB-v4.icc';
-
-	/**
-	 * The shipped profile's bytes, or null where the file is not there to read.
-	 *
-	 * @since 1.9.0
-	 * @api 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest,
-	 *      D-1271); 1.9.0's `GraphicImagickEditor` reached it. This release reads the profile through `SrgbFile` (D-2735).
-	 */
-	public static function bytes(): ?string {
-		return ( new SrgbFile() )->bytes();
-	}
 }

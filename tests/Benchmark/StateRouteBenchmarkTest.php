@@ -9,7 +9,6 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Benchmark;
 
-use CreativeBranding\SkateboardBuilder\Adapter\WooKits;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\Graphic;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicOwner;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\GraphicType;
@@ -29,6 +28,7 @@ use CreativeBranding\SkateboardBuilder\Support\GraphicKeys;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Support\PackMeta;
 use CreativeBranding\SkateboardBuilder\Support\Tables;
+use CreativeBranding\SkateboardBuilder\Tests\Support\HookedCallbacks;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
 use CreativeBranding\SkateboardBuilder\Tests\Support\IntegrationTestCase;
 use CreativeBranding\SkateboardBuilder\Tests\Support\KitFactory;
@@ -667,10 +667,8 @@ final class StateRouteBenchmarkTest extends IntegrationTestCase {
 			$state     = $jobs->state();
 		} while ( null !== $state && $state->isRunning() );
 		self::assertSame( ReindexState::DONE, $state?->phase );
-		// As the request the batch ran in ends.
-		$kits = $this->service( Kits::class );
-		self::assertInstanceOf( WooKits::class, $kits );
-		$kits->settle();
+		// As the request the batch ran in ends: the kept rows' own settle, which they hooked on shutdown (C-68).
+		self::assertGreaterThan( 0, HookedCallbacks::settleKeptRows(), 'the reindex asked its rows settled' );
 		[ $took, $asked ] = $thrice( $ids['deck'][0] );
 		self::say( sprintf( 'state route, cold after a reindex of 2,000 parts, the median of three: %.1f ms, %d queries at most; the reindex wrote the rows in %d batches, %.2f s in all, a batch %.0f ms at its slowest', $took, $asked, count( $batches ), array_sum( $batches ) / 1000, max( $batches ) ) );
 		self::assertLessThanOrEqual( self::QUERIES['cold'], $asked, 'The state route\'s queries, first after a reindex.' );

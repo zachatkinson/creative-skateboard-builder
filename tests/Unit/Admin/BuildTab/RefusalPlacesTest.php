@@ -12,7 +12,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\BuildTab;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\NoticeFields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\RefusalPlaces;
-use CreativeBranding\SkateboardBuilder\Admin\BuildTab\Refusals;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WheelGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\WidthGuideCard;
 use CreativeBranding\SkateboardBuilder\Admin\Form\Card;
@@ -121,9 +120,8 @@ final class RefusalPlacesTest extends TestCase {
 		);
 	}
 
-	public function test_the_previous_releases_calls_say_the_same(): void {
+	public function test_the_first_problems_place_is_its_cards(): void {
 		self::assertSame( Cards::IDS . '-' . Codes::RULES, RefusalPlaces::first( Codes::RULES, array() ) );
-		self::assertSame( RefusalPlaces::first( Codes::RULES, array() ), Refusals::first( Codes::RULES, array() ) );
 	}
 
 	/**

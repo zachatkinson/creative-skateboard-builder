@@ -179,20 +179,4 @@ final class BuilderView {
 			'currency' => Cast::map( $answer['currency'] ?? null ),
 		);
 	}
-
-	/**
-	 * The view of a saved build that changed since it was saved, as `ChangesView::reopened()` gives it.
-	 *
-	 * @since 1.0.0
-	 * @api The previous release's container keeps this public method (PreviousContainerTest, D-208; D-1142).
-	 *
-	 * @param array<string, mixed>                                                                                                                                                                                                                                                                                                         $view     The view of the build with the closest parts in place, at the review.
-	 * @param array{changes: list<array{slot: string, label: string, was: int, name: string, reason: string, closest: array{id: int, name: string}|null}>, prices: list<array{slot: string, label: string, part: int, name: string, then: string, now: string}>, then: string|null, now: string, picks: array<string, int>, first: string} $reopened What changed, as the answer says it.
-	 * @param State                                                                                                                                                                                                                                                                                                                        $state    The build's state.
-	 * @param bool|null                                                                                                                                                                                                                                                                                                                    $assembly Assembly, as saved.
-	 * @return array<string, mixed>
-	 */
-	public function reopened( array $view, array $reopened, State $state, ?bool $assembly ): array {
-		return ChangesView::reopened( $view, $reopened, $state, $assembly );
-	}
 }

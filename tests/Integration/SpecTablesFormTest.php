@@ -363,9 +363,6 @@ final class SpecTablesFormTest extends IntegrationTestCase {
 		$form = self::described( $this->screen(), 'cbuild-chart', array( 'table' => $id ) );
 		self::assertNotNull( $form );
 		self::assertNull( self::described( $this->screen(), 'cbuild-chart', array( 'table' => $id + 999 ) ), 'no form for a chart that is not there' );
-		// The page adds the kit's own words to a form with a list (Mount); the form is the same.
-		self::assertSame( array_diff_key( $form, array( 'kit' => true ) ), json_decode( (string) wp_json_encode( $this->screen()->form( $id )?->toArray() ), true ), "the previous release's container reads the same form (D-208)" );
-		self::assertNull( $this->screen()->form( $id + 999 ) );
 
 		self::assertSame( 'cbuild-chart', $form['id'] );
 		self::assertTrue( $form['leave'], 'the page warns before it is left with a change' );

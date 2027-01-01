@@ -35,7 +35,6 @@ final class CompareAskedTest extends TestCase {
 		self::assertNull( CompareAsked::uuids() );
 		$_GET[ CompareView::PARAM ] = array( self::TWO, 'not-a-uuid', self::ONE, self::TWO, array( self::ONE ) );
 		self::assertSame( array( self::TWO, self::ONE ), CompareAsked::uuids() );
-		self::assertSame( CompareAsked::uuids(), CompareView::asked(), '1.13.0\'s callers read the same' );
 		$_GET[ CompareView::PARAM ] = self::ONE;
 		self::assertSame( array(), CompareAsked::uuids(), 'a single value is no list' );
 	}

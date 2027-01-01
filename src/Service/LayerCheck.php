@@ -42,10 +42,16 @@ final class LayerCheck {
 	 * @since 1.0.0
 	 *
 	 * @param LayerImages $images  The Media Library's images.
-	 * @param SpecIndexer $indexer The specs in use, for the size the picture draws a part at.
-	 * @param Kits        $kits    The kits, for the slot a part fills.
+	 * @param SpecIndexer $indexer Until 1.16.0, the specs in use, for the size `size()` drew a part at. Read by nothing
+	 *                             since `cutOut()` and `size()` went in 1.16.0 (D-4281), and taken still, as 1.15.0's
+	 *                             `PartSpecsPanel` builds this class with three (`constructions.json`, D-1450). It goes
+	 *                             in 1.17.0 if 1.16.0's code no longer passes it.
+	 * @param Kits        $kits    Until 1.16.0, the kits, for the slot a part fills; read by nothing and taken still,
+	 *                             as `$indexer`.
 	 */
-	public function __construct( private LayerImages $images, private SpecIndexer $indexer, private Kits $kits ) {}
+	public function __construct( private LayerImages $images, SpecIndexer $indexer, Kits $kits ) {
+		unset( $indexer, $kits );
+	}
 
 	/**
 	 * The image a cell names: digits are an attachment's ID, as `Domain\Kit\PostId` reads one (0 for "007", the 1.8.0
@@ -117,19 +123,6 @@ final class LayerCheck {
 	}
 
 	/**
-	 * Whether a part's layer image is a cut-out with clear corners: every drawn part's but a grip's, whose image is its
-	 * whole sheet (1.1.0, F18, #103). A part in no drawn slot is held to the cut-out's rule.
-	 *
-	 * @since 1.1.0
-	 * @api The 1.6.0 container's callers (D-208); the import asks `LayerNeeds` for a sheet's parts together.
-	 *
-	 * @param int $part The product's or variation's ID.
-	 */
-	public function cutOut( int $part ): bool {
-		return ( new LayerNeeds( $this->indexer, $this->kits ) )->of( $part )[ $part ]['cutOut'];
-	}
-
-	/**
 	 * Whether the layer image of a part that fills these slots is a cut-out: the rule of the first one the picture
 	 * draws, and a cut-out's where it draws none. The one rule the Part specs panel and `cutOut()` ask.
 	 *
@@ -140,18 +133,5 @@ final class LayerCheck {
 	public static function cutOutIn( array $slots ): bool {
 		$drawn = DrawnSize::slot( $slots );
 		return null === $drawn || Layout::cutOut( $drawn );
-	}
-
-	/**
-	 * The size the picture draws a part at, from the first slot it fills that the picture draws and the specs in use.
-	 *
-	 * @since 1.0.0
-	 * @api The 1.6.0 container's callers (D-208); the import asks `LayerNeeds` for a sheet's parts together.
-	 *
-	 * @param int $part The product's or variation's ID.
-	 * @return array{int, int}|null Null when it fills no such slot, or lacks the spec the size comes from.
-	 */
-	public function size( int $part ): ?array {
-		return ( new LayerNeeds( $this->indexer, $this->kits ) )->of( $part )[ $part ]['size'];
 	}
 }

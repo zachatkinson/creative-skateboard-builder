@@ -329,16 +329,6 @@ final class WooKits implements Kits, KitCache, PartSlots {
 	}
 
 	/**
-	 * Delete the rows of what moved in this request, in one go (`WooKitCache::settle()`).
-	 *
-	 * @since 0.4.0
-	 * @api
-	 */
-	public function settle(): void {
-		$this->cache()->settle();
-	}
-
-	/**
 	 * A term was edited or deleted (`WooKitCache::termMoved()`).
 	 *
 	 * @since 0.4.0

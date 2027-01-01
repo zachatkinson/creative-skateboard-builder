@@ -60,26 +60,6 @@ final class SignInReturnTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * What the plugin's field prints, as 1.7.0's `SavedBuildHooks` still hooks it in a request begun before an update.
-	 *
-	 * @param string|null $back The request's `redirect_to`, if it has one.
-	 */
-	private function form( ?string $back ): string {
-		if ( null !== $back ) {
-			$_GET['redirect_to'] = wp_slash( $back );
-		}
-		ob_start();
-		SignInReturn::field();
-		return (string) ob_get_clean();
-	}
-
-	public function test_the_sign_in_form_carries_the_build_back_as_woocommerce_reads_it(): void {
-		$printed = $this->form( self::build() );
-		self::assertSame( 1, preg_match( '/<input type="hidden" name="redirect" value="([^"]*)" \/>/', $printed, $field ), $printed );
-		self::assertSame( self::build(), html_entity_decode( $field[1], ENT_QUOTES ) );
-	}
-
-	/**
 	 * Cowork's 1.7.0 review, F6 (#244): WooCommerce 11.2.0 and later print the request's `redirect_to` as `redirect` at
 	 * the end of the login form (`BlockTypesController::redirect_to_field()`, src/Blocks/BlockTypesController.php:88
 	 * and :464-470 in 11.3.1), so the plugin's own made two. The whole form, as My account draws it, holds one.
@@ -92,12 +72,5 @@ final class SignInReturnTest extends IntegrationTestCase {
 		$printed = (string) ob_get_clean();
 		self::assertSame( 1, preg_match_all( '/<input type="hidden" name="redirect" value="([^"]*)"/', $printed, $fields ), $printed );
 		self::assertSame( self::build(), html_entity_decode( $fields[1][0], ENT_QUOTES ) );
-	}
-
-	public function test_the_form_carries_nothing_back_but_a_builders_address_on_the_site(): void {
-		self::assertSame( '', $this->form( null ), 'no redirect_to' );
-		self::assertSame( '', $this->form( home_url( '/shop/' ) ), 'an address on the site that is no builder\'s' );
-		self::assertSame( '', $this->form( 'https://elsewhere.example.com/?cbuild%5Bdeck%5D=12' ), 'a builder\'s address off the site' );
-		self::assertSame( '', $this->form( '//elsewhere.example.com/?cbuild=1' ), 'off the site, with no scheme' );
 	}
 }

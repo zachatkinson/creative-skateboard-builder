@@ -28,19 +28,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ArtworkStartAnswer {
 
 	/**
-	 * What the deck's page does with WooCommerce's form.
-	 *
-	 * @since 1.13.0
-	 * @since 1.14.0 `DeckPageForm::of()` says it; kept for 1.13.0's `ArtworkStart` (D-208, FRT-107).
-	 *
-	 * @param bool $bare     Whether the deck is sold only with artwork (`ArtRequired::bare()`).
-	 * @param bool $variable Whether it is a variable product.
-	 */
-	public static function form( bool $bare, bool $variable ): string {
-		return DeckPageForm::of( $bare, $variable )->value;
-	}
-
-	/**
 	 * The start button on a deck sold only with artwork: Add artwork to this board, opening the kit chosen where it
 	 * sells the deck so, else the first that does by the shop's order, on its deck step in deck-alone mode (#374,
 	 * D-3812). Any other button, or none, as it was.

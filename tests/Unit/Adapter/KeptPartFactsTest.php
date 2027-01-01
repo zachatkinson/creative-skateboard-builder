@@ -273,19 +273,6 @@ final class KeptPartFactsTest extends TestCase {
 		self::assertSame( $this->facts->held, $fresh );
 	}
 
-	public function test_rows_read_elsewhere_are_kept_after_what_moved_is_settled(): void {
-		$kept = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );
-		$kept->forget( 4 );
-		$read = array(
-			4 => self::fact( 4, 5 ),
-			6 => self::fact( 6, 5 ),
-		);
-		$kept->keep( 'card', array( 4, 6 ), $read );
-		self::assertSame( array( 'forget 4' ), $this->facts->calls );
-		self::assertSame( array( array( 'card', array( 4, 6 ), array_values( $read ) ) ), $this->facts->replaced );
-		self::assertSame( array(), $this->marks->marked, 'as given: 1.12.0 calls it with what it read (D-208)' );
-	}
-
 	public function test_a_missing_rows_marks_are_taken_before_its_read_and_asked_again_at_its_write(): void {
 		$now  = 1_800_000_000;
 		$kept = new KeptPartFacts( $this->marked(), $this->clock, $this->rows );

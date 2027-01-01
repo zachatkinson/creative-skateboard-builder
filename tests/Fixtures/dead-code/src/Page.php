@@ -30,6 +30,10 @@ final class Page {
 		return 'nothing calls it';
 	}
 
+	public function seam(): string {
+		return 'only the tests call it, and the seams list names it';
+	}
+
 	public static function used(): string {
 		return 'a method of the plugin calls it';
 	}

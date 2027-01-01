@@ -19,7 +19,6 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintFloor;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\InvalidMoney;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Picks;
-use CreativeBranding\SkateboardBuilder\Domain\Kit\PostId;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Domain\Picture\PictureSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
@@ -196,39 +195,6 @@ final class ArtPlacing {
 		}
 		$art = new ArtSize( $graphic->width, $graphic->height );
 		return new PlacedGraphic( $state->id, $deck, $graphic, $size, PlacedArt::check( $size, $art, Placement::read( $kept['at'] ) ?? Frame::Fit->placed( $size, $art, null ), $this->floor() ) );
-	}
-
-	/**
-	 * Whether the build being added holds a graphic on its deck, which holds it out of the cart until the shop can take
-	 * orders for one (spec: Module A, A3). Only what the editor would show holds it: a graphic still there and the
-	 * shopper's, on the deck the build counts, which takes one, in a kit that offers one. A switch to a deck that takes
-	 * none, a graphic the retention deleted or another upload replaced, or a sign-in that makes the shopper another
-	 * owner, holds nothing, as the editor then shows no graphic to remove (audit #3, D-2221).
-	 *
-	 * @since 1.9.0
-	 * @api Nothing of this release calls it: `GraphicCheckout::placed()` works the build out once and answers what is
-	 *      placed, where this answered only whether (PERF-5, D-3054). 1.9.0's `Cart\GraphicCartHooks` called it, and
-	 *      1.15.0's container still lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest),
-	 *      so a request that began on 1.15.0 may run it (D-208). It goes in 1.17.0 if 1.16.0's list no longer names it
-	 *      (D-3686).
-	 *
-	 * @deprecated 1.10.0 Use `GraphicCheckout::placed()`.
-	 *
-	 * @param int          $kit   The kit product's ID.
-	 * @param array<mixed> $picks The build's picks: slot key to part ID.
-	 */
-	public function holds( int $kit, array $picks ): bool {
-		if ( null === $this->placed->of( $kit ) ) {
-			return false;
-		}
-		try {
-			// A form's IDs are text, each read as the cart reads it (`PostId`); what is no ID is no pick.
-			$state = $this->states->of( $kit, array_map( PostId::of( ... ), $picks ) );
-		} catch ( InvalidMoney ) {
-			// The build's own check refuses a build that can't be priced, in its own words.
-			return false;
-		}
-		return null !== $state && null !== $this->placedOn( $state );
 	}
 
 	/**

@@ -45,7 +45,7 @@ final class StepTitle {
 	public function of( mixed $title ): mixed {
 		$sent = RequestedBuild::sent();
 		$own  = ( $this->own )();
-		if ( $own->asking() || PageTitle::asking() || ! is_array( $sent ) || array() === $sent || ! is_singular() ) {
+		if ( $own->asking() || ! is_array( $sent ) || array() === $sent || ! is_singular() ) {
 			return $title;
 		}
 		$found = QueriedKit::of( $this->place );

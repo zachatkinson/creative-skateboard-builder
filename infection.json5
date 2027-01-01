@@ -510,7 +510,7 @@
 			// The workshop's screens (D-219): the order's lines through WooCommerce's CRUD, add_meta_box(), the orders
 			// lists' hooks, and a nonce and a capability before the ticket prints. Each is proven by BuildBoxTest and
 			// TicketTest in wp-env. What they show is decided in Service\OrderReading and Order\WorkshopWords and
-			// OrderBoard, which are mutated; TicketPage's ids() and pages() are unit tested but sit beside print().
+			// OrderBoard, which are mutated; TicketPage's ids() is unit tested but sits beside print().
 			"Order/OrderLines.php",
 			"Order/LinesReader.php",
 			"Order/WorkshopView.php",
@@ -639,13 +639,12 @@
 			"Privacy/BoardForExporter.php",
 			// The product's meta through WooCommerce's CRUD, the object cache, WP_Filesystem, wp_json_file_decode(),
 			// is_post_publicly_viewable() and WC()->cart (TEST-1, D-2140). KitTypeTest, SpecsMetaTest, SchemaAndDiskTest,
-			// LineRolesTest, SpecTablesTest and DeprecatedCopiesTest prove them.
+			// LineRolesTest and SpecTablesTest prove them.
 			"Support/KitType.php",
 			// From 1.11.0 a deck line's mark read from WooCommerce's order item (the release audit's A-5, D-3550);
 			// GraphicReviewTest proves it, and what it means is Domain\Graphic\PaidBack's, which is mutated.
 			"Support/DeckLineKeys.php",
 			"Support/LocalDisk.php",
-			"Support/NotOffered.php",
 			// The graphics' name key in WordPress's options, made and read back past the object cache (1.10.0, D-2704), and its
 			// migration's run of it: GraphicNamesTest proves both in wp-env; the stem it keys is Domain\Graphic\GraphicStem's,
 			// mutated (the lane audit of A4's fixes, D-2725).

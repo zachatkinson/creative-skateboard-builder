@@ -29,10 +29,6 @@ final class ArtworkStartAnswerTest extends TestCase {
 		self::assertSame( DeckPageForm::Kept, DeckPageForm::of( false, true ) );
 		self::assertSame( DeckPageForm::Simple, DeckPageForm::of( true, false ) );
 		self::assertSame( DeckPageForm::Variable, DeckPageForm::of( true, true ) );
-		// 1.13.0's ArtworkStart compares the strings (D-208, FRT-107).
-		self::assertSame( 'kept', ArtworkStartAnswer::form( false, true ) );
-		self::assertSame( 'simple', ArtworkStartAnswer::form( true, false ) );
-		self::assertSame( 'variable', ArtworkStartAnswer::form( true, true ) );
 	}
 
 	public function test_the_button_says_add_artwork_and_opens_the_kit_chosen_on_its_deck_step_alone(): void {

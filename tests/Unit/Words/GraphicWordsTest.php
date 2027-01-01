@@ -105,11 +105,6 @@ final class GraphicWordsTest extends TestCase {
 		self::assertSame( 'Uploading your image.', GraphicWords::uploading() );
 	}
 
-	// The 1.9.0 audit's UX-7 (D-2258): the line that says why a build with a graphic waits out of the cart.
-	public function test_a_build_with_a_graphic_is_said_to_wait_out_of_the_cart(): void {
-		self::assertSame( "This shop can't take orders for your own graphic yet. Remove the graphic from the deck to add this build to your cart.", GraphicWords::held() );
-	}
-
 	// The walkthrough's D-9 (the 1.9.0 audit, D-2268): the sentence, and the link's words after it.
 	public function test_a_saved_build_opened_without_its_graphic_says_so_and_links_to_the_deck_step(): void {
 		self::assertSame( 'The shop no longer keeps the graphic this build was saved with, so it opens without it.', GraphicWords::gone() );

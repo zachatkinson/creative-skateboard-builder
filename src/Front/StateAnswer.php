@@ -32,7 +32,6 @@ use CreativeBranding\SkateboardBuilder\Front\StateAnswer\PresetAnswers;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ProblemAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ReopenedAnswer;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\ShelfAnswer;
-use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SlotLabels;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepFilters;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer\StepsAnswer;
@@ -372,40 +371,6 @@ final class StateAnswer {
 	 */
 	public function reopened( Reopened $reopened ): array {
 		return ( new ReopenedAnswer( $this->cards, Amounts::shops( $this->money ) ) )->of( $reopened );
-	}
-
-	/**
-	 * A part's size, as the answer carries it, and as a share card names it (D-200).
-	 *
-	 * @since 0.7.0
-	 * @since 1.7.0 `StateAnswer\SizeWords` names it, and the front asks it there (C-72).
-	 * @api 1.6.0's classes called it, and 1.15.0's container still lists them
-	 *      (`tests/Fixtures/previous-release/services.json`), so a request that began on 1.15.0 may run them (D-208,
-	 *      D-1445).
-	 *
-	 * @param string $slot The slot's key.
-	 * @param Part   $part The part.
-	 * @return array{value: string, text: string}|null
-	 */
-	public static function size( string $slot, Part $part ): ?array {
-		return SizeWords::size( $slot, $part );
-	}
-
-	/**
-	 * A slot's label, as another plugin would have it said (spec: French and other languages).
-	 *
-	 * @since 0.5.0 Public, for the cart's sentences.
-	 * @since 1.7.0 `StateAnswer\OwnerWords` says it. Kept for the order's callers and an
-	 *              earlier release's classes (D-208); the front and the cart ask it (C-72).
-	 * @since 1.8.0 `Words\OwnerWords` says it (COH-13, D-2055).
-	 * @api 1.8.0's classes call it (D-208); this release's answer takes its labels from `SlotLabels` (COH-B3-12, D-2344).
-	 *
-	 * @param string $label The owner's label.
-	 * @param string $slot  The slot's key.
-	 * @param int    $kit   The kit product's ID.
-	 */
-	public static function label( string $label, string $slot, int $kit ): string {
-		return OwnerWords::label( $label, $slot, $kit );
 	}
 
 	/**

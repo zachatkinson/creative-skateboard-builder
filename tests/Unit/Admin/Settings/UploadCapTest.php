@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
 
+use CreativeBranding\SkateboardBuilder\Admin\Settings\TermField;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\UploadCap;
 use PHPUnit\Framework\TestCase;
@@ -44,9 +45,9 @@ final class UploadCapTest extends TestCase {
 		self::assertSame( self::NETWORK, $rows['graphic_megabytes']['capped'] );
 		self::assertSame( '', $rows['graphic_megapixels']['capped'] );
 		self::assertSame( '', Terms::rows( array( 'graphic_megabytes' => '20' ) )['graphic_megabytes']['capped'], 'no limit given' );
-		self::assertSame( 'Shoppers\' files are held to 1.4 MB, the most this network takes in one upload. From 1 to 50 MB.', Terms::field( 'graphic_megabytes', '20', $cap )->toArray()['description'] ?? null );
-		self::assertSame( 'Shoppers\' files are held to 2 MB, the most this site takes in one upload. From 1 to 50 MB.', Terms::field( 'graphic_megabytes', '20', new UploadCap( 2097152, false ) )->toArray()['description'] ?? null );
-		self::assertSame( 'A file larger than this is refused before it is read. From 1 to 50 MB.', Terms::field( 'graphic_megabytes', '1', $cap )->toArray()['description'] ?? null, 'held to no less than it shows' );
-		self::assertSame( 'An image whose width times height is more than this is refused before it is decoded. From 1 to 100 MP.', Terms::field( 'graphic_megapixels', '20', $cap )->toArray()['description'] ?? null );
+		self::assertSame( 'Shoppers\' files are held to 1.4 MB, the most this network takes in one upload. From 1 to 50 MB.', TermField::of( 'graphic_megabytes', Terms::described()[ 'graphic_megabytes' ], '20', $cap )->toArray()['description'] ?? null );
+		self::assertSame( 'Shoppers\' files are held to 2 MB, the most this site takes in one upload. From 1 to 50 MB.', TermField::of( 'graphic_megabytes', Terms::described()[ 'graphic_megabytes' ], '20', new UploadCap( 2097152, false ) )->toArray()['description'] ?? null );
+		self::assertSame( 'A file larger than this is refused before it is read. From 1 to 50 MB.', TermField::of( 'graphic_megabytes', Terms::described()[ 'graphic_megabytes' ], '1', $cap )->toArray()['description'] ?? null, 'held to no less than it shows' );
+		self::assertSame( 'An image whose width times height is more than this is refused before it is decoded. From 1 to 100 MP.', TermField::of( 'graphic_megapixels', Terms::described()[ 'graphic_megapixels' ], '20', $cap )->toArray()['description'] ?? null );
 	}
 }

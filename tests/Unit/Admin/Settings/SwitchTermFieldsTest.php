@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Unit\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\Settings\SwitchTermFields;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\TermField;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\ShopSwitches;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +32,7 @@ final class SwitchTermFieldsTest extends TestCase {
 		self::assertSame( array_fill( 0, 12, 'select' ), array_column( $described, 'type' ) );
 		self::assertSame( array( '1' => 'On', '0' => 'Off' ), $described['switch_guide']['options'] ?? null );
 		self::assertSame( array( '2d', '3d', 'both' ), array_keys( $described['switch_board_view']['options'] ?? array() ) );
-		self::assertSame( 'radio', Terms::field( 'switch_guide', '0' )->toArray()['control'] ?? null, 'a choice of the page\'s as radio buttons (D-870)' );
+		self::assertSame( 'radio', TermField::of( 'switch_guide', Terms::described()[ 'switch_guide' ], '0' )->toArray()['control'] ?? null, 'a choice of the page\'s as radio buttons (D-870)' );
 	}
 
 	public function test_each_is_shown_as_its_field_holds_it(): void {

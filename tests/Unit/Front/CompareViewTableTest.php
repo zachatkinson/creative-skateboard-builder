@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryKits;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\InMemoryPartCards;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
+use CreativeBranding\SkateboardBuilder\Front\CompareAsked;
 use CreativeBranding\SkateboardBuilder\Front\CompareView;
 use CreativeBranding\SkateboardBuilder\Port\ProductMeta;
 use CreativeBranding\SkateboardBuilder\Service\BuildState;
@@ -271,11 +272,11 @@ final class CompareViewTableTest extends TestCase {
 		$before = $_GET;
 		try {
 			$_GET = array();
-			self::assertNull( CompareView::asked() );
+			self::assertNull( CompareAsked::uuids() );
 			$_GET[ CompareView::PARAM ] = 'a0000000-0000-4000-8000-000000000001';
-			self::assertSame( array(), CompareView::asked(), 'not a list' );
+			self::assertSame( array(), CompareAsked::uuids(), 'not a list' );
 			$_GET[ CompareView::PARAM ] = array( 'a0000000-0000-4000-8000-000000000001', 'nope', 7, 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002' );
-			self::assertSame( array( 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002' ), CompareView::asked() );
+			self::assertSame( array( 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002' ), CompareAsked::uuids() );
 		} finally {
 			$_GET = $before;
 		}

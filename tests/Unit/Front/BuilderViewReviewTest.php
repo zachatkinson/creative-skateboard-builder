@@ -366,13 +366,11 @@ final class BuilderViewReviewTest extends TestCase {
 		);
 	}
 
-	// TEST-1 (D-2140): the members BuilderView keeps for the previous release's container (D-208) answer as the pieces
-	// they moved to.
-	public function test_the_members_kept_for_the_previous_release_answer_as_their_pieces(): void {
+	// TEST-1 (D-2140): a build reopened with changes shows them. `BuilderView::reopened()`, which 1.15.0's code calls on
+	// no BuilderView, went in 1.16.0 (D-4282); `ChangesView::reopened()` is its home.
+	public function test_a_reopened_build_with_changes_shows_them(): void {
 		$state = ( Answers::buildState( $this->kits ) )->of( self::KIT, array(), null, State::REVIEW );
 		self::assertNotNull( $state );
-		$link     = new BuildLink();
-		$answer   = array( 'currency' => array( 'symbol' => '$' ) );
 		$reopened = array(
 			'changes' => array(
 				array(
@@ -395,8 +393,7 @@ final class BuilderViewReviewTest extends TestCase {
 			'isReview'  => true,
 			'isChanges' => false,
 		);
-		self::assertSame( ChangesView::reopened( $view, $reopened, $state, true ), ( new BuilderView() )->reopened( $view, $reopened, $state, true ) );
-		self::assertTrue( ( new BuilderView() )->reopened( $view, $reopened, $state, true )['isChanges'] );
+		self::assertTrue( ChangesView::reopened( $view, $reopened, $state, true )['isChanges'] );
 	}
 
 	// The 1.11.0 audit's ALL-D-6 (D-3408): the review, which has no step, gives the step's part every field a step's has,

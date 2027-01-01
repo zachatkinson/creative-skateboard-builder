@@ -125,18 +125,6 @@ final class Slots {
 	}
 
 	/**
-	 * The slots a new kit's tab starts from, as `Fresh` gives them.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release's BuildTab calls it (PreviousContainerTest, D-208); `Fresh::slots()` is its home.
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function fresh(): array {
-		return Fresh::slots();
-	}
-
-	/**
 	 * A row's own fields: its key, the kind of part for a slot not saved yet, its label and question, its help, whether
 	 * a build must have one, and how many a build takes.
 	 *

@@ -16,6 +16,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Graphic\Placement;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintBand;
 use CreativeBranding\SkateboardBuilder\Domain\Saved\SavedArt;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Service\OfferedDeck;
 use CreativeBranding\SkateboardBuilder\Service\PlaceableGraphic;
 use CreativeBranding\SkateboardBuilder\Service\RemovedGraphics;
@@ -94,49 +95,61 @@ final class ArtPlacingTest extends TestCase {
 		$placed->keep( self::KIT, self::TOKEN, '0,0,215900,0' );
 	}
 
+	/**
+	 * Whether the build being added holds a graphic on its deck, as the cart asks it from 1.10.0: `GraphicCheckout::placed()`
+	 * over this placing (PERF-5, D-3054). `ArtPlacing::holds()`, which asked it so before, went in 1.16.0 (D-4281).
+	 *
+	 * @param int          $kit   The kit product's ID.
+	 * @param array<mixed> $picks The build's picks: slot key to part ID.
+	 */
+	private function holds( int $kit, array $picks ): bool {
+		$checkout = new GraphicCheckout( Answers::buildState( $this->kits, money: $this->money ), $this->placing, new PlaceableGraphic( $this->graphics, $this->graphics ), $this->placed );
+		return null !== $checkout->placed( $kit, $picks );
+	}
+
 	public function test_a_build_whose_deck_shows_the_graphic_is_held(): void {
-		self::assertTrue( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		self::assertTrue( $this->holds( self::KIT, array( 'deck' => self::DECK ) ) );
 		// WooCommerce's add-to-cart form posts its IDs as text, read as the cart reads them (D-2221).
-		self::assertTrue( $this->placing->holds( self::KIT, array( 'deck' => (string) self::DECK ) ), 'the form\'s picks' );
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK . 'x' ) ), 'what is no ID picks no deck' );
+		self::assertTrue( $this->holds( self::KIT, array( 'deck' => (string) self::DECK ) ), 'the form\'s picks' );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK . 'x' ) ), 'what is no ID picks no deck' );
 	}
 
 	public function test_nothing_placed_holds_nothing_and_reads_no_kit(): void {
 		$this->placed->kept = array();
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK ) ) );
 		self::assertSame( 0, $this->kits->read, 'nothing is worked out for a build with nothing placed' );
 	}
 
 	public function test_a_build_the_shop_cannot_price_is_left_to_the_builds_own_check(): void {
 		$this->money->decimals = 9;
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK ) ) );
 	}
 
 	public function test_a_deck_that_takes_none_holds_nothing(): void {
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::PLAIN ) ) );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::PLAIN ) ) );
 	}
 
 	public function test_a_graphic_deleted_or_replaced_holds_nothing(): void {
 		unset( $this->graphics->records[ self::TOKEN ] );
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'deleted' );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK ) ), 'deleted' );
 		// Replaced: the placement names a file that is now another shopper's (the 1.11.0 release audit's ALL-K5-11).
 		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::session( 'theirs' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'replaced' );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK ) ), 'replaced' );
 		$this->graphics->records[ self::TOKEN ] = KeptGraphics::png( self::TOKEN, GraphicOwner::session( 'mine' )->key, 2550, 9600, 1000, uploaded: self::uploaded() );
-		self::assertTrue( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'and the shopper\'s own again holds' );
+		self::assertTrue( $this->holds( self::KIT, array( 'deck' => self::DECK ) ), 'and the shopper\'s own again holds' );
 	}
 
 	public function test_a_shopper_who_signed_in_mid_build_is_not_held_by_their_visits_graphic(): void {
 		$this->graphics->asking = GraphicOwner::signedIn( 5 );
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK ) ) );
 	}
 
 	public function test_a_kit_that_offers_none_or_is_gone_holds_nothing(): void {
 		$this->graphics->offering = array();
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ) );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK ) ) );
 		$this->graphics->offering = array( 8 );
 		$this->placed->kept[8]    = $this->placed->kept[ self::KIT ];
-		self::assertFalse( $this->placing->holds( 8, array( 'deck' => self::DECK ) ), 'a kit the shop no longer has' );
+		self::assertFalse( $this->holds( 8, array( 'deck' => self::DECK ) ), 'a kit the shop no longer has' );
 	}
 
 	// ALL-C-1 (D-2391): the plain form asks before it keeps the file whether the deck it names can take the graphic, so
@@ -236,7 +249,7 @@ final class ArtPlacingTest extends TestCase {
 		$this->graphics->asking = GraphicOwner::signedIn( 5 );
 		$this->graphics->staff  = true;
 		self::assertNull( $this->placing->placedOn( $this->state( self::DECK ) ), 'a customer\'s token in staff\'s visit shows nothing' );
-		self::assertFalse( $this->placing->holds( self::KIT, array( 'deck' => self::DECK ) ), 'nor holds the cart' );
+		self::assertFalse( $this->holds( self::KIT, array( 'deck' => self::DECK ) ), 'nor holds the cart' );
 		self::assertFalse( $this->placing->waiting( $this->state( self::PLAIN ) ), 'nor waits for a deck that takes it' );
 		self::assertTrue( $this->placing->reopen( self::KIT, new SavedArt( self::TOKEN, '10,20,100000,90' ) ), 'a build saved with it opens without it' );
 		self::assertNull( $this->placing->place( self::KIT, self::DECK, self::TOKEN, Frame::Fit ), 'nor is it placed' );

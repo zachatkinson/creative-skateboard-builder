@@ -153,23 +153,6 @@ final readonly class BuildLink {
 	}
 
 	/**
-	 * Whether the link says nothing: the page with no build in its address.
-	 *
-	 * @since 0.6.0
-	 * @api Nothing of this release calls it, but 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`),
-	 *      as 1.9.0's did, and a request that began on 1.15.0 still runs its classes (D-208, D-1445). It goes in 1.17.0 if
-	 *      1.16.0's list no longer names it (C-85, D-2110, D-3686).
-	 * @deprecated 1.16.0 Nothing replaces it: nothing of the plugin asks whether a link is empty.
-	 */
-	public function isClean(): bool {
-		return array() === $this->picks && null === $this->was && null === $this->step && null === $this->assembly && null === $this->preset
-			&& '' === $this->brand && '' === $this->size && 0 === $this->shown && '' === $this->replace && array() === $this->none
-			&& '' === $this->shelf->width && array() === $this->shelf->chips && '' === $this->shelf->query && ShelfSort::Recommended->value === $this->shelf->sort
-			&& $this->guide->isEmpty()
-			&& array() === $this->undo;
-	}
-
-	/**
 	 * The link as query parameters under `cbuild`, in one order whatever order it was sent in: the kit's slots in step
 	 * order, then the step, assembly and the preset, then the builder's own; a slot or step the kit lacks left out.
 	 *

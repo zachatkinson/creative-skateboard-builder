@@ -11,6 +11,7 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Front\BuilderPage;
 use CreativeBranding\SkateboardBuilder\Front\BuildLink;
+use CreativeBranding\SkateboardBuilder\Front\OwnTitle;
 use CreativeBranding\SkateboardBuilder\Front\PageTitle;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\KitDocuments;
@@ -83,7 +84,7 @@ final class BuilderPageTest extends IntegrationTestCase {
 				'endpoint' => rest_url( 'cbuild/v1/kits/' . $this->kit . '/state' ),
 				'page'     => $this->kit,
 				'locale'   => determine_locale(),
-				'title'    => PageTitle::around( PageTitle::base() ),
+				'title'    => PageTitle::around( ( new OwnTitle() )->read() ),
 				// What the step says when the route has not answered in time (D-364).
 				'late'     => 'The shop did not answer in time. Try again in a moment.',
 				// No REST nonce for a visitor: the page may be cached, and the routes read a visitor by the session.

@@ -32,17 +32,31 @@ final class BuildLinkTest extends TestCase {
 		return Slots::fromDocument( KitDocuments::slots() );
 	}
 
+	/**
+	 * Whether a link says nothing: the page with no build in its address, every part of it as a link given nothing has
+	 * it, the guide's with no answer left. `BuildLink::isClean()` asked it before 1.16.0, when it went, as nothing of the plugin asked it (D-4281).
+	 *
+	 * @param BuildLink $link The link.
+	 */
+	private static function clean( BuildLink $link ): bool {
+		$empty = get_object_vars( new BuildLink() );
+		$given = get_object_vars( $link );
+		unset( $empty['guide'], $given['guide'] );
+		// A guide's answers out of range are kept as sent and asked of nothing: what it says is whether any is left.
+		return serialize( $empty ) === serialize( $given ) && $link->guide->isEmpty();
+	}
+
 	public function test_a_page_with_no_build_in_its_address_is_the_clean_page(): void {
 		foreach ( array( null, '', 'deck', 7, array(), array( 'step' => array( 'x' ) ), array( 7 => '12' ), array( 'Deck' => '12' ) ) as $sent ) {
 			$link = BuildLink::read( $sent );
-			self::assertTrue( $link->isClean() );
+			self::assertTrue( self::clean( $link ) );
 			self::assertSame( array(), $link->query( self::slots() ) );
 		}
-		self::assertTrue( ( new BuildLink() )->isClean() );
+		self::assertTrue( self::clean( new BuildLink() ) );
 		self::assertSame( 0, ( new BuildLink() )->shown );
-		self::assertFalse( BuildLink::read( array( 'step' => 'deck' ) )->isClean(), 'a step alone is a state' );
+		self::assertFalse( self::clean( BuildLink::read( array( 'step' => 'deck' ) ) ), 'a step alone is a state' );
 		foreach ( array( array( 'assembly' => '0' ), array( 'deck' => '1' ), array( '_was' => array( 'deck' => '1' ) ), array( 'preset' => '0' ), array( '_brand' => 'a' ), array( '_size' => '8in' ), array( '_shown' => '48' ), array( '_replace' => '0b9c4f6e-58a1-4d0e-9d57-3c1f2a6b7e10' ) ) as $sent ) {
-			self::assertFalse( BuildLink::read( $sent )->isClean(), (string) key( $sent ) );
+			self::assertFalse( self::clean( BuildLink::read( $sent ) ), (string) key( $sent ) );
 		}
 	}
 
@@ -257,7 +271,7 @@ final class BuildLinkTest extends TestCase {
 		self::assertSame( 'Retna mint', $link->shelf->query, 'trimmed, a control character as a space' );
 		self::assertSame( 'price-asc', $link->shelf->sort );
 		self::assertSame( $sent['_chips'], $link->shelf->chips );
-		self::assertFalse( $link->isClean() );
+		self::assertFalse( self::clean( $link ) );
 		self::assertSame(
 			array(
 				'deck'   => '12',
@@ -342,7 +356,7 @@ final class BuildLinkTest extends TestCase {
 		self::assertSame( array( 'risers', 'wheels' ), $link->none, 'A slot\'s key alone, and never one of the words the address keeps.' );
 		self::assertSame( array( 'deck' => 12 ), $link->picks );
 		self::assertNull( $link->was );
-		self::assertFalse( BuildLink::read( array( 'risers' => '0' ) )->isClean() );
+		self::assertFalse( self::clean( BuildLink::read( array( 'risers' => '0' ) ) ) );
 		self::assertSame( array(), BuildLink::read( array( 'risers' => '00' ) )->none );
 		self::assertSame(
 			array(
@@ -417,7 +431,7 @@ final class BuildLinkTest extends TestCase {
 			)
 		);
 		self::assertSame( array( 2, RidingStyle::Bowl, 180, true ), array( $link->guide->shoe, $link->guide->style, $link->guide->budget, $link->guide->asked ) );
-		self::assertFalse( $link->isClean(), 'answers are a state' );
+		self::assertFalse( self::clean( $link ), 'answers are a state' );
 		self::assertSame( array( '_guide' => array( 'shoe' => '2', 'style' => 'bowl', 'budget' => '180', 'asked' => '1' ) ), $link->query( self::slots() ) );
 		self::assertSame( array(), ( new BuildLink() )->query( self::slots() ) );
 		$asked = BuildLink::read( array( '_guide' => array( 'asked' => '1' ) ) );
@@ -456,7 +470,7 @@ final class BuildLinkTest extends TestCase {
 	 */
 	#[DataProvider( 'notAnswers' )]
 	public function test_what_is_no_answer_is_left_out( mixed $sent ): void {
-		self::assertTrue( BuildLink::read( array( '_guide' => $sent ) )->isClean() );
+		self::assertTrue( self::clean( BuildLink::read( array( '_guide' => $sent ) ) ) );
 		self::assertTrue( GuideAnswers::read( $sent )->isEmpty() );
 	}
 
@@ -590,7 +604,7 @@ final class BuildLinkTest extends TestCase {
 		);
 		$read = BuildLink::read( $swapped->query( self::slots() ) );
 		self::assertSame( array( 'deck' => 12, 'wheels' => 31, 'hardware' => 61 ), $read->undo, 'read back' );
-		self::assertFalse( BuildLink::read( array( '_undo' => array( 'deck' => '1' ) ) )->isClean(), 'an undo alone is a state' );
+		self::assertFalse( self::clean( BuildLink::read( array( '_undo' => array( 'deck' => '1' ) ) ) ), 'an undo alone is a state' );
 		foreach ( array( 'at' => $read->at( 'review' ), 'pick' => $read->pick( 'grip', 7 ), 'assembled' => $read->assembled( true ), 'shared' => $read->shared(), 'after' => $read->after( array() ), 'filtered' => $read->filtered( 'a', '' ), 'showing' => $read->showing( 48 ), 'shelved' => $read->shelved( new \CreativeBranding\SkateboardBuilder\Service\ShelfQuery() ) ) as $made => $other ) {
 			self::assertSame( array(), $other->undo, $made . ' leaves the undo behind: it is the swap\'s alone' );
 		}

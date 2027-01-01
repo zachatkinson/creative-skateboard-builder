@@ -112,7 +112,10 @@ final class PreviousCallsTest extends TestCase {
 						$fn    = function () use ( $x ) {
 							return strlen( 'never' );
 						};
+						$said  = $x->lonely ?? $x?->lonely ?? lonely( 1 );
 					}
+
+					public function lonely(): void {}
 				}
 				PHP,
 			'src/Sub/Target.php'              => <<<'PHP'
@@ -137,9 +140,9 @@ final class PreviousCallsTest extends TestCase {
 		$kept = json_decode( $written, true );
 		self::assertIsArray( $kept );
 		self::assertSame(
-			array( 'viaObject', 'viaNullsafe', 'viaAlias', 'viaCallback', 'viaArray', 'viaString', 'viaTemplate', 'viaVariableStatic', '__invoke' ),
+			array( 'viaObject', 'viaNullsafe', 'viaAlias', 'viaCallback', 'viaString', 'viaTemplate', 'viaVariableStatic', '__invoke' ),
 			array_keys( (array) $kept[ self::TARGET ] ),
-			'a call on another object, a nullsafe call, a template\'s call, a static call through use ... as, a static call on a variable class, callback names and magic methods'
+			'a call on another object, a nullsafe call, a template\'s call, a static call through use ... as, a static call on a variable class, callback names and magic methods; `[ Other::class, \'viaArray\' ]` calls Other::viaArray() alone (D-4281)'
 		);
 		self::assertSame( array(), $kept[ self::OTHER ], 'a static call through an alias keeps the method on that class alone' );
 	}
@@ -148,7 +151,9 @@ final class PreviousCallsTest extends TestCase {
 	 * A class the release names in no file but its own is no service its callbacks can ask for, so the list leaves it
 	 * off, and a later release may remove it: 1.13.0's list kept `GraphicRoom`, empty since D-3743, which its container
 	 * builds and nothing names, so every release's list would have kept it (the 1.14.0 audit's DOM-8, D-4119). It covers
-	 * names in code and in a string; a name only in a comment is no name.
+	 * names in code and in a string; a name only in a comment is no name, nor is a property's, a method's or a
+	 * function's of the same words (`->lonely`, `function lonely()`, `lonely(`), which kept 1.15.0's `Front\Words` and
+	 * `Support\NotOffered` (D-4281).
 	 */
 	public function test_a_class_named_in_no_file_but_its_own_is_left_off_the_list(): void {
 		[ $code, $said, $written ] = $this->narrow( self::release() );
@@ -201,7 +206,7 @@ final class PreviousCallsTest extends TestCase {
 		unset( $fewer[ self::TARGET ]['viaObject'] );
 		self::assertSame( array( 1, self::TARGET . '\'s methods differ.' ), $this->same( $fewer, $made ) );
 		$changed                                     = $full;
-		$changed[ self::TARGET ]['viaArray']['needs'] = 1;
+		$changed[ self::TARGET ]['viaString']['needs'] = 1;
 		self::assertSame( array( 1, self::TARGET . '\'s methods differ.' ), $this->same( $changed, $made ) );
 	}
 
@@ -307,14 +312,16 @@ final class PreviousCallsTest extends TestCase {
 
 	// The committed fixture is the previous release's list as calls.php narrows it (`php tools/upgrade/calls.php <the
 	// release's folder> tests/Fixtures/previous-release/services.json`, D-1950), 1.15.0's since 1.15.0 was published. Its BuildTab\Save
-	// calls KitEditor::draft, its Builder calls reopened(), a name BuilderView has, and its cart hooks call
-	// BuildCart::consider; KitEditor::fieldOf, the delegate 1.7.0's split left for 1.6.0, is reached by none of its code,
-	// which calls KitEditor\Codes::fieldOf.
+	// calls KitEditor::draft, its StateAnswer calls reopened() on the writer it holds, a StateAnswer, and its cart hooks
+	// call BuildCart::consider; KitEditor::fieldOf, the delegate 1.7.0's split left for 1.6.0, is reached by none of its
+	// code, which calls KitEditor\Codes::fieldOf. BuilderView has a reopened() too, which none of its code calls on a
+	// BuilderView: by its name alone it was kept until 1.16.0 (D-4281).
 	public function test_the_committed_fixture_keeps_what_1_15_0_calls_and_drops_what_it_never_reaches(): void {
 		$known  = (array) json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/Fixtures/previous-release/services.json' ), true );
 		$editor = (array) $known['CreativeBranding\\SkateboardBuilder\\Service\\KitEditor'];
 		self::assertArrayHasKey( 'draft', $editor );
-		self::assertArrayHasKey( 'reopened', (array) $known['CreativeBranding\\SkateboardBuilder\\Front\\BuilderView'] );
+		self::assertArrayHasKey( 'reopened', (array) $known['CreativeBranding\\SkateboardBuilder\\Front\\StateAnswer'] );
+		self::assertArrayNotHasKey( 'reopened', (array) $known['CreativeBranding\\SkateboardBuilder\\Front\\BuilderView'] );
 		self::assertArrayHasKey( 'consider', (array) $known['CreativeBranding\\SkateboardBuilder\\Service\\BuildCart'] );
 		self::assertArrayNotHasKey( 'fieldOf', $editor );
 	}

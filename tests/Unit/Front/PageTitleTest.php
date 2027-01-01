@@ -32,32 +32,8 @@ final class PageTitleTest extends TestCase {
 		self::assertSame( " - A \u{E000} B", PageTitle::around( "A \u{E000} B" )['after'], 'a title holding the mark itself, from a private-use font' );
 	}
 
-	protected function tearDown(): void {
-		unset( $GLOBALS['cbuild_test_document_title'] );
-	}
-
-	// TEST-1 (D-2140): the page's own title is read as text, while the plugin's own filter knows it is the one asking.
-	public function test_the_pages_own_title_is_read_as_text_while_the_plugin_is_asking(): void {
-		$asked                                  = array();
-		$GLOBALS['cbuild_test_document_title'] = static function () use ( &$asked ): string {
-			$asked[] = PageTitle::asking();
-			return '<b>Tom&#039;s &quot;Shop&quot; &amp; co</b>';
-		};
+	// 1.15.0's StepTitle asks it while the page's own title is read; from 1.16.0 nothing sets it (D-4281).
+	public function test_the_previous_releases_guard_never_says_the_page_is_asking(): void {
 		self::assertFalse( PageTitle::asking() );
-		self::assertSame( 'Tom\'s "Shop" & co', PageTitle::base() );
-		self::assertSame( array( true ), $asked, 'asking while WordPress makes the title' );
-		self::assertFalse( PageTitle::asking(), 'and not after' );
-	}
-
-	public function test_a_title_that_fails_leaves_the_plugin_no_longer_asking(): void {
-		$GLOBALS['cbuild_test_document_title'] = static function (): string {
-			throw new \RuntimeException( 'A theme\'s filter failed.' );
-		};
-		try {
-			PageTitle::base();
-			self::fail( 'The failure is not hidden.' );
-		} catch ( \RuntimeException ) {
-			self::assertFalse( PageTitle::asking() );
-		}
 	}
 }

@@ -307,13 +307,13 @@ final class ComposedPictures {
 	/**
 	 * The address of a build's picture for one use, or null while it is not made, or where nothing of it is drawn.
 	 * It reads the build's parts from the shop and lays them out, and runs no fit: a file of the name is there only
-	 * where the job drew it, for a build that passed validation, with these parts' images in these places. So the
-	 * cart, which asks for each of its builds on every view, pays for the parts it already reads and a file's check.
+	 * where the job drew it, for a build that passed validation, with these parts' images in these places. Unlike
+	 * `wanted()`, it asks the queue for nothing.
 	 *
 	 * @since 0.7.0
 	 * @since 1.7.0 This release's pages ask `wanted()` (C-104).
-	 * @api 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), and a
-	 *      request that began on 1.15.0 may still run its callers (D-208, D-1445).
+	 * @api The tests' seam (`tools/test-seams-allowed.txt`, D-4282): they read whether a picture is made without asking
+	 *      for it; nothing of the plugin calls it, nor 1.15.0's code on this class (D-4281).
 	 *
 	 * @param int                $kit     The kit product's ID.
 	 * @param array<string, int> $picks   The part's ID for each slot filled.

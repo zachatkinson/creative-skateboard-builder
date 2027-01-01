@@ -1,0 +1,1457 @@
+{
+    "fallbacks": [
+        "src/Adapter/AttributeSpecSource.php:104 get_variation",
+        "src/Adapter/ClearCorners.php:87 getColorValue",
+        "src/Adapter/EditorSave.php:76 get_error_code",
+        "src/Adapter/GraphicFolderWalk.php:57 getFilename",
+        "src/Adapter/GraphicImagickEditor.php:49 getImageProfiles",
+        "src/Adapter/GraphicImagickEditor.php:55 profileImage",
+        "src/Adapter/GraphicImagickEditor.php:56 getImageColorspace",
+        "src/Adapter/GraphicImagickEditor.php:57 transformImageColorspace",
+        "src/Adapter/GraphicImagickEditor.php:59 stripImage",
+        "src/Adapter/KitSchemas.php:50 get_error_code",
+        "src/Adapter/LineRefund.php:102 get_error_message",
+        "src/Adapter/OptionShopDefaults.php:70 save",
+        "src/Adapter/OwnedParts.php:44 get_parent_id",
+        "src/Adapter/OwnedParts.php:44 is_type",
+        "src/Adapter/PartMetaOwners.php:45 get_parent_id",
+        "src/Adapter/PartMetaOwners.php:45 is_type",
+        "src/Adapter/PhotoGrid.php:154 resizeImage",
+        "src/Adapter/PhotoGrid.php:155 exportImagePixels",
+        "src/Adapter/PostSpecTables.php:196 get_error_message",
+        "src/Adapter/PostSpecTables.php:89 get_error_message",
+        "src/Adapter/Products.php:156 is_type",
+        "src/Adapter/Products.php:157 get_parent_id",
+        "src/Adapter/Products.php:68 get_id",
+        "src/Adapter/SetUpKits.php:58 get_name",
+        "src/Adapter/SettingsOption.php:40 get_error_message",
+        "src/Adapter/ShopSession.php:38 initialize_session",
+        "src/Adapter/WooBushingColours.php:44 get_parent_id",
+        "src/Adapter/WooBushingColours.php:44 get_parent_id",
+        "src/Adapter/WooCart.php:103 get_parent_id",
+        "src/Adapter/WooCart.php:106 get_variation_attributes",
+        "src/Adapter/WooCart.php:196 save_data",
+        "src/Adapter/WooCommerceLogger.php:40 log",
+        "src/Adapter/WooGraphicOrders.php:120 get_date_modified",
+        "src/Adapter/WooGraphicOrders.php:122 get_id",
+        "src/Adapter/WooGraphicOrders.php:68 get_date_completed",
+        "src/Adapter/WooGraphicOrders.php:69 get_id",
+        "src/Adapter/WooGraphicOrders.php:70 get_id",
+        "src/Adapter/WooGraphicReviews.php:72 get_items",
+        "src/Adapter/WooGraphicReviews.php:73 get_meta",
+        "src/Adapter/WooGraphicReviews.php:79 get_meta",
+        "src/Adapter/WooGraphicsToApprove.php:113 get_name",
+        "src/Adapter/WooGraphicsToApprove.php:80 get_date_created",
+        "src/Adapter/WooGraphicsToApprove.php:80 get_date_paid",
+        "src/Adapter/WooGraphicsToApprove.php:83 get_id",
+        "src/Adapter/WooGraphicsToApprove.php:84 get_order_number",
+        "src/Adapter/WooGraphicsToApprove.php:85 get_edit_order_url",
+        "src/Adapter/WooKitCache.php:84 all",
+        "src/Adapter/WooKitMeta.php:104 save_meta_data",
+        "src/Adapter/WooKitOffers.php:114 get",
+        "src/Adapter/WooKitOffers.php:190 all",
+        "src/Adapter/WooKits.php:153 offering",
+        "src/Adapter/WooKits.php:167 offering",
+        "src/Adapter/WooKits.php:182 offering",
+        "src/Adapter/WooKits.php:199 get_name",
+        "src/Adapter/WooKits.php:426 get_post_password",
+        "src/Adapter/WooKits.php:426 get_status",
+        "src/Adapter/WooLineRefunds.php:70 add_order_note",
+        "src/Adapter/WooLineRefunds.php:81 payment_gateways",
+        "src/Adapter/WooLineRefunds.php:81 payment_gateways",
+        "src/Adapter/WooLineRefunds.php:82 can_refund_order",
+        "src/Adapter/WooLineTakeOff.php:45 calculate_totals",
+        "src/Adapter/WooOrderLine.php:36 get_item",
+        "src/Adapter/WooOrderLine.php:37 get_order_id",
+        "src/Adapter/WooOrderNotes.php:39 add_order_note",
+        "src/Adapter/WooOrderStanding.php:38 is_paid",
+        "src/Adapter/WooOrderStanding.php:50 has_status",
+        "src/Adapter/WooPaidBackLines.php:108 get_parent_id",
+        "src/Adapter/WooPaidBackLines.php:112 get_items",
+        "src/Adapter/WooPaidBackLines.php:113 get_meta",
+        "src/Adapter/WooPartCards.php:185 get_image_id",
+        "src/Adapter/WooPartCatalogue.php:53 get_children",
+        "src/Adapter/WooPartCatalogue.php:53 is_type",
+        "src/Adapter/WooPartLayers.php:117 save",
+        "src/Adapter/WooPartLayers.php:51 is_type",
+        "src/Adapter/WooPartLooks.php:142 get_attributes",
+        "src/Adapter/WooPartLooks.php:144 get_name",
+        "src/Adapter/WooPartLooks.php:144 get_variation",
+        "src/Adapter/WooPartLooks.php:144 is_taxonomy",
+        "src/Adapter/WooPartLooks.php:148 get_date_created",
+        "src/Adapter/WooPartLooks.php:150 get_id",
+        "src/Adapter/WooPartLooks.php:154 get_name",
+        "src/Adapter/WooPartLooks.php:157 is_featured",
+        "src/Adapter/WooPartLooks.php:158 get_total_sales",
+        "src/Adapter/WooPartLooks.php:159 getTimestamp",
+        "src/Adapter/WooPartNames.php:41 get_name",
+        "src/Adapter/WooPartSlots.php:163 all",
+        "src/Adapter/WooPartSpecs.php:126 get_sku",
+        "src/Adapter/WooPartSpecs.php:161 save",
+        "src/Adapter/WooPartSpecs.php:74 get_meta",
+        "src/Adapter/WooPartSpecs.php:76 get_sku",
+        "src/Adapter/WooPartSpecs.php:77 get_name",
+        "src/Adapter/WooPartsKeptOut.php:107 get_parent_id",
+        "src/Adapter/WooPartsKeptOut.php:113 delete_meta_data",
+        "src/Adapter/WooPartsKeptOut.php:114 save",
+        "src/Adapter/WooPartsKeptOut.php:81 get_attributes",
+        "src/Adapter/WooShippingZones.php:75 get_shipping_methods",
+        "src/Adapter/WooShippingZones.php:77 get_option",
+        "src/Adapter/WooShippingZones.php:77 get_option",
+        "src/Adapter/WooShippingZones.php:79 get_option",
+        "src/Adapter/WooShippingZones.php:79 get_option",
+        "src/Adapter/WooShippingZones.php:83 get_countries",
+        "src/Adapter/WooShippingZones.php:83 get_states",
+        "src/Adapter/WooShopFacts.php:61 get_parent_id",
+        "src/Adapter/WooShopFacts.php:61 is_type",
+        "src/Adapter/WooShopFacts.php:67 toIndex",
+        "src/Adapter/WooShopFacts.php:81 is_type",
+        "src/Adapter/WooShopFacts.php:82 get_children",
+        "src/Adapter/WooStoredSessions.php:60 get_session",
+        "src/Adapter/WooWheelPacks.php:130 get_id",
+        "src/Adapter/WooWheelPacks.php:151 save",
+        "src/Adapter/WooWheelPacks.php:167 get_sku",
+        "src/Adapter/WpGraphicImages.php:150 get_error_code",
+        "src/Adapter/WpGraphicImages.php:152 maybe_exif_rotate",
+        "src/Adapter/WpGraphicImages.php:153 forget",
+        "src/Adapter/WpGraphicImages.php:162 get_size",
+        "src/Adapter/WpLayerRenditions.php:180 supports_mime_type",
+        "src/Adapter/WpLayerRenditions.php:184 resize",
+        "src/Adapter/WpMailImages.php:65 supports_mime_type",
+        "src/Adapter/WpWheelPacks.php:84 get_meta",
+        "src/Adapter/WpWheelPacks.php:95 get_gallery_image_ids",
+        "src/Adapter/WpWheelPacks.php:99 get_image_id",
+        "src/Admin/BuildTab.php:249 get_id",
+        "src/Admin/BuildTab.php:269 save",
+        "src/Admin/BuildTab/Assembly.php:82 help",
+        "src/Admin/BuildTab/Assembly.php:83 rules",
+        "src/Admin/BuildTab/Assembly.php:86 choices",
+        "src/Admin/BuildTab/Assembly.php:86 control",
+        "src/Admin/BuildTab/Assembly.php:87 control",
+        "src/Admin/BuildTab/Assembly.php:87 visibleWhen",
+        "src/Admin/BuildTab/Assembly.php:91 control",
+        "src/Admin/BuildTab/ChosenNames.php:67 get_formatted_name",
+        "src/Admin/BuildTab/Layout.php:126 help",
+        "src/Admin/BuildTab/Layout.php:128 at",
+        "src/Admin/BuildTab/Layout.php:128 value",
+        "src/Admin/BuildTab/RefusalPlaces.php:68 with",
+        "src/Admin/BuildTab/Refusals.php:222 view_3d",
+        "src/Admin/BuildTab/ShopChoice.php:103 value",
+        "src/Admin/BuildTab/ShopChoice.php:122 value",
+        "src/Admin/BuildTab/ThreeCard.php:129 help",
+        "src/Admin/BuildTab/ThreeCard.php:129 visibleWhen",
+        "src/Admin/BuildTab/ThreeCard.php:131 visibleWhen",
+        "src/Admin/BuildTab/WheelGuideCard.php:109 decimal",
+        "src/Admin/BuildTab/WheelGuideCard.php:112 decimal",
+        "src/Admin/BuildTab/WidthGuideCard.php:331 decimal",
+        "src/Admin/BuildTab/WidthGuideCard.php:332 decimal",
+        "src/Admin/Check/FindingRows.php:154 get_name",
+        "src/Admin/Check/FindingRows.php:155 get_sku",
+        "src/Admin/Check/FindingRows.php:156 get_id",
+        "src/Admin/Check/FindingRows.php:89 get",
+        "src/Admin/CheckScreen.php:154 listed",
+        "src/Admin/CheckScreen.php:154 of",
+        "src/Admin/CheckScreen.php:156 unlaid",
+        "src/Admin/CheckScreen.php:158 others",
+        "src/Admin/Form/Form.php:132 for",
+        "src/Admin/Form/Form.php:133 toArray",
+        "src/Admin/Form/Form.php:208 controlId",
+        "src/Admin/Form/Rows.php:134 toArray",
+        "src/Admin/Form/Rows.php:208 drawnBy",
+        "src/Admin/Form/Rows.php:262 drawnBy",
+        "src/Admin/Form/RowsField.php:41 toArray",
+        "src/Admin/Form/RowsField.php:44 range",
+        "src/Admin/Form/RowsField.php:54 listed",
+        "src/Admin/Form/RowsField.php:55 fields",
+        "src/Admin/Form/RowsField.php:55 max",
+        "src/Admin/Form/Table.php:175 known",
+        "src/Admin/Form/Table.php:178 with",
+        "src/Admin/ImportScreen.php:165 worded",
+        "src/Admin/Overview/HomeTask.php:110 is_hidden",
+        "src/Admin/Overview/HomeTask.php:91 get_route",
+        "src/Admin/Overview/SetupRows.php:58 done",
+        "src/Admin/PartSpecs/PackForm.php:81 get_formatted_name",
+        "src/Admin/PartSpecs/PackSave.php:68 get_name",
+        "src/Admin/PartSpecs/PanelLookups.php:158 all",
+        "src/Admin/PartSpecs/PanelLookups.php:227 get_children",
+        "src/Admin/PartSpecs/PartRefusals.php:65 with",
+        "src/Admin/PartSpecs/SpecsFields.php:103 suffix",
+        "src/Admin/PartSpecs/SpecsFields.php:108 unit",
+        "src/Admin/PartSpecs/SpecsFields.php:111 readOnly",
+        "src/Admin/PartSpecs/SpecsFields.php:111 value",
+        "src/Admin/PartSpecs/SpecsFields.php:113 placeholder",
+        "src/Admin/PartSpecs/SpecsFields.php:99 choices",
+        "src/Admin/PartSpecs/SpecsFields.php:99 control",
+        "src/Admin/PartSpecsPanel.php:262 variable",
+        "src/Admin/PartSpecsPanel.php:265 id",
+        "src/Admin/PartSpecsPanel.php:265 name",
+        "src/Admin/PartSpecsPanel.php:267 variable",
+        "src/Admin/PartSpecsPanel.php:268 get_id",
+        "src/Admin/PartSpecsPanel.php:273 get_id",
+        "src/Admin/PartSpecsPanel.php:274 toArray",
+        "src/Admin/Settings/Choices.php:56 unit",
+        "src/Admin/Settings/Refused.php:132 with",
+        "src/Admin/Settings/Refused.php:135 with",
+        "src/Admin/Settings/TermField.php:55 choices",
+        "src/Admin/Settings/TermField.php:55 control",
+        "src/Admin/Settings/TermField.php:59 suffix",
+        "src/Admin/Settings/TermField.php:62 control",
+        "src/Admin/Settings/TermField.php:66 placeholder",
+        "src/Admin/Settings/TermField.php:69 rules",
+        "src/Admin/Settings/TermField.php:71 rules",
+        "src/Admin/SiteTime.php:50 format",
+        "src/Admin/SpecTables/ChartList.php:97 format",
+        "src/Admin/SpecTables/Refusal.php:76 with",
+        "src/Admin/SpecTables/Refusal.php:79 with",
+        "src/Admin/SpecTables/SizesField.php:127 choices",
+        "src/Admin/SpecTables/SizesField.php:127 control",
+        "src/Admin/SpecTables/TypedRows.php:50 kind",
+        "src/Admin/SpecTablesScreen.php:184 charts",
+        "src/Cart/AgainHooks.php:102 get_name",
+        "src/Cart/AgainHooks.php:102 get_product_id",
+        "src/Cart/AgainHooks.php:105 toArray",
+        "src/Cart/AgainHooks.php:218 get_name",
+        "src/Cart/AgainHooks.php:87 get_meta",
+        "src/Cart/AgainHooks.php:93 get_meta",
+        "src/Cart/AgainHooks.php:96 get_meta",
+        "src/Cart/AgainHooks.php:97 get_product_id",
+        "src/Cart/AgainHooks.php:97 get_quantity",
+        "src/Cart/BuildLine.php:47 get_name",
+        "src/Cart/CartAssets.php:48 is_registered",
+        "src/Cart/CartAssets.php:49 register",
+        "src/Cart/CartBuildArts.php:42 written",
+        "src/Cart/CartHooks.php:108 get_param",
+        "src/Cart/CartHooks.php:108 get_route",
+        "src/Cart/CartHooks.php:130 get_param",
+        "src/Cart/CartHooks.php:145 toArray",
+        "src/Cart/CartHooks.php:203 toArray",
+        "src/Cart/CartHooks.php:221 get_changes",
+        "src/Cart/CartHooks.php:221 get_id",
+        "src/Cart/CartHooks.php:254 set_price",
+        "src/Cart/CartHooks.php:269 get_cart_item",
+        "src/Cart/CartLineExtension.php:90 get_title",
+        "src/Cart/CartPicture.php:48 wanted",
+        "src/Cart/CartPicture.php:53 shown",
+        "src/Cart/DeckAloneHooks.php:182 get_id",
+        "src/Cart/DeckAloneHooks.php:215 is_store_api_request",
+        "src/Cart/DeckAloneHooks.php:98 get_param",
+        "src/Cart/GraphicCartHooks.php:182 get_param",
+        "src/Cart/GraphicCartHooks.php:205 toArray",
+        "src/Cart/KitLineData.php:66 get_name",
+        "src/Cart/KitLineData.php:73 get_price",
+        "src/Cart/KitLineFits.php:54 get",
+        "src/Cart/LineHooks.php:216 get_name",
+        "src/Cart/LinePicture.php:123 get_name",
+        "src/Cart/LinePicture.php:68 get_image",
+        "src/Cart/LinePicture.php:95 get_image_id",
+        "src/Cart/LineTold.php:61 get",
+        "src/Cart/LineTold.php:61 kit",
+        "src/Cart/PriceHooks.php:103 get_price",
+        "src/Cart/PriceHooks.php:141 set_product_ids",
+        "src/Cart/PriceHooks.php:142 set_product_categories",
+        "src/Cart/PriceHooks.php:145 is_valid_for_product",
+        "src/Cart/PriceHooks.php:146 is_valid_for_product",
+        "src/Cart/PriceHooks.php:150 is_type",
+        "src/Cart/PriceHooks.php:150 is_valid_for_product",
+        "src/Cart/PriceHooks.php:92 get_cart",
+        "src/Cart/PriceHooks.php:98 get_price",
+        "src/Cart/PriceHooks.php:99 set_price",
+        "src/Cart/Refusals.php:61 get",
+        "src/Cart/StoreHeldHooks.php:79 get_data",
+        "src/Cart/StoreHeldHooks.php:79 set_data",
+        "src/Cart/StoreVariation.php:46 is_type",
+        "src/Cart/StoreVariation.php:51 get_attributes",
+        "src/Cart/StoreVariation.php:52 get_variation",
+        "src/Cart/StoreVariation.php:53 get_name",
+        "src/Cart/StoreVariation.php:54 get_name",
+        "src/Cart/StoreVariation.php:57 is_taxonomy",
+        "src/Cart/StoreVariation.php:64 __call",
+        "src/Container.php:233 getParameters",
+        "src/Container.php:234 getType",
+        "src/Container.php:235 isBuiltin",
+        "src/Container.php:237 getName",
+        "src/Container.php:241 isDefaultValueAvailable",
+        "src/Container.php:242 getDefaultValue",
+        "src/Container.php:245 getName",
+        "src/Domain/Fit/Asking.php:54 before",
+        "src/Domain/Fit/Asking.php:56 reads",
+        "src/Domain/Fit/BuildValidator.php:47 keys",
+        "src/Domain/Fit/BuildValidator.php:55 all",
+        "src/Domain/Fit/ChangePlanner.php:100 with",
+        "src/Domain/Fit/ChangePlanner.php:60 get",
+        "src/Domain/Fit/ChangePlanner.php:64 before",
+        "src/Domain/Fit/ChangePlanner.php:84 only",
+        "src/Domain/Fit/ChangePlanner.php:84 slots",
+        "src/Domain/Fit/ChangePlanner.php:84 with",
+        "src/Domain/Fit/ChangePlanner.php:86 after",
+        "src/Domain/Fit/ChangePlanner.php:94 with",
+        "src/Domain/Fit/ClosestPart.php:51 measure",
+        "src/Domain/Fit/ClosestPart.php:55 available",
+        "src/Domain/Fit/ClosestPart.php:58 measure",
+        "src/Domain/Fit/FitEngine.php:111 before",
+        "src/Domain/Fit/FitEngine.php:137 keys",
+        "src/Domain/Fit/FitEngine.php:138 only",
+        "src/Domain/Fit/FitEngine.php:141 part",
+        "src/Domain/Fit/FitEngine.php:63 get",
+        "src/Domain/Fit/FitEngine.php:68 count",
+        "src/Domain/Fit/FitEngine.php:94 count",
+        "src/Domain/Fit/FitEngine.php:94 get",
+        "src/Domain/Fit/JudgedSize.php:66 measure",
+        "src/Domain/Fit/JudgedSize.php:67 equals",
+        "src/Domain/Fit/JudgedSize.php:71 available",
+        "src/Domain/Fit/JudgedSize.php:72 lessThan",
+        "src/Domain/Fit/JudgedSize.php:74 lessThan",
+        "src/Domain/Fit/JudgedSize.php:76 measure",
+        "src/Domain/Fit/JudgedSize.php:98 measure",
+        "src/Domain/Fit/Recommender.php:152 measure",
+        "src/Domain/Fit/Recommender.php:153 gap",
+        "src/Domain/Fit/Recommender.php:153 lessThan",
+        "src/Domain/Fit/Recommender.php:66 get",
+        "src/Domain/Fit/Recommender.php:92 available",
+        "src/Domain/Fit/RiserClearance.php:105 measure",
+        "src/Domain/Fit/RiserClearance.php:143 get",
+        "src/Domain/Fit/RiserClearance.php:180 get",
+        "src/Domain/Fit/RiserClearance.php:186 measure",
+        "src/Domain/Fit/RiserClearance.php:198 available",
+        "src/Domain/Fit/SizeTarget.php:44 measure",
+        "src/Domain/Fit/SlotOptions.php:47 reason",
+        "src/Domain/Fit/Swapper.php:128 keys",
+        "src/Domain/Fit/Swapper.php:137 with",
+        "src/Domain/Fit/Swapper.php:217 keys",
+        "src/Domain/Fit/Swapper.php:77 get",
+        "src/Domain/Graphic/GraphicsFreed.php:45 ordered",
+        "src/Domain/Graphic/OrderRefusal.php:52 orderable",
+        "src/Domain/Guide/ReadyBuilds.php:151 all",
+        "src/Domain/Guide/ReadyBuilds.php:165 with",
+        "src/Domain/Guide/ReadyBuilds.php:183 measure",
+        "src/Domain/Guide/ReadyBuilds.php:185 equals",
+        "src/Domain/Guide/ReadyBuilds.php:211 available",
+        "src/Domain/Guide/ReadyBuilds.php:246 measure",
+        "src/Domain/Guide/ReadyBuilds.php:246 to",
+        "src/Domain/Guide/ReadyBuilds.php:88 measure",
+        "src/Domain/Guide/ReadyBuilds.php:89 available",
+        "src/Domain/Guide/RowWidth.php:41 to",
+        "src/Domain/Guide/Span.php:52 to",
+        "src/Domain/Guide/WheelGuide.php:90 text",
+        "src/Domain/Guide/WheelGuide.php:92 path",
+        "src/Domain/Guide/WheelGuide.php:96 path",
+        "src/Domain/Guide/WidthSuggestion.php:80 lessThan",
+        "src/Domain/Guide/WidthSuggestion.php:81 moreThan",
+        "src/Domain/Guide/WidthSuggestion.php:83 lessThan",
+        "src/Domain/Kit/BuildAssembly.php:31 all",
+        "src/Domain/Kit/BuildParts.php:31 with",
+        "src/Domain/Kit/Kit.php:60 path",
+        "src/Domain/Kit/Kit.php:66 path",
+        "src/Domain/Kit/Kit.php:87 decides",
+        "src/Domain/Kit/PickIds.php:32 keys",
+        "src/Domain/Kit/RuleSettings.php:118 measure",
+        "src/Domain/Kit/RuleSettings.php:119 atMost",
+        "src/Domain/Kit/RuleSettings.php:120 path",
+        "src/Domain/Kit/RuleSettings.php:124 measure",
+        "src/Domain/Kit/SizeGuide.php:76 text",
+        "src/Domain/Kit/SizeGuide.php:79 path",
+        "src/Domain/Kit/SlotSources.php:52 matching",
+        "src/Domain/Kit/SlotSources.php:53 ids",
+        "src/Domain/Kit/Slots.php:63 path",
+        "src/Domain/Kit/Slots.php:67 path",
+        "src/Domain/Kit/Slots.php:73 path",
+        "src/Domain/Look/Look.php:87 measure",
+        "src/Domain/Look/Look.php:92 equals",
+        "src/Domain/Look/Shelf.php:136 available",
+        "src/Domain/Look/Shelf.php:225 parts",
+        "src/Domain/Look/Shelf.php:228 equals",
+        "src/Domain/Look/Shelf.php:228 measure",
+        "src/Domain/Look/Shelf.php:234 sizes",
+        "src/Domain/Look/Shelf.php:235 available",
+        "src/Domain/Look/Shelf.php:271 available",
+        "src/Domain/Look/Shelf.php:311 sizes",
+        "src/Domain/Look/Shelf.php:318 measure",
+        "src/Domain/Look/Shelf.php:355 parts",
+        "src/Domain/Look/Shelf.php:398 sizes",
+        "src/Domain/Look/Shelf.php:418 compare",
+        "src/Domain/Look/ShelfIndex.php:84 measure",
+        "src/Domain/Picture/Board.php:135 measure",
+        "src/Domain/Picture/Board.php:140 measure",
+        "src/Domain/Picture/Board.php:141 measure",
+        "src/Domain/Picture/Board.php:152 measure",
+        "src/Domain/Picture/Board.php:157 measure",
+        "src/Domain/Pricing/LeastRest.php:37 available",
+        "src/Domain/Pricing/Pricer.php:61 fee",
+        "src/Domain/Rule/BearingRule.php:109 flag",
+        "src/Domain/Rule/BearingRule.php:71 flag",
+        "src/Domain/Rule/Finding.php:88 worst",
+        "src/Domain/Rule/Reader.php:105 choice",
+        "src/Domain/Rule/Reader.php:77 measure",
+        "src/Domain/Rule/RuleSet.php:54 id",
+        "src/Domain/Rule/RuleSet.php:55 check",
+        "src/Domain/Rule/RuleSet.php:74 slots",
+        "src/Domain/Rule/RuleSet.php:75 id",
+        "src/Domain/Saved/KeptBuild.php:67 toArray",
+        "src/Domain/Saved/KeptBuild.php:71 toArray",
+        "src/Domain/Saved/SavedCheck.php:142 covers",
+        "src/Domain/Saved/SavedCheck.php:59 all",
+        "src/Domain/Saved/SavedCheck.php:70 with",
+        "src/Domain/Saved/SavedCheck.php:81 with",
+        "src/Domain/Scene/Scene.php:134 measure",
+        "src/Domain/Scene/Scene.php:248 measure",
+        "src/Domain/Scene/Scene.php:249 measure",
+        "src/Domain/Scene/Scene.php:265 count",
+        "src/Domain/Scene/Scene.php:301 measure",
+        "src/Domain/Scene/Scene.php:308 choice",
+        "src/Domain/Spec/AttributeMap.php:59 unit",
+        "src/Domain/Spec/SheetSize.php:57 moreThan",
+        "src/Domain/Spec/SpecKey.php:145 cases",
+        "src/Domain/Spec/Specs.php:165 decimal",
+        "src/Domain/Spec/TableRow.php:81 format",
+        "src/Domain/Time/Moment.php:39 format",
+        "src/Domain/Time/Moment.php:53 format",
+        "src/Front/AloneBoard.php:177 parts",
+        "src/Front/AloneBoard.php:194 measure",
+        "src/Front/ArtworkLoop.php:112 get_id",
+        "src/Front/ArtworkLoop.php:66 get_permalink",
+        "src/Front/ArtworkLoop.php:90 get_name",
+        "src/Front/ArtworkStart.php:66 get_id",
+        "src/Front/ArtworkStart.php:66 is_type",
+        "src/Front/ArtworkStart.php:91 is_in_stock",
+        "src/Front/BuildStart.php:36 keys",
+        "src/Front/Builder.php:288 after",
+        "src/Front/Builder.php:288 pick",
+        "src/Front/Builder.php:296 at",
+        "src/Front/Builder.php:409 keys",
+        "src/Front/Builder.php:430 after",
+        "src/Front/Builder.php:440 counted",
+        "src/Front/Builder.php:460 filtered",
+        "src/Front/Builder.php:460 shelved",
+        "src/Front/Builder.php:460 showing",
+        "src/Front/Builder.php:463 after",
+        "src/Front/Builder.php:466 guided",
+        "src/Front/Builder.php:469 undoing",
+        "src/Front/Builder.php:491 measure",
+        "src/Front/Builder.php:516 counted",
+        "src/Front/BuilderPage.php:196 getMessage",
+        "src/Front/BuilderPage.php:246 read",
+        "src/Front/BuilderView/AloneChoice.php:56 get_parent_id",
+        "src/Front/BuilderView/AloneChoice.php:57 get_id",
+        "src/Front/BuilderView/AloneView.php:164 after",
+        "src/Front/BuilderView/ArtView.php:59 bleed",
+        "src/Front/BuilderView/ArtView.php:68 written",
+        "src/Front/BuilderView/ArtView.php:82 orderable",
+        "src/Front/BuilderView/ArtView.php:94 cut",
+        "src/Front/BuilderView/ArtView.php:96 safe",
+        "src/Front/BuilderView/ChangesView.php:118 keys",
+        "src/Front/BuilderView/GraphicView.php:109 deckOn",
+        "src/Front/BuilderView/GraphicView.php:150 waiting",
+        "src/Front/BuilderView/ProofView.php:66 placedOn",
+        "src/Front/BuilderView/ProofView.php:71 deckOn",
+        "src/Front/BuilderView/ProofView.php:87 orderable",
+        "src/Front/BuilderView/ReviewRows.php:59 keys",
+        "src/Front/BuilderView/ReviewView.php:115 keys",
+        "src/Front/BuilderView/ReviewView.php:63 keys",
+        "src/Front/BuilderView/StepView.php:195 counted",
+        "src/Front/BuilderView/StepView.php:79 before",
+        "src/Front/BuilderView/StepView.php:80 after",
+        "src/Front/BuilderView/StepView.php:81 keys",
+        "src/Front/BuilderView/StepWords.php:56 question",
+        "src/Front/BuilderView/SwapsView.php:102 pick",
+        "src/Front/BuilderView/SwapsView.php:65 pick",
+        "src/Front/BuilderView/SwapsView.php:69 undoing",
+        "src/Front/BuilderView/SwapsView.php:98 keys",
+        "src/Front/BuilderView/ThreeSwitches.php:50 tricks",
+        "src/Front/BuilderView/ThreeSwitches.php:74 views",
+        "src/Front/BuilderView/ThreeSwitches.php:78 views",
+        "src/Front/CompareView.php:298 ready",
+        "src/Front/Delivery.php:87 stored",
+        "src/Front/GuidedStart.php:65 span",
+        "src/Front/KitPageLayout.php:94 get_id",
+        "src/Front/ModuleOrder.php:47 get_queue",
+        "src/Front/ModuleOrder.php:52 set_in_footer",
+        "src/Front/MyBuildsPage.php:55 table",
+        "src/Front/MyBuildsPage.php:75 offer",
+        "src/Front/MyBuildsView.php:339 get_image",
+        "src/Front/NewWidth.php:49 parts",
+        "src/Front/NewWidth.php:54 measure",
+        "src/Front/PageHooks.php:182 apply",
+        "src/Front/PageHooks.php:241 get_registered",
+        "src/Front/PageHooks.php:246 get_data",
+        "src/Front/PageHooks.php:281 get_id",
+        "src/Front/RememberedWidth.php:74 get",
+        "src/Front/RememberedWidth.php:78 measure",
+        "src/Front/SavedBuildHooks.php:280 compared",
+        "src/Front/SavedBuildHooks.php:289 listed",
+        "src/Front/SavedBuildHooks.php:344 saving",
+        "src/Front/StartButton.php:101 get_children",
+        "src/Front/StartChoice.php:143 all",
+        "src/Front/StartChoice.php:83 all",
+        "src/Front/StartChoice.php:83 get",
+        "src/Front/StartChoice.php:92 get",
+        "src/Front/StartLink.php:46 address",
+        "src/Front/StartLink.php:79 address",
+        "src/Front/StateAnswer.php:276 counted",
+        "src/Front/StateAnswer.php:277 offer",
+        "src/Front/StateAnswer/ChangesAnswer.php:48 part",
+        "src/Front/StateAnswer/NamedParts.php:55 problems",
+        "src/Front/StateAnswer/OptionPage.php:94 available",
+        "src/Front/StateAnswer/PresetAnswers.php:72 problems",
+        "src/Front/StateAnswer/ProblemAnswer.php:75 problems",
+        "src/Front/StateAnswer/ShelfAnswer.php:100 choices",
+        "src/Front/StateAnswer/ShelfAnswer.php:221 compare",
+        "src/Front/StateAnswer/ShelfAnswer.php:264 measure",
+        "src/Front/StateAnswer/ShelfAnswer.php:265 offer",
+        "src/Front/StateAnswer/ShelfAnswer.php:272 available",
+        "src/Front/StateAnswer/SizeWords.php:76 measure",
+        "src/Front/StateAnswer/SlotLabels.php:38 all",
+        "src/Front/StateAnswer/StepFilters.php:69 compare",
+        "src/Front/StateAnswer/StepsAnswer.php:39 hiddenGroups",
+        "src/Health/PicturesVerdict.php:123 get_name",
+        "src/Health/SiteHealth.php:252 tests",
+        "src/Health/WhileGraphicsUsed.php:37 inUse",
+        "src/Hooks/CardHooks.php:131 get_id",
+        "src/Hooks/KitHooks.php:79 get_type",
+        "src/Install/Activator.php:55 run",
+        "src/Install/Activator.php:65 ensure",
+        "src/Install/Activator.php:67 ensure",
+        "src/Install/Activator.php:69 ensure",
+        "src/Install/Deactivator.php:54 cancelAll",
+        "src/Install/Deactivator.php:58 cancelAll",
+        "src/Install/Deactivator.php:61 clearLock",
+        "src/Install/ErasedTimes.php:34 get_blog_prefix",
+        "src/Install/Migrations/MigrationRunner.php:235 started",
+        "src/Install/Migrations/MigrationRunner.php:236 toArray",
+        "src/Install/Migrations/MigrationRunner.php:248 finished",
+        "src/Install/Migrations/MigrationRunner.php:249 toArray",
+        "src/Install/Migrations/MigrationRunner.php:252 advanced",
+        "src/Install/Migrations/MigrationRunner.php:253 toArray",
+        "src/Install/Migrations/SeedBaseplatesMigration.php:78 toArray",
+        "src/Install/RetiredColumns.php:40 prepare",
+        "src/Install/RetiredColumns.php:40 query",
+        "src/Install/RetiredColumns.php:54 get_col",
+        "src/Install/RetiredColumns.php:54 prepare",
+        "src/Install/Schema.php:54 esc_like",
+        "src/Install/Schema.php:54 get_var",
+        "src/Install/Schema.php:54 prepare",
+        "src/Install/Schema.php:70 get_charset_collate",
+        "src/Install/Sites.php:58 get_var",
+        "src/Install/Sites.php:58 prepare",
+        "src/Install/Uninstaller.php:123 esc_like",
+        "src/Install/Uninstaller.php:123 get_col",
+        "src/Install/Uninstaller.php:123 prepare",
+        "src/Install/Uninstaller.php:162 get_col",
+        "src/Install/Uninstaller.php:162 prepare",
+        "src/Install/Uninstaller.php:185 esc_like",
+        "src/Install/Uninstaller.php:190 get_col",
+        "src/Install/Uninstaller.php:190 prepare",
+        "src/Install/Uninstaller.php:192 get_col",
+        "src/Install/Uninstaller.php:192 prepare",
+        "src/Install/Uninstaller.php:205 get_blog_prefix",
+        "src/Install/Uninstaller.php:301 get_var",
+        "src/Install/Uninstaller.php:301 prepare",
+        "src/Install/Uninstaller.php:305 prepare",
+        "src/Install/Uninstaller.php:305 query",
+        "src/Install/Uninstaller.php:306 prepare",
+        "src/Install/Uninstaller.php:306 query",
+        "src/Install/Uninstaller.php:307 prepare",
+        "src/Install/Uninstaller.php:307 query",
+        "src/Install/Uninstaller.php:70 prepare",
+        "src/Install/Uninstaller.php:70 query",
+        "src/Install/Uninstaller.php:78 esc_like",
+        "src/Install/Uninstaller.php:78 get_col",
+        "src/Install/Uninstaller.php:78 prepare",
+        "src/Install/Uninstaller.php:87 esc_like",
+        "src/Install/Uninstaller.php:87 get_col",
+        "src/Install/Uninstaller.php:87 prepare",
+        "src/Install/Uninstaller.php:93 esc_like",
+        "src/Install/Uninstaller.php:93 prepare",
+        "src/Install/Uninstaller.php:93 query",
+        "src/Order/BuildBox.php:102 get_id",
+        "src/Order/BuildBox.php:104 get_id",
+        "src/Order/BuildGraphic.php:50 get_meta",
+        "src/Order/BuildWriter.php:102 get_items",
+        "src/Order/BuildWriter.php:103 get_meta",
+        "src/Order/BuildWriter.php:109 get_meta",
+        "src/Order/BuildWriter.php:110 get_meta",
+        "src/Order/BuildWriter.php:116 update_meta_data",
+        "src/Order/BuildWriter.php:117 save",
+        "src/Order/BuildWriter.php:120 update_meta_data",
+        "src/Order/BuildWriter.php:121 save",
+        "src/Order/BuildWriter.php:141 get_name",
+        "src/Order/BuildWriter.php:142 get_sku",
+        "src/Order/BuildWriter.php:81 update_meta_data",
+        "src/Order/BuildWriter.php:82 update_meta_data",
+        "src/Order/BuildWriter.php:83 update_meta_data",
+        "src/Order/DeckLineName.php:34 get_name",
+        "src/Order/Email/GraphicApprovedEmail.php:57 is_paid",
+        "src/Order/Email/GraphicRefusedEmail.php:64 get_id",
+        "src/Order/Email/GraphicWaitingEmail.php:123 get_meta",
+        "src/Order/Email/GraphicWaitingEmail.php:126 get_id",
+        "src/Order/Email/GraphicWaitingEmail.php:131 get_order_number",
+        "src/Order/Email/GraphicWaitingEmail.php:132 get_edit_order_url",
+        "src/Order/Email/GraphicWaitingEmail.php:133 update_meta_data",
+        "src/Order/Email/GraphicWaitingEmail.php:134 save",
+        "src/Order/EmailPicture.php:84 get_order",
+        "src/Order/GraphicEmailHooks.php:96 lines",
+        "src/Order/GraphicLineSaid.php:67 get_order",
+        "src/Order/GraphicLineSaid.php:69 get_id",
+        "src/Order/GraphicLineSaid.php:70 is_paid",
+        "src/Order/GraphicLineSaid.php:90 get_meta",
+        "src/Order/GraphicMail.php:143 addStringEmbeddedImage",
+        "src/Order/GraphicMail.php:143 extension",
+        "src/Order/GraphicMail.php:146 addEmbeddedImage",
+        "src/Order/GraphicMail.php:83 views",
+        "src/Order/GraphicOrderHooks.php:196 get_id",
+        "src/Order/GraphicOrderHooks.php:198 get_id",
+        "src/Order/GraphicReviewActions.php:156 get_edit_order_url",
+        "src/Order/GraphicReviewBox.php:131 get_id",
+        "src/Order/GraphicReviewBox.php:133 get_id",
+        "src/Order/GraphicReviewBox.php:189 get_emails",
+        "src/Order/GraphicReviewBox.php:189 mailer",
+        "src/Order/GraphicReviewBox.php:191 is_enabled",
+        "src/Order/GraphicReviewView.php:127 decided",
+        "src/Order/GraphicReviewView.php:135 get_name",
+        "src/Order/ItemGraphic.php:37 get_meta",
+        "src/Order/ItemRole.php:36 get_meta",
+        "src/Order/KitByHand.php:40 add",
+        "src/Order/KitByHand.php:40 get_name",
+        "src/Order/KitLineBuild.php:40 get_order",
+        "src/Order/KitLineBuild.php:41 get_id",
+        "src/Order/KitThumbnail.php:40 get_product",
+        "src/Order/KitThumbnail.php:41 get_image_id",
+        "src/Order/LinesReader.php:69 get_meta",
+        "src/Order/LinesReader.php:70 get_meta",
+        "src/Order/LinesReader.php:73 get_product_id",
+        "src/Order/LinesReader.php:73 get_variation_id",
+        "src/Order/LinesReader.php:73 get_variation_id",
+        "src/Order/LinesReader.php:74 get_quantity",
+        "src/Order/LinesReader.php:75 get_name",
+        "src/Order/LinesReader.php:78 get_meta",
+        "src/Order/LinesReader.php:79 get_product_id",
+        "src/Order/OrderItemOf.php:38 get_item",
+        "src/Order/OrderLineWords.php:153 get_currency",
+        "src/Order/OrderLineWords.php:170 get_meta",
+        "src/Order/OrderLineWords.php:216 said",
+        "src/Order/OrderSlotLabel.php:40 get",
+        "src/Order/OrdersList.php:95 toAssemble",
+        "src/Order/PaidBackLine.php:54 get_meta",
+        "src/Order/PartKitItem.php:43 get_item",
+        "src/Order/PartKitItem.php:45 get_items",
+        "src/Order/PartKitItem.php:46 get_meta",
+        "src/Order/RefusedDeckOrder.php:43 get_id",
+        "src/Order/RefusedDeckOrder.php:44 get_meta",
+        "src/Order/RefusedDeckOrder.php:46 get_meta",
+        "src/Order/ReviewDecisions.php:53 is_paid",
+        "src/Order/ReviewDecisions.php:82 get_formatted_order_total",
+        "src/Order/WorkshopView.php:160 get_name",
+        "src/Order/WorkshopWords.php:168 unit",
+        "src/Privacy/BilledGraphicAnswers.php:57 get_order_number",
+        "src/Privacy/BoardForExport.php:67 get_items",
+        "src/Privacy/BoardForExport.php:68 get_id",
+        "src/Privacy/BoardForExport.php:68 get_meta",
+        "src/Privacy/BoardForExport.php:68 get_name",
+        "src/Privacy/BoardForExport.php:68 get_order_number",
+        "src/Privacy/ExportArchive.php:44 files",
+        "src/Privacy/ExportArchive.php:48 files",
+        "src/Privacy/ExportArchive.php:67 log",
+        "src/Privacy/GraphicPrivacyAnswers.php:63 erase",
+        "src/Privacy/PrivacyAnswers.php:44 of",
+        "src/Privacy/PrivacyAnswers.php:62 erase",
+        "src/Privacy/PrivacyAnswers.php:65 copyKept",
+        "src/Privacy/SavedBuildExport.php:59 get_name",
+        "src/Repository/GraphicMetaRepository.php:41 query",
+        "src/Repository/GraphicMetaRepository.php:42 prepare",
+        "src/Repository/LastSavedBuildRepository.php:48 get_var",
+        "src/Repository/LastSavedBuildRepository.php:48 prepare",
+        "src/Repository/MigrationRepository.php:176 prepare",
+        "src/Repository/MigrationRepository.php:176 query",
+        "src/Repository/MigrationRepository.php:196 prepare",
+        "src/Repository/MigrationRepository.php:196 query",
+        "src/Repository/MigrationRepository.php:245 get_var",
+        "src/Repository/MigrationRepository.php:245 prepare",
+        "src/Repository/OptionLock.php:43 prepare",
+        "src/Repository/OptionLock.php:43 query",
+        "src/Repository/OptionLock.php:47 get_var",
+        "src/Repository/OptionLock.php:47 prepare",
+        "src/Repository/OptionLock.php:52 prepare",
+        "src/Repository/OptionLock.php:52 query",
+        "src/Repository/PartFactsRepository.php:112 get_results",
+        "src/Repository/PartFactsRepository.php:112 prepare",
+        "src/Repository/PartFactsRepository.php:122 get_results",
+        "src/Repository/PartFactsRepository.php:122 prepare",
+        "src/Repository/PartFactsRepository.php:147 prepare",
+        "src/Repository/PartFactsRepository.php:147 query",
+        "src/Repository/PartFactsRepository.php:168 get_col",
+        "src/Repository/PartFactsRepository.php:168 prepare",
+        "src/Repository/PartFactsRepository.php:174 prepare",
+        "src/Repository/PartFactsRepository.php:174 query",
+        "src/Repository/PartFactsRepository.php:186 prepare",
+        "src/Repository/PartFactsRepository.php:186 query",
+        "src/Repository/PartFactsRepository.php:203 get_results",
+        "src/Repository/PartFactsRepository.php:203 prepare",
+        "src/Repository/PartFactsRepository.php:222 prepare",
+        "src/Repository/PartFactsRepository.php:222 query",
+        "src/Repository/PartFactsRepository.php:239 get_col",
+        "src/Repository/PartFactsRepository.php:239 prepare",
+        "src/Repository/PartFactsRepository.php:253 prepare",
+        "src/Repository/PartFactsRepository.php:253 query",
+        "src/Repository/PartFactsRepository.php:272 get_results",
+        "src/Repository/PartFactsRepository.php:272 prepare",
+        "src/Repository/PartFactsRepository.php:320 prepare",
+        "src/Repository/PartFactsRepository.php:320 query",
+        "src/Repository/PartFactsRepository.php:339 prepare",
+        "src/Repository/PartFactsRepository.php:339 query",
+        "src/Repository/PartFactsRepository.php:358 prepare",
+        "src/Repository/PartFactsRepository.php:358 query",
+        "src/Repository/PartFactsRepository.php:375 get_results",
+        "src/Repository/PartFactsRepository.php:375 prepare",
+        "src/Repository/PartFactsRepository.php:405 prepare",
+        "src/Repository/PartFactsRepository.php:405 query",
+        "src/Repository/ProductMetaRepository.php:101 get_results",
+        "src/Repository/ProductMetaRepository.php:101 prepare",
+        "src/Repository/ProductMetaRepository.php:98 get_results",
+        "src/Repository/ProductMetaRepository.php:98 prepare",
+        "src/Repository/ReviewLockRepository.php:79 prepare",
+        "src/Repository/ReviewLockRepository.php:79 query",
+        "src/Repository/SavedBuildRepository.php:103 prepare",
+        "src/Repository/SavedBuildRepository.php:103 query",
+        "src/Repository/SavedBuildRepository.php:114 prepare",
+        "src/Repository/SavedBuildRepository.php:114 query",
+        "src/Repository/SavedBuildRepository.php:127 prepare",
+        "src/Repository/SavedBuildRepository.php:127 query",
+        "src/Repository/SavedBuildRepository.php:139 prepare",
+        "src/Repository/SavedBuildRepository.php:139 query",
+        "src/Repository/SavedBuildRepository.php:210 toArray",
+        "src/Repository/SavedBuildRepository.php:213 toArray",
+        "src/Repository/SavedBuildRepository.php:52 get_results",
+        "src/Repository/SavedBuildRepository.php:52 prepare",
+        "src/Repository/SavedBuildRepository.php:74 get_row",
+        "src/Repository/SavedBuildRepository.php:74 prepare",
+        "src/Repository/SavedBuildRepository.php:86 get_var",
+        "src/Repository/SavedBuildRepository.php:86 prepare",
+        "src/Repository/SpecIndexRepository.php:124 prepare",
+        "src/Repository/SpecIndexRepository.php:124 query",
+        "src/Repository/SpecIndexRepository.php:148 get_results",
+        "src/Repository/SpecIndexRepository.php:148 prepare",
+        "src/Repository/SpecIndexRepository.php:172 get_col",
+        "src/Repository/SpecIndexRepository.php:172 prepare",
+        "src/Repository/SpecIndexRepository.php:197 kind",
+        "src/Repository/SpecIndexRepository.php:82 kind",
+        "src/Repository/SpecIndexRepository.php:87 prepare",
+        "src/Repository/SpecIndexRepository.php:87 query",
+        "src/Repository/SpecIndexRepository.php:89 prepare",
+        "src/Repository/SpecIndexRepository.php:89 query",
+        "src/Rest/BuildArguments.php:89 unknown",
+        "src/Rest/GraphicRoute.php:315 get_method",
+        "src/Rest/GraphicRoute.php:315 get_status",
+        "src/Rest/GraphicRoute.php:318 get_data",
+        "src/Rest/PrivateAnswers.php:54 get_route",
+        "src/Rest/PrivateAnswers.php:59 header",
+        "src/Rest/PrivateAnswers.php:60 header",
+        "src/Rest/StateRoute.php:208 header",
+        "src/Rest/StateRoute.php:258 woocommerce_myaccount_page_id",
+        "src/Service/ArchiveFiles.php:40 fileName",
+        "src/Service/ArtPlacing.php:112 written",
+        "src/Service/ArtPlacing.php:198 placed",
+        "src/Service/ArtPlacing.php:242 written",
+        "src/Service/BilledGraphics.php:107 fileName",
+        "src/Service/BuildCheck.php:147 fee",
+        "src/Service/BuildCheck.php:212 available",
+        "src/Service/BuildCheck.php:212 covers",
+        "src/Service/BuildDrawings.php:67 keys",
+        "src/Service/BuildState.php:100 get",
+        "src/Service/BuildState.php:124 all",
+        "src/Service/BuildState.php:159 all",
+        "src/Service/BuildState.php:299 with",
+        "src/Service/BuildState.php:351 keys",
+        "src/Service/BuildState.php:95 keys",
+        "src/Service/CartPricing.php:115 fee",
+        "src/Service/CatalogueCheck.php:401 all",
+        "src/Service/ComposedPictures.php:250 name",
+        "src/Service/DrawnParts.php:38 all",
+        "src/Service/DrawnParts.php:69 all",
+        "src/Service/DrawnSize.php:52 rows",
+        "src/Service/GraphicApproval.php:145 approve",
+        "src/Service/GraphicApproval.php:262 refuse",
+        "src/Service/GraphicApproval.php:264 decided",
+        "src/Service/GraphicApproval.php:269 carry",
+        "src/Service/GuidedBuilds.php:124 build",
+        "src/Service/IndexJobs.php:348 failed",
+        "src/Service/IndexJobs.php:349 toArray",
+        "src/Service/IndexJobs.php:360 isRunning",
+        "src/Service/IndexJobs.php:375 advanced",
+        "src/Service/IndexJobs.php:376 toArray",
+        "src/Service/IndexJobs.php:377 isRunning",
+        "src/Service/IndexJobs.php:408 forget",
+        "src/Service/IndexJobs.php:410 warm",
+        "src/Service/KitEditor/Notes.php:60 all",
+        "src/Service/KitEditor/PresetCheck.php:131 all",
+        "src/Service/KitEditor/PresetCheck.php:144 with",
+        "src/Service/KitEditor/SettingsDocument.php:194 offers3d",
+        "src/Service/OfferedDeck.php:63 get",
+        "src/Service/OrderBuilds.php:81 toIndex",
+        "src/Service/PartSlotsOf.php:79 all",
+        "src/Service/PicksValidation.php:61 get",
+        "src/Service/PicksValidation.php:64 with",
+        "src/Service/RiserNeed.php:37 counted",
+        "src/Service/SavedBuildCheck.php:60 of",
+        "src/Service/SavedBuildCheck.php:73 total",
+        "src/Service/SavedBuilds.php:167 with",
+        "src/Service/SettingsEditor.php:358 with",
+        "src/Service/SettingsEditor.php:475 unit",
+        "src/Service/SignInGraphics.php:96 left",
+        "src/Service/SignInGraphics.php:97 hourly",
+        "src/Service/SoldBuild.php:57 get",
+        "src/Service/SoldBuild.php:71 stored",
+        "src/Service/SpecIndexer.php:110 rows",
+        "src/Service/SpecIndexer.php:76 read",
+        "src/Service/SpecWriter.php:223 named",
+        "src/Service/State.php:100 problems",
+        "src/Service/State.php:127 counted",
+        "src/Service/StepShelf.php:192 measure",
+        "src/Service/StepShelf.php:226 measure",
+        "src/Service/StepShelf.php:258 measure",
+        "src/Service/TypedChart.php:157 format",
+        "src/Support/KitType.php:36 get_type",
+        "src/Support/KitType.php:41 get_type",
+        "src/Support/TakesGraphic.php:43 get_meta",
+        "src/Updates/HttpManifestSource.php:105 get_error_code",
+        "src/Wiring/Additions.php:243 wanted",
+        "src/Wiring/HooksWiring.php:92 ids",
+        "src/Words/MeasureWords.php:82 equals",
+        "templates/admin/spec-tables.php:45 open",
+        "templates/admin/spec-tables.php:48 toArray"
+    ],
+    "relied": {
+        "creativebranding\\skateboardbuilder\\abilities\\buildability::withlimit": [
+            "creativebranding\\skateboardbuilder\\abilities\\buildability"
+        ],
+        "creativebranding\\skateboardbuilder\\adapter\\optionshopdefaults::stored": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\shopswitches"
+        ],
+        "creativebranding\\skateboardbuilder\\adapter\\shopsession::started": [
+            "wc_session"
+        ],
+        "creativebranding\\skateboardbuilder\\adapter\\wookits::withmeta": [
+            "creativebranding\\skateboardbuilder\\adapter\\wookits"
+        ],
+        "creativebranding\\skateboardbuilder\\adapter\\wookits::withprices": [
+            "creativebranding\\skateboardbuilder\\adapter\\wookits"
+        ],
+        "creativebranding\\skateboardbuilder\\adapter\\wooorderline::of": [
+            "wc_order_item_product"
+        ],
+        "creativebranding\\skateboardbuilder\\adapter\\woopartcards::withprices": [
+            "creativebranding\\skateboardbuilder\\adapter\\woopartcards"
+        ],
+        "creativebranding\\skateboardbuilder\\adapter\\wplayerfile::imagick": [
+            "imagick"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\builderrequest::screen": [
+            "creativebranding\\skateboardbuilder\\admin\\spectablesscreen",
+            "creativebranding\\skateboardbuilder\\admin\\importscreen",
+            "creativebranding\\skateboardbuilder\\admin\\checkscreen",
+            "creativebranding\\skateboardbuilder\\admin\\overviewscreen"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\buildtab::withplace": [
+            "creativebranding\\skateboardbuilder\\admin\\buildtab"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\buildtab\\cards::toggle": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\buildtab\\cards::typed": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\buildtab\\shopchoice::field": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\buildtab\\shopchoice::shop": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\shopswitches"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\buildtab\\switches::board": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\boardview"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\buildtab\\switches::ids": [],
+        "creativebranding\\skateboardbuilder\\admin\\form\\card::alwaysopen": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\card"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\card::help": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\card"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\card::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\card"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\card::paired": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\card"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\errors::none": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\errors"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\errors::with": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\errors"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::at": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::choices": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::control": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::drawn": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::help": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::rules": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::suffix": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::value": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::visiblewhen": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\field::with": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\form::failed": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\form"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\form::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\form"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowedits::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowedits"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowedits::words": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowedits"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rows::carries": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rows"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rows::drawnby": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rows"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rows::editedby": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rows"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rows::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rows"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rows::range": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rows"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowsfield::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\field"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowstable::compact": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowstable"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowstable::figures": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowstable"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowstable::headed": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowstable"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowstable::linking": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowstable"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowstable::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowstable"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\rowstable::titled": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\rowstable"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::empty": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::filtered": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::kept": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::linked": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::narrow": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::numbered": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::opens": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::paged": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::picked": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::searched": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::sized": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\table::titled": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\table"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\tableextras::asks": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\tableextras"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\tableextras::headed": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\tableextras"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\tableextras::of": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\tableextras"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\form\\tableextras::sortedby": [
+            "creativebranding\\skateboardbuilder\\admin\\form\\tableextras"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\partspecs\\inputs::product": [
+            "creativebranding\\skateboardbuilder\\admin\\partspecs\\inputs"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\partspecspanel::withimages": [
+            "creativebranding\\skateboardbuilder\\admin\\partspecspanel"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\settingspage::withcount": [
+            "creativebranding\\skateboardbuilder\\admin\\settingspage"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\settingspage::withgraphics": [
+            "creativebranding\\skateboardbuilder\\admin\\settingspage"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\settingspage::withprinting": [
+            "creativebranding\\skateboardbuilder\\admin\\settingspage"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\settingspage::withswitches": [
+            "creativebranding\\skateboardbuilder\\admin\\settingspage"
+        ],
+        "creativebranding\\skateboardbuilder\\admin\\settingspage::withused": [
+            "creativebranding\\skateboardbuilder\\admin\\settingspage"
+        ],
+        "creativebranding\\skateboardbuilder\\cart\\deckalonelines::of": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\graphicline"
+        ],
+        "creativebranding\\skateboardbuilder\\cart\\kitplace::shown": [
+            "creativebranding\\skateboardbuilder\\cart\\lineshown"
+        ],
+        "creativebranding\\skateboardbuilder\\cart\\showhooks::withaddress": [
+            "creativebranding\\skateboardbuilder\\cart\\showhooks"
+        ],
+        "creativebranding\\skateboardbuilder\\container::hookablesfor[]": [
+            "creativebranding\\skateboardbuilder\\hookable"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\fit\\changeplanner::plan": [
+            "creativebranding\\skateboardbuilder\\domain\\fit\\changelist"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\fit\\fitengine::options": [
+            "creativebranding\\skateboardbuilder\\domain\\fit\\slotoptions"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\decksize::safe": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\outline"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\graphickept::of": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\graphickept"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\graphicline::read": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\graphicline"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\graphicowner::kept": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\graphicowner"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\placement::read": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\placement"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\printsettings::read": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\printsettings"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\review::pending": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\review"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\review::read": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\review"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\spacemargin::of": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\spacemargin"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\unordereddays::began": [
+            "datetimeimmutable"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\uploadlimits::filtered": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\uploadlimits"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\graphic\\uploadlimits::read": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\uploadlimits"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\guide\\wheelguide::plugins": [
+            "creativebranding\\skateboardbuilder\\domain\\guide\\wheelguide"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\assembly::fromdocument": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\assembly"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\buildassembly::rule": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\assemblychoice"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\fields::document": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\fields"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\fields::measure": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\fields::object": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\fields"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\fields::objectorempty": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\fields"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\leaddays::read": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\leaddays"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\picks::none": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\picks"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\picks::only": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\picks"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\picks::with": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\picks"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\shopswitches::read": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\shopswitches"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\slots::fromdocument": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\slots"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\kit\\viewcontrols::fromfields": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\viewcontrols"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\measure\\measure::gap": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\measure\\measure::inches": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\measure\\measure::of": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\measure\\measure::plus": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\measure\\measureparser::read": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\picture\\board::of": [
+            "creativebranding\\skateboardbuilder\\domain\\picture\\board"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\picture\\composition::of": [
+            "creativebranding\\skateboardbuilder\\domain\\picture\\composition"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\picture\\picturesettings::fromdocument": [
+            "creativebranding\\skateboardbuilder\\domain\\picture\\picturesettings"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\rule\\boltlengths::usual": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\rule\\reader::measure": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\rule\\reader::optional": [
+            "creativebranding\\skateboardbuilder\\domain\\measure\\measure"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\rule\\ruleset::check[]": [
+            "creativebranding\\skateboardbuilder\\domain\\rule\\finding"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\spec\\sourceorder::read": [
+            "creativebranding\\skateboardbuilder\\domain\\spec\\sourceorder"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\spec\\specs::fromindex": [
+            "creativebranding\\skateboardbuilder\\domain\\spec\\specs"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\spec\\specs::none": [
+            "creativebranding\\skateboardbuilder\\domain\\spec\\specs"
+        ],
+        "creativebranding\\skateboardbuilder\\domain\\spec\\specs::with": [
+            "creativebranding\\skateboardbuilder\\domain\\spec\\specs"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\aloneboard::picked": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\aloneboard::shelved": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builder::withcarts": [
+            "creativebranding\\skateboardbuilder\\front\\builder"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builder::withgraphic": [
+            "creativebranding\\skateboardbuilder\\front\\builder"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builder::withguide": [
+            "creativebranding\\skateboardbuilder\\front\\builder"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builder::withproof": [
+            "creativebranding\\skateboardbuilder\\front\\builder"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builder::withsaved": [
+            "creativebranding\\skateboardbuilder\\front\\builder"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builder::withscene": [
+            "creativebranding\\skateboardbuilder\\front\\builder"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builder::withshelf": [
+            "creativebranding\\skateboardbuilder\\front\\builder"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builderpage::withsaved": [
+            "creativebranding\\skateboardbuilder\\front\\builderpage"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\builderview\\aloneview::complete": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\buildlink::assembled": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\buildlink::at": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\buildlink::pick": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\buildlink::read": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\buildlink::shared": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\buildlink::shelved": [
+            "creativebranding\\skateboardbuilder\\front\\buildlink"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\mybuildsview::withaddress": [
+            "creativebranding\\skateboardbuilder\\front\\mybuildsview"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\mybuildsview::withgraphics": [
+            "creativebranding\\skateboardbuilder\\front\\mybuildsview"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\mybuildsview::withmeta": [
+            "creativebranding\\skateboardbuilder\\front\\mybuildsview"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\savedbuildhooks::withcompare": [
+            "creativebranding\\skateboardbuilder\\front\\savedbuildhooks"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\savedbuildhooks::withsession": [
+            "creativebranding\\skateboardbuilder\\front\\savedbuildhooks"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\sceneview::withcolours": [
+            "creativebranding\\skateboardbuilder\\front\\sceneview"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\sceneview::withfaces": [
+            "creativebranding\\skateboardbuilder\\front\\sceneview"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\sceneview::withpacks": [
+            "creativebranding\\skateboardbuilder\\front\\sceneview"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\stateanswer::withartwork": [
+            "creativebranding\\skateboardbuilder\\front\\stateanswer"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\stateanswer::withphases": [
+            "creativebranding\\skateboardbuilder\\front\\stateanswer"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\stateanswer::withpictures": [
+            "creativebranding\\skateboardbuilder\\front\\stateanswer"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\stateanswer::withshelf": [
+            "creativebranding\\skateboardbuilder\\front\\stateanswer"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\stateanswer::withswaps": [
+            "creativebranding\\skateboardbuilder\\front\\stateanswer"
+        ],
+        "creativebranding\\skateboardbuilder\\front\\stateanswer\\amounts::shops": [
+            "creativebranding\\skateboardbuilder\\front\\stateanswer\\amounts"
+        ],
+        "creativebranding\\skateboardbuilder\\health\\sitehealth::withgraphics": [
+            "creativebranding\\skateboardbuilder\\health\\sitehealth"
+        ],
+        "creativebranding\\skateboardbuilder\\health\\sitehealth::withspace": [
+            "creativebranding\\skateboardbuilder\\health\\sitehealth"
+        ],
+        "creativebranding\\skateboardbuilder\\health\\sitehealth::withused": [
+            "creativebranding\\skateboardbuilder\\health\\sitehealth"
+        ],
+        "creativebranding\\skateboardbuilder\\install\\migrations\\migrationregistry::all[]": [
+            "creativebranding\\skateboardbuilder\\install\\migrations\\migration"
+        ],
+        "creativebranding\\skateboardbuilder\\install\\migrations\\migrationstate::failed": [
+            "creativebranding\\skateboardbuilder\\install\\migrations\\migrationstate"
+        ],
+        "creativebranding\\skateboardbuilder\\install\\migrations\\migrationstate::fromarray": [
+            "creativebranding\\skateboardbuilder\\install\\migrations\\migrationstate"
+        ],
+        "creativebranding\\skateboardbuilder\\order\\graphicorderhooks::withlead": [
+            "creativebranding\\skateboardbuilder\\order\\graphicorderhooks"
+        ],
+        "creativebranding\\skateboardbuilder\\order\\graphicorderhooks::withpayback": [
+            "creativebranding\\skateboardbuilder\\order\\graphicorderhooks"
+        ],
+        "creativebranding\\skateboardbuilder\\order\\linesreader::read": [
+            "creativebranding\\skateboardbuilder\\service\\orderreading"
+        ],
+        "creativebranding\\skateboardbuilder\\order\\partkititem::of": [
+            "wc_order_item_product"
+        ],
+        "creativebranding\\skateboardbuilder\\order\\staffscreenorder::of": [
+            "wc_order"
+        ],
+        "creativebranding\\skateboardbuilder\\plugin::container": [
+            "creativebranding\\skateboardbuilder\\container"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\clock::now": [
+            "datetimeimmutable"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\graphicstore::find": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\graphic"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\graphicstore::page": [
+            "creativebranding\\skateboardbuilder\\port\\graphicpage"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\graphicterms::limits": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\uploadlimits"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\printimages::limits": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\printlimits"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\printterms::settings": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\printsettings"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\savedbuildstore::find": [
+            "creativebranding\\skateboardbuilder\\domain\\saved\\savedbuild"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\shopdefaults::switches": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\shopswitches"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\shopsettings::attributemapping[]": [
+            "creativebranding\\skateboardbuilder\\domain\\spec\\attributemap"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\shopsettings::sourceorder": [
+            "creativebranding\\skateboardbuilder\\domain\\spec\\sourceorder"
+        ],
+        "creativebranding\\skateboardbuilder\\port\\shopsettings::terms": [
+            "creativebranding\\skateboardbuilder\\domain\\kit\\buildterms"
+        ],
+        "creativebranding\\skateboardbuilder\\rest\\graphicroute::withorders": [
+            "creativebranding\\skateboardbuilder\\rest\\graphicroute"
+        ],
+        "creativebranding\\skateboardbuilder\\rest\\stateroute::withaddress": [
+            "creativebranding\\skateboardbuilder\\rest\\stateroute"
+        ],
+        "creativebranding\\skateboardbuilder\\rest\\stateroute::withphases": [
+            "creativebranding\\skateboardbuilder\\rest\\stateroute"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\artplacing::withprinting": [
+            "creativebranding\\skateboardbuilder\\service\\artplacing"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\artplacing::withremoved": [
+            "creativebranding\\skateboardbuilder\\service\\artplacing"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\buildstate::check": [
+            "creativebranding\\skateboardbuilder\\domain\\saved\\savedcheck"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\buildstate::of": [
+            "creativebranding\\skateboardbuilder\\service\\state"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\cataloguecheck::withkeptout": [
+            "creativebranding\\skateboardbuilder\\service\\cataloguecheck"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\cataloguecheck::withlayers": [
+            "creativebranding\\skateboardbuilder\\service\\cataloguecheck"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\cataloguecheck::withlooks": [
+            "creativebranding\\skateboardbuilder\\service\\cataloguecheck"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\cataloguecheck::withoutlooks": [
+            "creativebranding\\skateboardbuilder\\service\\cataloguecheck"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\cataloguecheck::withpacks": [
+            "creativebranding\\skateboardbuilder\\service\\cataloguecheck"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\graphicapproval::withstock": [
+            "creativebranding\\skateboardbuilder\\service\\graphicapproval"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\graphiccount::now": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\sitecount"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\graphicuploads::withsaved": [
+            "creativebranding\\skateboardbuilder\\service\\graphicuploads"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\graphicuploads::withspace": [
+            "creativebranding\\skateboardbuilder\\service\\graphicuploads"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\importstate::advanced": [
+            "creativebranding\\skateboardbuilder\\service\\importstate"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\importstate::failed": [
+            "creativebranding\\skateboardbuilder\\service\\importstate"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\importstate::started": [
+            "creativebranding\\skateboardbuilder\\service\\importstate"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\indexjobs::withcache": [
+            "creativebranding\\skateboardbuilder\\service\\indexjobs"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\indexjobs::withrenditions": [
+            "creativebranding\\skateboardbuilder\\service\\indexjobs"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\packonsize::holders": [
+            "creativebranding\\skateboardbuilder\\port\\packholders"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\partslotsof::kits": [
+            "creativebranding\\skateboardbuilder\\port\\partslots"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\placeablegraphic::of": [
+            "creativebranding\\skateboardbuilder\\domain\\graphic\\graphic"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\reindexstate::begin": [
+            "creativebranding\\skateboardbuilder\\service\\reindexstate"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\reindexstate::disturbed": [
+            "creativebranding\\skateboardbuilder\\service\\reindexstate"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\savedbuildcheck::priced": [
+            "creativebranding\\skateboardbuilder\\service\\state"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\settingseditor::submit": [
+            "creativebranding\\skateboardbuilder\\service\\settingsdraft"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\settingseditor::withgraphics": [
+            "creativebranding\\skateboardbuilder\\service\\settingseditor"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\settingseditor::withprinting": [
+            "creativebranding\\skateboardbuilder\\service\\settingseditor"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\sheetreader::read": [
+            "creativebranding\\skateboardbuilder\\service\\importstate"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\specexport::withlayers": [
+            "creativebranding\\skateboardbuilder\\service\\specexport"
+        ],
+        "creativebranding\\skateboardbuilder\\service\\specimport::withlayers": [
+            "creativebranding\\skateboardbuilder\\service\\specimport"
+        ],
+        "creativebranding\\skateboardbuilder\\support\\localdisk::open": [
+            "wp_filesystem_direct"
+        ],
+        "creativebranding\\skateboardbuilder\\support\\postedfield::of": [
+            "creativebranding\\skateboardbuilder\\support\\fieldvalue"
+        ],
+        "creativebranding\\skateboardbuilder\\support\\shopcart::held": [
+            "wc_cart"
+        ]
+    }
+}

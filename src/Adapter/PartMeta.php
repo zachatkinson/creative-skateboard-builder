@@ -23,9 +23,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * What the Part specs panel stores on a part's product for the builder, read through WooCommerce's CRUD for the
  * adapters that read parts: its layer image, its Offer in the builder box and its rank. Each reader finds a
  * variation's product its own way, one at a time or many at once, and passes it in; the domain decides what each
- * means (the 1.6.0 audit's S2-18, D-1631). It reads what `Support\LayerMeta`, `NotOffered` and `PartRank` read until
- * 1.7.0, which stay only while 1.9.0's container lists them (D-2584). Each value is read as stored by `Support\PartSettings`, which the Part specs
- * panel asks too (COH-11, D-2056).
+ * means (the 1.6.0 audit's S2-18, D-1631). It reads what 1.6.0's `Support\LayerMeta`, `Support\NotOffered` and
+ * `Support\PartRank` read, each of which stayed for an earlier release's container until 1.15.0 or 1.16.0 (D-2584,
+ * D-4281). Each value is read as stored by `Support\PartSettings`, which the Part specs panel asks too (COH-11, D-2056).
  *
  * @since 1.7.0
  */

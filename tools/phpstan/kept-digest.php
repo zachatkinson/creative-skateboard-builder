@@ -27,6 +27,7 @@ return static function ( string $root ): array {
 		'tests/Fixtures/api-surface.json',
 		'docs/HOOKS.md',
 		'tools/api-surface.php',
+		'tools/test-seams-allowed.txt',
 	);
 	if ( is_dir( $root . '/templates' ) ) {
 		$directory = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/templates', FilesystemIterator::SKIP_DOTS ) );

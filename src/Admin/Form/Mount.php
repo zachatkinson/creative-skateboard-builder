@@ -44,28 +44,6 @@ final class Mount {
 	}
 
 	/**
-	 * The kit's own words for a list, as `KitWords::list()` says them.
-	 *
-	 * @since 1.5.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @return array{actions: string, edit: string, remove: string, moveUp: string, moveDown: string, moveUpNamed: string, moveDownNamed: string, moves: string, removed: string, undo: string, cancel: string, done: string}
-	 */
-	public static function words(): array {
-		return KitWords::list();
-	}
-
-	/**
-	 * The words that name each row's menu, as `KitWords::menu()` says them.
-	 *
-	 * @since 1.5.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 */
-	public static function menu(): string {
-		return KitWords::menu();
-	}
-
-	/**
 	 * The id a screen gives a field's own control, which the summary's link goes to on a page with no script: the one
 	 * the field names (`Field::at()`), or the kit's.
 	 *

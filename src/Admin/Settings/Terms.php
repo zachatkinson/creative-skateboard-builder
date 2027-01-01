@@ -10,7 +10,6 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Admin\Settings;
 
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
-use CreativeBranding\SkateboardBuilder\Admin\Form\Field;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SiteCount;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\UploadLimits;
 use CreativeBranding\SkateboardBuilder\Service\RouteTerms;
@@ -200,24 +199,6 @@ final class Terms {
 			$rows[ $name ] = $row;
 		}
 		return $rows;
-	}
-
-	/**
-	 * One of the terms as the admin kit describes it, at the control the page drew: a choice of the page's as radio
-	 * buttons (D-870), a box as a toggle, and the page's limits as its rules.
-	 *
-	 * @since 1.7.0
-	 * @since 1.9.0 The site's upload limit, `$cap`: where it holds the Largest file, the kit's help says so in place of its own (D-2486).
-	 *
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271). This
-	 *      release's tab draws each field from the terms described once, through `TermField` (D-3316).
-	 *
-	 * @param string         $name  The term.
-	 * @param string         $value What it shows.
-	 * @param UploadCap|null $cap   The site's upload limit; null for none.
-	 */
-	public static function field( string $name, string $value, ?UploadCap $cap = null ): Field {
-		return TermField::of( $name, self::described()[ $name ], $value, $cap );
 	}
 
 	/**

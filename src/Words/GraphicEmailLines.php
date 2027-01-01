@@ -33,33 +33,6 @@ final class GraphicEmailLines {
 	}
 
 	/**
-	 * The refused email's line.
-	 *
-	 * @since 1.11.0
-	 * @api Nothing of this release calls it: from 1.12.0 the refused email's line is `RefusedEmailLine::of()`, which
-	 *      leaves what became of the deck's price to the deck's line (the 1.12.0 diff audit, UX-1, D-3761). 1.11.0's
-	 *      `GraphicRefusedEmail` calls it with three arguments, and a request that began on 1.11.0 still runs it
-	 *      (D-208, D-1614). It goes in 2.0.0, with the other removals.
-	 *
-	 * @param string $reason   Why, as told in the email's language.
-	 * @param bool   $refunded Whether the deck was refunded: not on an order not paid (D-2692).
-	 * @param bool   $byHand   Whether the shop pays it back by hand, as the payment method can't (D-2826, D-3176).
-	 */
-	public static function refused( string $reason, bool $refunded, bool $byHand ): string {
-		if ( ! $refunded ) {
-			// That the deck comes off what the shopper pays is the deck's line's, in the order's details below the email
-			// (RefusedLines, the 1.12.0 release audit, D-3742), as the deck is named once (#351, D-3253).
-			return ListWords::sentencesOf( array( __( 'The shop can\'t print your graphic. Nothing was taken for the deck, so there is nothing to refund.', 'creative-skateboard-builder' ), $reason ) );
-		}
-		if ( $byHand ) {
-			/* translators: %s: why the shop refused the graphic, a sentence. */
-			return sprintf( __( 'The shop can\'t print your graphic, and will pay you back for the deck. %s', 'creative-skateboard-builder' ), $reason );
-		}
-		/* translators: %s: why the shop refused the graphic, a sentence. */
-		return sprintf( __( 'The shop can\'t print your graphic, and has refunded the deck. %s', 'creative-skateboard-builder' ), $reason );
-	}
-
-	/**
 	 * What the refused email says comes next, after its line: whether the rest of the order goes ahead, and how to get a
 	 * deck (Cowork's 1.10.0 review, F3, #346, D-3254).
 	 *

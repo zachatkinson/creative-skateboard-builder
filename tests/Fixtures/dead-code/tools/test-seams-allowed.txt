@@ -1,0 +1,2 @@
+# The fixture plugin's seam (D-4282).
+Page::seam D-4282 only the tests call it

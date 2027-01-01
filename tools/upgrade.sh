@@ -213,7 +213,7 @@ same_wiring() {
 	done
 }
 if [ -z "${1:-}" ] && [ ! -f .wp-env.override.json ] && ! { cmp -s "tmp/upgrade/old/$copy/src/Container.php" tests/Fixtures/previous-release/Container.php.txt && same_wiring && php tools/upgrade/same-services.php "tmp/upgrade/old/$copy" tests/Fixtures/previous-release/services.json tmp/upgrade/services.json; }; then
-	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt, each file of its src/Wiring/ to Wiring/<name>.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json and members.json with php tools/upgrade/calls.php (D-1450, D-1351) and its reaches.json with php tests/Support/write-previous-reaches.php, and run the unit suite (D-880)"
+	fail "tests/Fixtures/previous-release/ is not $from's: copy tmp/upgrade/old/$copy/src/Container.php to its Container.php.txt, each file of its src/Wiring/ to Wiring/<name>.php.txt and tmp/upgrade/services.json to its services.json, rebuild its constructions.json, members.json and receivers.json with php tools/upgrade/calls.php (D-1450, D-1351, D-4281) and its reaches.json with php tests/Support/write-previous-reaches.php, and run the unit suite (D-880)"
 fi
 # A shopper's page begun on the previous release and drawn after the files are replaced (tools/upgrade/straddle.php,
 # D-1610, D-1611): its old BuilderPage::render() includes this release's templates, and its old StepShelf loads this

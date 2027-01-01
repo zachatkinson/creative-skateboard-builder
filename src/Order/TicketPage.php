@@ -116,23 +116,6 @@ final class TicketPage {
 	}
 
 	/**
-	 * The page's tickets, one to a board: `TicketPages::of()`'s, from 1.10.0 (ALL-F-6, D-3026).
-	 *
-	 * @since 0.8.0
-	 * @api Nothing of this release calls it: `print()` asks `TicketPages::of()` (the 1.13.0 audit's W4-16, D-3918).
-	 *      1.15.0's container lists it as a method of its `TicketPage` service (`services.json`, D-208). It goes in
-	 *      1.17.0 if 1.16.0's list no longer names it (D-3686).
-	 *
-	 * @deprecated 1.10.0 Use `TicketPages::of()`.
-	 *
-	 * @param list<View> $orders The orders, as the workshop reads them.
-	 * @return list<array{id: string, order: View, build: Shown, which: string, problems: list<string>}>
-	 */
-	public static function pages( array $orders ): array {
-		return TicketPages::of( $orders );
-	}
-
-	/**
 	 * Draw the page, for a user with `edit_shop_orders` and the page's nonce; refuse anyone else with WordPress's
 	 * own error page and a 403.
 	 *

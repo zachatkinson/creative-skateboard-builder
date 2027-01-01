@@ -194,12 +194,11 @@ final class OneOwnerTest extends TestCase {
 	}
 
 	// The 1.8.0 release audit's COH-11: the Part specs panel read a part's layer, Not offered and rank from its meta
-	// beside the adapters' reader. 1.7.0's Support readers, kept for 1.6.0 alone, go in 1.10.0 (D-1838).
+	// beside the adapters' reader. 1.7.0's Support readers, kept for 1.6.0 alone, went by 1.16.0 (D-1838, D-4281).
 	public function test_a_parts_builder_settings_are_read_from_its_meta_once(): void {
-		// Every folder read: PartSettings, and 1.7.0's Support readers, which keep D-2584's notes, by name, so a new reader
-		// anywhere fails.
+		// Every folder read, so a new reader anywhere fails.
 		self::assertSame(
-			array( 'Support/NotOffered.php', 'Support/PartSettings.php' ),
+			array( 'Support/PartSettings.php' ),
 			self::writers( array(), '/get_meta\\( Options::META_(?:LAYER|NOT_OFFERED|RANK)\\b/' ),
 			'COH-11: Support\\PartSettings, which the panel and the adapters ask, and the domain reads its values'
 		);

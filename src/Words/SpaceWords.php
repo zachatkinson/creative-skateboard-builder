@@ -74,15 +74,4 @@ final class SpaceWords {
 			),
 		};
 	}
-
-	/**
-	 * What to do, where the space is low or short, escaped. Kept, and still escaped, for 1.12.0's `SpaceHealth`, which
-	 * writes it as it comes; from 1.13.0 Site Health reads `SpaceActionWords::action()`, the sentence's one home, and
-	 * escapes it where it writes it (D-3913).
-	 *
-	 * @since 1.10.0
-	 */
-	public static function actions(): string {
-		return esc_html( SpaceActionWords::action() );
-	}
 }

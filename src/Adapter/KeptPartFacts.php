@@ -177,24 +177,6 @@ final class KeptPartFacts {
 	}
 
 	/**
-	 * Keep these products' rows as read, after what moved is forgotten, so the rows written here are not deleted
-	 * with it when the request ends. What was read before this call may be older than a forget another request made
-	 * meanwhile, so this release's own code keeps a read through `fresh()`, which takes the forget marks first (#392,
-	 * D-3875).
-	 *
-	 * @since 1.7.0
-	 * @api 1.12.0's `WooKitCache::warm()` calls it across an update (D-208).
-	 *
-	 * @param string               $context The price context.
-	 * @param list<int>            $ids     Products' IDs.
-	 * @param array<int, PartFact> $read    What the shop says now of them.
-	 */
-	public function keep( string $context, array $ids, array $read ): void {
-		$this->settle();
-		$this->facts->replace( $context, $ids, array_values( $read ) );
-	}
-
-	/**
 	 * Keep what was read of these products, but of each the shop forgot while it was read: that one is left as the
 	 * forget left it, to be read again by the next request (#392, D-3875). The marks are asked again just before the
 	 * write, so the window left is two statements, not a request.

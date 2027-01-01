@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Domain\Kit\BuildTerms;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\SlotKey;
 use CreativeBranding\SkateboardBuilder\Front\StateAnswer;
+use CreativeBranding\SkateboardBuilder\Front\StateAnswer\SizeWords;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Builds;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Parts;
 use CreativeBranding\SkateboardBuilder\Tests\Support\Domain\Shop;
@@ -170,15 +171,14 @@ final class StateAnswerPriceTest extends TestCase {
 		);
 	}
 
-	// D-200's forwarder, kept for a caller of an earlier release: StateAnswer\SizeWords names the size, and no code of
-	// this release asks StateAnswer for it (StateAnswerForwardersTest; the 1.11.0 release audit's ALL-K4-9).
+	// StateAnswer\SizeWords names the size; D-200's forwarder on StateAnswer went in 1.16.0 (D-4282).
 	public function test_a_parts_size_is_read_the_same_from_outside_the_answer(): void {
 		self::assertSame(
 			array(
 				'value' => '54mm',
 				'text'  => '54 mm',
 			),
-			StateAnswer::size( SlotKey::WHEELS, Shop::parts()[ SlotKey::WHEELS ][1] )
+			SizeWords::size( SlotKey::WHEELS, Shop::parts()[ SlotKey::WHEELS ][1] )
 		);
 	}
 

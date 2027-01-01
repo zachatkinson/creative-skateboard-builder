@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace CreativeBranding\SkateboardBuilder\Tests\Support;
 
 use Closure;
+use CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts;
 use ReflectionFunction;
 use WP_Hook;
 
@@ -66,5 +67,21 @@ final class HookedCallbacks {
 	public static function ours( mixed $function ): bool {
 		$owner = self::owner( $function );
 		return str_starts_with( $owner, 'CreativeBranding\\SkateboardBuilder\\' ) || str_starts_with( $owner, wp_normalize_path( CBUILD_PATH ) );
+	}
+
+	/**
+	 * Settles the kept part rows as the request ends: each settle they hooked on `shutdown` themselves (C-68), run, and
+	 * how many ran. `WooKits::settle()`, which asked it sooner, went in 1.16.0 (D-4282).
+	 */
+	public static function settleKeptRows(): int {
+		$ran = 0;
+		foreach ( self::each( 'shutdown' ) as $callback ) {
+			$function = $callback['function'];
+			if ( is_array( $function ) && $function[0] instanceof KeptPartFacts && 'settle' === $function[1] ) {
+				$function[0]->settle();
+				++$ran;
+			}
+		}
+		return $ran;
 	}
 }

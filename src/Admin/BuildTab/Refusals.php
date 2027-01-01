@@ -110,19 +110,6 @@ final class Refusals {
 	}
 
 	/**
-	 * As `RefusalPlaces::first()` says it.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class, which its container is checked for (D-208, D-1271).
-	 *
-	 * @param string                                                                                   $document The document's name.
-	 * @param list<array{document: string, code: string, path: string, values: array<string, string>}> $problems What the save found.
-	 */
-	public static function first( string $document, array $problems ): string {
-		return RefusalPlaces::first( $document, $problems );
-	}
-
-	/**
 	 * A field's name as the notices say it: where it is, then its label.
 	 *
 	 * @param string                           $document The document's name.

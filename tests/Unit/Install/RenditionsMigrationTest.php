@@ -72,7 +72,6 @@ final class RenditionsMigrationTest extends TestCase {
 		$renditions = new InMemoryLayerRenditions();
 		$parts      = new PartRenditions( $kits, $index, $layers, $renditions );
 		$parts->make( 103 );
-		self::assertSame( 1, self::jobs( $kits, $index, new FakeQueue() )->withRenditions( $parts )->requestRenditions(), 'jobs with renditions ask for the 101 alone' );
 		$queue  = new FakeQueue();
 		$logger = new FakeLogger();
 
@@ -90,7 +89,6 @@ final class RenditionsMigrationTest extends TestCase {
 		$quiet = new RenditionsMigration( static fn(): IndexJobs => self::jobs( $bare, $index, new FakeQueue() )->withRenditions( new PartRenditions( $bare, $index, $layers, $renditions ) ), $silent = new FakeLogger(), self::batches( $bare, new PartRenditions( $bare, $index, $layers, $renditions ), new FakeQueue() ) );
 		$quiet->run( Cursor::start() );
 		self::assertSame( array(), $silent->lines, 'a site from before 0.7.0, with no layer images, queues nothing and says nothing' );
-		self::assertSame( 0, self::jobs( $bare, $index, new FakeQueue() )->requestRenditions(), 'jobs built without renditions (D-208) queue nothing' );
 	}
 
 	// Issue #129 (D-373): 1.2.0 runs the same step again, under a key of its own, for the grips 1.1.0 never made copies of.

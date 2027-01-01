@@ -11,12 +11,15 @@
  * then go once no release a shop updates from calls it.
  *
  * Read with PHP's tokenizer, over the release's own PHP (its main files, `src/` and `templates/`: what both its zip and
- * `git archive` hold, so either gives the same list). A method is kept when the release:
- * - calls it by name on any receiver but `$this`: `$x->m(`, `$x?->m(`, `$x->m(...)`, `$class::m(`;
+ * `git archive` hold, so either gives the same list). A method is kept on a service when the release:
+ * - calls it on a receiver whose class `receivers.php` reads from the release's own types, and that class is the
+ *   service's, one it extends or implements, or one that extends or implements it (D-4281): `$x->m(`, `$x?->m(`,
+ *   `$x->m(...)`, `( $this->x )()->m(`;
+ * - calls it by name on a receiver whose class it cannot read: on every service, each such call listed as a fallback;
  * - calls it statically on that exact class, `Name::m(`, the name resolved through the file's namespace and its `use`
- *   lines, but not through `self::`, `static::`, `parent::` or the class naming itself;
- * - names it as a callback: `'Name::m'`, or an identifier string that ends a list after a comma, as in
- *   `array( $x, 'm' )` or `[ Name::class, 'm' ]` (this keeps more than it must, on purpose);
+ *   lines, but not through `self::`, `static::`, `parent::` or the class naming itself, or on a `$class::m(` as above;
+ * - names it as a callback: `'Name::m'`, `'Ns\Name', 'm'` or `[ Name::class, 'm' ]` on that class, or a two-element
+ *   `array( $x, 'm' )` by `$x`'s class as above (`array( $this, 'm' )` runs the class's own code and keeps nothing);
  * - or it is a magic method (`__*`).
  *
  * The same pass records each `new Name(` the release writes for a class of its own, with how many arguments it passes
@@ -28,10 +31,11 @@
  * Run alone, it rebuilds the committed fixtures with no site:
  *   git archive v1.6.0 | tar -x -C <folder>
  *   php tools/upgrade/calls.php <folder> tests/Fixtures/previous-release/services.json \
- *     tests/Fixtures/previous-release/constructions.json tests/Fixtures/previous-release/members.json
+ *     tests/Fixtures/previous-release/constructions.json tests/Fixtures/previous-release/members.json \
+ *     tests/Fixtures/previous-release/receivers.json
  * The list is read, narrowed and written back as graph.php writes it, so upgrade.sh's comparison still holds. The third
- * argument, when given, is where the constructions go, and the fourth where each class's constants and methods go
- * (D-1351).
+ * argument, when given, is where the constructions go, the fourth where each class's constants and methods go
+ * (D-1351), and the fifth where the fallbacks and the return types relied on go (`receivers.json`, D-4281).
  *
  * @package CreativeBranding\SkateboardBuilder
  */
@@ -39,6 +43,8 @@
 declare( strict_types=1 );
 
 // phpcs:ignoreFile -- a test tool outside the plugin, run by PHP alone or by graph.php under WP-CLI.
+
+require_once __DIR__ . '/receivers.php';
 
 /**
  * The release's own PHP files: its main files, and everything under `src/` and `templates/`.
@@ -89,6 +95,28 @@ function cbuild_calls_alias_only( string $code ): bool {
 		}
 	}
 	return $aliases;
+}
+
+/**
+ * The class names written from a token up to the first of some stops, each resolved: what a class extends and
+ * implements up to its body, or the traits a `use` names up to its `;` or `{`.
+ *
+ * @param list<PhpToken>        $tokens    The file's tokens.
+ * @param int                   $from      The first token to read.
+ * @param string|list<string>   $stops     The tokens that end the list.
+ * @param string                $namespace The file's namespace at that point.
+ * @param array<string, string> $uses      Each `use` alias, lower case, and the class it names.
+ * @return list<string> The classes, lower case.
+ */
+function cbuild_calls_names_until( array $tokens, int $from, string|array $stops, string $namespace, array $uses ): array {
+	$names = array();
+	$kinds = cbuild_calls_name_tokens();
+	for ( $j = $from, $count = count( $tokens ); $j < $count && ! $tokens[ $j ]->is( $stops ); $j++ ) {
+		if ( $tokens[ $j ]->is( $kinds ) ) {
+			$names[] = cbuild_calls_resolve( $tokens[ $j ], $namespace, $uses );
+		}
+	}
+	return $names;
 }
 
 /**
@@ -242,24 +270,55 @@ function cbuild_calls_walk( array $tokens ): Generator {
 /**
  * What one file's code reaches from outside each class.
  *
- * @param string $code The file's code.
- * @return array{names: array<string, true>, statics: array<string, true>, news: list<array{0: string, 1: int}>, declared: array<string, string>, classes: array<string, true>}
- *     The methods called by name on any receiver but `$this`, lower case; each `class::method` called statically on
- *     that exact class, lower case; each `new Name(` outside that class, the class lower case with the number of
- *     arguments passed; the classes the file declares, lower case to as written; and every name it writes, resolved
- *     as a class, lower case, with each namespaced name a string holds (DOM-8).
+ * A call on a receiver whose class the release's own types say (`tools/upgrade/receivers.php`, D-4281) reaches that
+ * class and those related to it; one on a receiver they do not say reaches the method by name on any class, and is
+ * listed as a fallback.
+ *
+ * @param string                              $code  The file's code.
+ * @param array<string, array<string, mixed>> $index The release's classes, from cbuild_receivers_index().
+ * @return array{names: array<string, true>, statics: array<string, true>, typed: array<string, array<string, true>>, fallbacks: list<array{line: int, method: string}>, relied: array<string, list<string>>, news: list<array{0: string, 1: int}>, declared: array<string, string>, classes: array<string, true>}
+ *     The methods called by name on a receiver of unknown class, lower case; each `class::method` called statically on
+ *     that exact class, lower case; each method, lower case, called on a receiver of known class, with those classes,
+ *     lower case; each fallback's line and method; each `class::method` whose declared return type a receiver was read
+ *     from, with those classes (`cbuild_receivers_returned()`); each `new Name(` outside that class, the class lower case with the
+ *     number of arguments passed; the classes the file declares, lower case to as written; and every name it writes,
+ *     resolved as a class, lower case, with each namespaced name a string holds (DOM-8).
  */
-function cbuild_calls_in( string $code ): array {
-	$names    = array();
-	$statics  = array();
-	$news     = array();
-	$declared = array();
-	$written  = array();
-	$tokens   = cbuild_calls_tokens( $code );
-	$names_t  = cbuild_calls_name_tokens();
+function cbuild_calls_in( string $code, array $index = array() ): array {
+	$names     = array();
+	$statics   = array();
+	$typed     = array();
+	$fallbacks = array();
+	$news      = array();
+	$declared  = array();
+	$written   = array();
+	$tokens    = cbuild_calls_tokens( $code );
+	$names_t   = cbuild_calls_name_tokens();
+	$file      = null;
+	// The receiver ending at a token: what it may hold, or null where its class is unknown.
+	$receiver = static function ( int $end, int $start = -1 ) use ( &$file, $code, $index ): ?array {
+		$file ??= cbuild_receivers_file( $code, $index );
+		return cbuild_receivers_expression( $file, $end, $start );
+	};
+	// A call of a method on a receiver: kept on the receiver's classes, or by name where they are unknown.
+	// A string names a class only where the call is static or a callback's: there, one that may be a string is unknown.
+	$reach = static function ( ?array $classes, PhpToken $method, bool $named = false ) use ( &$names, &$typed, &$fallbacks ): void {
+		$name = strtolower( $method->text );
+		if ( null === $classes || ( $named && in_array( '', $classes, true ) ) ) {
+			$names[ $name ] = true;
+			$fallbacks[]    = array(
+				'line'   => $method->line,
+				'method' => $method->text,
+			);
+			return;
+		}
+		foreach ( array_diff( $classes, array( '' ) ) as $class ) {
+			$typed[ $name ][ $class ] = true;
+		}
+	};
 	foreach ( cbuild_calls_walk( $tokens ) as $i => $at ) {
 		[ 'token' => $token, 'prev' => $prev, 'next' => $next, 'after' => $after, 'space' => $space, 'uses' => $uses, 'classes' => $classes ] = $at;
-		if ( $token->is( $names_t ) ) {
+		if ( $token->is( $names_t ) && ! cbuild_calls_member_name( $prev, $next ) ) {
 			$written[ cbuild_calls_resolve( $token, $space, $uses ) ] = true;
 		} elseif ( $token->is( T_CONSTANT_ENCAPSED_STRING ) && 1 === preg_match( '/^\\\\?((?:[A-Za-z_]\w*\\\\+)+[A-Za-z_]\w*)/', substr( $token->text, 1, -1 ), $string ) ) {
 			$written[ strtolower( (string) preg_replace( '/\\\\+/', '\\', $string[1] ) ) ] = true;
@@ -274,7 +333,7 @@ function cbuild_calls_in( string $code ): array {
 			}
 		} elseif ( $token->is( array( T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR ) ) && cbuild_calls_named( $next ) && null !== $after && $after->is( '(' ) ) {
 			if ( null === $prev || ! ( $prev->is( T_VARIABLE ) && '$this' === $prev->text ) ) {
-				$names[ strtolower( $next->text ) ] = true;
+				$reach( $receiver( $i - 1 ), $next );
 			}
 		} elseif ( $token->is( T_DOUBLE_COLON ) && cbuild_calls_named( $next ) && null !== $after && $after->is( '(' ) && null !== $prev ) {
 			$method = strtolower( $next->text );
@@ -288,23 +347,102 @@ function cbuild_calls_in( string $code ): array {
 				}
 				continue;
 			}
-			$names[ $method ] = true;
+			$reach( $receiver( $i - 1 ), $next, true );
 		} elseif ( $token->is( T_CONSTANT_ENCAPSED_STRING ) ) {
 			$text = substr( $token->text, 1, -1 );
 			if ( 1 === preg_match( '/^\\\\?((?:[A-Za-z_]\w*\\\\)*[A-Za-z_]\w*)::([A-Za-z_]\w*)$/', $text, $named ) ) {
 				$statics[ strtolower( str_replace( '\\\\', '\\', $named[1] ) . '::' . $named[2] ) ] = true;
-			} elseif ( 1 === preg_match( '/^[A-Za-z_]\w*$/', $text ) && null !== $prev && $prev->is( ',' ) && null !== $next && $next->is( array( ')', ']' ) ) ) {
-				$names[ strtolower( $text ) ] = true;
+			} elseif ( 1 === preg_match( '/^[A-Za-z_]\w*$/', $text ) && null !== $prev && $prev->is( ',' ) && null !== $next && ( $next->is( array( ')', ']' ) ) || ( $next->is( ',' ) && null !== $after && $after->is( array( ')', ']' ) ) ) ) ) {
+				// A callback, `array( $x, 'm' )` or `[ Name::class, 'm' ]`: the method on what the first element
+				// names (D-4281). Only a list of two is callable: a name passed to a function, `f( $row, 'key' )`,
+				// or a list of more, calls nothing.
+				$file ??= cbuild_receivers_file( $code, $index );
+				$first  = cbuild_calls_callable( $file['tokens'], $file['pairs'], $i );
+				if ( null === $first ) {
+					continue;
+				}
+				$own     = array() === $classes ? null : end( $classes )[0];
+				$element = $tokens[ $i - 2 ];
+				$static  = $first + 2 === $i - 2 && 'class' === strtolower( $element->text ) && $tokens[ $i - 3 ]->is( T_DOUBLE_COLON );
+				if ( $first === $i - 2 && $element->is( T_VARIABLE ) && '$this' === $element->text && null !== $own ) {
+					// `$this`, as `$this->m()`: the class's own code.
+					continue;
+				}
+				if ( $static && in_array( strtolower( $tokens[ $first ]->text ), array( 'self', 'static' ), true ) && null !== $own ) {
+					continue;
+				}
+				if ( $static && $tokens[ $first ]->is( $names_t ) ) {
+					$class = cbuild_calls_resolve( $tokens[ $first ], $space, $uses );
+					if ( $class !== $own ) {
+						$statics[ $class . '::' . strtolower( $text ) ] = true;
+					}
+					continue;
+				}
+				if ( $first === $i - 2 && $element->is( T_CONSTANT_ENCAPSED_STRING ) ) {
+					// `array( 'Name\\Class', 'm' )`: a static call on the class named in full; a name with no
+					// namespace is none of the release's classes.
+					$named = (string) preg_replace( '/\\\\+/', '\\', ltrim( substr( $element->text, 1, -1 ), '\\' ) );
+					if ( str_contains( $named, '\\' ) ) {
+						$statics[ strtolower( $named . '::' . $text ) ] = true;
+					}
+					continue;
+				}
+				$reach( $receiver( $i - 2, $first ), new PhpToken( T_STRING, $text, $token->line ), true );
 			}
 		}
 	}
 	return array(
-		'names'    => $names,
-		'statics'  => $statics,
-		'news'     => $news,
-		'declared' => $declared,
-		'classes'  => $written,
+		'names'     => $names,
+		'statics'   => $statics,
+		'typed'     => $typed,
+		'fallbacks' => $fallbacks,
+		'relied'    => null === $file ? array() : $file['relied'],
+		'news'      => $news,
+		'declared'  => $declared,
+		'classes'   => $written,
 	);
+}
+
+/**
+ * Whether a name, by the tokens around it, is a member's or a function's and no class's: `->words`, `?->words`,
+ * `::words`, `function words`, `const WORDS`, or a function's call, `words(` with no `new` before it (D-4281). Read as
+ * a class, `$this->words` in `Front\Delivery` named `Front\Words` and kept it on the services' list (DOM-8).
+ *
+ * @param PhpToken|null $prev The token before the name.
+ * @param PhpToken|null $next The token after it.
+ */
+function cbuild_calls_member_name( ?PhpToken $prev, ?PhpToken $next ): bool {
+	if ( null !== $prev && $prev->is( array( T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION, T_CONST ) ) ) {
+		return true;
+	}
+	return null !== $next && $next->is( '(' ) && ( null === $prev || ! $prev->is( T_NEW ) );
+}
+
+/**
+ * Where a callable list's first element starts, from its method's name: `array( X, 'm' )` or `[ X, 'm' ]`, with or
+ * without a trailing comma. Null when the name is not the second of a list of two.
+ *
+ * @param list<PhpToken>  $tokens The file's tokens, without whitespace and comments.
+ * @param array<int, int> $pairs  Each bracket's partner (`cbuild_receivers_pairs()`).
+ * @param int             $at     The method's name.
+ */
+function cbuild_calls_callable( array $tokens, array $pairs, int $at ): ?int {
+	$close = $tokens[ $at + 1 ]->is( ',' ) ? $at + 2 : $at + 1;
+	$open  = $pairs[ $close ] ?? null;
+	if ( null === $open || $open >= $at - 1 ) {
+		return null;
+	}
+	if ( $tokens[ $open ]->is( '(' ) && ! ( isset( $tokens[ $open - 1 ] ) && $tokens[ $open - 1 ]->is( T_ARRAY ) ) ) {
+		return null;
+	}
+	for ( $j = $open + 1; $j < $at - 1; $j++ ) {
+		if ( isset( $pairs[ $j ] ) && $pairs[ $j ] > $j ) {
+			$j = $pairs[ $j ];
+		} elseif ( $tokens[ $j ]->is( array( ',', T_DOUBLE_ARROW ) ) ) {
+			return null;
+		}
+	}
+	return $open + 1;
 }
 
 /**
@@ -368,34 +506,89 @@ function cbuild_calls_constructions( string $root ): array {
 }
 
 /**
- * The services' list, each keeping only the public methods the release reaches from outside the class.
+ * What the release's code reaches from outside each class, over all its files: the methods called by name where the
+ * receiver's class is unknown, the static calls, the methods called on receivers of known class with those classes,
+ * every fallback with its file and line, the return types a receiver was read from, and the classes named outside their
+ * own file.
  *
- * @param array<string, array<string, mixed>> $services Each service and its public methods, as graph.php reflects them.
- * @param string                              $root     The release's folder.
- * @return array<string, array<string, mixed>>
+ * @param string $root The release's folder.
+ * @return array{names: array<string, true>, statics: array<string, true>, typed: array<string, array<string, true>>, fallbacks: list<string>, relied: array<string, list<string>>, classes: array<string, true>, index: array<string, array<string, mixed>>}
  */
-function cbuild_calls_narrow( array $services, string $root ): array {
-	$names   = array();
-	$statics = array();
-	$classes = array();
-	foreach ( cbuild_calls_files( $root ) as $file ) {
-		$found   = cbuild_calls_in( (string) file_get_contents( $file ) );
+function cbuild_calls_reached( string $root ): array {
+	$files     = cbuild_calls_files( $root );
+	$index     = cbuild_receivers_index( $files );
+	$names     = array();
+	$statics   = array();
+	$typed     = array();
+	$fallbacks = array();
+	$relied    = array();
+	$classes   = array();
+	foreach ( $files as $file ) {
+		$found   = cbuild_calls_in( (string) file_get_contents( $file ), $index );
 		$names   = $found['names'] + $names;
 		$statics = $found['statics'] + $statics;
+		foreach ( $found['typed'] as $method => $on ) {
+			$typed[ $method ] = $on + ( $typed[ $method ] ?? array() );
+		}
+		$relied = $found['relied'] + $relied;
+		foreach ( $found['fallbacks'] as $fallback ) {
+			$fallbacks[] = sprintf( '%s:%d %s', substr( $file, strlen( $root ) + 1 ), $fallback['line'], $fallback['method'] );
+		}
 		// The classes the file names, less those it declares: a class naming itself asks nothing of the container.
 		$classes = array_diff_key( $found['classes'], $found['declared'] ) + $classes;
 	}
+	return array(
+		'names'     => $names,
+		'statics'   => $statics,
+		'typed'     => $typed,
+		'fallbacks' => $fallbacks,
+		'relied'    => $relied,
+		'classes'   => $classes,
+		'index'     => $index,
+	);
+}
+
+/**
+ * The services' list, each keeping only the public methods the release reaches from outside the class: by name where
+ * a call's receiver is of unknown class, statically on that class, or on a receiver whose class is the service's, one
+ * it extends or implements, or one that extends or implements it (D-4281).
+ *
+ * @param array<string, array<string, mixed>> $services Each service and its public methods, as graph.php reflects them.
+ * @param string                              $root     The release's folder.
+ * @param array<string, mixed>|null           $reached  What the release reaches, from cbuild_calls_reached(), when
+ *                                                      already read.
+ * @return array<string, array<string, mixed>>
+ */
+function cbuild_calls_narrow( array $services, string $root, ?array $reached = null ): array {
+	$reached ??= cbuild_calls_reached( $root );
+	$classes = $reached['classes'];
 	// A class the release names in no file but its own is no service a callback can ask for: the container builds it,
 	// but nothing asks. Listed, it would keep itself, and its file, on every later release's list (DOM-8, D-4119).
 	$services = array_filter( $services, static fn( string $class ): bool => isset( $classes[ strtolower( $class ) ] ), ARRAY_FILTER_USE_KEY );
 	foreach ( $services as $class => $methods ) {
 		$services[ $class ] = array_filter(
 			$methods,
-			static fn( string $method ): bool => str_starts_with( $method, '__' ) || isset( $names[ strtolower( $method ) ] ) || isset( $statics[ strtolower( $class . '::' . $method ) ] ),
+			static fn( string $method ): bool => str_starts_with( $method, '__' ) || isset( $reached['names'][ strtolower( $method ) ] ) || isset( $reached['statics'][ strtolower( $class . '::' . $method ) ] ) || cbuild_calls_typed( $reached, strtolower( $class ), strtolower( $method ) ),
 			ARRAY_FILTER_USE_KEY
 		);
 	}
 	return $services;
+}
+
+/**
+ * Whether the release calls a method on a receiver whose class may be this service.
+ *
+ * @param array{typed: array<string, array<string, true>>, index: array<string, array<string, mixed>>} $reached What the release reaches.
+ * @param string                                                                                     $service The service, lower case.
+ * @param string                                                                                     $method  The method, lower case.
+ */
+function cbuild_calls_typed( array $reached, string $service, string $method ): bool {
+	foreach ( array_keys( $reached['typed'][ $method ] ?? array() ) as $type ) {
+		if ( cbuild_receivers_related( $reached['index'], $service, (string) $type ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -432,18 +625,10 @@ function cbuild_calls_members_in( string $code ): array {
 				'parents'   => array(),
 			);
 			// What it extends and implements, up to its body: their members are its own too (D-1559).
-			for ( $j = $i + 2; $j < $count && ! $tokens[ $j ]->is( '{' ); $j++ ) {
-				if ( $tokens[ $j ]->is( $names_t ) ) {
-					$declared[ $pending ]['parents'][] = cbuild_calls_resolve( $tokens[ $j ], $space, $uses );
-				}
-			}
+			$declared[ $pending ]['parents'] = cbuild_calls_names_until( $tokens, $i + 2, '{', $space, $uses );
 		} elseif ( null !== $body && $token->is( T_USE ) ) {
 			// A trait the class uses: its members are the class's too (D-1559).
-			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( array( ';', '{' ) ); $j++ ) {
-				if ( $tokens[ $j ]->is( $names_t ) ) {
-					$declared[ $body ]['parents'][] = cbuild_calls_resolve( $tokens[ $j ], $space, $uses );
-				}
-			}
+			array_push( $declared[ $body ]['parents'], ...cbuild_calls_names_until( $tokens, $i + 1, array( ';', '{' ), $space, $uses ) );
 		} elseif ( null !== $body && $token->is( T_CONST ) && ! cbuild_calls_hidden( $tokens, $i ) ) {
 			// `const NAME = …`, typed or not, and `const A = 1, B = 2`: each name is the one before its `=`.
 			for ( $j = $i + 1; $j < $count && ! $tokens[ $j ]->is( ';' ); $j++ ) {
@@ -607,8 +792,9 @@ if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_
 	$cbuild_list = (string) ( $_SERVER['argv'][2] ?? '' );
 	$cbuild_news = (string) ( $_SERVER['argv'][3] ?? '' );
 	$cbuild_have = (string) ( $_SERVER['argv'][4] ?? '' );
+	$cbuild_left = (string) ( $_SERVER['argv'][5] ?? '' );
 	if ( ! is_dir( $cbuild_root . '/src' ) || ! is_file( $cbuild_list ) ) {
-		fwrite( STDERR, "Usage: php tools/upgrade/calls.php <the previous release's folder> <services.json> [<constructions.json> [<members.json>]]\n" );
+		fwrite( STDERR, "Usage: php tools/upgrade/calls.php <the previous release's folder> <services.json> [<constructions.json> [<members.json> [<receivers.json>]]]\n" );
 		exit( 1 );
 	}
 	$cbuild_services = json_decode( (string) file_get_contents( $cbuild_list ), true );
@@ -616,10 +802,29 @@ if ( 'cli' === PHP_SAPI && isset( $_SERVER['argv'][0] ) && realpath( (string) $_
 		fwrite( STDERR, "$cbuild_list is not a services list.\n" );
 		exit( 1 );
 	}
-	$cbuild_before = array_sum( array_map( 'count', $cbuild_services ) );
-	$cbuild_kept   = cbuild_calls_narrow( $cbuild_services, $cbuild_root );
+	$cbuild_before  = array_sum( array_map( 'count', $cbuild_services ) );
+	$cbuild_reached = cbuild_calls_reached( $cbuild_root );
+	$cbuild_kept    = cbuild_calls_narrow( $cbuild_services, $cbuild_root, $cbuild_reached );
 	file_put_contents( $cbuild_list, (string) json_encode( $cbuild_kept, JSON_PRETTY_PRINT ) );
 	printf( "%d of %d public methods are reached from outside their class, in %s.\n", array_sum( array_map( 'count', $cbuild_kept ) ), $cbuild_before, $cbuild_list );
+	printf( "%d calls' receivers are of a class the release's types do not say, kept by the method's name alone.\n", count( $cbuild_reached['fallbacks'] ) );
+	if ( '' !== $cbuild_left ) {
+		$cbuild_fallbacks = $cbuild_reached['fallbacks'];
+		$cbuild_relied    = $cbuild_reached['relied'];
+		sort( $cbuild_fallbacks );
+		ksort( $cbuild_relied );
+		file_put_contents(
+			$cbuild_left,
+			(string) json_encode(
+				array(
+					'fallbacks' => $cbuild_fallbacks,
+					'relied'    => $cbuild_relied,
+				),
+				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
+			) . "\n"
+		);
+		printf( "%d return types the receivers were read from, held by PreviousReturnsTest, and the fallbacks, in %s.\n", count( $cbuild_relied ), $cbuild_left );
+	}
 	if ( '' !== $cbuild_news ) {
 		$cbuild_built = cbuild_calls_constructions( $cbuild_root );
 		file_put_contents( $cbuild_news, (string) json_encode( $cbuild_built, JSON_PRETTY_PRINT ) );

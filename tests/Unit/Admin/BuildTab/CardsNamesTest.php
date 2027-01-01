@@ -61,8 +61,7 @@ final class CardsNamesTest extends TestCase {
 				$asked[] = $file;
 			}
 		}
-		self::assertSame( array(), $asked, 'Each caller asks ChosenNames, which owns the reading; Cards\' two delegates are for the previous release alone (D-1610, D-3641).' );
-		self::assertStringContainsString( 'ChosenNames::terms( $ids )', SourceCode::code( 'src/Admin/BuildTab/Cards.php' ) );
-		self::assertStringContainsString( 'ChosenNames::products( $ids )', SourceCode::code( 'src/Admin/BuildTab/Cards.php' ) );
+		self::assertSame( array(), $asked, 'Each caller asks ChosenNames, which owns the reading; Cards\' two delegates went in 1.16.0 (D-3641, D-4282).' );
+		self::assertFalse( method_exists( 'CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards', 'terms' ) || method_exists( 'CreativeBranding\SkateboardBuilder\Admin\BuildTab\Cards', 'products' ) );
 	}
 }

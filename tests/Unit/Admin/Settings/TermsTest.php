@@ -13,6 +13,7 @@ use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyFields;
 use CreativeBranding\SkateboardBuilder\Admin\BuildTab\AssemblyShown;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Cards;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\CardSummaries;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\TermField;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\GraphicTermFields;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\SpaceMargin;
@@ -68,7 +69,7 @@ final class TermsTest extends TestCase {
 		$helps = array();
 		foreach ( Terms::described() as $name => $term ) {
 			if ( isset( $term['most'] ) ) {
-				$helps[ $name ] = Terms::field( $name, '' )->toArray()['description'] ?? null;
+				$helps[ $name ] = TermField::of( $name, Terms::described()[ $name ], '' )->toArray()['description'] ?? null;
 			}
 		}
 		self::assertSame(
@@ -89,8 +90,8 @@ final class TermsTest extends TestCase {
 			$helps
 		);
 		self::assertStringEndsWith( ' days.', (string) $helps['graphic_unordered_days'] );
-		self::assertArrayNotHasKey( 'suffix', Terms::field( 'graphic_megabytes', '' )->toArray(), 'no unit DataForm\'s integer control leaves out' );
-		self::assertSame( '%', Terms::field( 'discount', '' )->toArray()['suffix'] ?? null, 'a text field keeps its unit after it' );
+		self::assertArrayNotHasKey( 'suffix', TermField::of( 'graphic_megabytes', Terms::described()[ 'graphic_megabytes' ], '' )->toArray(), 'no unit DataForm\'s integer control leaves out' );
+		self::assertSame( '%', TermField::of( 'discount', Terms::described()[ 'discount' ], '' )->toArray()['suffix'] ?? null, 'a text field keeps its unit after it' );
 	}
 
 	public function test_the_graphics_card_says_its_largest_file_and_its_days_or_nothing(): void {
@@ -114,7 +115,7 @@ final class TermsTest extends TestCase {
 			self::assertSame( $tab, $described[ $name ], $name );
 		}
 		self::assertSame( AssemblyShown::FEE_LENGTH, $described['fee']['max'] ?? null );
-		self::assertSame( array( 'maxLength' => AssemblyShown::FEE_LENGTH ), Terms::field( 'fee', '' )->toArray()['rules'] ?? null );
+		self::assertSame( array( 'maxLength' => AssemblyShown::FEE_LENGTH ), TermField::of( 'fee', Terms::described()[ 'fee' ], '' )->toArray()['rules'] ?? null );
 	}
 
 	/**
@@ -128,7 +129,7 @@ final class TermsTest extends TestCase {
 	}
 
 	public function test_terms_describes_and_reads_nothing_back(): void {
-		self::assertSame( array( 'described', 'rows', 'field' ), array_values( array_map( static fn( \ReflectionMethod $method ): string => $method->getName(), ( new \ReflectionClass( Terms::class ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) ) ) );
+		self::assertSame( array( 'described', 'rows' ), array_values( array_map( static fn( \ReflectionMethod $method ): string => $method->getName(), ( new \ReflectionClass( Terms::class ) )->getMethods( \ReflectionMethod::IS_PUBLIC ) ) ) );
 	}
 
 	// The 1.11.0 audit's ALL-A-12 (D-3319): the discount's unit is a word a language may write otherwise, such as with

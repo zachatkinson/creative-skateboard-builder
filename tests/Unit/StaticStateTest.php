@@ -21,10 +21,10 @@ use PHPUnit\Framework\TestCase;
 final class StaticStateTest extends TestCase {
 
 	/**
-	 * The files that may: the bootstrap, which holds whether it booted and the container, and the title's guard for
-	 * 1.6.0's static callers, which 1.15.0's container still lists and which goes in 1.17.0 (D-1799, D-3686).
+	 * The files that may: the bootstrap, which holds whether it booted and the container. The title's guard for 1.6.0's
+	 * static callers went with `PageTitle::base()` in 1.16.0 (D-1799, D-4281).
 	 */
-	private const MAY = array( 'Front/PageTitle.php', 'Plugin.php' );
+	private const MAY = array( 'Plugin.php' );
 
 	public function test_no_class_but_the_bootstrap_keeps_a_static_property(): void {
 		// A property declared static, with or without its type, and a static variable of a function.

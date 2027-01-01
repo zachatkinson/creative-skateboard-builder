@@ -150,7 +150,6 @@ final class CartShowTest extends CartTestCase {
 	public function test_the_schema_names_every_key_the_store_api_gives(): void {
 		$schema = CartLineExtension::schema();
 		self::assertSame( CartLineExtension::fields(), array_keys( $schema ) );
-		self::assertSame( $schema, ShowHooks::schema(), 'as the previous release\'s container asks it (D-208)' );
 		foreach ( $schema as $field ) {
 			self::assertSame( 'string', $field['type'] );
 			self::assertTrue( $field['readonly'] );
@@ -372,7 +371,7 @@ final class CartShowTest extends CartTestCase {
 		self::assertSame( '<span>$9</span>', apply_filters( 'woocommerce_cart_item_price', '<span>$9</span>', $trucks[1], $trucks[0] ), 'a part keeps its own' );
 		self::assertSame( '<span>$9</span>', apply_filters( 'woocommerce_cart_item_subtotal', '<span>$9</span>', $trucks[1], $trucks[0] ) );
 		// phpcs:enable
-		ShowHooks::styles();
+		CartAssets::styles();
 		$styles = implode( '', (array) wp_styles()->get_data( 'cbuild-cart', 'after' ) );
 		self::assertStringContainsString( 'table.wc-block-cart-items .wc-block-cart-items__row:has(.cbuild-assembly,.cbuild-edit) .wc-block-cart-item__prices', $styles, 'nor do the blocks' );
 		self::assertStringContainsString( '.wc-block-components-order-summary-item:has(.cbuild-assembly,.cbuild-edit) .wc-block-components-order-summary-item__total-price', $styles );

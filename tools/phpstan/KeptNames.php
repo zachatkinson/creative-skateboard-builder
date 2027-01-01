@@ -24,10 +24,10 @@ use PhpParser\ParserFactory;
 /**
  * D-3743. ShipMonk's detector counts a member used where PHPStan sees a call, and the plugin has callers it cannot
  * read: a template, which the server includes from a method; WP-CLI, which reads a command's methods by name; the API
- * snapshot's tool; the docs' public API; and the previous release's code, which a request that began on it runs
- * against this release's classes (D-208, D-1610). Each is read here, from the file that holds it, so a member stays
- * because something names it, never because its docblock says `@api` (that tag counts for nothing: `KeptApiRule`
- * fails a tag no list below backs).
+ * snapshot's tool; the docs' public API; the previous release's code, which a request that began on it runs
+ * against this release's classes (D-208, D-1610); and the tests' seams, each with its decision (D-4282). Each is read
+ * here, from the file that holds it, so a member stays because something names it, never because its docblock says
+ * `@api` (that tag counts for nothing: `KeptApiRule` fails a tag no list below backs).
  *
  * The members are held by lower case class name, as the lists give them. A call in a template on a variable, where
  * the class is not known, is held by its method's name alone.
@@ -148,6 +148,7 @@ final class KeptNames {
 		$this->cli();
 		$this->snapshot();
 		$this->constructions();
+		$this->seams();
 	}
 
 	/**
@@ -258,6 +259,18 @@ final class KeptNames {
 				$this->addMethod( self::ROOT . $m[1], $m[2], $source );
 			} elseif ( 1 === preg_match( '/^(.+?)::([A-Za-z_0-9]+)$/', (string) $key, $m ) ) {
 				$this->addConstant( self::ROOT . $m[1], $m[2], $source );
+			}
+		}
+	}
+
+	/**
+	 * The tests' seams: the public methods only the tests call, each with its decision (D-4282).
+	 */
+	private function seams(): void {
+		$source = 'tools/test-seams-allowed.txt';
+		foreach ( explode( "\n", $this->read( $source ) ) as $line ) {
+			if ( 1 === preg_match( '/^([A-Za-z_0-9\\\\]+)::([A-Za-z_0-9]+) D-\d+ \S/', $line, $m ) ) {
+				$this->addMethod( self::ROOT . $m[1], $m[2], $source );
 			}
 		}
 	}

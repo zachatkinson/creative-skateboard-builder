@@ -30,7 +30,15 @@ check() {
 	if eval "$2"; then echo "ok: $1"; else echo "FAILED: $1"; fail=1; sed 's/^/    hook: /' "$tree.out" | tail -n 8; fi
 }
 tree="$(mktemp -d)/tree"
-git worktree add -q --detach "$tree" HEAD
+# The worktree holds this checkout as it stands, its changes and new files too, as a commit no ref names: its tests
+# are read against the src/ the shared vendor/ loads, which is this checkout's. At HEAD alone, a change that removed a
+# member read HEAD's tests against the changed src/, and a file it added was missing (D-4281).
+index="$(mktemp)"
+cp "$(git rev-parse --git-path index)" "$index"
+GIT_INDEX_FILE="$index" git add -A
+as_it_stands="$(git commit-tree "$(GIT_INDEX_FILE="$index" git write-tree)" -p HEAD -m 'pre-commit-selftest: the checkout as it stands')"
+rm -f "$index"
+git worktree add -q --detach "$tree" "$as_it_stands"
 trap 'git -C "$here" worktree remove --force "$tree" > /dev/null 2>&1 || true' EXIT
 ln -s "$here/vendor" "$tree/vendor"
 ln -s "$here/node_modules" "$tree/node_modules"

@@ -5,6 +5,8 @@ Each decision under the release it first shipped in, newest first, and in number
 ## 1.16.0
 
 - [D-4280 · What waits for removal carries @deprecated, and gate 57 holds the changelog's Deprecated list to it · 2026-12-31](D-4280.md)
+- [D-4281 · The previous release's services list keeps a method on the classes a call's receiver can be, not on every class with the name · 2026-12-31](D-4281.md)
+- [D-4282 · What only 1.15.0's name-matched list kept goes, and the tests' two seams on the container are listed with their reason · 2026-12-31](D-4282.md)
 
 ## 1.15.0
 

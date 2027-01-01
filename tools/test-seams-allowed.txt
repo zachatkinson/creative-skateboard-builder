@@ -1,0 +1,12 @@
+# The plugin's public methods that only the tests call, each kept by the decision that says why no other path fits
+# (D-4282). ShipMonk's dead-code detector reads src/ alone (D-1196), so a test's seam reads as dead; `KeptNames` counts
+# a member listed here as used. One line a member: `<class from the plugin's namespace>::<method> D-<n> <reason>`.
+# `TestSeamsTest` fails a line whose member src/ no longer declares. A member that src/ calls, or that a listed file
+# names (the previous release, a template, docs/HOOKS.md), needs no line here.
+#
+# The container's seam: tests put a fake in place of a service before it is built, and read whether one was.
+Container::set D-4282 the integration suite replaces services in the plugin's own container, which it cannot build again
+Container::has D-4282 ContainerTest reads that a service is built only when asked, which no other public member says
+#
+# A picture's address read without asking the queue for it, as `wanted()` does: the pictures' tests count the jobs asked.
+Service\ComposedPictures::url D-4282 the tests read whether a picture is made without asking the queue for one

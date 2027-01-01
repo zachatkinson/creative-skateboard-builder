@@ -11,7 +11,6 @@ namespace CreativeBranding\SkateboardBuilder\Tests\Integration;
 
 use CreativeBranding\SkateboardBuilder\Adapter\KeptPartFacts;
 use CreativeBranding\SkateboardBuilder\Adapter\KitProduct;
-use CreativeBranding\SkateboardBuilder\Adapter\WooKits;
 use CreativeBranding\SkateboardBuilder\Adapter\WooPriceContext;
 use CreativeBranding\SkateboardBuilder\Domain\Kit\Part;
 use CreativeBranding\SkateboardBuilder\Hooks\CardHooks;
@@ -105,9 +104,7 @@ final class PartsTableTest extends IntegrationTestCase {
 	private function rows( int ...$ids ): array {
 		// As the request's end does: what moved is forgotten once, then. A forgotten row is kept for its look and card
 		// and read again from the shop, as one an hour old is (D-289): it is not what is believed of the part.
-		$kits = $this->service( Kits::class );
-		self::assertInstanceOf( WooKits::class, $kits );
-		$kits->settle();
+		HookedCallbacks::settleKeptRows();
 		return array_filter( $this->service( PartFacts::class )->of( ( new WooPriceContext() )->key(), ...$ids ), static fn( PartFact $fact ): bool => $fact->readAt > 0 );
 	}
 
@@ -625,9 +622,7 @@ final class PartsTableTest extends IntegrationTestCase {
 	public function test_a_products_save_forgets_its_rows_once_and_another_posts_terms_cost_nothing(): void {
 		global $wpdb;
 		$this->decks();
-		$kits = $this->service( Kits::class );
-		self::assertInstanceOf( WooKits::class, $kits );
-		$kits->settle();
+		HookedCallbacks::settleKeptRows();
 		self::settling( true );
 		$asked = array();
 		$count = static function ( string $query ) use ( &$asked ): string {
@@ -655,7 +650,7 @@ final class PartsTableTest extends IntegrationTestCase {
 		$deck->save();
 		self::assertSame( array(), $asked, 'nothing while the request runs' );
 		self::assertSame( 1, self::settling(), 'the kept rows wait for the request\'s end, once (C-68)' );
-		$kits->settle();
+		self::assertSame( 1, HookedCallbacks::settleKeptRows() );
 		remove_filter( 'query', $count );
 		self::assertCount( 1, array_filter( $asked, static fn( string $query ): bool => str_starts_with( $query, 'UPDATE' ) && str_contains( $query, 'SET read_at = 0' ) ), implode( "\n", $asked ) );
 		// The variations' parents asked, the rows forgotten, and the products' forget marks moved (#392, D-3875): three

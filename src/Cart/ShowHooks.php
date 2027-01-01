@@ -192,19 +192,6 @@ final class ShowHooks implements Hookable {
 	}
 
 	/**
-	 * The styles that group a build in the carts, in the page once: `CartAssets::styles()`.
-	 *
-	 * @since 0.6.0
-	 * @api 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
-	 *      request that began on 1.15.0 may call it (D-208); `CartAssets::styles()` is its home. Nothing of this release
-	 *      calls it, and it goes in 1.17.0 if 1.16.0's list no longer names it (D-3686).
-	 * @deprecated 1.7.0 Use `CartAssets::styles()`.
-	 */
-	public static function styles(): void {
-		CartAssets::styles();
-	}
-
-	/**
 	 * A line's item data, with what it is of a build: `ItemData::data()`.
 	 *
 	 * @since 0.5.0
@@ -309,22 +296,6 @@ final class ShowHooks implements Hookable {
 	 */
 	public function extension( mixed $item = null ): array {
 		return ( new CartLineExtension( $this->line() ) )->extension( $item );
-	}
-
-	/**
-	 * The schema of what `extension()` gives: `CartLineExtension::schema()`.
-	 *
-	 * @since 0.5.0
-	 * @api 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`, PreviousContainerTest), so a
-	 *      request that began on 1.15.0 may call it (D-208); `CartLineExtension::schema()` is its home. Nothing of this
-	 *      release calls it, and it goes in 1.17.0 if 1.16.0's list no longer names it (D-3686).
-	 *
-	 * @deprecated 1.7.0 Use `CartLineExtension::schema()`.
-	 *
-	 * @return array<string, array{description: string, type: string, context: list<string>, readonly: bool}>
-	 */
-	public static function schema(): array {
-		return CartLineExtension::schema();
 	}
 
 	/**

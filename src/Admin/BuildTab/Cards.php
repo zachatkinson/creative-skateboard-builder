@@ -205,32 +205,4 @@ final class Cards {
 		}
 		return 1 === preg_match( '/\A\d+(\.\d+)?\z/', $value ) ? Labels::typed( $value ) : $value;
 	}
-
-	/**
-	 * The names of the terms a list of IDs holds, by ID; one that is gone shows its number.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class (D-208, D-1610); the tab's own classes ask
-	 *      `ChosenNames`, which reads the names (D-3641).
-	 *
-	 * @param mixed $ids The IDs.
-	 * @return array<int, string>
-	 */
-	public static function terms( mixed $ids ): array {
-		return ChosenNames::terms( $ids );
-	}
-
-	/**
-	 * The names of the products a list of IDs holds, by ID; one that is gone shows its number.
-	 *
-	 * @since 1.6.0
-	 * @api The previous release calls it from outside the class (D-208, D-1610); the tab's own classes ask
-	 *      `ChosenNames`, which reads the names (D-3641).
-	 *
-	 * @param mixed $ids The IDs.
-	 * @return array<int, string>
-	 */
-	public static function products( mixed $ids ): array {
-		return ChosenNames::products( $ids );
-	}
 }

@@ -373,22 +373,6 @@ final class StateRoute implements Hookable {
 	}
 
 	/**
-	 * Keep every answer of the route out of caches and out of search: stock and prices move. From 1.9.0 one filter does
-	 * it for every route of the plugin's, `PrivateAnswers::headers()`, and this is not hooked (COH-B4-5, D-2287).
-	 *
-	 * @since 0.4.0
-	 * @api 1.8.0's `StateRoute::register()` hooks it, so a request that began on 1.8.0 reaches it (D-1610).
-	 *
-	 * @param mixed $response The response.
-	 * @param mixed $server   The server.
-	 * @param mixed $request  The request.
-	 * @return mixed
-	 */
-	public function headers( mixed $response, mixed $server, mixed $request ): mixed {
-		return PrivateAnswers::headers( $response, $server, $request );
-	}
-
-	/**
 	 * The shop's kits, read at the first ask.
 	 */
 	private function kits(): Kits {

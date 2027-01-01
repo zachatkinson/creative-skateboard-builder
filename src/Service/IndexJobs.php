@@ -134,22 +134,6 @@ final class IndexJobs implements Reindex {
 	private ?PartPhotos $photos = null;
 
 	/**
-	 * Queue the index job of every drawn part whose layer image has no resized copy (D-214). An update's step asks for
-	 * them, in the request that finishes the update, so each job is due AFTER_UPDATE seconds on: a queue runner the
-	 * earlier release started before its files were replaced would otherwise claim it, and run it with that release's
-	 * code, which makes no copy for a part it never drew (D-378).
-	 *
-	 * @since 0.8.0
-	 * @api 1.15.0's container lists it (`tests/Fixtures/previous-release/services.json`,
-	 *      PreviousContainerTest, D-1271); 1.6.0's `RenditionsMigration` called it on the next release's index.
-	 *
-	 * @return int How many parts' jobs were asked for.
-	 */
-	public function requestRenditions(): int {
-		return $this->triggers->requestRenditions();
-	}
-
-	/**
 	 * The same jobs, making the parts' layer images as they index them.
 	 *
 	 * @since 0.7.0

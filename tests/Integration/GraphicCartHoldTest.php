@@ -19,6 +19,7 @@ use CreativeBranding\SkateboardBuilder\Port\GraphicStore;
 use CreativeBranding\SkateboardBuilder\Port\Kits;
 use CreativeBranding\SkateboardBuilder\Port\Logger;
 use CreativeBranding\SkateboardBuilder\Service\ArtPlacing;
+use CreativeBranding\SkateboardBuilder\Service\GraphicCheckout;
 use CreativeBranding\SkateboardBuilder\Support\Options;
 use CreativeBranding\SkateboardBuilder\Tests\Support\CartTestCase;
 use CreativeBranding\SkateboardBuilder\Words\ArtRequiredWords;
@@ -81,7 +82,7 @@ final class GraphicCartHoldTest extends CartTestCase {
 			)->get_status(),
 			'a kit that offers none adds it'
 		);
-		self::assertFalse( $this->service( ArtPlacing::class )->holds( $this->kit, $this->picks() ), 'a kit that offers none holds nothing' );
+		self::assertNull( $this->service( GraphicCheckout::class )->placed( $this->kit, $this->picks() ), 'a kit that offers none holds nothing' );
 	}
 
 	/**

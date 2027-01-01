@@ -55,7 +55,7 @@ final class KeptApiRule implements Rule {
 		$any      = $this->names->anywhere();
 		$errors   = array();
 		$tagged   = static fn( ?string $doc ): bool => null !== $doc && str_contains( $doc, '@api' );
-		$unnamed  = static fn( string $what, int $line ): IdentifierRuleError => RuleErrorBuilder::message( $what . ' says @api, and no template, docs/HOOKS.md, the API snapshot or the previous release (tests/Fixtures/previous-release) names it: remove the tag, and the member if nothing calls it (D-3743).' )->identifier( 'cbuild.apiUnnamed' )->line( $line )->build();
+		$unnamed  = static fn( string $what, int $line ): IdentifierRuleError => RuleErrorBuilder::message( $what . ' says @api, and no template, docs/HOOKS.md, the API snapshot, the previous release (tests/Fixtures/previous-release) or the seams list (tools/test-seams-allowed.txt, D-4282) names it: remove the tag, and the member if nothing calls it (D-3743).' )->identifier( 'cbuild.apiUnnamed' )->line( $line )->build();
 		$declared = $class->getNativeReflection()->getName() === $name;
 		if ( $declared && $tagged( self::doc( $class->getNativeReflection() ) ) && ! $this->names->names( $name ) ) {
 			$errors[] = $unnamed( 'Class ' . $name, (int) $class->getNativeReflection()->getStartLine() );

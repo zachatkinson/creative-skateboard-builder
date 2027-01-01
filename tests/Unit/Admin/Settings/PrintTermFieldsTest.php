@@ -14,6 +14,7 @@ use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintProblemWords;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintSummary;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\PrintTermFields;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\ProblemWords;
+use CreativeBranding\SkateboardBuilder\Admin\Settings\TermField;
 use CreativeBranding\SkateboardBuilder\Admin\Settings\Terms;
 use CreativeBranding\SkateboardBuilder\Domain\Graphic\PrintSettings;
 use CreativeBranding\SkateboardBuilder\Domain\Measure\Unit;
@@ -96,8 +97,8 @@ final class PrintTermFieldsTest extends TestCase {
 		$note  = Terms::described()['graphic_refusals']['note'];
 		self::assertStringContainsString( 'Left empty, staff choose from the plugin\'s own three: "' . $three[0] . '", "' . $three[1] . '" and "' . $three[2] . '".', $note, 'listed under the field, to copy' );
 		self::assertStringContainsString( 'A reason typed here takes the place of all three, so type in any of them you want to keep.', $note );
-		self::assertSame( implode( "\n", $three ), Terms::field( 'graphic_refusals', '' )->toArray()['placeholder'] ?? null, 'and shown in the empty field, one a line' );
-		self::assertArrayNotHasKey( 'placeholder', Terms::field( 'graphic_print_bleed', '' )->toArray(), 'no other term has one' );
+		self::assertSame( implode( "\n", $three ), TermField::of( 'graphic_refusals', Terms::described()[ 'graphic_refusals' ], '' )->toArray()['placeholder'] ?? null, 'and shown in the empty field, one a line' );
+		self::assertArrayNotHasKey( 'placeholder', TermField::of( 'graphic_print_bleed', Terms::described()[ 'graphic_print_bleed' ], '' )->toArray(), 'no other term has one' );
 	}
 
 	public function test_the_shut_card_says_the_resolution_and_the_days_or_nothing(): void {
