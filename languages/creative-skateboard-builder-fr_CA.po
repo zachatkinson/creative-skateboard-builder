@@ -3675,6 +3675,46 @@ msgstr "Grip"
 msgid "Spacers"
 msgstr "Entretoises"
 
+#: src/Words/SlotKindWords.php:60
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Deck"
+msgstr "Planche"
+
+#: src/Words/SlotKindWords.php:61
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Trucks"
+msgstr "Trucks"
+
+#: src/Words/SlotKindWords.php:62
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Wheels"
+msgstr "Roues"
+
+#: src/Words/SlotKindWords.php:63
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Risers"
+msgstr "Risers"
+
+#: src/Words/SlotKindWords.php:64
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Bearings"
+msgstr "Roulements"
+
+#: src/Words/SlotKindWords.php:65
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Hardware"
+msgstr "Quincaillerie"
+
+#: src/Words/SlotKindWords.php:66
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Grip tape"
+msgstr "Grip"
+
+#: src/Words/SlotKindWords.php:67
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Spacers"
+msgstr "Entretoises"
+
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:40
 #, php-format
