@@ -21,8 +21,18 @@ test.describe( 'A deck with no layer image on the stage (#82)', () => {
 			stage.evaluate(
 				( element ) => getComputedStyle( element ).position
 			);
-		// Before a pick, on a tablet or a phone, the outline scrolls with the page and leaves the screen to the step.
-		expect( await position() ).toBe( narrow ? 'static' : 'relative' );
+		// Before a pick, on a tablet or a phone, the stage leaves the screen to the step: from 1.16.0 it takes no room at
+		// all, where the outline had scrolled with the page (#444, D-4291). On a desktop it is its column.
+		if ( narrow ) {
+			expect(
+				await stage.evaluate(
+					( element ) => element.getBoundingClientRect().height
+				),
+				'the stage takes no room'
+			).toBe( 0 );
+		} else {
+			expect( await position() ).toBe( 'relative' );
+		}
 
 		// The 8.25 in deck has no layer image: its photo takes the board's place.
 		await pickDeck( page, '8.25' );

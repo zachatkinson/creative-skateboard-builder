@@ -151,7 +151,7 @@ $-panel-min: 23.75rem;
 	:where(
 		[hidden] + .cbuild-step__lead,
 		.cbuild-width--asking,
-		.cbuild__body:has(.cbuild-width--asking) > .cbuild__head
+		:has(.cbuild-width--asking) > .cbuild__head
 	) {
 	margin-block-start: calc(var(--cbuild-gap-small) - var(--cbuild-gap));
 }
@@ -166,6 +166,12 @@ $-panel-min: 23.75rem;
 }
 
 @include cbuild-at(wide) {
+	/* The room under the panel's head is a desktop's: stacked, a phone's first screen holds the deck step's question
+	   (#444, D-4291), and a desktop's step keeps where it was. */
+	:where(.cbuild__head) {
+		margin-block-end: var(--cbuild-gap-small);
+	}
+
 	:where(.cbuild__layout) {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) max($-panel-min, 40%);

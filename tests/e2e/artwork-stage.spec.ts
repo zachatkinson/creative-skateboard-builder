@@ -86,18 +86,22 @@ test.describe( 'the artwork state on the stage (#375)', () => {
 	test( 'focuses the editor at the pick, previews in 3D and gives the stage back at Next', async ( {
 		page,
 		javaScriptEnabled,
-	} ) => {
+	}, info ) => {
 		test.skip(
 			! javaScriptEnabled,
 			'Focus and the preview are the script’s.'
 		);
-		// The deck step at a width, nothing picked: the picture holds the stage.
+		// The deck step at a width, nothing picked: the picture holds the stage, which on a phone takes no room until
+		// there is a part to show (#444, D-4291).
 		await page.goto(
 			linkTo( { _width: '8in', step: 'deck' }, fixture().graphic.page )
 		);
 		await builderReady( page );
 		const { held, editor, picture } = stage( page );
-		await expect( picture ).toBeVisible();
+		await expect( picture ).toBeAttached();
+		await expect( picture ).toBeVisible( {
+			visible: ! info.project.name.endsWith( '-phone' ),
+		} );
 		const deck = String( fixture().parts[ 'builder-test-deck-8-0' ] );
 		// The deck picked: the artwork state begins, and the editor has focus (WCAG 2.4.3).
 		await page
