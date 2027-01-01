@@ -133,29 +133,36 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		global $wpdb;
 		$first = $this->ordered();
 		$post  = $this->post();
+		// Orders no other holds: a fixed ID met the first order's on a suite whose random order had made that many posts
+		// (#453), and a hold of an order already listed writes nothing.
+		$landed = $first->get_id() + 1;
+		$late   = $first->get_id() + 2;
 		// What this request read, in the cache; then another request's hold, written to the table past it.
 		self::assertSame( array( $first->get_id() ), $this->meta()['orders'] ?? null );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$meta = maybe_unserialize( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT meta_value FROM %i WHERE post_id = %d AND meta_key = %s', $wpdb->postmeta, $post, GraphicKeys::META ) ) );
 		self::assertIsArray( $meta );
-		$meta['orders'][] = 9002;
+		$meta['orders'][] = $landed;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_value, WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 		$wpdb->update( $wpdb->postmeta, array( 'meta_value' => maybe_serialize( $meta ) ), array( 'post_id' => $post, 'meta_key' => GraphicKeys::META ) );
 		self::assertSame( array( $first->get_id() ), $this->meta()['orders'] ?? null, 'the cached copy is the one read before' );
-		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->hold( self::TOKEN, 9003 );
+		$this->service( \CreativeBranding\SkateboardBuilder\Port\GraphicHolds::class )->hold( self::TOKEN, $late );
 		wp_cache_delete( $post, 'post_meta' );
-		self::assertSame( array( $first->get_id(), 9002, 9003 ), $this->meta()['orders'] ?? null, 'both holds are listed' );
+		self::assertSame( array( $first->get_id(), $landed, $late ), $this->meta()['orders'] ?? null, 'both holds are listed' );
 	}
 
 	public function test_a_hold_that_cannot_be_written_is_logged_and_thrown(): void {
 		global $wpdb;
 		$first  = $this->ordered();
+		// An order no other holds, so the hold has a row to write: a fixed ID that met the first order's was already listed,
+		// and the hold wrote nothing and threw nothing (#453).
+		$late   = $first->get_id() + 1;
 		$logger = new \CreativeBranding\SkateboardBuilder\Tests\Support\Fakes\FakeLogger();
 		// The table takes no write of the record.
 		$fails = static fn( string $sql ): string => str_starts_with( $sql, 'UPDATE' ) && str_contains( $sql, $wpdb->postmeta ) && str_contains( $sql, GraphicKeys::META ) ? 'SELECT 1 FROM DUAL WHERE 1 = 0' : $sql;
 		add_filter( 'query', $fails );
 		try {
-			( new \CreativeBranding\SkateboardBuilder\Adapter\PostGraphicHolds( new \CreativeBranding\SkateboardBuilder\Repository\GraphicMetaRepository(), $logger ) )->hold( self::TOKEN, 9003 );
+			( new \CreativeBranding\SkateboardBuilder\Adapter\PostGraphicHolds( new \CreativeBranding\SkateboardBuilder\Repository\GraphicMetaRepository(), $logger ) )->hold( self::TOKEN, $late );
 			self::fail( 'A hold that was not written was passed over in silence.' );
 		} catch ( \CreativeBranding\SkateboardBuilder\Support\PluginException $thrown ) {
 			self::assertSame( 'The orders that hold a graphic could not be written.', $thrown->getMessage() );
@@ -165,7 +172,7 @@ final class GraphicReleaseTest extends IntegrationTestCase {
 		wp_cache_delete( $this->post(), 'post_meta' );
 		self::assertSame( array( $first->get_id() ), $this->meta()['orders'] ?? null );
 		self::assertCount( 1, $logger->lines );
-		self::assertSame( 9003, $logger->lines[0]['context']['order'] ?? null );
+		self::assertSame( $late, $logger->lines[0]['context']['order'] ?? null );
 	}
 
 	// ROT-S-8: a release whose meta was written and whose post's parent was refused was tried again; the order was gone
