@@ -672,6 +672,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4290 · Fill to edges leaves a covering graphic as it is and grows another about its own middle · 2026-12-31](decisions/D-4290.md)
 - [D-4291 · A phone's first screen holds the width question and its first widths: no bare stage, the lead under the widths · 2026-12-31](decisions/D-4291.md)
 - [D-4292 · Deck-alone mode with no width chosen names the deck and asks its width, with none of a complete's start · 2026-12-31](decisions/D-4292.md)
+- [D-4293 · The kinds of part are named once, in the shop's language, for the admin and the shopper · 2026-12-31](decisions/D-4293.md)
 
 ### Accessibility
 
@@ -2823,4 +2824,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4248
 - D-4261 to D-4262
 - D-4270 to D-4289
-- D-4293 to D-4299
+- D-4294 to D-4299

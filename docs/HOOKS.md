@@ -1002,9 +1002,13 @@ Each is applied wherever the builder reads the thing it names, so the state rout
 | `cbuild_part_available` | 0.4.0 | `bool $available` (true; from 1.2.0 false where the shop keeps the part out), `int $id`, `WC_Product $part` | Whether a product or a variation may be a part of a build. [Detail](#detail-of-cbuild_part_available) |
 | `cbuild_part_rank` | 1.3.0 | `int\|null $rank` (the part's `_cbuild_rank`, a variation's product's where it has none, or null), `int $id` | The part's rank in its slot for smart swaps' "better", higher being better (`@since 1.3.0`, #135, D-395). [Detail](#detail-of-cbuild_part_rank) |
 | `cbuild_price_context` | 0.4.0 | `array $context` | What a part's price depends on beside the part: the currency, its decimals, the language, the tax display, whether prices are entered with tax, and the tax rates that apply. [Detail](#detail-of-cbuild_price_context) |
-| `cbuild_slot_label` | 0.4.0 | `string $label`, `string $slot`, `int $kit` | A slot's label as a shopper reads it, in place of the one the owner typed. `$slot` is the slot's key. The label answered is also the one a problem's sentence names the slot by. |
+| `cbuild_slot_label` | 0.4.0 | `string $label`, `string $slot`, `int $kit` | A slot's label as a shopper reads it, in place of the one the owner typed. `$slot` is the slot's key. The label answered is also the one a problem's sentence names the slot by. [Detail](#detail-of-cbuild_slot_label) |
 | `cbuild_preset_label` | 0.4.0 | `string $name`, `int $position`, `int $kit` | A preset's name. `$position` is where the preset stands among the kit's, from 0. |
 | `cbuild_kit_text` | 0.4.0 | `string $text`, `string $field`, `int $kit`, `string $of` | Another of the kit's texts. `$field` is `slot_help` (`$of` is the slot's key), `preset_description` (`$of` is the preset's position), `lead_time` or `returns_notice` (`$of` is empty). [Detail](#detail-of-cbuild_kit_text) |
+
+#### Detail of cbuild_slot_label
+
+- From 1.16.0 (#448, D-4293) a label left as the plugin's own English name for its kind, such as Deck, reaches the filter as the kind's name in the shopper's language (`Words\SlotKindWords`). A label the owner typed reaches it as typed.
 
 #### Detail of cbuild_part_available
 
