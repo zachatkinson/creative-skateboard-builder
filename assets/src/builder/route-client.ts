@@ -51,25 +51,26 @@ export function route(
 	fields: Iterable< [ string, string ] >
 ): string {
 	const url = new URL( deps.endpoint );
+	const query = url.searchParams;
 	let any = false;
 	for ( const [ name, value ] of fields ) {
 		if ( name.startsWith( PARAM + '[' ) ) {
-			url.searchParams.append( name, value );
+			query.append( name, value );
 			any = true;
 		}
 	}
 	if ( ! any ) {
 		// The clean page: a build link that says nothing, so that the answer still carries the view.
-		url.searchParams.append( PARAM, '' );
+		query.append( PARAM, '' );
 	}
 	// A builder on an archive or a template has no post: the route takes none then, and would refuse 0.
 	if ( deps.page > 0 ) {
-		url.searchParams.append( 'page', String( deps.page ) );
+		query.append( 'page', String( deps.page ) );
 	}
-	url.searchParams.append( 'locale', deps.locale );
+	query.append( 'locale', deps.locale );
 	// The view alone, which is all the store draws: WordPress trims the answer to it (rest_filter_response_fields,
 	// wp-includes/rest-api.php:953). The raw shelf and options stay in the route's answer for anyone else (#89).
-	url.searchParams.append( '_fields', 'view' );
+	query.append( '_fields', 'view' );
 	return url.toString();
 }
 

@@ -148,7 +148,7 @@ export function soon( state: State ): void {
 	if ( 'function' === typeof requestIdleCallback ) {
 		requestIdleCallback( go, { timeout: 2000 } );
 	} else {
-		window.setTimeout( go, 1 );
+		setTimeout( go, 1 );
 	}
 }
 

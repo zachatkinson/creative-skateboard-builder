@@ -175,9 +175,8 @@ final class BuilderPage {
 			$graphic = $this->decks?->offered( $kit ) ?? true;
 			ob_start();
 			require CBUILD_PATH . 'templates/builder/builder.php';
+			// The sizing chart is asked for ahead by the store (#445, D-4278).
 			$html = (string) ob_get_clean();
-			// The sizing chart asked for ahead, where the step offers it (#434, D-4231).
-			$html .= ChartAhead::link( $shown['view'], StoreRoute::of( $kit ) );
 			return $process ? wp_interactivity_process_directives( $html ) : $html;
 		} catch ( Throwable $failure ) {
 			// A template that threw leaves its buffer open, holding half a builder.

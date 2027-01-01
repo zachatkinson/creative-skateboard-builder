@@ -25,8 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * picked the answer holds nothing of the shopper's that its address does not: no picture, graphic or graphic nonce (a
  * graphic needs a deck), no saved build (`_saved`), no undo (`_undo`), no total, no review; what it holds that changes
  * without its address is the shop's, stock and prices, which a page cache already serves the builder's first view
- * with, and which the cart and checkout check again. So the chart opens from the browser's cache at a second
- * "I don't know", and at the first where the page asked for it ahead (`Front\ChartAhead`). Only an answer that is a
+ * with, and which the cart and checkout check again. So the store's ask ahead after the chart closes is answered from
+ * the browser's cache where the host's headers allow; the first open takes the store's own answer asked ahead, kept in
+ * memory, which no host's headers change (#445, D-4278). Only an answer that is a
  * view: a refusal, or the rate limit's, is kept by no one. Only a visitor's: a signed-in customer's answer carries the
  * width remembered from their saved builds (`Builder::remembering()`), which is theirs, and a browser that kept it
  * would give it to the next person at a shared computer once they had signed out (the 1.15.0 audit's X-1, D-4254).

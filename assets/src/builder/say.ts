@@ -242,6 +242,6 @@ export function told( state: State, page: Document ): void {
 			},
 			{ signal: watching.signal }
 		);
-		window.setTimeout( () => watching.abort(), SETTLE );
+		setTimeout( () => watching.abort(), SETTLE );
 	} );
 }

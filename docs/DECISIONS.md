@@ -671,6 +671,7 @@ Each decision is listed once, under the area it is mostly about, in number order
 - [D-4264 · The board's moments ease by --cbuild-ease · 2026-12-30](decisions/D-4264.md)
 - [D-4269 · The builder's script held to 15,640 B, for the graphic editor's selector in one home · 2026-12-30](decisions/D-4269.md)
 - [D-4272 · The editor is the proof on the deck-alone screen; the review keeps one proof, with Change artwork · 2026-12-31](decisions/D-4272.md)
+- [D-4278 · The store asks for the sizing chart ahead and keeps the answer, in place of the page's prefetch · 2026-12-31](decisions/D-4278.md)
 
 ### Accessibility
 
@@ -2827,3 +2828,4 @@ No decision has these numbers: each was left unused, or held for a lane that did
 - D-4245
 - D-4248
 - D-4261 to D-4262
+- D-4279

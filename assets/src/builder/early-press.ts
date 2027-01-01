@@ -144,7 +144,7 @@ function releaseEarly( event: PointerEvent ): void {
 	const control = pressed.control;
 	// Measured as it comes up, before anything the click starts moves the page again.
 	const moved = movedFromUnder( pressed.at, event );
-	window.setTimeout( () => {
+	setTimeout( () => {
 		early = null;
 		if (
 			control &&

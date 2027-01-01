@@ -48,6 +48,7 @@ final class ChartRoute {
 	 * The chart's address where the view offers it closed, else empty.
 	 *
 	 * @since 1.15.0
+	 * @deprecated 1.16.0 Only `ChartAhead`, deprecated, reads it: the store asks for the chart ahead (#445, D-4278).
 	 *
 	 * @param array<string, mixed> $view The view the server drew.
 	 */
@@ -61,6 +62,7 @@ final class ChartRoute {
 	 * Whether a link's build fields are those alone, so the answer to its address may be kept.
 	 *
 	 * @since 1.15.0
+	 * @deprecated 1.16.0 Only `ChartAhead`, deprecated, reads it: the store asks for the chart ahead (#445, D-4278).
 	 *
 	 * @param string $url The link's address.
 	 */
@@ -86,6 +88,7 @@ final class ChartRoute {
 	 * written as a URL's search parameters are, so the browser's cache holds it under the address the store asks.
 	 *
 	 * @since 1.15.0
+	 * @deprecated 1.16.0 Only `ChartAhead`, deprecated, reads it: the store asks for the chart ahead (#445, D-4278).
 	 *
 	 * @param string $endpoint The state route's address for the kit.
 	 * @param int    $page     The page's ID, or 0.

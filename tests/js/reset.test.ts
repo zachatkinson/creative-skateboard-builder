@@ -300,6 +300,17 @@ describe( 'reset()', () => {
 		expect( clicked ).not.toHaveBeenCalled();
 	} );
 
+	/**
+	 * The store holds the view the server drew, as on every page, which init reads (#445, D-4278).
+	 */
+	const viewDrawn = () => {
+		(
+			stores.get( NAME )!.definition as {
+				state: { view: unknown };
+			}
+		 ).state.view = { step: { slot: 'deck' } };
+	};
+
 	// ALL-L5-4 (the 1.11.0 release audit): init's listeners on the builder and its document stayed after reset(), so
 	// each test heard every earlier test's builder, and two tests stopped the event short to step around them.
 	it( 'forgets the listeners init put on the builder and its page', () => {
@@ -307,6 +318,7 @@ describe( 'reset()', () => {
 			'<div class="cbuild" data-picked="12"><button type="button">Next</button></div>';
 		const builder = document.querySelector< HTMLElement >( '.cbuild' )!;
 		setElement( builder );
+		viewDrawn();
 		Object.defineProperty( document, 'elementsFromPoint', {
 			value: () => [],
 			configurable: true,
@@ -340,6 +352,7 @@ describe( 'reset()', () => {
 				callbacks: { init: () => void };
 			}
 		 ).callbacks;
+		viewDrawn();
 		setElement( first! );
 		init();
 		setElement( again! );

@@ -7,7 +7,7 @@ import { unswap } from './board-swap';
 import { drawn } from './drawn';
 import { browser, fields } from './forms';
 import { pageConfig } from './name';
-import { Navigator } from './navigate';
+import { Navigator, type View } from './navigate';
 import { unfold } from './press-fold';
 import { undoPress } from './press-undo';
 import { root } from './root';
@@ -19,6 +19,20 @@ import { enter } from './sizing-entry';
 let navigator: Navigator | undefined;
 
 /**
+ * Ask ahead for the sizing chart where the step offers it closed, with the request "I don't know" makes, so its first
+ * open takes the answer kept here for the minute, whatever the host's headers leave the browser's cache (#445, D-4278).
+ *
+ * @param state The store's state.
+ */
+export function chartAhead( state: State ): void {
+	const guide = state.view.step.shelf?.width?.guide;
+	// Its address is the server's, whole, and empty where "I don't know" is not shown.
+	if ( guide?.ask.url && ! guide.open ) {
+		nav( state ).prefetch( new URL( guide.ask.url ).searchParams );
+	}
+}
+
+/**
  * Ask ahead for the step's Next once it is lit, so the next step can be shown at the press of it (F20, #118; D-355):
  * on a real host its answer comes after the 500 ms CLS leaves out after a press, and the new step it brings would be
  * counted as layout shift. Its fields are the form's, sent by the bar's Next, as a press of it sends them. Not on a
@@ -27,6 +41,8 @@ let navigator: Navigator | undefined;
  * @param state The store's state.
  */
 function foresee( state: State ): void {
+	// The chart first: a lit Next, asked after, takes the one answer kept ahead.
+	chartAhead( state );
 	const view = state.view;
 	const next = view.bar?.next;
 	const form = root?.querySelector< HTMLFormElement >( '.cbuild-step' );
@@ -129,7 +145,7 @@ export function nav( state: State ): Navigator {
 		const config = pageConfig();
 		navigator = new Navigator( {
 			endpoint: String( config.endpoint ),
-			page: Number( config.page ?? 0 ),
+			page: Number( config.page ),
 			locale: String( config.locale ?? '' ),
 			rest: String( config.rest ?? '' ),
 			late: String( config.late ?? '' ),
@@ -159,7 +175,8 @@ export function nav( state: State ): Navigator {
 				}
 			},
 			settle: ( view ) => ready( state, view ),
-			drawn: ( view ) => drawn( view as Shown ),
+			// The store's views are all Shown: the navigator reads their address alone.
+			drawn: drawn as ( view: View ) => boolean,
 			limited: ( message ) => {
 				undoPress();
 				state.limited = message;
