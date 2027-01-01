@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T03:01:23+00:00\n"
+"POT-Creation-Date: 2027-01-01T05:39:44+00:00\n"
 "Project-Id-Version: Creative Skateboard Builder 1.16.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zachatkinson/creative-skateboard-builder/issues\n"
 "X-Domain: creative-skateboard-builder\n"
@@ -3643,39 +3643,6 @@ msgstr ""
 msgid "The settings were not saved. Each problem is shown beside its field."
 msgstr ""
 
-#: src/Admin/SlotKinds.php:36
-#: templates/admin/tickets.php:95
-msgid "Deck"
-msgstr ""
-
-#: src/Admin/SlotKinds.php:37
-msgid "Trucks"
-msgstr ""
-
-#: src/Admin/SlotKinds.php:38
-msgid "Wheels"
-msgstr ""
-
-#: src/Admin/SlotKinds.php:39
-msgid "Risers"
-msgstr ""
-
-#: src/Admin/SlotKinds.php:40
-msgid "Bearings"
-msgstr ""
-
-#: src/Admin/SlotKinds.php:41
-msgid "Hardware"
-msgstr ""
-
-#: src/Admin/SlotKinds.php:42
-msgid "Grip tape"
-msgstr ""
-
-#: src/Admin/SlotKinds.php:43
-msgid "Spacers"
-msgstr ""
-
 #. translators: %s: what was sent for a spec.
 #: src/Admin/SpecProblem.php:40
 #, php-format
@@ -4178,18 +4145,24 @@ msgstr ""
 msgid "The file has no %s column. Add one, or match parts by the other with --key."
 msgstr ""
 
-#: src/Front/BuilderPage.php:248
+#: src/Front/BuilderPage.php:247
 msgid "The shop did not answer in time. Try again in a moment."
 msgstr ""
 
-#: src/Front/BuilderPage.php:288
+#: src/Front/BuilderPage.php:287
 msgid "This builder isn't available right now."
 msgstr ""
 
 #. translators: %s: why the builder could not be shown, as the error said it.
-#: src/Front/BuilderPage.php:292
+#: src/Front/BuilderPage.php:291
 #, php-format
 msgid "Shown to shop managers only: %s"
+msgstr ""
+
+#: src/Front/BuilderView/AloneAsking.php:53
+#: src/Front/BuilderView/PictureView.php:47
+#: templates/builder/alone.php:19
+msgid "Your deck"
 msgstr ""
 
 #: src/Front/BuilderView/AloneChoice.php:68
@@ -4503,7 +4476,7 @@ msgid "Filter the parts"
 msgstr ""
 
 #. translators: %s: how much of the image has been sent, as a percentage, such as "40 %".
-#: src/Front/BuilderView/GraphicView.php:302
+#: src/Front/BuilderView/GraphicView.php:305
 #, php-format
 msgid "Uploading your image: %s sent."
 msgstr ""
@@ -4664,11 +4637,6 @@ msgstr ""
 
 #: src/Front/BuilderView/PictureView.php:47
 msgid "Your board"
-msgstr ""
-
-#: src/Front/BuilderView/PictureView.php:47
-#: templates/builder/alone.php:18
-msgid "Your deck"
 msgstr ""
 
 #: src/Front/BuilderView/PictureView.php:51
@@ -6327,6 +6295,12 @@ msgstr ""
 msgid "%s from that order cannot be bought as it was, so none of it was added. Build it again to order it."
 msgstr ""
 
+#. translators: %s: a deck's name, such as "Blank deck, your own graphic".
+#: src/Words/AloneWidthWords.php:33
+#, php-format
+msgid "Choose a width for %s"
+msgstr ""
+
 #: src/Words/ApprovedWords.php:38
 msgid "The shop approved it, and it goes to print."
 msgstr ""
@@ -7723,7 +7697,7 @@ msgid "Your graphic is too low in resolution to print at this size. On the deck 
 msgstr ""
 
 #: src/Words/ProofWords.php:171
-msgid "Check the proof, then tick each box under it to add this build to your cart."
+msgid "Tick the box to say you have checked how your graphic prints and that you may print it."
 msgstr ""
 
 #. translators: 1: the smaller of a range, such as a deck width of 7″ or a US shoe size of 7. 2: the larger, such as 7.75″ or 8.5.
@@ -8080,6 +8054,46 @@ msgstr ""
 #: src/Words/SizingWords.php:39
 #: templates/builder/three-ar.php:54
 msgid "Close"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:51
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Deck"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:52
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Trucks"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:53
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Wheels"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:54
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Risers"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:55
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Bearings"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:56
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Hardware"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:57
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Grip tape"
+msgstr ""
+
+#: src/Words/SlotKindWords.php:58
+msgctxt "a kind of skateboard part, naming a kit slot and the builder step that fills it"
+msgid "Spacers"
 msgstr ""
 
 #. translators: "Free space to keep" is the setting of that name; word it, and the settings' path, as they are there.
@@ -8993,6 +9007,10 @@ msgstr[1] ""
 msgid "Customer"
 msgstr ""
 
+#: templates/admin/tickets.php:95
+msgid "Deck"
+msgstr ""
+
 #: templates/admin/tickets.php:101
 msgid "The order's lines no longer match this build. Check the order before you start."
 msgstr ""
@@ -9022,168 +9040,168 @@ msgstr ""
 msgid "Back to the shop"
 msgstr ""
 
-#: templates/builder/confirm.php:19
-msgid "Before you add your own graphic"
+#: templates/builder/confirm.php:25
+msgid "I've checked how my graphic prints (placement, cut line and how white prints) and I own it or have permission to print it."
 msgstr ""
 
-#: templates/builder/confirm.php:20
-msgid "I checked the proof: where my graphic sits, what the cut line trims and how white prints."
-msgstr ""
-
-#: templates/builder/confirm.php:21
-msgid "I own this graphic, or I have permission to print it."
-msgstr ""
-
-#: templates/builder/confirm.php:23
-msgid "I have seen that this image may print a little soft, and I want it printed as it is."
+#: templates/builder/confirm.php:25
+msgid "I've checked how my graphic prints (placement, cut line and how white prints), I know it may print a little soft, and I own it or have permission to print it."
 msgstr ""
 
 #: templates/builder/graphic.php:32
 msgid "This shop can't take your own graphic right now. This deck is a blank, so it comes with no graphic."
 msgstr ""
 
-#: templates/builder/graphic.php:45
+#: templates/builder/graphic.php:47
 msgid "Your graphic on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:68
+#: templates/builder/graphic.php:70
 msgctxt "the graphic editor's controls"
 msgid "Place your graphic"
 msgstr ""
 
-#: templates/builder/graphic.php:70
+#: templates/builder/graphic.php:72
 msgid "Drag your graphic to move it, and a corner to scale it. Hold Option or Alt on a corner to turn it, and Shift too to turn it by 15°. Arrow keys move it, plus and minus scale it, and [ and ] turn it 1°; with Shift, arrows move it further and [ and ] turn it 15°."
 msgstr ""
 
-#: templates/builder/graphic.php:70
+#: templates/builder/graphic.php:72
 msgid "Drag your graphic to move it, and a corner or two fingers to scale it. Twist two fingers to turn it, or use the buttons."
 msgstr ""
 
-#: templates/builder/graphic.php:73
+#: templates/builder/graphic.php:75
 msgid "Turn left 90°"
 msgstr ""
 
-#: templates/builder/graphic.php:74
+#: templates/builder/graphic.php:76
 msgid "Turn right 90°"
 msgstr ""
 
-#: templates/builder/graphic.php:77
+#: templates/builder/graphic.php:79
 msgid "Fill to edges"
 msgstr ""
 
-#: templates/builder/graphic.php:79
+#: templates/builder/graphic.php:81
 msgid "Preview in 3D"
 msgstr ""
 
-#: templates/builder/graphic.php:82
+#: templates/builder/graphic.php:84
 msgctxt "the graphic editor's steppers for size and position"
 msgid "Adjust"
 msgstr ""
 
-#: templates/builder/graphic.php:83
+#: templates/builder/graphic.php:85
 msgctxt "of the shopper's graphic on the deck"
 msgid "Size"
 msgstr ""
 
-#: templates/builder/graphic.php:84
+#: templates/builder/graphic.php:86
 msgid "Smaller"
 msgstr ""
 
-#: templates/builder/graphic.php:85
+#: templates/builder/graphic.php:87
 msgid "Larger"
 msgstr ""
 
-#: templates/builder/graphic.php:87
+#: templates/builder/graphic.php:89
 msgctxt "of the shopper's graphic on the deck"
 msgid "Position"
 msgstr ""
 
-#: templates/builder/graphic.php:88
+#: templates/builder/graphic.php:90
 msgid "Move graphic up"
 msgstr ""
 
-#: templates/builder/graphic.php:89
+#: templates/builder/graphic.php:91
 msgid "Move graphic down"
 msgstr ""
 
-#: templates/builder/graphic.php:90
+#: templates/builder/graphic.php:92
 msgid "Move graphic left"
 msgstr ""
 
-#: templates/builder/graphic.php:91
+#: templates/builder/graphic.php:93
 msgid "Move graphic right"
 msgstr ""
 
-#: templates/builder/graphic.php:94
+#: templates/builder/graphic.php:96
 msgid "Fit to deck"
 msgstr ""
 
-#: templates/builder/graphic.php:102
+#: templates/builder/graphic.php:104
 msgid "Solid line: the cut line, where the deck is cut"
 msgstr ""
 
-#: templates/builder/graphic.php:105
+#: templates/builder/graphic.php:107
 msgid "Rings: the truck holes"
 msgstr ""
 
-#: templates/builder/graphic.php:112
+#: templates/builder/graphic.php:109
+msgid "Faint: the part of your graphic past the bleed, which the cut trims off"
+msgstr ""
+
+#: templates/builder/graphic.php:116
 msgid "Remove graphic"
 msgstr ""
 
-#: templates/builder/graphic.php:115
+#: templates/builder/graphic.php:119
 msgid "You check the proof and confirm it at the review, before you add the build to your cart."
 msgstr ""
 
-#: templates/builder/graphic.php:120
+#: templates/builder/graphic.php:124
 msgid "Tips for a sharp print"
 msgstr ""
 
-#: templates/builder/graphic.php:122
+#: templates/builder/graphic.php:126
 msgid "Use the original file, not a screenshot or a picture saved from a website or a message app, which are often far smaller."
 msgstr ""
 
-#: templates/builder/graphic.php:123
+#: templates/builder/graphic.php:127
 msgid "A phone photo across the deck's width prints sharp over about a third of its length."
 msgstr ""
 
-#: templates/builder/graphic.php:124
+#: templates/builder/graphic.php:128
 msgid "A file too large to upload can be saved again as a JPEG at quality 85 to 90, which keeps its pixels and makes it much smaller."
 msgstr ""
 
-#: templates/builder/graphic.php:140
+#: templates/builder/graphic.php:144
 msgid "Your image"
 msgstr ""
 
-#: templates/builder/graphic.php:140
+#: templates/builder/graphic.php:144
 msgid "Use another image"
 msgstr ""
 
-#: templates/builder/graphic.php:142
+#: templates/builder/graphic.php:146
 msgid "Upload only an image you own or have permission to print. The shop can refuse any graphic."
 msgstr ""
 
-#: templates/builder/graphic.php:144
+#: templates/builder/graphic.php:148
 msgid "Choose a file or drop it here."
 msgstr ""
 
-#: templates/builder/graphic.php:149
+#: templates/builder/graphic.php:153
 msgid "Upload progress"
 msgstr ""
 
-#: templates/builder/graphic.php:152
+#: templates/builder/graphic.php:156
 msgid "Upload"
 msgstr ""
 
-#: templates/builder/proof.php:25
+#: templates/builder/proof-notes.php:16
+msgid "Print comes out a little darker than a screen shows it."
+msgstr ""
+
+#: templates/builder/proof.php:27
 msgid "Your graphic's proof"
 msgstr ""
 
-#: templates/builder/proof.php:29
+#: templates/builder/proof.php:31
 msgid "Proof: your graphic as it prints on the deck, nose up, with the cut line, the bleed, the safe area and the truck holes"
 msgstr ""
 
-#: templates/builder/proof.php:34
-msgid "Print comes out a little darker than a screen shows it."
+#: templates/builder/proof.php:37
+msgid "Change artwork"
 msgstr ""
 
 #: templates/builder/review.php:101
